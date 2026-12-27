@@ -14,6 +14,7 @@ import { respell } from './words.js';
 import { GROUPS, spell, unlisted } from './abbreviations.js';
 import { coverOf, exportVideo } from './export.js';
 import { createSuggester } from './suggest.js';
+import * as store from './store.js';
 import { showHelp } from './help.js';
 import { createFinder } from './find.js';
 
@@ -120,11 +121,10 @@ function flush() {
   const { id } = project;
   const body = JSON.stringify(project);
   saving = saving.then(async () => {
-    const res = await fetch(`/api/projects/${id}`, { method: 'PUT', body, keepalive: body.length < 60000 });
-    if (!res.ok) throw new Error();
+    await store.putProject(id, body);
     if (!saveTimer) notify('Saved');
     await listProjects();
-  }).catch(() => notify('Not saved. Is the server still running?'));
+  }).catch((e) => notify(`Not saved. ${e.message}`));
   return saving;
 }
 
@@ -143,7 +143,7 @@ async function openLast() {
 }
 
 async function listProjects() {
-  const all = await (await fetch('/api/projects')).json();
+  const all = await store.listProjects();
   if (!all.some((p) => p.id === project?.id) && project) all.unshift(project);
   $('projects').replaceChildren(...all.map((p) => new Option(p.name || 'Untitled', p.id, false, p.id === project?.id)));
   return all;
@@ -151,7 +151,7 @@ async function listProjects() {
 
 async function openProject(id) {
   if (saveTimer) await flush();
-  setProject(await (await fetch(`/api/projects/${id}`)).json());
+  setProject(await store.getProject(id));
   localStorage.last = id;
 }
 
@@ -200,7 +200,8 @@ function draw() {
 function showScene(i) {
   [...$('scenes').querySelectorAll('button')].forEach((b, k) => {
     b.setAttribute('aria-current', k === i);
-    if (k === i) b.scrollIntoView({ block: 'nearest' });
+    // On a phone the list is part of the page, which must not jump while someone writes.
+    if (k === i && $('side').scrollHeight > $('side').clientHeight + 1) b.scrollIntoView({ block: 'nearest' });
   });
   const e = timeline.entries[i];
   $('voice-title').textContent = e ? `Voice for scene ${i + 1} of ${timeline.entries.length}` : 'Voice';
@@ -361,8 +362,7 @@ async function storeTake(index, blob, cues) {
 async function storeClip(blob) {
   const buffer = await audio.decode(await blob.arrayBuffer()).catch(() => { throw new Error('This audio could not be read.'); });
   const clip = crypto.randomUUID();
-  const res = await fetch(`/api/projects/${project.id}/audio/${clip}`, { method: 'PUT', body: blob });
-  if (!res.ok) throw new Error('The audio could not be saved.');
+  await store.putClip(project.id, clip, blob).catch((e) => { throw new Error(`The audio could not be saved. ${e.message}`); });
   audio.remember(clip, buffer);
   return { clip, buffer };
 }
@@ -550,7 +550,7 @@ async function openDeleter() {
   if (saveTimer) await flush();
   await saving;
   let all;
-  try { all = await listProjects(); } catch { notify('Is the server still running?'); return; }
+  try { all = await listProjects(); } catch (e) { notify(e.message); return; }
   $('delete-list').replaceChildren(...all.map(({ id, name, changed }) => {
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: id, checked: id === project.id });
     const when = changed ? new Date(changed).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
@@ -580,13 +580,12 @@ async function deleteVideos() {
   let problem = '';
   try {
     for (const id of ids) {
-      const res = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error(res.status === 404 ? 'Restart the app first: stop it in the terminal, then run npm start again.' : await res.text());
+      await store.deleteProject(id);
       done++;
       [...$('delete-list').children].find((li) => li.querySelector('input').value === id).remove();
       if (id === project?.id) project = null; // so that nothing saves it again
     }
-  } catch (e) { problem = e instanceof TypeError ? 'Not deleted. Is the server still running?' : e.message; }
+  } catch (e) { problem = `Not deleted. ${e.message}`; }
   try {
     if (project) await listProjects();
     else await openLast();
@@ -853,8 +852,7 @@ async function saveWords() {
   refresh();
   showFound();
   showBuiltin();
-  const res = await fetch('/api/words', { method: 'PUT', body: JSON.stringify(words) }).catch(() => null);
-  if (!res?.ok) $('words-note').textContent = 'Not saved. Is the server still running?';
+  await store.putWords(words).catch((e) => { $('words-note').textContent = `Not saved. ${e.message}`; });
 }
 
 function openWords() {
@@ -913,8 +911,6 @@ function setSound(change) {
 
 // ---- export ----
 
-const RESTART = 'The app was updated. In its terminal, press Ctrl+C, run npm start, and reload this page. Until then, some buttons do not work.';
-
 let abort = null;
 let ready = null; // the finished export: { video, file, print, shape }
 
@@ -926,7 +922,6 @@ async function fingerprint() {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound])));
   return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
-const savedUrl = (shape) => `/api/projects/${project.id}/video/${shape}`;
 const exportButtons = (...shown) => { for (const id of ['export-again', 'export-remove', 'export-save', 'export-cover', 'download']) $(id).hidden = !shown.includes(id); };
 
 function showVideo(url, file) {
@@ -944,14 +939,13 @@ async function openExport() {
   const shape = shapeOf(project.look);
   const saved = project.saved?.[shape];
   if (!saved) return runExport();
-  const there = await fetch(savedUrl(shape), { headers: { range: 'bytes=0-0' } }).catch(() => null);
-  await there?.body?.cancel();
-  if (!there?.ok) return runExport(); // the file was removed by hand
+  const url = await store.videoUrl(project.id, shape, saved.at);
+  if (!url) return runExport(); // the file was removed by hand
   const same = saved.print === await fingerprint();
   $('export-title').textContent = 'Saved video';
   $('export-note').textContent = `${saved.file}, saved ${new Date(saved.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. ${same ? 'It is up to date.' : 'The video or the app changed after that. Export again to include the changes.'}`;
   $('download').textContent = 'Download';
-  showVideo(`${savedUrl(shape)}?at=${saved.at}`, saved.file);
+  showVideo(url, saved.file);
   exportButtons('export-again', 'export-remove', 'export-cover', 'download');
   $('exporter').showModal();
 }
@@ -961,8 +955,7 @@ async function saveExport() {
   $('export-save').disabled = true;
   $('export-save').textContent = 'Saving…';
   try {
-    const res = await fetch(savedUrl(shape), { method: 'PUT', body: video });
-    if (!res.ok) throw new Error(res.status === 404 ? RESTART : await res.text());
+    await store.putVideo(project.id, shape, video);
     project.saved = { ...project.saved, [shape]: { file, print, at: Date.now() } };
     await flush();
     $('export-title').textContent = 'Video saved';
@@ -972,7 +965,7 @@ async function saveExport() {
   } catch (e) {
     $('export-title').textContent = 'Not saved';
     $('export-note').classList.add('bad');
-    $('export-note').textContent = `${e instanceof TypeError ? 'Is the server still running?' : e.message}`;
+    $('export-note').textContent = e.message;
   }
   $('export-save').disabled = false;
   $('export-save').textContent = 'Save';
@@ -986,8 +979,7 @@ async function downloadCover() {
 
 async function removeExport() {
   const shape = shapeOf(project.look);
-  const res = await fetch(savedUrl(shape), { method: 'DELETE' }).catch(() => null);
-  if (!res?.ok) { $('export-note').textContent = 'Not removed. Is the server still running?'; return; }
+  try { await store.deleteVideo(project.id, shape); } catch (e) { $('export-note').textContent = `Not removed. ${e.message}`; return; }
   delete project.saved[shape];
   await flush();
   $('exporter').close();
@@ -1175,13 +1167,10 @@ clearTextCache();
 $('shapes').append(...Object.entries(SHAPES).map(([value, { name, ratio }]) => Object.assign(document.createElement('button'), { value, textContent: `${name} ${ratio}`, onclick: () => setLook({ shape: value }) })));
 $('themes').append(...Object.entries(THEMES).map(themeButton));
 showTab('tab-scenes');
-words = await (await fetch('/api/words')).json();
-// Says at once when a program is not installed, not only after the work is done.
-// An older server does not know /api/current, so it needs a restart as well.
+words = await store.getWords();
+// Says at once what is missing, not only after the work is done.
 async function showProblems() {
-  const get = async (url, other) => { const r = await fetch(url); return r.ok ? r.json() : other; };
-  const problems = await get('/api/missing', []);
-  if (!await get('/api/current', false)) problems.unshift(RESTART);
+  const problems = await store.problems();
   $('missing').hidden = !problems.length;
   $('missing').replaceChildren(...problems.map((textContent) => Object.assign(document.createElement('p'), { textContent })));
 }

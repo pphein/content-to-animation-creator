@@ -1,0 +1,16 @@
+#backup .my { color: var(--soft); }
+#backup-note:empty, #pilot-note:empty { display: none; }
+#backup-note { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+#pilot-note { color: var(--red); }
+#pilot-code { min-width: 0; min-height: 36px; padding: 6px 12px; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
+
+/* Phones: larger targets, and no zoom when a field gets the focus. */
+@media (max-width: 720px) {
+  header { gap: 8px; padding: 8px 10px; }
+  #projects, #name { flex: 1 1 40%; width: auto; min-width: 0; }
+  input, select, textarea, #text, #marks, #ruler { font-size: 16px; }
+  .bar { flex-wrap: nowrap; overflow-x: auto; }
+  .bar button { flex: none; min-height: 40px; }
+  #help { margin-left: 0; }
+  dialog { padding: 16px; }
+}

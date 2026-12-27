@@ -1,6 +1,8 @@
 // "Watch me": the tutorial video with its steps, captions and short documentation.
 // tools/watch-me.mjs records the video from the same list, so they always match.
 
+import { HELP } from './store.js';
+
 // `say` is what the voice says, with an English caption for each sentence.
 export const STEPS = [
   {
@@ -63,7 +65,7 @@ const DOCS = [
     ['Ctrl+F', 'Find in your script. Enter goes to the next match, Shift+Enter to the previous one'], ['Ctrl+H', 'Find and replace'], ['Ctrl+Z', 'Undo in the script, also after Replace all'],
   ]],
   ['If something goes wrong', [
-    ['The auto voice does not answer', 'It needs internet. If you updated the app, stop it with Ctrl+C, run npm start and reload the page.'],
+    ['The auto voice does not answer', HELP.voice],
     ['A word sounds wrong', 'Open Sound, then Pronunciation, and write how it should sound.'],
     ['A scene is marked red', 'Its text changed after the voice was made. Click Auto voice for all scenes again. It only remakes those scenes.'],
     ['A drawing is missing', 'Click its scene and read the red note on the right. The name is probably not in Format guide.'],

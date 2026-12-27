@@ -1,5 +1,6 @@
 // Voice clips: recording, playback and mixing. Uses one clock for sound and picture.
 import { LEAD } from './timeline.js';
+import { getClip } from './store.js';
 import { RATE, STEP, effectSounds, musicLevels, rms, track } from './sound.js';
 
 let ctx;
@@ -12,9 +13,7 @@ export const remember = (clip, buffer) => buffers.set(clip, buffer);
 
 export async function load(project, clip) {
   if (!buffers.has(clip)) {
-    const res = await fetch(`/api/projects/${project}/audio/${clip}`);
-    if (!res.ok) throw new Error('A voice recording is missing from the project folder.');
-    buffers.set(clip, await decode(await res.arrayBuffer()));
+    buffers.set(clip, await decode(await getClip(project, clip)));
   }
   return buffers.get(clip);
 }

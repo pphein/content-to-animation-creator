@@ -1,0 +1,398 @@
+// Turns pasted Markdown-like text into scenes.
+// Rule: paragraphs are the voice script; everything structured is drawn on screen.
+
+import { masked, plain, unknownIcons } from './markup.js';
+import { PATTERNS, STYLES, THEMES } from './look.js';
+import { motionFor } from './motion.js';
+import { dialogueVisual } from './cast.js';
+
+export { plain };
+
+const HEADING = /^(#{1,6})\s+(.*?)\s*#*$/;
+const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
+const LIST = /^\s*(?:[-*+•]|\d+[.)])\s+(.*)$/;
+const ORDERED = /^\s*\d+[.)]\s+/;
+const FENCE = /^\s*(```+|~~~+)\s*([^\s{]*)(.*)$/;
+const DIRECTIVE = /^\s*@(theme|background|pattern|style)\s+(\S+)\s*$/i;
+const MAX_BULLETS = 6;
+
+// Every scene has `line`, where it starts in the text, and `pictureLine`.
+export function parse(text) {
+  const scenes = [];
+  const cast = []; // everyone who has spoken so far
+  let cur = null;
+
+  const flush = () => {
+    if (cur) scenes.push(...finish(cur));
+    cur = null;
+  };
+  let line = 0;
+  const open = (heading = '', level = 0, look = {}) => {
+    // Settings written just before a heading belong to that heading.
+    if (cur && !cur.heading && !cur.visual && !cur.paras.length) look = { ...cur.look, ...look };
+    flush();
+    cur = { heading, level, visual: null, paras: [], warnings: [], look, line, paraLines: [] };
+  };
+
+  const dropped = [];
+  for (const block of blocks(text, dropped)) {
+    line = block.line;
+    if (block.type === 'heading') open(block.text, block.level);
+    else if (block.type === 'rule') open();
+    else if (block.type === 'look') {
+      if (!cur) open();
+      if (block.look) cur.look = { ...cur.look, ...block.look };
+      else cur.warnings.push(block.text);
+    } else if (block.type === 'para') {
+      if (!cur) open();
+      cur.paras.push(block.text);
+      cur.paraLines.push(line);
+    } else if (block.type === 'warning') {
+      if (!cur) open();
+      cur.warnings.push(block.text);
+    } else {
+      if (!cur) open();
+      for (const visual of toVisuals(block, cast)) {
+        if (cur.visual) open(cur.heading, cur.level, cur.look);
+        cur.visual = visual;
+        cur.pictureLine = line;
+        cur.warnings.push(...(visual.warnings ?? []));
+        delete visual.warnings;
+      }
+    }
+    if (dropped.length) {
+      const tags = [...new Set(dropped.splice(0))].slice(0, 3).join(' ');
+      cur.warnings.push(`Removed ${tags} from the text. To show a tag, put it in backticks: \`<h1>\``);
+    }
+  }
+  flush();
+  return scenes;
+}
+
+// A section without a visual becomes one spoken scene per paragraph.
+function finish(section) {
+  const { look } = section;
+  return split(section).map((s, i) => {
+    const unknown = s.visual.type === 'code' ? [] : unknownIcons(s.raw);
+    const warnings = [...s.warnings, ...unknown.map((name) => `No icon is called ":${name}:". See Icons in the format guide.`)];
+    return { ...s, warnings, line: i ? section.paraLines[i] : section.line, pictureLine: section.pictureLine, ...(Object.keys(look).length && { look }) };
+  });
+}
+
+function split({ heading, level, visual, paras, warnings }) {
+  if (visual) return [scene(heading, visual, paras.join(' '), warnings)];
+  if (level === 1) {
+    const [first = '', ...rest] = paras;
+    return [scene(heading, { type: 'title' }, first, warnings),
+      ...rest.map((p) => scene('', { type: 'talk' }, p, []))];
+  }
+  if (paras.length) return paras.map((p, i) => scene(heading, { type: 'talk' }, p, i ? [] : warnings));
+  if (heading) return [scene(heading, { type: 'title' }, '', warnings)];
+  return [];
+}
+
+function scene(heading, visual, narration, warnings) {
+  return { heading, visual, narration, warnings, raw: JSON.stringify([heading, visual, narration]) };
+}
+
+// AI chats often return the whole script inside one ```markdown block.
+// `skipped` is the number of lines before the script.
+function unwrap(text) {
+  const m = /^(\s*(`{3,}|~{3,})(?:markdown|md)[ \t]*\n)([\s\S]*?)\n[ \t]*\2\s*$/i.exec(text);
+  return m ? { script: m[3], skipped: m[1].split('\n').length - 1 } : { script: text, skipped: 0 };
+}
+
+// These blocks never contain a heading, so a heading means the end is missing.
+const PICTURES = /^(motion|dialogue?|flow|sequence|array|mermaid)$/i;
+
+// Where the block that opens at `from` ends: { end, next, closed }.
+function fenceEnd(lines, from, fence, lang) {
+  let i = from + 1;
+  for (; i < lines.length; i++) {
+    const s = lines[i].trim();
+    if (PICTURES.test(lang) && HEADING.test(lines[i])) break;
+    if (!s.startsWith(fence)) continue;
+    // "```motion" starts another block. It cannot close this one.
+    if (/^[a-z]/i.test(s.replace(/^[`~]+\s*/, ''))) break;
+    return { end: i, next: i + 1, closed: true };
+  }
+  return { end: i, next: i, closed: false };
+}
+
+// HTML tags that were removed from the text are added to `dropped`.
+function* blocks(text, dropped) {
+  const { script, skipped } = unwrap(text.replace(/\r\n?/g, '\n').replace(/[\u200b\ufeff]/g, ''));
+  const at = { line: 0 };
+  for (const block of read(script.split('\n'), dropped, at)) yield { ...block, line: at.line + skipped };
+}
+
+// `at.line` is the line where the current block starts.
+function* read(lines, dropped, at) {
+  const ended = closing(lines.join('\n'));
+  const tidy = (s) => clean(s, dropped, ended);
+  let i = 0;
+  const starts = (l) => HEADING.test(l) || RULE.test(l) || LIST.test(l) || FENCE.test(l) || DIRECTIVE.test(l) || /^\s*>/.test(l) || isRow(l);
+
+  while (i < lines.length) {
+    const line = lines[i];
+    let m;
+    if (!line.trim()) { i++; continue; }
+    at.line = i;
+
+    if ((m = line.match(FENCE))) {
+      const [, fence, lang, info] = m;
+      const { end, next, closed } = fenceEnd(lines, i, fence, lang);
+      if (!closed && !lang) {
+        // A fence with no partner would turn everything below it into code.
+        yield { type: 'warning', text: `Line ${i + 1} has ${fence} without a second one, so it was skipped. Put ${fence} before and after a block.` };
+        i++;
+        continue;
+      }
+      const body = lines.slice(i + 1, end);
+      i = next;
+      yield { type: 'fence', lang: lang.toLowerCase(), info, lines: body };
+      if (!closed) yield { type: 'warning', text: `The ${fence}${lang} block has no end. Add a line with ${fence} after it.` };
+    } else if ((m = line.match(DIRECTIVE))) {
+      yield directive(m[1].toLowerCase(), m[2].toLowerCase());
+      i++;
+    } else if ((m = line.match(HEADING))) {
+      yield { type: 'heading', level: m[1].length, text: tidy(m[2]) };
+      i++;
+    } else if (RULE.test(line)) {
+      yield { type: 'rule' };
+      i++;
+    } else if (LIST.test(line)) {
+      const items = [];
+      const ordered = ORDERED.test(line);
+      while (i < lines.length && lines[i].trim()) {
+        const item = lines[i].match(LIST);
+        if (item) items.push(tidy(item[1]));
+        else if (/^\s/.test(lines[i])) items[items.length - 1] += ' ' + tidy(lines[i]);
+        else break;
+        i++;
+        // "Loose" lists have blank lines between their items.
+        if (!lines[i]?.trim() && LIST.test(lines[i + 1] ?? '') && !RULE.test(lines[i + 1])) i++;
+      }
+      yield { type: 'list', items, ordered };
+    } else if (/^\s*>/.test(line)) {
+      const body = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) body.push(tidy(lines[i++].replace(/^\s*>\s?/, '')));
+      yield { type: 'quote', text: body.join(' ').trim() };
+    } else if (isRow(line)) {
+      const rows = [];
+      while (i < lines.length && isRow(lines[i])) {
+        const cells = lines[i++].trim().replace(/^\||\|$/g, '').split('|').map(tidy);
+        if (!cells.every((c) => /^:?-+:?$/.test(c))) rows.push(cells);
+      }
+      yield { type: 'table', rows };
+    } else {
+      const body = [];
+      do body.push(lines[i++].trim()); while (i < lines.length && lines[i].trim() && !starts(lines[i]));
+      const raw = body.join(' ');
+      if (/!\[[^\]]*\]\([^)]*\)/.test(raw)) yield { type: 'warning', text: 'Images are not supported and were skipped.' };
+      const t = tidy(raw.replace(/!\[[^\]]*\]\([^)]*\)/g, ''));
+      if (t) yield { type: 'para', text: t };
+    }
+  }
+}
+
+// "@theme ocean" and friends change the look of one scene.
+function directive(name, value) {
+  if (name === 'background') {
+    if (/^#[0-9a-f]{6}$/.test(value)) return { type: 'look', look: { background: value } };
+    return { type: 'look', text: `"${value}" is not a color. Use six digits, such as #0E4430.` };
+  }
+  const known = { theme: THEMES, pattern: PATTERNS, style: STYLES }[name];
+  if (Object.hasOwn(known, value)) return { type: 'look', look: name === 'theme' ? { theme: value, background: null } : { [name]: value } };
+  return { type: 'look', text: `Unknown ${name} "${value}". Choose from: ${Object.keys(known).join(', ')}.` };
+}
+
+const isRow = (l) => /^\s*\|.*\|\s*$/.test(l);
+
+// Tags that only format text. They come from pasted web pages.
+const FORMATTING = /^(br|hr|p|div|span|b|i|u|em|strong|font|center)$/i;
+// A word or a short name between < and >, such as <javascript> or <first name>.
+const ANGLED = /<(\p{L}[\p{L}\p{M}\p{N}_+#.-]*(?: [\p{L}\p{M}\p{N}_+#.-]+){0,3})>/gu;
+// Names that have an end tag, such as h1 in "<h1>Title</h1>". Code does not count.
+const closing = (text) => new Set([...text.replace(/^\s*(```+|~~~+)[\s\S]*?^\s*\1/gm, '').replace(/`[^`\n]+`/g, '').matchAll(/<\/([a-z][\w-]*)\s*>/gi)].map((m) => m[1].toLowerCase()));
+
+// Keeps the markup that markup.js understands; drops links and HTML.
+// Anything in backticks is code and stays exactly as written, and so does a
+// word in < >. `ended` has the names of tags that are real HTML in this script.
+function clean(s, dropped = [], ended = closing(s)) {
+  const codes = [];
+  const keep = (code) => `\0${codes.push(code) - 1}\0`;
+  return s.trim()
+    .replace(/`[^`]+`/g, keep)
+    .replace(/\[([^\]]+)\]\((?:[^)]*)\)/g, '$1')
+    .replace(/__(.+?)__/g, '**$1**')
+    // It looks like code, but inside bold, a highlight or a color it takes that style.
+    .replace(/\*\*.+?\*\*|==(?=\S)[^=]+==|\{[a-z]+:[^{}]+\}|<[^<>]+>/gu, (part) => part.replace(ANGLED, (word, name) => (
+      FORMATTING.test(name) || ended.has(name.toLowerCase()) ? word : keep(part === word ? `\`${word}\`` : word))))
+    .replace(/<\/?[a-z][^>]*>/gi, (tag) => {
+      if (/^<br\b/i.test(tag)) return ' ';
+      dropped.push(tag);
+      return '';
+    })
+    .replace(/\s+/g, ' ')
+    .replace(/\0(\d+)\0/g, (_, i) => codes[i]);
+}
+
+function toVisuals(b, cast) {
+  if (b.type === 'quote') return [{ type: 'quote', text: b.text }];
+  if (b.type === 'table') {
+    const [head, ...rows] = b.rows;
+    if (!head) return [];
+    return [{ type: 'table', head, rows, warnings: head.length > 3 ? ['Tables with more than 3 columns are hard to read on a phone.'] : [] }];
+  }
+  if (b.type === 'list') {
+    const out = [];
+    const parts = Math.ceil(b.items.length / MAX_BULLETS);
+    const size = Math.ceil(b.items.length / parts);
+    for (let i = 0; i < b.items.length; i += size) {
+      out.push({ type: 'bullets', items: b.items.slice(i, i + size), ordered: b.ordered, from: i + 1 });
+    }
+    return out;
+  }
+  let { lang, lines } = b;
+  let mermaid = false;
+  if (lang === 'mermaid') {
+    const first = lines.findIndex((l) => l.trim());
+    const kind = (lines[first] ?? '').trim();
+    if (/^sequenceDiagram/.test(kind)) lang = 'sequence';
+    else if (/^(graph|flowchart)\b/.test(kind)) lang = 'flow';
+    if (lang !== 'mermaid') { mermaid = true; lines = lines.slice(first + 1); }
+  }
+  if (lang === 'flow' || lang === 'sequence') return diagram(lang, lines, mermaid);
+  if (lang === 'array') return arrayVisual(lines);
+  if (lang === 'motion') return motionVisual(lines);
+  if (lang === 'dialogue' || lang === 'dialog') return dialogueVisual(lines, cast, clean);
+  return codeVisual(lang, lines, b.info);
+}
+
+const ARROW = /\s*(-->>|->>|-->|==>|->|→)\s*/;
+
+function diagram(type, lines, mermaid) {
+  const warnings = [];
+  const labels = new Map();
+  const edges = [];
+  const node = (raw) => {
+    const s = raw.trim();
+    if (mermaid && type === 'flow') {
+      const m = s.match(/^([^\s[({]+)[[({]+"?(.+?)"?[\])}]+$/);
+      if (m) { labels.set(m[1], m[2]); return m[1]; }
+    }
+    // ":database: DB" and "DB" are the same box. Icons and colors are looks.
+    const id = plain(s) || s;
+    if (!labels.has(id) || (labels.get(id) === id && s !== id)) labels.set(id, s);
+    return id;
+  };
+
+  for (const line of lines) {
+    const l = line.trim().replace(/;$/, '');
+    if (!l || l.startsWith('%%') || l.startsWith('#')) continue;
+    const alias = type === 'sequence' && l.match(/^(?:participant|actor)\s+(\S+)(?:\s+as\s+(.+))?$/);
+    if (alias) { labels.set(alias[1], alias[2] ?? alias[1]); continue; }
+    const parts = l.split(ARROW);
+    if (parts.length < 3) {
+      if (mermaid && /[[({]/.test(l) && !/^(subgraph|style|class)/.test(l)) node(l);
+      else warnings.push(`Not understood: "${l}"`);
+      continue;
+    }
+    // The label follows the last node: "A -> B: label".
+    const tail = parts[parts.length - 1];
+    const colon = masked(tail).search(/:(?!\/\/)/);
+    let label = '';
+    if (colon >= 0) {
+      label = clean(tail.slice(colon + 1));
+      parts[parts.length - 1] = tail.slice(0, colon);
+    }
+    for (let i = 0; i + 2 < parts.length; i += 2) {
+      let to = parts[i + 2];
+      let own = i + 4 > parts.length ? label : '';
+      const piped = to.match(/^\|([^|]*)\|\s*(.*)$/);
+      if (piped) { own = clean(piped[1]); to = parts[i + 2] = piped[2]; }
+      if (!parts[i].trim() || !to.trim()) { warnings.push(`Not understood: "${l}"`); continue; }
+      edges.push({ from: node(parts[i]), to: node(to), label: own, dashed: parts[i + 1].startsWith('--') && !(mermaid && type === 'flow') });
+    }
+  }
+  if (!edges.length) return [];
+  const nodes = [...labels].map(([id, label]) => ({ id, label: clean(label) }));
+  if (type === 'sequence' && nodes.length > 4) warnings.push('More than 4 participants gets cramped in a video.');
+  if (type === 'flow' && nodes.length > 9) warnings.push('More than 9 boxes gets cramped in a video.');
+  return [{ type, nodes, edges, warnings }];
+}
+
+// Each line is one state: "5 [2] 9 : note". Brackets mark highlighted cells.
+function arrayVisual(lines) {
+  const states = lines.filter((l) => l.trim()).map((line) => {
+    const m = line.match(/^(.*?)(?:\s+:|:\s)\s*(.*)$/);
+    const seen = new Map();
+    const cells = (m ? m[1] : line).trim().split(/[\s,]+/).filter(Boolean).map((tok) => {
+      const on = /^\[.+\]$/.test(tok);
+      const value = on ? tok.slice(1, -1) : tok;
+      const n = (seen.get(value) ?? 0) + 1;
+      seen.set(value, n);
+      return { value, on, key: `${value}#${n}` }; // the key lets a cell slide when it moves
+    });
+    return { cells, note: m ? clean(m[2]) : '' };
+  }).filter((s) => s.cells.length);
+  if (!states.length) return [];
+  const big = states.some((s) => s.cells.length > 10);
+  return [{ type: 'array', states, warnings: big ? ['More than 10 cells will look small.'] : [] }];
+}
+
+// Each line is one moving drawing: "server: API". The label is optional.
+function motionVisual(lines) {
+  const items = [];
+  const warnings = [];
+  for (const line of lines.map((l) => l.trim()).filter(Boolean)) {
+    const m = line.match(/^:?([a-z][a-z0-9 /-]*)\s*(?::\s*(.*))?$/i);
+    const name = m && motionFor(m[1]);
+    if (name) items.push({ name, label: clean(m[2] ?? '') });
+    else warnings.push(`No moving drawing for "${line}". See Motion in the format guide.`);
+  }
+  if (!items.length && !warnings.length) warnings.push('Write the name of a drawing on each line. See Motion in the format guide.');
+  if (items.length > 6) warnings.push('More than 6 moving drawings will look small.');
+  return [{ type: 'motion', items, warnings }];
+}
+
+const LINES = /^(\d+)(?:-(\d+))?$/;
+
+function codeVisual(lang, lines, info) {
+  // {1-2} steps through lines, good{3} and bad{4} mark right and wrong ones.
+  const pick = (re) => (info.match(re)?.[1] ?? '').split(',').map((g) => g.trim().match(LINES)).filter(Boolean)
+    .map((m) => [+m[1], +(m[2] ?? m[1])]).filter(([a, b]) => a >= 1 && a <= b && a <= lines.length);
+  while (lines.length && !lines[0].trim()) lines = lines.slice(1);
+  while (lines.length && !lines.at(-1).trim()) lines = lines.slice(0, -1);
+  if (!lines.length) return [];
+  const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length));
+  lines = lines.map((l) => l.slice(indent).replace(/\t/g, '  ').trimEnd());
+  const groups = pick(/(?:^|\s)\{([^}]*)\}/);
+  const expand = (ranges) => ranges.flatMap(([a, b]) => lines.map((_, i) => i + 1).slice(a - 1, b));
+  const signed = (sign) => (lang === 'diff' ? lines.flatMap((l, i) => (l.startsWith(sign) ? [i + 1] : [])) : []);
+  const good = [...expand(pick(/\bgood\{([^}]*)\}/)), ...signed('+')];
+  const bad = [...expand(pick(/\bbad\{([^}]*)\}/)), ...signed('-')];
+  const warnings = [];
+  if (lines.length > 22) warnings.push('More than 22 lines of code will be too small to read.');
+  if (Math.max(...lines.map((l) => l.length)) > 52) warnings.push('Long code lines will wrap. Keep them under 52 characters.');
+  return [{ type: 'code', lang, lines, groups, ...(good.length && { good }), ...(bad.length && { bad }), warnings }];
+}
+
+// Carries recordings across edits. `old` is [{ scene, take }]; `orphans` holds
+// takes whose scene is currently missing, so cut-and-paste or undo restores them.
+export function alignTakes(old, scenes, orphans = []) {
+  const pool = [...old.filter((o) => o.take), ...orphans];
+  const takes = scenes.map(() => null);
+  const claim = (i, test) => {
+    if (takes[i]) return;
+    const k = pool.findIndex(test);
+    if (k >= 0) takes[i] = pool.splice(k, 1)[0].take;
+  };
+  scenes.forEach((s, i) => claim(i, (o) => o.scene.raw === s.raw));
+  scenes.forEach((s, i) => s.narration && claim(i, (o) => o.scene.narration === s.narration));
+  scenes.forEach((s, i) => s.heading && claim(i, (o) => o.scene.heading === s.heading && o.scene.visual.type === s.visual.type));
+  // Same number of scenes: whatever is left was edited in place.
+  if (old.length === scenes.length) scenes.forEach((s, i) => old[i].take && claim(i, (o) => o === old[i]));
+  return { takes, orphans: pool.slice(0, 50) };
+}

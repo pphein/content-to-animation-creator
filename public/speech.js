@@ -1,0 +1,139 @@
+// Builds one voice clip per scene from online speech, one sentence at a time,
+// so the exact time of every sentence and every list item is known.
+import { plain } from './parser.js';
+import { sentences } from './text.js';
+import { respell } from './words.js';
+import { ABBREVIATIONS } from './abbreviations.js';
+
+// The second group was tested with Burmese sentences. Other multilingual voices
+// often stall or return nothing, so they are not offered.
+export const VOICES = {
+  'Burmese': {
+    'my-MM-NilarNeural': 'Nilar (female)',
+    'my-MM-ThihaNeural': 'Thiha (male)',
+  },
+  'Burmese and English': {
+    'en-US-AvaMultilingualNeural': 'Ava (female)',
+    'en-US-EmmaMultilingualNeural': 'Emma (female)',
+    'en-US-BrianMultilingualNeural': 'Brian (male)',
+  },
+  'English only': {
+    'en-US-JennyNeural': 'Jenny (US, female)',
+    'en-GB-SoniaNeural': 'Sonia (UK, female)',
+    'en-US-AndrewNeural': 'Andrew (US, male)',
+    'en-US-GuyNeural': 'Guy (US, male)',
+    'en-GB-RyanNeural': 'Ryan (UK, male)',
+  },
+};
+export const isVoice = (voice) => Object.values(VOICES).some((group) => voice in group);
+export const readsBurmese = (voice) => !(voice in VOICES['English only']);
+export const PITCHES = { '-20Hz': 'Lower', '+0Hz': 'Normal', '+20Hz': 'Higher' };
+export const RATES = { '-15%': 'Slow', '+0%': 'Normal', '+15%': 'Fast' };
+
+const GAP = 0.22; // pause between sentences, in seconds
+
+// A character speaks with a voice of the narrator's language. There are few
+// voices, so pitch and speed tell the characters apart.
+export function castVoice({ female, pitch, rate }, sound) {
+  const group = Object.entries(Object.values(VOICES).find((g) => sound.voice in g));
+  const fits = group.filter(([, name]) => /female/.test(name) === female).map(([id]) => id);
+  const signed = (a, b, max, unit) => { const n = Math.max(-max, Math.min(max, parseInt(a ?? 0, 10) + b)); return `${n < 0 ? '' : '+'}${n}${unit}`; };
+  return { voice: fits.find((id) => id !== sound.voice) ?? fits[0], pitch: signed(sound.pitch, pitch, 90, 'Hz'), rate: signed(sound.rate, rate, 50, '%') };
+}
+
+// What gets said: the script, then list items and quotes. A scene without a
+// script reads its heading and its on-screen text. `step` reveals that step.
+export function spokenParts({ heading, visual: v, narration }) {
+  const say = (text) => sentences(plain(text)).map((t) => ({ text: t, script: true }));
+  const steps = (items, first = 0) => items.map((text, i) => ({ text: plain(text), step: i + first }));
+  const parts = narration ? say(narration) : heading && v.type !== 'dialogue' ? [{ text: plain(heading) }] : [];
+  if (v.type === 'bullets') parts.push(...steps(v.items));
+  else if (v.type === 'dialogue') parts.push(...v.said.map((s, step) => ({ text: plain(s.text), step, speaker: v.cast[s.who] })));
+  else if (v.type === 'quote') parts.push({ text: plain(v.text) });
+  else if (!narration && v.type === 'table') parts.push(...steps(v.rows.map((r) => r.join('၊ '))));
+  else if (!narration && v.type === 'motion') parts.push(...steps(v.items.map((m) => m.label)));
+  else if (!narration && v.type === 'array') parts.push(...steps(v.states.map((s) => s.note), -1));
+  else if (!narration && (v.type === 'flow' || v.type === 'sequence')) {
+    const name = new Map(v.nodes.map((n) => [n.id, n.label]));
+    parts.push(...steps(v.edges.map((e) => e.label || `${name.get(e.from)}, ${name.get(e.to)}`)));
+  }
+  return parts;
+}
+
+// English voices already know the usual abbreviations, so only the native
+// Burmese voices use the built-in list.
+export function pronounce(text, words, voice) {
+  const burmese = readsBurmese(voice);
+  // A tag is read by its name: "<h1>" is "h1". An entry for "<h1>" itself wins.
+  const named = respell(text, words.filter((w) => w.word.includes('<')), burmese)
+    .replace(/<\/?(\p{L}[\p{L}\p{M}\p{N} _+#.-]*)>/gu, ' $1 ') // <first name>
+    .replace(/<[!/]?([a-z][\w-]*)[^<>]*>/gi, ' $1 ').replace(/ {2,}/g, ' ').trim();
+  return respell(named, words, burmese, voice.startsWith('my-') ? ABBREVIATIONS : []);
+}
+
+// The exact words sent to the voice. A clip is out of date when this changes.
+export const sourceOf = (scene, words, voice) => spokenParts(scene).map((p) => {
+  if (!p.speaker) return pronounce(p.text, words, voice);
+  const own = castVoice(p.speaker, { voice });
+  return `${own.voice} ${own.pitch} ${own.rate}: ${pronounce(p.text, words, own.voice)}`;
+}).join('\n');
+
+// A text is a string, or { text, voice, rate, pitch } for another voice.
+export async function speak(texts, { voice, rate, pitch }) {
+  const res = await fetch('/api/speak', { method: 'POST', body: JSON.stringify({ voice, rate, pitch, texts }) });
+  if (!res.ok) throw new Error(await res.text());
+  return (await res.json()).map((b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
+}
+
+export async function synthesize(scene, sound, words, decode) {
+  // `text` is what captions show. What the voice reads can be spelled differently.
+  const texts = [];
+  const parts = spokenParts(scene).map((p) => {
+    const own = p.speaker && castVoice(p.speaker, sound);
+    const text = pronounce(p.text, words, own?.voice ?? sound.voice);
+    if (!/[\p{L}\p{N}]/u.test(text)) return p;
+    return { ...p, sound: texts.push(own ? { text, ...own } : text) - 1 };
+  });
+  if (!texts.length) return null;
+  const sounds = await speak(texts, sound);
+
+  const pieces = [];
+  const cues = [];
+  const marks = []; // [characters spoken so far, time], for captions
+  let at = 0;
+  let chars = 0;
+  let speechEnd = null;
+  let sampleRate = 48000;
+  for (const part of parts) {
+    if (part.step >= 0) cues[part.step] = at;
+    if (part.script) marks.push([chars, at]);
+    if (part.sound >= 0) {
+      const bytes = sounds[part.sound];
+      if (bytes.byteLength) {
+        const buffer = await decode(bytes.slice(0));
+        sampleRate = buffer.sampleRate;
+        const data = trim(buffer.getChannelData(0), sampleRate);
+        pieces.push({ at, data });
+        at += data.length / sampleRate;
+        if (part.script) { chars += count(part.text); marks.push([chars, at]); speechEnd = at; }
+        at += GAP;
+      }
+    } else if (part.script) chars += count(part.text);
+  }
+  if (!pieces.length) return null;
+  const last = pieces.at(-1);
+  const samples = new Float32Array(Math.ceil(last.at * sampleRate) + last.data.length + 1);
+  for (const p of pieces) samples.set(p.data, Math.round(p.at * sampleRate));
+  return { samples, sampleRate, cues, marks, speechEnd };
+}
+
+export const count = (text) => text.replace(/\s/g, '').length;
+
+// The service pads every sentence with silence.
+function trim(data, rate) {
+  let a = 0;
+  let b = data.length - 1;
+  while (a < b && Math.abs(data[a]) < 0.006) a++;
+  while (b > a && Math.abs(data[b]) < 0.006) b--;
+  return data.slice(Math.max(0, a - rate * 0.03), Math.min(data.length, b + rate * 0.08));
+}

@@ -1,0 +1,269 @@
+// Suggestions while typing in the script: blocks, drawings, actions, characters,
+// feelings, icons, colors and settings.
+import { FEELINGS, SPEAKERS } from './cast.js';
+import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, THEME_USE } from './guide.js';
+import { ICONS } from './icons.js';
+import { COLORS } from './markup.js';
+import { DEEDS, DOERS, MOTIONS, motionFor } from './motion.js';
+
+const PICTURES = /^(motion|dialogue?|flow|sequence|array|mermaid)$/;
+const FENCE = /^\s*(`{3,}|~{3,})\s*([^\s{]*)/;
+
+// `|` is where the cursor goes. `more` opens the next suggestions.
+const BLOCKS = [
+  ['motion', 'Moving drawings', '```motion\n|\n```', true],
+  ['action', 'Someone does something', '```motion\ngirl |\n```', true],
+  ['dialogue', 'Characters talk', '```dialogue\n|\n```', true],
+  ['flow', 'Boxes and arrows', '```flow\n|Client -> Server: request\n```'],
+  ['sequence', 'Messages in order', '```sequence\n|Client -> Server: SYN\n```'],
+  ['array', 'Cells that move', '```array\n|[5] [2] 9 : compare\n```'],
+];
+const LINES = [
+  ['heading', 'A new scene', '## |'],
+  ['title', 'The opening scene', '# |'],
+  ['list', 'One item at a time', '- |'],
+  ['numbers', 'Numbered steps', '1. |'],
+  ['quote', 'One big statement', '> |'],
+  ['table', '2 or 3 columns', '| A | B |\n|---|---|\n| 1 | 2 |'],
+  ['scene', 'A new scene without a heading', '---\n\n|'],
+];
+const SETTINGS = [
+  ['theme', 'Colors of this scene', '@theme |', true], ['background', 'Any color for this scene', '@background #0E4430'],
+  ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true],
+];
+
+// The block that is open where `lines` end, such as "motion", or null.
+function blockAt(lines) {
+  let open = null;
+  for (const line of lines) {
+    const [, fence, lang] = FENCE.exec(line) ?? [];
+    if (open && PICTURES.test(open.lang) && /^#{1,6}\s/.test(line)) open = null;
+    if (!fence) continue;
+    if (!open || /^[a-z]/i.test(lang)) { if (!open || fence.startsWith(open.fence)) open = { fence, lang: lang.toLowerCase() }; }
+    else if (fence.startsWith(open.fence)) open = null;
+  }
+  return open && open.lang;
+}
+
+// Whether a block that starts just before `lines` already has its end.
+function closed(lines) {
+  for (const line of lines) {
+    if (/^#{1,6}\s/.test(line)) return false;
+    const m = FENCE.exec(line);
+    if (m) return !m[2];
+  }
+  return false;
+}
+
+// Names that start with `q` first, short ones before long ones, then words
+// inside a name, then the notes. `same` is another word for the name.
+function rank(items, q) {
+  if (!q) return items;
+  const score = ({ label, note, also, same }) => {
+    if (same) return -1;
+    if (label.startsWith(q)) return 0;
+    if (also) return 1;
+    if (label.split(/[\s-]/).some((w) => w.startsWith(q))) return 2;
+    return q.length > 2 && note.toLowerCase().split(/[^a-z]+/).some((w) => w.startsWith(q)) ? 3 : 9;
+  };
+  return items.map((item) => [score(item), item]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0] || a[1].label.length - b[1].label.length).map(([, item]) => item);
+}
+
+const say = (deed) => SAY_ACTION[deed] ?? deed;
+
+function drawings(q) {
+  const [first, ...rest] = q.split(' ');
+  if (DOERS.includes(first) && rest.length) {
+    const typed = rest.join(' ');
+    return rank(DEEDS.map((d) => ({ label: say(d), note: MOTION_USE[d], also: typed && d.startsWith(typed) })), typed)
+      .map((i) => ({ ...i, label: `${first} ${i.label}`, insert: `${first} ${i.label}: ` }));
+  }
+  const same = q && motionFor(q); // "mic" finds the microphone
+  return rank([
+    ...MOTIONS.map((m) => ({ label: SAY_ACTION[m] ?? m, note: MOTION_USE[m], same: m === same, also: q && m.startsWith(q) })),
+    ...DOERS.map((d) => ({ label: `${d} …`, note: 'does an action, such as typing', insert: `${d} `, more: true })),
+  ], q).map((i) => ({ insert: `${i.label}: `, ...i }));
+}
+
+// Everyone who already speaks in the script, such as "boy Aung".
+function speakers(lines) {
+  const heads = new Set();
+  let talk = false;
+  for (const line of lines) {
+    const m = FENCE.exec(line);
+    if (m) talk = /^dialogue?$/i.test(m[2]);
+    else if (talk) { const head = /^\s*([^:：(（]+?)\s*(?:[(（][^)）]*[)）])?\s*[:：]/.exec(line)?.[1]; if (head) heads.add(head); }
+  }
+  return [...heads];
+}
+
+// What can be written at `caret`: { from, to, items, pick }, or null. An item is
+// { label, note, insert, icon, more }. `insert` replaces from-to. `pick` is the
+// item that Enter takes, or -1 when Enter should still start a new line.
+export function suggest(text, caret) {
+  const start = text.lastIndexOf('\n', caret - 1) + 1;
+  const end = (text.indexOf('\n', caret) + 1 || text.length + 1) - 1;
+  const before = text.slice(start, caret);
+  const after = text.slice(caret, end);
+  if (/^[\p{L}\p{M}\p{N}_-]/u.test(after)) return null; // in the middle of a word
+  const above = text.slice(0, start).split('\n').slice(0, -1);
+  const below = text.slice(end + 1).split('\n');
+  const block = blockAt(above);
+  const result = (typed, items, { pick = 0, eat = 0 } = {}) => {
+    const q = typed.toLowerCase();
+    const list = items.slice(0, 40);
+    if (!list.length) return null;
+    // A complete name is not replaced by Enter, only by Tab.
+    return { from: caret - typed.length, to: caret + eat, items: list, pick: !q || list.some((i) => i.label === q) ? -1 : pick };
+  };
+  let m;
+
+  if (block === null) {
+    if ((m = /^\s*(`{3})\s*([a-z]*)$/i.exec(before)) && !after.trim()) {
+      const q = m[2].toLowerCase();
+      const has = closed(below);
+      const blocks = BLOCKS.map(([label, note, body, more]) => ({ label, note, more: more && !has, insert: has ? (label === 'action' ? 'motion' : label) : body.slice(3) }));
+      const code = LANGUAGES.split(' ').map((label) => ({ label, note: 'Code', insert: has ? label : `${label}\n|\n\`\`\`` }));
+      return result(m[2], rank([...blocks, ...code], q));
+    }
+    if ((m = /^(\/([a-z]*))$/i.exec(before)) && !after.trim()) {
+      const items = [...LINES.slice(0, 1), ...BLOCKS, ...LINES.slice(1), ['code', 'Code with colors', '```js\n|\n```'], ['settings', 'Colors and look of this scene', '@|', true]];
+      const r = result(m[1], rank(items.map(([label, note, insert, more]) => ({ label, note, insert, more })), m[2].toLowerCase()));
+      return r && { ...r, pick: 0 };
+    }
+    if ((m = /^\s*(@([a-z]*))$/i.exec(before)) && !after.trim()) {
+      const r = result(m[1], rank(SETTINGS.map(([label, note, insert, more]) => ({ label, note, insert, more })), m[2].toLowerCase()));
+      return r && { ...r, pick: 0 };
+    }
+    if ((m = /^\s*@(theme|pattern|style)\s+([a-z]*)$/i.exec(before)) && !after.trim()) {
+      const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE }[m[1].toLowerCase()];
+      return result(m[2], rank(Object.entries(uses).map(([label, note]) => ({ label, note, insert: label })), m[2].toLowerCase()));
+    }
+  } else if (!PICTURES.test(block)) return null; // code
+
+  if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before))) {
+    const colon = /^\s*:\s?/.exec(after)?.[0].length ?? 0;
+    // After "girl " nothing is chosen yet, so Enter still starts a new line.
+    return result(m[1], drawings(m[1].toLowerCase()), { eat: colon, pick: /\s$/.test(m[1]) ? -1 : 0 });
+  }
+  if (/^dialogue?$/.test(block)) {
+    if ((m = /^[^:：()（）]+[(（]([a-z]*)$/i.exec(before))) {
+      const rest = /^[)）]?\s*[:：]?\s?/.exec(after)[0].length;
+      return result(m[1], rank(Object.keys(FEELINGS).map((label) => ({ label, note: 'Feeling', insert: `${label}): ` })), m[1].toLowerCase()), { eat: rest });
+    }
+    if ((m = /^\s*([^:：()（）]*)$/.exec(before)) && !after.trim()) {
+      const q = m[1].toLowerCase();
+      const known = speakers([...above, '', ...below]).filter((h) => !q || h.toLowerCase().split(' ').some((_, i, w) => w.slice(i).join(' ').startsWith(q)))
+        .map((label) => ({ label, note: 'Speaks in this video', insert: `${label}: ` }));
+      const kinds = q.includes(' ') ? [] : rank(Object.keys(SPEAKERS).map((label) => ({ label, note: 'New character. Write a name next', insert: `${label} ` })), q);
+      const r = result(m[1], [...known, ...kinds]);
+      return r && known.some((k) => k.label.toLowerCase() === q) ? null : r;
+    }
+  }
+
+  // Icons and colors work in any text.
+  if ((m = /(?:^|[^\w:]):([a-z][a-z0-9-]*)$/.exec(before))) {
+    const items = rank(Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: `:${label}:` })), m[1]);
+    const r = result(`:${m[1]}`, items, { eat: after.startsWith(':') ? 1 : 0 });
+    return r && { ...r, pick: 0 };
+  }
+  if ((m = /\{([a-z]*)$/.exec(before))) {
+    const items = rank(COLORS.map((label) => ({ label, note: COLOR_MEANING[label], insert: `${label}:|}` })), m[1]);
+    const r = result(m[1], items, { eat: after.startsWith('}') ? 1 : 0 });
+    return r && { ...r, pick: m[1] ? 0 : -1 };
+  }
+  return null;
+}
+
+// Shows the suggestions under the cursor of `area`. `insert(text)` types over its selection.
+export function createSuggester({ area, list, ruler, insert }) {
+  let now = null; // what is shown
+  let picked = -1;
+
+  function close() {
+    now = null;
+    list.hidden = true;
+    area.removeAttribute('aria-activedescendant');
+  }
+
+  function pick(i, scroll = true) {
+    picked = i;
+    [...list.children].forEach((li, k) => li.setAttribute('aria-selected', k === i));
+    if (i < 0) { area.removeAttribute('aria-activedescendant'); return; }
+    area.setAttribute('aria-activedescendant', list.children[i].id);
+    if (scroll) list.children[i].scrollIntoView({ block: 'nearest' });
+  }
+
+  function place() {
+    ruler.style.width = `${area.clientWidth}px`;
+    ruler.textContent = `${area.value.slice(0, now.from)}\u200b`;
+    const r = new Range();
+    r.setStart(ruler.firstChild, now.from);
+    r.setEnd(ruler.firstChild, now.from + 1);
+    const at = r.getBoundingClientRect();
+    const box = area.getBoundingClientRect();
+    const top = at.top - ruler.getBoundingClientRect().top - area.scrollTop;
+    if (top < 0 || top > area.clientHeight) return false; // scrolled out of sight
+    const below = area.clientHeight - top - at.height - 12;
+    const above = top - 12;
+    const up = below < 170 && above > below;
+    list.style.maxHeight = `${Math.max(90, Math.min(260, up ? above : below))}px`;
+    list.style.left = `${Math.max(8, Math.min(at.left - ruler.getBoundingClientRect().left - 8, box.width - list.offsetWidth - 20))}px`;
+    list.style.top = `${up ? top - list.offsetHeight - 4 : top + at.height + 4}px`;
+    return true;
+  }
+
+  function update() {
+    now = area.selectionStart === area.selectionEnd ? suggest(area.value, area.selectionStart) : null;
+    if (!now) return close();
+    list.replaceChildren(...now.items.map(({ label, note, icon }, i) => {
+      const li = Object.assign(document.createElement('li'), { id: `suggest-${i}` });
+      li.setAttribute('role', 'option');
+      if (icon) li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`;
+      li.append(Object.assign(document.createElement('b'), { textContent: label }), Object.assign(document.createElement('span'), { textContent: note }));
+      li.onmousedown = (e) => { e.preventDefault(); accept(i); }; // the text box keeps the focus
+      return li;
+    }));
+    list.hidden = false;
+    list.scrollTop = 0;
+    pick(now.pick, false);
+    place();
+  }
+
+  function accept(i) {
+    const { from, to, items } = now;
+    const { insert: text, more } = items[i];
+    const cursor = text.indexOf('|');
+    const table = text.startsWith('| '); // its bars are not a cursor
+    close();
+    area.setSelectionRange(from, to);
+    insert(table || cursor < 0 ? text : text.slice(0, cursor) + text.slice(cursor + 1));
+    if (!table && cursor >= 0) area.setSelectionRange(from + cursor, from + cursor);
+    if (more) update();
+  }
+
+  area.addEventListener('keydown', (e) => {
+    if (!now || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const count = now.items.length;
+    if (e.key === 'ArrowDown') pick((picked + 1) % count);
+    else if (e.key === 'ArrowUp') pick(picked <= 0 ? count - 1 : picked - 1);
+    else if (e.key === 'Tab' && !e.shiftKey) accept(Math.max(0, picked));
+    else if (e.key === 'Enter' && !e.shiftKey && picked >= 0) accept(picked);
+    else if (e.key === 'Escape') close();
+    else {
+      if (/^(Arrow|Home|End|Page)/.test(e.key)) close();
+      return;
+    }
+    e.preventDefault();
+  });
+  area.addEventListener('mousedown', close);
+  // When only the window loses the focus, the text box is still the active element.
+  area.addEventListener('blur', () => { if (document.activeElement !== area) close(); });
+  // Typing can scroll the text a moment later, so the list moves along.
+  area.addEventListener('scroll', () => { if (now && !place()) close(); });
+  addEventListener('resize', close);
+
+  // Only typing opens suggestions, not pasting or undo.
+  const typed = (e) => (/^(insertText|insertCompositionText|insertLineBreak|deleteContentBackward)$/.test(e?.inputType ?? '') ? update() : close());
+  return { typed, close };
+}

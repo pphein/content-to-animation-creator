@@ -1,0 +1,432 @@
+// Moving drawings for ```motion blocks. Each one is drawn in a box from -100 to
+// 100 and depends only on the time since it appeared, so preview and export match.
+import { CHARACTERS, EMOTIONS, TOGETHER } from './motion-characters.js';
+import { CREATOR } from './motion-creator.js';
+import { CS } from './motion-cs.js';
+import { bubble, character } from './motion-figure.js';
+import { OPS } from './motion-ops.js';
+import { SECURITY, SOFTWARE } from './motion-software.js';
+import { SOCIAL } from './motion-social.js';
+import { STORY } from './motion-story.js';
+import { ANIMALS, PLAY } from './motion-toddler.js';
+import { ACTIONS } from './motion-actions.js';
+import { MORE_ANIMALS } from './motion-animals.js';
+import { WHO } from './motion-bright.js';
+import { PEOPLE } from './motion-people.js';
+import { TAU, at, box, clamp, dot, faded, gear, line, smooth, wave, words } from './motion-parts.js';
+
+// `lit` is the band that is being read, or -1.
+function cylinder(ctx, w, top, band, lit, glow, c) {
+  const ry = w * 0.16;
+  const bands = 3;
+  const half = w / 2;
+  for (let i = bands - 1; i >= 0; i--) {
+    const y = top + i * band;
+    const side = () => {
+      ctx.beginPath();
+      ctx.ellipse(0, y, half, ry, 0, Math.PI, 0, true);
+      ctx.lineTo(half, y + band - 7);
+      ctx.ellipse(0, y + band - 7, half, ry, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+    };
+    ctx.fillStyle = c.panel;
+    side();
+    if (i === lit) faded(ctx, glow, () => { ctx.fillStyle = c.accent; side(); });
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    dot(ctx, -half + 17, y + band * 0.5 + ry * 0.62, 4.5, i === lit && glow > 0.5 ? c.onAccent : c.tones.green);
+  }
+  ctx.beginPath();
+  ctx.ellipse(0, top, half, ry, 0, 0, TAU);
+  ctx.fillStyle = c.accent;
+  ctx.fill();
+}
+
+// A cloud 164 wide, centered on 0, 0.
+function cloudShape(ctx, fill) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.roundRect(-82, -8, 164, 50, 25);
+  for (const [x, y, r] of [[-38, -8, 32], [14, -20, 44], [52, 4, 28]]) {
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, TAU);
+  }
+  ctx.fill();
+}
+
+const NODES = [[-74, -46], [0, -80], [74, -46], [74, 46], [0, 80], [-74, 46], [0, 0]];
+const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6]];
+const ROUTE = [0, 6, 2, 3, 4, 6, 1]; // the packet starts again from 0, which is next to 1
+
+const SUM = [['7', '7'], ['+', '7 +'], ['5', '7 + 5'], ['=', '12']];
+const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
+
+const TECH = {
+  person(ctx, t, c) {
+    // Waves on arrival, then again every five seconds.
+    const k = (t % 5) - 0.4;
+    character(ctx, t, c, { raise: smooth(k / 0.4) * smooth((2.6 - k) / 0.4) });
+  },
+
+  people(ctx, t, c) {
+    const talk = t % 3.6;
+    at(ctx, -57, 28, 0.62, () => character(ctx, t + 1.1, c, { shirt: c.tones.blue }));
+    at(ctx, 57, 28, 0.62, () => character(ctx, t + 2.2, c, { shirt: c.tones.green }));
+    at(ctx, 0, 24, 0.76, () => character(ctx, t, c, { shirt: c.accent }));
+    bubble(ctx, -50, -62, talk - 0.2, 1, c);
+    bubble(ctx, 50, -62, talk - 2, -1, c);
+  },
+
+  computer(ctx, t, c) {
+    box(ctx, -92, -84, 184, 122, 12, c.text);
+    box(ctx, -83, -75, 166, 104, 6, c.panel);
+    box(ctx, -14, 38, 28, 18, 0, c.line);
+    box(ctx, -38, 53, 76, 8, 4, c.line);
+    // Lines of code are typed, stay for a moment, then start again.
+    const rows = [[0, 62, c.accent], [14, 88, c.code.str], [14, 54, c.code.fn], [0, 36, c.accent]];
+    const loop = t % 6;
+    let typed = loop * 72;
+    let cursor = null;
+    faded(ctx, smooth((6 - loop) / 0.3), () => {
+      rows.forEach(([indent, w, color], i) => {
+        const now = Math.min(w, Math.max(0, typed));
+        const y = -62 + i * 22;
+        if (now > 0) box(ctx, -71 + indent, y, now, 10, 5, color);
+        if (typed > 0 || !i) cursor = [-67 + indent + now, y - 3];
+        typed -= w;
+      });
+      if (typed < 0 || t % 0.8 < 0.45) box(ctx, ...cursor, 6, 16, 1, c.hot);
+    });
+    // Keyboard: one key at a time goes down while text is typed.
+    box(ctx, -80, 68, 160, 30, 7, c.text);
+    const hit = typed < 0 ? (Math.floor(t * 8) * 7) % 20 : -1;
+    for (let i = 0; i < 20; i++) {
+      box(ctx, -73 + (i % 10) * 14.8, 73 + Math.floor(i / 10) * 11, 12, 8.5, 2, i === hit ? c.hot : c.panel);
+    }
+  },
+
+  system(ctx, t, c) {
+    // Parts around a turning gear, with data going in and out.
+    const parts = [[-74, -70], [74, -70], [74, 70], [-74, 70]];
+    const beat = (t % 4.8) / 1.2;
+    const turn = Math.floor(beat);
+    const p = beat - turn;
+    parts.forEach(([x, y], i) => {
+      line(ctx, [[0, 0], [x, y]], 5, c.line);
+      const on = i === turn ? smooth(p / 0.2) * smooth((1 - p) / 0.2) : 0;
+      at(ctx, x, y, 1 + 0.1 * on, () => {
+        box(ctx, -24, -22, 48, 44, 9, c.accent);
+        box(ctx, -20, -18, 40, 36, 6, c.panel);
+        faded(ctx, on, () => box(ctx, -20, -18, 40, 36, 6, c.accent));
+        for (const k of [0, 1, 2]) box(ctx, -12, -10 + k * 8, k === 1 ? 16 : 24, 4, 2, on > 0.5 ? c.onAccent : c.dim);
+      });
+    });
+    const travel = smooth(p < 0.5 ? p * 2 : 2 - p * 2);
+    const [x, y] = parts[turn];
+    dot(ctx, x * (0.38 + 0.3 * travel), y * (0.38 + 0.3 * travel), 7, c.hot);
+    gear(ctx, 0, 0, 47, 10, t * 0.9, c.text, c.bg);
+    gear(ctx, 0, 0, 13, 6, -t * 1.8, c.accent, c.bg);
+  },
+
+  calculator(ctx, t, c, family) {
+    const beat = (t % 5) / 0.7 - 0.6;
+    const n = Math.min(SUM.length - 1, Math.floor(beat));
+    const press = n >= 0 && beat - n < 1 ? smooth((1 - (beat - n)) / 0.6) : 0;
+    box(ctx, -66, -98, 132, 196, 16, c.text);
+    box(ctx, -54, -86, 108, 42, 7, c.panel);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'right';
+    ctx.font = `600 26px ${family}`;
+    ctx.fillStyle = n === SUM.length - 1 ? c.accent : c.text;
+    ctx.fillText(n < 0 ? '0' : SUM[n][1], 46, -56);
+    ctx.textAlign = 'center';
+    ctx.font = `600 17px ${family}`;
+    KEYS.forEach((key, i) => {
+      const down = n >= 0 && SUM[n][0] === key ? press : 0;
+      const x = -40.5 + (i % 4) * 27;
+      const y = -21 + Math.floor(i / 4) * 32;
+      at(ctx, x, y, 1 - 0.12 * down, () => {
+        const strong = down > 0.2 || key === '=';
+        box(ctx, -12, -13, 24, 26, 5, down > 0.2 ? c.hot : key === '=' ? c.accent : c.panel);
+        ctx.fillStyle = down > 0.2 ? c.bg : strong ? c.onAccent : c.text;
+        ctx.fillText(key, 0, 6);
+      });
+    });
+  },
+
+  server(ctx, t, c) {
+    for (let i = 0; i < 3; i++) {
+      const y = -92 + i * 58;
+      box(ctx, -84, y, 168, 50, 9, c.accent);
+      box(ctx, -79, y + 5, 158, 40, 6, c.panel);
+      // A fan, bars that show the load, and lights.
+      ctx.save();
+      ctx.translate(-56, y + 25);
+      dot(ctx, 0, 0, 15, c.line);
+      ctx.rotate(t * (5 + i));
+      for (let k = 0; k < 3; k++) {
+        ctx.rotate(TAU / 3);
+        ctx.fillStyle = c.panel;
+        ctx.beginPath();
+        ctx.ellipse(0, -7.5, 3.6, 6.5, 0.4, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      for (let k = 0; k < 6; k++) {
+        const h = 9 + 17 * Math.abs(wave(t, 1.7 + k * 0.23, i * 0.31 + k * 0.17));
+        box(ctx, -30 + k * 11, y + 38 - h, 7, h, 2, c.accent);
+      }
+      dot(ctx, 48, y + 25, 6, c.tones.green);
+      faded(ctx, Math.floor(t * 6 + i * 1.7) % 3 ? 1 : 0.2, () => dot(ctx, 65, y + 25, 6, c.hot));
+    }
+    box(ctx, -66, 82, 22, 10, 3, c.line);
+    box(ctx, 44, 82, 22, 10, 3, c.line);
+  },
+
+  database(ctx, t, c) {
+    // A record drops in, then the band that stores it lights up.
+    const loop = t % 1.8;
+    const lit = Math.floor(t / 1.8) % 3;
+    const fall = clamp(loop / 0.7);
+    faded(ctx, smooth(fall / 0.2) * smooth((1 - fall) / 0.15), () => box(ctx, -20, -98 + fall * fall * 44, 40, 14, 4, c.hot));
+    cylinder(ctx, 138, -38, 38, lit, smooth((loop - 0.65) / 0.2) * smooth((1.7 - loop) / 0.4), c);
+  },
+
+  databases(ctx, t, c) {
+    // The left one copies its records to the right one.
+    const loop = t % 2;
+    const lit = Math.floor(t / 2) % 3;
+    const glow = (from) => smooth((loop - from) / 0.2) * smooth((from + 0.8 - loop) / 0.3);
+    line(ctx, [[-52, -40], [-52, -72], [52, -72], [52, -40]], 5, c.line);
+    at(ctx, -52, 0, 1, () => cylinder(ctx, 84, -26, 34, lit, glow(0), c));
+    at(ctx, 52, 0, 1, () => cylinder(ctx, 84, -26, 34, lit, glow(1.2), c));
+    for (let i = 0; i < 3; i++) {
+      const p = (loop - 0.35 - i * 0.14) / 0.7;
+      if (p <= 0 || p >= 1) continue;
+      const d = smooth(p) * 168;
+      const [x, y] = d < 32 ? [-52, -40 - d] : d < 136 ? [-52 + d - 32, -72] : [52, -72 + d - 136];
+      dot(ctx, x, y, 7.5, c.hot);
+    }
+  },
+
+  network(ctx, t, c) {
+    // A packet hops from device to device, and each one lights up as it arrives.
+    for (const [a, b] of LINKS) line(ctx, [NODES[a], NODES[b]], 4, c.line);
+    const beat = t / 0.8;
+    const hop = Math.floor(beat);
+    const p = beat - hop;
+    const from = ROUTE[hop % ROUTE.length];
+    const to = ROUTE[(hop + 1) % ROUTE.length];
+    const go = smooth(p / 0.8);
+    const spot = (f) => NODES[from].map((v, i) => v + (NODES[to][i] - v) * f);
+    line(ctx, [NODES[from], spot(go)], 6, c.accent);
+    NODES.forEach(([x, y], i) => {
+      const on = i === from ? 1 - smooth(p / 0.7) : i === to ? smooth((p - 0.7) / 0.2) : 0;
+      const r = i === 6 ? 24 : 17;
+      if (on > 0) faded(ctx, on * 0.35, () => dot(ctx, x, y, r + 8, c.accent));
+      dot(ctx, x, y, r, c.accent);
+      dot(ctx, x, y, r - 4, c.panel);
+      faded(ctx, on, () => dot(ctx, x, y, r - 4, c.accent));
+      dot(ctx, x, y, i === 6 ? 8 : 5, on > 0.5 ? c.onAccent : c.tones.green);
+    });
+    if (p < 0.85) dot(ctx, ...spot(go), 8, c.hot);
+  },
+
+  cloud(ctx, t, c) {
+    // Files go up on the left and come down on the right.
+    const drift = wave(t, 4) * 3;
+    for (const [x, dir, shift, color] of [[-34, -1, 0, c.hot], [34, 1, 0.5, c.tones.green]]) {
+      line(ctx, [[x, 30], [x, 92]], 4, c.line);
+      for (const k of [0, 0.5]) {
+        const p = (t / 1.8 + shift + k) % 1;
+        const y = dir < 0 ? 86 - p * 62 : 24 + p * 62;
+        faded(ctx, smooth(p / 0.15) * smooth((1 - p) / 0.15), () => {
+          box(ctx, x - 11, y - 13, 22, 26, 4, color);
+          line(ctx, [[x - 5, y + dir * 2.5], [x, y + dir * 7], [x + 5, y + dir * 2.5]], 3, c.bg);
+          line(ctx, [[x, y - dir * 7], [x, y + dir * 6]], 3, c.bg);
+        });
+      }
+    }
+    at(ctx, drift, -32, 1.08 + 0.015 * wave(t, 1.8), () => cloudShape(ctx, c.accent));
+    // Lights show that the cloud is made of working machines.
+    for (let i = 0; i < 3; i++) {
+      faded(ctx, 0.3 + 0.7 * Math.max(0, wave(t, 1.5, -i * 0.2)), () => dot(ctx, drift - 22 + i * 22, -20, 6, c.onAccent));
+    }
+  },
+
+  phone(ctx, t, c) {
+    // A message arrives, the phone shakes, a finger taps, and a reply is sent.
+    const loop = t % 5;
+    const ring = loop > 0.5 && loop < 1 ? wave(loop, 0.1) * 0.035 : 0;
+    const end = smooth((5 - loop) / 0.3);
+    ctx.save();
+    ctx.rotate(ring);
+    box(ctx, -54, -98, 108, 196, 18, c.text);
+    box(ctx, -47, -90, 94, 180, 12, c.panel);
+    box(ctx, -14, -85, 28, 6, 3, c.text);
+    const message = (start, x, y, w, color, ink, side) => {
+      const p = smooth((loop - start) / 0.3);
+      faded(ctx, p * end, () => {
+        box(ctx, x + side * 14 * (1 - p), y, w, 32, 10, color);
+        box(ctx, x + side * 14 * (1 - p) + 9, y + 9, w - 18, 4.5, 2, ink);
+        box(ctx, x + side * 14 * (1 - p) + 9, y + 18, (w - 18) * 0.6, 4.5, 2, ink);
+      });
+    };
+    message(0.5, -40, -66, 62, c.accent, c.onAccent, -1);
+    message(2.5, -22, -26, 62, c.tones.green, c.bg, 1);
+    message(3.4, -40, 14, 54, c.accent, c.onAccent, -1);
+    // Text box and send button.
+    const tap = loop - 2.1;
+    const press = smooth(tap / 0.15) * smooth((0.45 - tap) / 0.2);
+    box(ctx, -40, 62, 54, 18, 9, c.line);
+    dot(ctx, 30, 71, 11 - 2 * press, c.hot);
+    line(ctx, [[26, 73], [30, 67], [34, 73]], 3, c.bg);
+    if (tap > 0 && tap < 0.7) {
+      faded(ctx, 1 - tap / 0.7, () => {
+        ctx.strokeStyle = c.hot;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(30, 71, 11 + tap * 22, 0, TAU);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  },
+
+  api(ctx, t, c, family) {
+    // A request goes in, the API works, and a response comes out.
+    const loop = t % 3.4;
+    const work = smooth((loop - 0.9) / 0.2) * smooth((1.9 - loop) / 0.25);
+    const label = (text, x, y, size, color) => words(ctx, text, x, y, size, color, family);
+    for (const [x, tip, d] of [[-46, 4, 1], [46, 92, -1]]) {
+      line(ctx, [[x, 4], [x, 92]], 5, c.line);
+      line(ctx, [[x - 9, tip + 10 * d], [x, tip], [x + 9, tip + 10 * d]], 5, c.line);
+    }
+    const pill = (text, x, p, from, to, color) => {
+      if (p <= 0 || p >= 1) return;
+      const y = from + (to - from) * smooth(p);
+      faded(ctx, smooth(p / 0.15) * smooth((1 - p) / 0.12), () => {
+        box(ctx, x - 32, y - 14, 64, 28, 14, color);
+        label(text, x, y + 6, 17, c.bg);
+      });
+    };
+    pill('GET', -46, loop / 1, 82, 0, c.hot);
+    pill('200', 46, (loop - 1.8) / 1.1, 0, 82, c.tones.green);
+    box(ctx, -92, -92, 184, 92, 14, c.accent);
+    box(ctx, -86, -86, 172, 80, 9, c.panel);
+    faded(ctx, work, () => box(ctx, -86, -86, 172, 80, 9, c.accent));
+    const ink = work > 0.5 ? c.onAccent : c.accent;
+    label('API', 0, -32, 40, work > 0.5 ? c.onAccent : c.text);
+    label('{', -62 - 5 * work, -30, 48, ink);
+    label('}', 62 + 5 * work, -30, 48, ink);
+  },
+};
+
+// Someone who says a line in a dialogue. `act` is { mood, talking }.
+const SHIRTS = ['blue', 'purple', 'green', 'red', 'pink', 'gray'];
+const HAIR = { man: ['short', 'parted', 'curly', 'spiky'], woman: ['bob', 'long', 'bun', 'pigtails'] };
+export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) {
+  at(ctx, x, y, size / 200, () => {
+    const color = c.tones[SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length]];
+    if (HAIR[kind]) character(ctx, t, c, { act, shirt: color, hair: HAIR[kind][twin % 4] });
+    // A second boy or cat gets another color.
+    else DRAWINGS[kind](ctx, t, c, family, twin ? { ...act, shirt: color } : act);
+  });
+}
+
+const GROUPS = {
+  'People and technology': TECH, 'Computer science': CS, 'Software engineering': SOFTWARE, 'Security': SECURITY,
+  'DevOps, SRE and systems': OPS, 'Content creation': CREATOR,
+  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'Actions': ACTIONS, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
+  'Animals for toddlers': { ...ANIMALS, ...MORE_ANIMALS }, 'Toddlers play and learn': PLAY,
+};
+const DRAWINGS = Object.assign({}, ...Object.values(GROUPS));
+export const MOTIONS = Object.keys(DRAWINGS);
+export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
+
+const OTHER_NAMES = {
+  user: 'person', man: 'person', woman: 'person', persons: 'people', users: 'people', team: 'people', group: 'people',
+  computers: 'computer', computor: 'computer', pc: 'computer', laptop: 'computer', desktop: 'computer',
+  systems: 'system', calculators: 'calculator', servers: 'server', db: 'database', dbs: 'databases',
+  networks: 'network', internet: 'network', lan: 'network', clouds: 'cloud', phones: 'phone', mobile: 'phone', smartphone: 'phone',
+  apis: 'api', endpoint: 'api',
+  ideas: 'idea', bulb: 'idea', lightbulb: 'idea', document: 'script', blog: 'script', schedule: 'calendar', plan: 'calendar',
+  cameras: 'camera', filming: 'camera', recording: 'camera', mic: 'microphone', podcast: 'microphone', voice: 'microphone', headphone: 'headphones', audio: 'headphones',
+  videos: 'video', player: 'video', edit: 'editing', editor: 'editing', timeline: 'editing', photos: 'photo', image: 'photo', images: 'photo', picture: 'photo', thumbnail: 'photo',
+  song: 'music', likes: 'like', heart: 'like', love: 'like', subscriber: 'subscribe', subscribers: 'subscribe', follow: 'subscribe', notification: 'bell', notifications: 'bell',
+  comment: 'comments', feedback: 'comments', shares: 'share', sharing: 'share', viral: 'share', charts: 'chart', analytics: 'chart', growth: 'chart', views: 'chart',
+  queues: 'queue', fifo: 'queue', messagequeue: 'queue', kafka: 'queue', broker: 'queue', stacks: 'stack', lifo: 'stack', linkedlist: 'list',
+  trees: 'tree', binarytree: 'tree', bst: 'tree', graphs: 'graph', shortestpath: 'graph', dijkstra: 'graph', sort: 'sorting', bubblesort: 'sorting',
+  algorithm: 'sorting', algorithms: 'sorting', binarysearch: 'search', find: 'search', hashing: 'hash', hashmap: 'hash', hashtable: 'hash', dictionary: 'hash',
+  sync: 'loop', refresh: 'loop', iterate: 'loop', retry: 'loop', brain: 'thinking', mind: 'thinking',
+  loops: 'loop', iteration: 'loop', recursive: 'recursion', bits: 'binary', bytes: 'binary', processor: 'cpu', chip: 'cpu', ram: 'memory',
+  thread: 'threads', concurrency: 'threads', parallel: 'threads', process: 'threads', compile: 'compiler', build: 'compiler',
+  git: 'branch', gitbranch: 'branch', branches: 'branch', gitmerge: 'merge', pullrequest: 'merge', pr: 'merge', bugs: 'bug', error: 'bug', debug: 'bug', debugging: 'bug',
+  tests: 'test', testing: 'test', unittest: 'test', packages: 'package', library: 'package', dependency: 'package', module: 'package', architecture: 'layers', layer: 'layers',
+  microservice: 'microservices', services: 'microservices', monolith: 'microservices', shell: 'terminal', bash: 'terminal', cli: 'terminal', command: 'terminal', linux: 'terminal',
+  locks: 'lock', encryption: 'lock', security: 'lock', mutex: 'lock', https: 'lock', keys: 'key', password: 'key', login: 'key', authentication: 'key', auth: 'key',
+  protection: 'shield', antivirus: 'shield',
+  cicd: 'pipeline', ci: 'pipeline', cd: 'pipeline', containers: 'container', docker: 'container', kubernetes: 'cluster', k8s: 'cluster', pods: 'cluster', pod: 'cluster', selfhealing: 'cluster',
+  deployment: 'deploy', release: 'deploy', rocket: 'deploy', launch: 'deploy', revert: 'rollback', rollbacks: 'rollback', monitor: 'monitoring', metrics: 'monitoring', observability: 'monitoring', sre: 'monitoring',
+  alerts: 'alert', incident: 'alert', oncall: 'alert', outage: 'alert', loadbalancer: 'balancer', loadbalancing: 'balancer', scale: 'scaling', autoscaling: 'scaling', scalability: 'scaling',
+  log: 'logs', logging: 'logs', caching: 'cache', redis: 'cache', storage: 'disk', harddisk: 'disk', ssd: 'disk', time: 'clock', timer: 'clock', timeout: 'clock', latency: 'clock', cron: 'clock',
+  settings: 'config', configuration: 'config',
+  trend: 'trending', trends: 'trending', hashtags: 'hashtag', tag: 'hashtag', newsfeed: 'feed', socialmedia: 'feed', 
+  reel: 'reels', shorts: 'reels', shortvideo: 'reels', tiktok: 'reels', story: 'stories', livestream: 'live', golive: 'live', streaming: 'live',
+  creator: 'influencer', blogger: 'influencer', vlogger: 'influencer', selfie: 'influencer', dancing: 'dance', challenge: 'dance', memes: 'meme', vote: 'poll', voting: 'poll', survey: 'poll',
+  reaction: 'reactions', emoji: 'reactions', emojis: 'reactions', follower: 'followers', audience: 'followers', retweet: 'repost', recommendation: 'recommend', foryou: 'recommend', fyp: 'recommend',
+  books: 'book', storytelling: 'book', onceuponatime: 'typewriter', attention: 'hook', scenes: 'storyboard', plot: 'storyarc', climax: 'storyarc',
+  clapperboard: 'clapper', action: 'clapper', movie: 'clapper', film: 'clapper', theater: 'stage', theatre: 'stage', curtain: 'stage', fire: 'campfire', adventure: 'journey', quest: 'journey', goal: 'journey',
+  plottwist: 'twist', chest: 'treasure', reward: 'treasure', fairytale: 'castle', kingdom: 'castle', moon: 'night', theend: 'ending', end: 'ending',
+  child: 'boy', kid: 'boy', mom: 'mother', mum: 'mother', dad: 'father', grandmother: 'grandma', grandfather: 'grandpa', pupil: 'student', graduate: 'student',
+  manager: 'boss', businessman: 'boss', programmer: 'developer', coder: 'developer', engineer: 'developer',  policeman: 'police', superhero: 'hero',
+  attacker: 'hacker', thief: 'hacker', badguy: 'villain', prince: 'king', bot: 'robot', ai: 'robot', chatbot: 'robot', kitten: 'cat', puppy: 'dog',
+  joy: 'happy', smile: 'happy', anger: 'angry', shocked: 'surprised', surprise: 'surprised', wow: 'surprised', laugh: 'laughing', funny: 'laughing', cry: 'crying', tears: 'crying',
+  think: 'thinking', question: 'confused', scary: 'scared', afraid: 'scared', fear: 'scared', sleep: 'sleeping', tired: 'sleeping', inlove: 'romance',
+  talk: 'conversation', talking: 'conversation', chat: 'conversation', dialogue: 'conversation', dialog: 'conversation', fight: 'argument', conflict: 'argument', debate: 'argument',
+  friend: 'friends', friendship: 'friends', parents: 'family', class: 'classroom', teaching: 'classroom', lesson: 'classroom', meetings: 'meeting', discussion: 'meeting',
+  interviews: 'interview', agreement: 'handshake', deal: 'handshake', partnership: 'handshake', fans: 'crowd', whisper: 'secret', gossip: 'secret', couple: 'romance',
+  rabbit: 'bunny', hare: 'bunny', teddy: 'bear', teddybear: 'bear', duckling: 'duck', elephants: 'elephant', monkeys: 'monkey', piglet: 'pig', calf: 'cow', animals: 'elephant',
+  sunshine: 'sun', sunny: 'sun', rainy: 'rain', raining: 'rain', flowers: 'flower', garden: 'flower', stars: 'star', twinkle: 'star', fishes: 'fish', sea: 'fish',
+  toy: 'ball', toys: 'blocks', abc: 'blocks', alphabet: 'blocks', letters: 'blocks', cars: 'car', ship: 'boat', sailboat: 'boat', balloon: 'balloons',
+  count: 'counting', numbers: 'counting', '123': 'counting', shape: 'shapes', color: 'colors', colour: 'colors', colours: 'colors', drawing: 'colors', crayons: 'colors',
+  brushteeth: 'brushing', brushingteeth: 'brushing', toothbrush: 'brushing', washhands: 'handwash', washinghands: 'handwash', handwashing: 'handwash', bathtime: 'bath',
+  eat: 'eating', food: 'eating', dinner: 'eating', hideandseek: 'peekaboo', clap: 'clapping', claphands: 'clapping', hugs: 'hug', cuddle: 'hug', cake: 'birthday', party: 'birthday',
+  type: 'typing', usingcomputer: 'typing', usingphone: 'texting', usephone: 'texting', playingphone: 'texting', messaging: 'texting', scrolling: 'facebook',
+  call: 'calling', phonecall: 'calling', talkingonphone: 'calling', fb: 'facebook', watchingfacebook: 'facebook', usingfacebook: 'facebook', socialnetwork: 'facebook', yt: 'youtube', watchingyoutube: 'youtube', watchingvideo: 'youtube', watchingvideos: 'youtube',
+  tv: 'television', watchingtv: 'television', watching: 'television', watchingtelevision: 'television', watchingmovie: 'television', game: 'gaming', games: 'gaming', playinggame: 'gaming', playinggames: 'gaming', videogame: 'gaming',
+  read: 'reading', readingbook: 'reading', write: 'writing', studying: 'writing', study: 'writing', homework: 'writing', exam: 'writing', cook: 'cooking', kitchen: 'cooking', drink: 'drinking', tea: 'drinking', coffee: 'drinking', drinkingtea: 'drinking', drinkingcoffee: 'drinking',
+  shop: 'shopping', market: 'shopping', buying: 'shopping', cleaning: 'sweeping', sweep: 'sweeping', walk: 'walking', run: 'running', jogging: 'running', bicycle: 'cycling', bike: 'cycling', ridingbike: 'cycling', drive: 'driving', drivingcar: 'driving',
+  swim: 'swimming', jump: 'jumping', skipping: 'jumping', jumprope: 'jumping', workout: 'exercise', exercising: 'exercise', gym: 'exercise', soccer: 'football', playingfootball: 'football', playingball: 'football', play: 'playing', swing: 'playing', playground: 'playing',
+  playingguitar: 'guitar', sing: 'singing', karaoke: 'singing',
+  fireman: 'firefighter', worker: 'builder', carpenter: 'builder', construction: 'builder', spaceman: 'astronaut', painter: 'artist', seller: 'shopkeeper', vendor: 'shopkeeper', novice: 'monk', magician: 'wizard', angel: 'fairy', ufo: 'alien',
+  tigers: 'tiger', mice: 'mouse', rat: 'mouse', lamb: 'sheep', pony: 'horse', hen: 'chicken', rooster: 'chicken', chick: 'chicken', tortoise: 'turtle', croc: 'crocodile', alligator: 'crocodile',
+  income: 'money', revenue: 'money', coins: 'money',
+};
+const known = (word) => {
+  const name = word.toLowerCase().replace(/[\s/-]/g, '');
+  return MOTIONS.includes(name) ? name : Object.hasOwn(OTHER_NAMES, name) ? OTHER_NAMES[name] : undefined;
+};
+
+// Who can do what, as in "girl typing" or "grandpa watching youtube".
+export const DOERS = Object.keys(WHO);
+export const DEEDS = [...Object.keys(ACTIONS), 'brushing', 'handwash', 'eating', 'peekaboo', 'clapping'];
+
+// The drawing for a word such as "Users" or "Git branch", or undefined. For
+// "Mom using phone" it is "mother texting".
+export const motionFor = (word) => {
+  const name = known(word);
+  if (name) return name;
+  const [first, ...rest] = word.trim().toLowerCase().split(/\s+/).filter((w) => !['is', 'a', 'an', 'the', 'on', 'her', 'his', 'with'].includes(w));
+  const who = first && (Object.hasOwn(WHO, first) ? first : { person: 'man', people: undefined }[known(first)] ?? known(first));
+  const deed = known(rest.join(' '));
+  return Object.hasOwn(WHO, who ?? '') && DEEDS.includes(deed) ? `${who} ${deed}` : undefined;
+};
+
+// Draws `name` in a square of `size` around (x, y), `t` seconds after it appeared.
+export function drawMotion(ctx, name, x, y, size, t, c, family) {
+  const [who, deed] = name.split(' ');
+  at(ctx, x, y, size / 200, () => DRAWINGS[deed ?? who](ctx, Math.max(0, t), c, family, deed && WHO[who]));
+}

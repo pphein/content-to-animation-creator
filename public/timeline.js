@@ -1,0 +1,94 @@
+// Decides when every scene starts and when each step inside it appears.
+import { plain } from './parser.js';
+import { talkChunks, captionChunks } from './render.js';
+
+export const LEAD = 0.25; // silence before the voice starts
+const TAIL = 0.5;
+
+export function stepCount(scene) {
+  const v = scene.visual;
+  switch (v.type) {
+    case 'bullets': case 'motion': return v.items.length;
+    case 'dialogue': return v.said.length;
+    case 'code': return v.groups.length;
+    case 'flow': case 'sequence': return v.edges.length;
+    case 'table': return v.rows.length;
+    case 'array': return v.states.length - 1;
+    case 'talk': return Math.max(0, talkChunks(scene).length - 1);
+    default: return 0;
+  }
+}
+
+export function estimate(scene) {
+  const { said } = scene.visual;
+  const text = plain([scene.narration, ...(said ?? []).map((s) => s.text)].join(' '));
+  const burmese = (text.match(/[\u1000-\u109f]/g) ?? []).length;
+  const speech = burmese / 15 + (text.length - burmese) / 14;
+  if (said) return Math.max(3, speech + said.length * 0.9);
+  return Math.max(3, speech, stepCount(scene) * 1.6 + 1.2);
+}
+
+// Start time of each chunk. Automatic voices supply exact sentence times
+// (marks); other recordings are divided by text length.
+const weightTimes = (chunks, dur, marks) => {
+  const len = chunks.map((c) => plain(c).replace(/\s/g, '').length);
+  const total = len.reduce((a, b) => a + b, 0) || 1;
+  let sum = 0;
+  return len.map((l) => { const t = marks?.length ? timeAt(marks, sum) : (sum / total) * dur; sum += l; return t; });
+};
+
+function timeAt(marks, chars) {
+  // The last mark at a position is where the next sentence starts.
+  const k = marks.findLastIndex((m) => m[0] <= chars);
+  const [c0, t0] = marks[Math.max(0, k)];
+  const next = marks[k + 1];
+  return next && next[0] > c0 ? t0 + ((chars - c0) / (next[0] - c0)) * (next[1] - t0) : t0;
+}
+
+export function entry(scene, take, start = 0) {
+  const voice = take?.duration ?? estimate(scene);
+  const n = stepCount(scene);
+  let cues = (take?.cues ?? []).slice(0, n);
+  if (!cues.length && scene.visual.type === 'talk') {
+    cues = weightTimes(talkChunks(scene), voice, take?.marks).slice(1);
+  } else if (!cues.length && scene.visual.type === 'dialogue') {
+    // Each line gets time for its length, after the script. Short ones get a moment more.
+    const size = [scene.narration, ...scene.visual.said.map((s) => s.text)].map((s, i) => plain(s).length + (i ? 13 : 0));
+    const all = size.reduce((a, b) => a + b, 0);
+    cues = size.map((_, i) => (size.slice(0, i).reduce((a, b) => a + b, 0) / all) * voice).slice(1);
+  } else if (cues.length < n) {
+    // Steps not marked while recording are spread over the time that is left.
+    const marked = cues.length > 0;
+    const from = marked ? cues.at(-1) : 0;
+    const missing = n - cues.length;
+    const gap = Math.max(0, voice - from - 0.6) / (missing + (marked ? 1 : 0));
+    for (let i = 0; i < missing; i++) cues.push(from + gap * (marked ? i + 1 : i));
+  }
+  const captions = scene.visual.type === 'talk' ? [] : captionChunks(scene);
+  const times = weightTimes(captions, voice, take?.marks);
+  return {
+    scene, take, start, voice,
+    dur: LEAD + voice + TAIL,
+    cues: cues.map((c) => c + LEAD),
+    captions: captions.map((text, i) => ({ text, at: times[i] + LEAD })),
+    captionsEnd: (take?.speechEnd ?? (scene.visual.type === 'dialogue' ? cues[0] - 0.2 : Infinity)) + LEAD + 0.2, // list items are read after the script
+  };
+}
+
+export function buildTimeline(scenes, takes) {
+  let start = 0;
+  const entries = scenes.map((s, i) => {
+    const e = entry(s, takes[i], start);
+    start += e.dur;
+    return e;
+  });
+  // The first frame is what people see before they press play, so it is not empty.
+  if (entries.length) entries[0].opening = true;
+  return { entries, total: start };
+}
+
+export function sceneAt({ entries }, t) {
+  let i = entries.findIndex((e) => t < e.start + e.dur);
+  if (i < 0) i = entries.length - 1;
+  return i;
+}

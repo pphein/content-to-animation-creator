@@ -1,0 +1,11 @@
+node_modules/
+projects/
+exports/
+dist/
+dist-web/
+.github/modernize/
+pronunciation.json
+
+__pycache__/
+.vercel/
+.env*

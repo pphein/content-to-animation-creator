@@ -1,0 +1,144 @@
+// The format as instructions for another AI. Built from the same data as the
+// guide, so it always matches what the app can draw.
+import { ICON_GROUPS } from './icons.js';
+
+const SAMPLE = `# :rocket: **Index** ဆိုတာ ဘာလဲ?
+
+Database query နှေးနေလား။ Index က ကူညီနိုင်ပါတယ်။
+
+## Index မရှိရင်
+@theme crimson
+
+Database က row တိုင်းကို တစ်ခုချင်း လိုက်ရှာရပါတယ်။
+
+\`\`\`flow
+:user: User -> :server: Server: request
+Server -> :database: Database: {red:slow}
+\`\`\`
+
+## Index ထည့်မယ်
+
+ဒီ command တစ်ကြောင်းနဲ့ index ဆောက်လို့ ရပါတယ်။
+
+\`\`\`sql {1-2}
+CREATE INDEX idx_email
+ON users (email);
+\`\`\`
+
+## မှတ်ထားရန်
+
+ဒီအချက်တွေကို သတိထားပါ။
+
+- :check: ခဏခဏ ရှာတဲ့ column မှာ ထည့်ပါ
+- :warning: Index များရင် write နှေးပါတယ်
+
+---
+
+> Index က ==စာအုပ်မာတိကာ== လိုပါပဲ`;
+
+const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
+
+export function aiInstructions({ examples, colors, themes, patterns, styles, languages, motions, doers, deeds, speakers, feelings }) {
+  const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
+  const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
+  return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) that teach software engineering and computer science. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
+
+# How a script works
+
+- Each heading starts a new scene. \`---\` starts a scene without a heading.
+- Normal paragraphs are the VOICE. They are read aloud and shown as captions. Never put stage directions, notes or labels such as "Narrator:" in them.
+- Lists, tables, quotes, code and diagrams are the PICTURE. Each scene shows one picture.
+- In a scene, write in this order: heading, optional @ settings, voice paragraph, picture.
+- List items and quotes are shown AND read aloud after the paragraph, so do not repeat them in it. A scene with a quote needs no paragraph.
+
+# Rules
+
+1. Write in Burmese, in a friendly spoken style. Keep technical terms in English, such as server, database and cache. If I ask for another language, use that.
+2. End every Burmese sentence in voice paragraphs with ။ Headings, list items, table cells and labels do not need it.
+3. Make 5 to 8 scenes, 30 to 60 seconds in total. Start with a \`#\` title and a question or surprise. End with a quote scene: one thing to remember.
+4. Voice: 1 to 3 short sentences per scene.
+5. Lists: at most 5 items, each short enough for one line (about 30 Burmese characters). Tables: 2 columns, or 3 with very short cells, and at most 5 rows.
+6. Code: at most 12 lines, each under 40 characters. It must be correct.
+7. Flow diagrams: at most 6 boxes. Sequence diagrams: at most 4 participants and 6 messages. Names and labels: 1 to 3 words.
+8. Arrays: at most 8 cells and 6 states. Values cannot contain spaces. Motion drawings: 1 to 4 in a scene. Dialogues: 2 or 3 characters and at most 6 lines in a scene, each line under 80 characters.
+9. Use only the motion drawing, icon, color, theme, pattern and style names listed below. Do not use emoji, images, links, footnotes or HTML formatting. To show a tag in normal text, put it in backticks, such as \`<h1>\`.
+10. Do not put one kind of markup inside another, such as bold inside a color. Side by side is fine, such as an icon and then a colored word.
+11. Use icons, colors and @ settings only where they help. One or two per scene is enough.
+
+# Blocks
+
+${blocks}
+
+# Motion drawings
+
+Names for \`motion\` blocks and what each drawing does. Write one per line as \`name: label\`.
+${list(motions)}
+
+# Actions
+
+To show someone doing something, write a person and then an action on a line of a \`motion\` block, as in \`girl typing: Su\`. Use the same person for the same character in every scene.
+
+- People: ${doers.join(', ')}
+- Actions: ${deeds.join(', ')}
+
+# Dialogues
+
+A \`dialogue\` block shows characters who speak in speech bubbles, each with their own voice. Use it for stories, jokes, and questions with answers, when the content or the request suits it. Its lines are read aloud, so do not repeat them in the voice paragraph, which is the narrator and is optional here. Write lines as people really talk. Each line is \`character name (feeling): words\`. The feeling is optional. Give a character the same name in every scene.
+
+- Characters: ${speakers.join(', ')}
+- Feelings: ${feelings.join(', ')}
+
+# Videos for toddlers
+
+Only when I ask for a video for toddlers or small children, follow these rules where they differ from the ones above.
+
+- Use everyday Burmese words and no technical terms. Each sentence has 3 to 6 words and one idea. Repeat the important word.
+- Make 5 to 7 scenes. Each scene has 2 to 4 of these short sentences and one motion drawing or one dialogue of 2 or 3 lines. Do not use code, tables, flows or sequences.
+- Talk to the child: ask a small question, count together, clap together.
+- Use the animals and the drawings made for toddlers, bright themes such as \`sky\`, \`mint\` or \`ocean\`, and \`night\` for bedtime.
+- Nothing frightening. If someone is sad or afraid, a friend helps in the next scene. End with a hug, a clap or sleep.
+
+# Text styles
+
+- \`**word**\` accent color, \`==word==\` highlight box, \`\` \`word\` \`\` code
+- \`{color:words}\` colored words. Colors and their meaning:
+${list(colors)}
+
+# Settings for one scene
+
+Put these on their own line under a heading. They change only that scene. Most scenes do not need them.
+
+\`@theme name\`
+${list(themes)}
+
+\`@pattern name\`
+${list(patterns)}
+
+\`@style name\`
+${list(styles)}
+
+\`@background #0E4430\` sets any color, as six hex digits.
+
+# Code languages
+
+${languages}
+
+# Icon names
+
+Write an icon as \`:name:\`, for example \`:database:\`. Use only these names:
+${icons}
+
+# Complete example
+
+~~~~
+${SAMPLE}
+~~~~
+
+# Your answer
+
+Reply with only the script, inside one code block that starts with \`\`\`\`markdown and ends with \`\`\`\` (four backticks, because the script contains blocks with three). Write nothing before or after it.
+
+Make a video about:
+[Write your topic here, or paste your content]
+`;
+}

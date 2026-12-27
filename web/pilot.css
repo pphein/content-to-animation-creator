@@ -1,0 +1,40 @@
+@font-face { font-family: "Noto My"; font-weight: 400; src: url(fonts/noto-sans-myanmar-myanmar-400-normal.woff2); unicode-range: U+1000-109F, U+A9E0-A9FE, U+AA60-AA7F, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto My"; font-weight: 600; src: url(fonts/noto-sans-myanmar-myanmar-600-normal.woff2); unicode-range: U+1000-109F, U+A9E0-A9FE, U+AA60-AA7F, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto My"; font-weight: 700; src: url(fonts/noto-sans-myanmar-myanmar-700-normal.woff2); unicode-range: U+1000-109F, U+A9E0-A9FE, U+AA60-AA7F, U+200C-200D, U+25CC; }
+@font-face { font-family: "Plex Sans"; font-weight: 400; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2); }
+@font-face { font-family: "Plex Sans"; font-weight: 600; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2); }
+@font-face { font-family: "Plex Sans"; font-weight: 700; src: url(fonts/ibm-plex-sans-latin-700-normal.woff2); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2); }
+@font-face { font-family: "Plex Mono"; font-weight: 600; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2); }
+:root { --ink: #14203a; --soft: #50607f; --line: #cbd3e1; --ground: #eef1f6; --sheet: #fff; --blue: #173a9e; --red: #b32a18; --green: #14683a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.7 "Plex Sans", "Noto My", sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { margin: 0; font-size: 26px; line-height: 1.4; }
+h2 { margin: 0 0 8px; font-size: 18px; }
+p { margin: 0 0 12px; }
+.my { color: var(--soft); }
+section { margin-top: 18px; padding: 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; }
+label { display: block; margin: 12px 0 4px; font-weight: 600; }
+select, input[type=text], input[type=password], textarea { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
+textarea { font: 15px/1.8 "Plex Mono", "Noto My", monospace; resize: vertical; }
+label.tick { display: flex; align-items: center; gap: 10px; }
+label.tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+button, a.button { min-height: 46px; padding: 9px 18px; font: inherit; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+button.main, a.button { color: #fff; background: var(--blue); border-color: var(--blue); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #7fa0ff; outline-offset: 2px; }
+progress { width: 100%; height: 14px; accent-color: var(--blue); }
+video { display: block; width: 100%; max-height: 70vh; background: #000; border-radius: 10px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+dt { color: var(--soft); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.good { color: var(--green); font-weight: 600; }
+.bad { color: var(--red); font-weight: 600; }
+footer { margin-top: 22px; font-size: 14px; color: var(--soft); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+fieldset:disabled { opacity: .6; }
+.row:not(:has(> :not([hidden]))) { display: none; }
+[hidden] { display: none !important; }

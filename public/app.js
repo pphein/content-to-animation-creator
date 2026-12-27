@@ -1,0 +1,1190 @@
+import { parse, plain, alignTakes } from './parser.js';
+import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
+import { drawFrame } from './render.js';
+import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
+import { buildGuide, instructions } from './guide.js';
+import { TEMPLATES } from './templates.js';
+// NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
+// import { AMOUNTS, LANGUAGES, LENGTHS, MAX_WORDS, rawPrompt, systemPrompt, videoPrompt } from './summary.js';
+import { clearTextCache } from './text.js';
+import * as audio from './audio.js';
+import { DEFAULTS, MUSIC } from './sound.js';
+import { PITCHES, RATES, VOICES, isVoice, readsBurmese, sourceOf, speak, spokenParts, synthesize } from './speech.js';
+import { respell } from './words.js';
+import { GROUPS, spell, unlisted } from './abbreviations.js';
+import { coverOf, exportVideo } from './export.js';
+import { createSuggester } from './suggest.js';
+import { showHelp } from './help.js';
+import { createFinder } from './find.js';
+
+const $ = (id) => document.getElementById(id);
+const ctx = $('canvas').getContext('2d', { alpha: false });
+
+const SNIPPETS = {
+  list: '- First point\n- Second point\n- Third point',
+  code: '```js {1,2-3}\nfunction add(a, b) {\n  const sum = a + b;\n  return sum;\n}\n```',
+  flow: '```flow\nClient -> Server: request\nServer -> Database: query\nServer -> Client: response\n```',
+  sequence: '```sequence\nClient -> Server: SYN\nServer --> Client: SYN-ACK\nClient -> Server: ACK\n```',
+  motion: '```motion\nperson: User\ncomputer: Browser\nserver: Server\ndatabase: Database\n```',
+  action: '```motion\ngirl using phone: Su\nboy watching youtube: Aung\n```',
+  dialogue: '```dialogue\nboy Aung: Hi! What is an API?\nteacher Su (thinking): It lets two apps talk to each other.\nboy (happy): Now I understand!\n```',
+  array: '```array\n[5] [2] 9 1 : compare 5 and 2\n[2] [5] 9 1 : swap\n2 5 [9] [1] : compare 9 and 1\n2 5 [1] [9] : swap\n```',
+  table: '| Stack | Queue |\n|---|---|\n| LIFO | FIFO |\n| push / pop | enqueue / dequeue |',
+  quote: '> One idea worth remembering',
+};
+
+let project = null; // { id, name, theme, text, takes, orphans }
+let scenes = [];
+let timeline = { entries: [], total: 0 };
+let time = 0;
+let clock = null; // set while playing
+let rec = null; // set while recording
+let busy = false; // microphone starting or a clip being stored
+let words = []; // pronunciation list, shared by all videos
+let making = null; // set while automatic voices are being made
+let saveTimer = 0;
+let saving = Promise.resolve();
+
+// ---- project ----
+
+function setProject(p) {
+  pause();
+  project = p;
+  p.sound = { ...DEFAULTS, ...p.sound };
+  if (p.sound.voice === 'en-US-AndrewMultilingualNeural') p.sound.voice = 'en-US-AndrewNeural'; // replaced: it often stalled
+  if (!isVoice(p.sound.voice)) p.sound.voice = DEFAULTS.voice;
+  scenes = parse(p.text);
+  $('text').value = p.text;
+  finder.update();
+  $('name').value = p.name;
+  $('source').hidden = !p.source?.url;
+  if (p.source?.url) Object.assign($('source').querySelector('a'), { href: p.source.url, textContent: [p.source.title, p.source.channel].filter(Boolean).join(', ') });
+  // Older videos stored only a theme name.
+  p.look = { ...DEFAULT_LOOK, ...(p.theme && { theme: p.theme }), ...p.look };
+  delete p.theme;
+  time = 0;
+  showLook();
+  showSound();
+  refresh();
+  audio.loadAll(p.id, timeline.entries, p.sound).catch((e) => notify(e.message));
+}
+
+const blank = (name, text = '', look = {}) => ({ id: crypto.randomUUID(), name, look: { ...DEFAULT_LOOK, ...look }, text, takes: [], orphans: [], sound: { ...DEFAULTS } });
+
+function edit(text) {
+  const before = scenes.map((scene, i) => ({ scene: slim(scene), take: project.takes[i] }));
+  scenes = parse(text);
+  Object.assign(project, { text }, alignTakes(before, scenes, project.orphans));
+  pause();
+  refresh();
+  follow(true);
+  save();
+}
+
+// Shows the scene that the text cursor is in. `edited` also moves to a moment
+// when the changed part is on screen.
+// `found` is for the find bar, which has the focus itself.
+function follow(edited, found) {
+  if (rec || busy || clock || (!found && document.activeElement !== $('text'))) return;
+  const lines = project.text.slice(0, $('text').selectionStart).split('\n');
+  const row = lines.length - 1;
+  const last = scenes.findLast((s) => s.line <= row);
+  const i = scenes.findIndex((s) => s.line === last?.line); // a long list is several scenes
+  const e = timeline.entries[i];
+  if (!e || (!edited && i === current())) return;
+  const { type } = e.scene.visual;
+  let t = e.dur - 0.6;
+  if (row > e.scene.pictureLine && (type === 'dialogue' || type === 'array')) {
+    // These show one step at a time: find the step on this line.
+    const before = [...lines.slice(e.scene.pictureLine + 1, row), project.text.split('\n')[row]];
+    const step = before.filter((l) => (type === 'array' ? l.trim() && !/^\s*[`~]{3}/.test(l) : /[:：]\s*\S/.test(l))).length - (type === 'array' ? 2 : 1);
+    const from = e.cues[step] ?? 0;
+    t = Math.min(t, Math.max(from + 0.6, step < 0 ? (e.cues[0] ?? t) - 0.05 : 0));
+  }
+  seek(e.start + Math.max(0, t));
+}
+
+const slim = ({ raw, narration, heading, visual }) => ({ raw, narration, heading, visual: { type: visual.type } });
+
+function notify(text) { $('saved').textContent = text; }
+
+function save() {
+  notify('Saving…');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 600);
+}
+
+function flush() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  const { id } = project;
+  const body = JSON.stringify(project);
+  saving = saving.then(async () => {
+    const res = await fetch(`/api/projects/${id}`, { method: 'PUT', body, keepalive: body.length < 60000 });
+    if (!res.ok) throw new Error();
+    if (!saveTimer) notify('Saved');
+    await listProjects();
+  }).catch(() => notify('Not saved. Is the server still running?'));
+  return saving;
+}
+
+// Opens the video from last time, or the newest one. Without any, an empty one
+// is shown, which is saved once something is written. Resolves with false then.
+async function openLast() {
+  const all = await listProjects();
+  const last = all.find((p) => p.id === localStorage.last) ?? all[0];
+  if (last) {
+    await openProject(last.id);
+    return true;
+  }
+  setProject(blank('Untitled'));
+  await listProjects();
+  return false;
+}
+
+async function listProjects() {
+  const all = await (await fetch('/api/projects')).json();
+  if (!all.some((p) => p.id === project?.id) && project) all.unshift(project);
+  $('projects').replaceChildren(...all.map((p) => new Option(p.name || 'Untitled', p.id, false, p.id === project?.id)));
+  return all;
+}
+
+async function openProject(id) {
+  if (saveTimer) await flush();
+  setProject(await (await fetch(`/api/projects/${id}`)).json());
+  localStorage.last = id;
+}
+
+// ---- view ----
+
+const isStale = (scene, take) => !!take && (take.auto ? take.source !== sourceOf(scene, words, take.voice) : take.narration !== scene.narration);
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const current = () => (rec ? rec.index : timeline.entries.length ? sceneAt(timeline, time) : -1);
+let shown = -2;
+
+function refresh() {
+  timeline = buildTimeline(scenes, project.takes);
+  time = Math.min(time, Math.max(0, timeline.total - 0.01));
+  $('seek').max = timeline.total || 1;
+  $('scenes').replaceChildren(...timeline.entries.map((e, i) => {
+    const b = document.createElement('button');
+    const span = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+    const stale = isStale(e.scene, e.take);
+    b.append(
+      span('n', i + 1),
+      span('label', plain(e.scene.heading || e.scene.narration || e.scene.visual.text || e.scene.visual.type)),
+      span('len', `${e.dur.toFixed(1)}s`),
+      span(`state ${stale ? 'stale' : e.take ? 'done' : ''}`, stale ? 'Script or pronunciation changed, make the voice again' : e.take?.auto ? 'Auto voice' : e.take ? 'Voice recorded' : 'No voice yet'),
+    );
+    b.onclick = () => { pause(); seek(e.start); };
+    const li = document.createElement('li');
+    li.append(b);
+    return li;
+  }));
+  shown = -2;
+  draw();
+}
+
+function draw() {
+  const i = current();
+  const e = rec ? liveEntry() : timeline.entries[i];
+  const t = rec ? rec.elapsed() + LEAD : e ? time - e.start : 0;
+  drawFrame(ctx, e, t, project.look);
+  if (rec) drawComing(e, t);
+  $('seek').value = time;
+  $('clock').textContent = `${mmss(time)} / ${mmss(timeline.total)}`;
+  if (i !== shown) { shown = i; showScene(i); }
+  if (rec) showSteps();
+}
+
+function showScene(i) {
+  [...$('scenes').querySelectorAll('button')].forEach((b, k) => {
+    b.setAttribute('aria-current', k === i);
+    if (k === i) b.scrollIntoView({ block: 'nearest' });
+  });
+  const e = timeline.entries[i];
+  $('voice-title').textContent = e ? `Voice for scene ${i + 1} of ${timeline.entries.length}` : 'Voice';
+  const said = e?.scene.visual.said?.map((s) => `${e.scene.visual.cast[s.who].name}: ${plain(s.text)}`) ?? [];
+  $('prompter').textContent = e ? [plain(e.scene.narration), ...said].filter(Boolean).join('\n') || 'This scene has no script. Add a paragraph under it, or just record.' : 'Paste content on the left to create scenes.';
+  $('prompter').classList.toggle('empty', !e?.scene.narration && !said.length);
+  const n = e ? stepCount(e.scene) : 0;
+  $('hint').textContent = n ? `While recording, press Space to show each step (${n}). Steps to come are faint.` : '';
+  $('warnings').replaceChildren(...(e?.scene.warnings ?? []).map((w) => Object.assign(document.createElement('li'), { textContent: w })));
+  controls();
+}
+
+function controls() {
+  const e = timeline.entries[current()];
+  document.body.classList.toggle('recording', !!rec);
+  $('record').textContent = rec ? 'Stop' : e?.take ? 'Record again' : 'Record';
+  $('record').disabled = !e || busy;
+  $('auto').hidden = !!rec;
+  $('auto').disabled = !e || busy;
+  $('auto-all').disabled = !e || !!rec || (busy && !making);
+  $('auto-all').textContent = making ? 'Stop' : 'Auto voice for all scenes';
+  $('step').hidden = !rec || !rec.steps;
+  $('upload').hidden = !!rec;
+  $('upload').disabled = !e || busy;
+  $('drop').hidden = !!rec || !e?.take;
+  $('play').textContent = clock ? 'Pause' : 'Play';
+  $('play').disabled = $('export').disabled = $('seek').disabled = !e || !!rec || busy;
+  for (const id of ['text', 'projects', 'new', 'delete-open', 'name', 'voice-name', 'voice-listen', 'rate', 'pitch', 'music', 'volume', 'effects', 'music-pick', 'drop', 'words-open', 'help', 'icons-open']) $(id).disabled = !!rec || busy;
+  finder.lock();
+  $('shapes').inert = $('scenes').inert = !!rec || busy;
+}
+
+// ---- playback ----
+
+function seek(t) {
+  time = Math.max(0, Math.min(t, timeline.total - 0.01));
+  draw();
+}
+
+async function play() {
+  if (!timeline.entries.length || rec || busy || clock) return;
+  if (time >= timeline.total - 0.1) time = 0;
+  busy = true;
+  controls();
+  const waiting = setTimeout(() => notify('Preparing sound…'), 200);
+  try {
+    await audio.loadAll(project.id, timeline.entries, project.sound);
+    clock = await audio.play(timeline, project.sound, time);
+    if ($('saved').textContent === 'Preparing sound…') notify('');
+  } catch (e) { notify(e.message); }
+  clearTimeout(waiting);
+  busy = false;
+  controls();
+  const tick = () => {
+    if (!clock) return;
+    time = clock();
+    if (time >= timeline.total) { time = timeline.total - 0.01; pause(); }
+    draw();
+    if (clock) requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function pause() {
+  if (!clock) return;
+  clock = null;
+  audio.stop();
+  controls();
+}
+
+// ---- voice ----
+
+function liveEntry() {
+  const scene = scenes[rec.index];
+  const voice = Math.max(estimate(scene), rec.elapsed() + 2);
+  const e = entry(scene, { duration: voice, cues: rec.cues });
+  // Steps wait until the speaker asks for them.
+  e.cues = e.cues.map((c, i) => (i < rec.cues.length ? c : Infinity));
+  // Captions follow the usual speed of speaking. The recording sets the real times.
+  e.captions = entry(scene, null).captions;
+  e.captionsEnd = scene.visual.type === 'dialogue' ? e.cues[0] : Infinity;
+  return e;
+}
+
+// The same moment with the steps that are still to come, or null. In a dialogue
+// that is only the first line: later ones would cover each other.
+let ahead = null;
+function comingEntry(e) {
+  const { type } = e.scene.visual;
+  const next = rec.cues.length;
+  if (next >= rec.steps || !(['bullets', 'motion', 'table', 'flow', 'sequence'].includes(type) || (type === 'dialogue' && !next))) return null;
+  return { ...e, coming: true, cues: e.cues.map((c, i) => (i < next || (type === 'dialogue' && i) ? c : -2)) };
+}
+function drawComing(e, t) {
+  const coming = comingEntry(e);
+  if (!coming) return;
+  const { width, height } = $('canvas');
+  if (ahead?.width !== width || ahead.height !== height) ahead = new OffscreenCanvas(width, height);
+  drawFrame(ahead.getContext('2d', { alpha: false }), coming, t, project.look);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.35; // the background is the same, so only the steps show
+  ctx.drawImage(ahead, 0, 0);
+  ctx.restore();
+}
+
+function showSteps() {
+  const left = rec.steps - rec.cues.length;
+  $('hint').textContent = `Recording ${mmss(rec.elapsed())}${rec.steps ? `. ${left ? `${left} steps left, press Space` : 'All steps shown'}` : ''}`;
+  $('step').disabled = !left;
+}
+
+async function toggleRecord() {
+  if (busy) return;
+  if (rec) {
+    const { index, cues, stop } = rec;
+    busy = true;
+    const blob = await stop();
+    rec = null;
+    await storeTake(index, blob, cues);
+    return;
+  }
+  const index = current();
+  if (index < 0) return;
+  pause();
+  busy = true;
+  controls();
+  try {
+    const r = await audio.startRecording();
+    rec = { ...r, index, cues: [], steps: stepCount(scenes[index]) };
+  } catch (e) {
+    notify(e.name === 'NotAllowedError' ? 'Allow the microphone for this page, then try again.' : `Microphone problem: ${e.message}`);
+  }
+  busy = false;
+  controls();
+  document.activeElement?.blur();
+  const tick = () => { if (rec) { draw(); requestAnimationFrame(tick); } };
+  tick();
+}
+
+function nextStep() {
+  if (rec && rec.cues.length < rec.steps) rec.cues.push(rec.elapsed());
+}
+
+async function storeTake(index, blob, cues) {
+  busy = true;
+  controls();
+  try {
+    const { clip, buffer } = await storeClip(blob);
+    project.takes[index] = { clip, duration: buffer.duration, cues, narration: scenes[index].narration };
+    save();
+  } catch (e) { notify(e.message); }
+  busy = false;
+  refresh();
+  seek(timeline.entries[index].start);
+}
+
+async function storeClip(blob) {
+  const buffer = await audio.decode(await blob.arrayBuffer()).catch(() => { throw new Error('This audio could not be read.'); });
+  const clip = crypto.randomUUID();
+  const res = await fetch(`/api/projects/${project.id}/audio/${clip}`, { method: 'PUT', body: blob });
+  if (!res.ok) throw new Error('The audio could not be saved.');
+  audio.remember(clip, buffer);
+  return { clip, buffer };
+}
+
+async function makeVoices(indexes) {
+  pause();
+  busy = true;
+  const job = making = { stop: false };
+  const { voice, rate, pitch } = project.sound;
+  const at = current();
+  let done = 0;
+  let problem = '';
+  controls();
+  for (const i of indexes) {
+    if (job.stop) break;
+    notify(`Making voice ${done + 1} of ${indexes.length}…`);
+    try {
+      const scene = scenes[i];
+      const made = await synthesize(scene, { voice, rate, pitch }, words, audio.decode);
+      if (made) {
+        const { samples, sampleRate, cues, marks, speechEnd } = made;
+        const { clip, buffer } = await storeClip(new Blob([audio.wav([samples], sampleRate)]));
+        project.takes[i] = {
+          clip, duration: buffer.duration, cues, marks, speechEnd, narration: scene.narration, auto: true, source: sourceOf(scene, words, voice), voice, rate, pitch,
+        };
+        refresh();
+      }
+      done++;
+    } catch (e) { problem = e.message; break; }
+  }
+  making = null;
+  busy = false;
+  refresh();
+  if (timeline.entries[at]) seek(timeline.entries[at].start);
+  if (done) await flush();
+  if (problem) notify(problem);
+}
+
+function autoAll() {
+  if (making) { making.stop = true; return; }
+  const { voice, rate, pitch } = project.sound;
+  const todo = scenes.map((_, i) => i).filter((i) => {
+    const t = project.takes[i];
+    return !t || (t.auto && (t.voice !== voice || t.rate !== rate || (t.pitch ?? '+0Hz') !== pitch || isStale(scenes[i], t)));
+  });
+  if (todo.length) makeVoices(todo);
+  else notify('Every scene already has a voice.');
+}
+
+// ---- design ----
+
+function showTab(id) {
+  for (const tab of document.querySelectorAll('#side [role=tab]')) {
+    const on = tab.id === id;
+    tab.setAttribute('aria-selected', on);
+    tab.tabIndex = on ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !on;
+  }
+}
+
+function wireTabs(list, show) {
+  const all = [...list.querySelectorAll('[role=tab]')];
+  all.forEach((tab, i) => {
+    tab.onclick = () => show(tab.id);
+    tab.onkeydown = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const next = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
+      show(next.id);
+      next.focus();
+    };
+  });
+}
+
+function showLook() {
+  const { look } = project;
+  const shape = shapeOf(look);
+  const { w, h } = SHAPES[shape];
+  if ($('canvas').width !== w) Object.assign($('canvas'), { width: w, height: h });
+  $('canvas').classList.toggle('wide', w > h);
+  for (const b of $('shapes').children) b.setAttribute('aria-pressed', b.value === shape);
+  for (const b of $('themes').children) b.setAttribute('aria-pressed', !look.background && b.value === look.theme);
+  $('pattern').value = look.pattern;
+  $('style').value = look.style;
+  $('background').value = resolveLook(look).bg.toLowerCase();
+  $('background-reset').hidden = !look.background;
+}
+
+function setLook(change) {
+  Object.assign(project.look, change);
+  showLook();
+  draw();
+  save();
+}
+
+function themeButton([id, theme]) {
+  const c = resolveLook({ theme: id });
+  const b = Object.assign(document.createElement('button'), { value: id, onclick: () => setLook({ theme: id, background: null }) });
+  const swatch = document.createElement('span');
+  swatch.className = 'swatch';
+  swatch.style.cssText = `background:${c.bg};color:${c.text}`;
+  const bar = document.createElement('i');
+  bar.style.background = c.accent;
+  swatch.append('Aa', bar);
+  b.append(swatch, theme.name);
+  return b;
+}
+
+// ---- format guide ----
+
+let guide = null;
+
+function openGuide(section = 'Basics') {
+  pause();
+  guide = buildGuide({
+    look: () => project.look,
+    copy: copyText,
+    use: (change) => { setLook(change); $('guide').close(); showTab('tab-design'); },
+    insert: (text, inline) => { $('guide').close(); inline ? insertInline(text) : insertBlock(text); },
+  });
+  if (!$('guide-tabs').children.length) {
+    $('guide-tabs').append(...Object.keys(guide).map((name) => {
+      const tab = Object.assign(document.createElement('button'), { id: `guide-${name}`, textContent: name });
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', 'guide-body');
+      return tab;
+    }));
+    wireTabs($('guide-tabs'), (id) => showGuide(id.slice('guide-'.length)));
+  }
+  $('guide-note').textContent = '';
+  $('guide').showModal();
+  showGuide(section);
+}
+
+async function copyText(text, done) {
+  try {
+    await navigator.clipboard.writeText(text);
+    $('guide-note').textContent = done;
+  } catch { $('guide-note').textContent = 'The browser blocked copying. Allow clipboard access for this page.'; }
+}
+
+function showGuide(section) {
+  for (const tab of $('guide-tabs').children) {
+    const on = tab.id === `guide-${section}`;
+    tab.setAttribute('aria-selected', on);
+    tab.tabIndex = on ? 0 : -1;
+  }
+  $('guide-body').setAttribute('aria-labelledby', `guide-${section}`);
+  $('guide-body').replaceChildren(...guide[section]());
+  $('guide-body').scrollTop = 0;
+}
+
+// execCommand keeps the browser's undo history, setRangeText does not.
+// It also sends one input event for each line, so the scenes are updated once at the end.
+let inserting = false;
+function insertInline(text) {
+  $('text').focus();
+  inserting = true;
+  if (text) document.execCommand('insertText', false, text);
+  else if ($('text').selectionStart < $('text').selectionEnd) document.execCommand('delete');
+  inserting = false;
+  typed();
+}
+
+function insertBlock(text) {
+  const area = $('text');
+  const before = area.value.slice(0, area.selectionStart);
+  const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+  insertInline(`${lead}${text}\n\n`);
+}
+
+// ---- delete videos ----
+
+let deleting = false;
+const chosen = () => [...$('delete-list').querySelectorAll('input:checked')].map((i) => i.value);
+
+function countDeleted() {
+  const n = chosen().length;
+  $('delete-now').disabled = deleting || !n;
+  $('delete-now').textContent = n > 1 ? `Delete ${n} videos` : 'Delete video';
+}
+
+// Lists every video. The open one is ticked.
+async function openDeleter() {
+  pause();
+  if (saveTimer) await flush();
+  await saving;
+  let all;
+  try { all = await listProjects(); } catch { notify('Is the server still running?'); return; }
+  $('delete-list').replaceChildren(...all.map(({ id, name, changed }) => {
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: id, checked: id === project.id });
+    const when = changed ? new Date(changed).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const label = document.createElement('label');
+    label.append(box, Object.assign(document.createElement('b'), { textContent: name || 'Untitled' }), Object.assign(document.createElement('span'), { textContent: id === project.id ? `Open now, ${when}` : when }));
+    const li = document.createElement('li');
+    li.append(label);
+    return li;
+  }));
+  $('delete-note').textContent = '';
+  countDeleted();
+  $('deleter').showModal();
+  $('delete-list').querySelector('input:checked')?.scrollIntoView({ block: 'nearest' });
+  $('delete-cancel').focus();
+}
+
+async function deleteVideos() {
+  const ids = chosen();
+  if (deleting || !ids.length) return;
+  const lock = (on) => {
+    deleting = on;
+    for (const n of $('deleter').querySelectorAll('input, button')) n.disabled = on;
+    countDeleted();
+  };
+  lock(true);
+  let done = 0;
+  let problem = '';
+  try {
+    for (const id of ids) {
+      const res = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(res.status === 404 ? 'Restart the app first: stop it in the terminal, then run npm start again.' : await res.text());
+      done++;
+      [...$('delete-list').children].find((li) => li.querySelector('input').value === id).remove();
+      if (id === project?.id) project = null; // so that nothing saves it again
+    }
+  } catch (e) { problem = e instanceof TypeError ? 'Not deleted. Is the server still running?' : e.message; }
+  try {
+    if (project) await listProjects();
+    else await openLast();
+  } catch { problem ||= 'Reload the page to see your videos.'; }
+  lock(false);
+  if (problem) { $('delete-note').textContent = problem; return; }
+  $('deleter').close();
+  notify(done > 1 ? `${done} videos deleted` : 'Video deleted');
+}
+
+// ---- templates ----
+
+function openTemplates() {
+  pause();
+  if (!$('template-list').children.length) {
+    const groups = Object.groupBy(TEMPLATES, (t) => t.group);
+    $('template-list').append(...Object.entries(groups).map(([name, list]) => {
+      const section = document.createElement('section');
+      const cards = Object.assign(document.createElement('div'), { className: 'cards' });
+      cards.append(...list.map(templateCard));
+      section.append(Object.assign(document.createElement('h3'), { textContent: name }), cards);
+      return section;
+    }));
+  }
+  $('templates').showModal();
+}
+
+function templateCard(template) {
+  const b = document.createElement('button');
+  const canvas = Object.assign(document.createElement('canvas'), { width: 270, height: 480 });
+  const view = canvas.getContext('2d');
+  const at = parse(template.text);
+  view.scale(270 / SHAPES.portrait.w, 270 / SHAPES.portrait.w);
+  if (at.length) {
+    const e = entry(at[template.show ?? 0], null);
+    const still = () => drawFrame(view, e, template.at ? e.dur * template.at : e.dur - 0.6, template.look);
+    still();
+    // The scene plays while someone points at the card or moves to it with Tab.
+    let playing = 0;
+    const play = () => {
+      if (playing || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const start = performance.now();
+      const tick = (now) => {
+        drawFrame(view, e, (Math.max(0, now - start) / 1000) % e.dur, template.look);
+        playing = requestAnimationFrame(tick);
+      };
+      playing = requestAnimationFrame(tick);
+    };
+    const stop = () => { if (playing) { cancelAnimationFrame(playing); playing = 0; still(); } };
+    b.onpointerenter = play;
+    b.onpointerleave = b.onblur = stop;
+    b.onfocus = () => { if (b.matches(':focus-visible')) play(); };
+  } else drawFrame(view, undefined, 0, template.look);
+  const name = Object.assign(document.createElement('strong'), { textContent: template.name });
+  const about = Object.assign(document.createElement('span'), { textContent: template.about });
+  b.append(canvas, name, about);
+  b.onclick = async () => {
+    $('templates').close();
+    if (saveTimer) await flush();
+    setProject(blank(template.text ? template.name : 'Untitled', template.text, { ...template.look, shape: shapeOf(project.look) }));
+    localStorage.last = project.id;
+    await flush();
+    $('text').focus();
+  };
+  return b;
+}
+
+// ---- from a video link or raw content ----
+
+// NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
+// let work = null; // set while a video is being read or a script is being written
+// let heard = null; // the last video that was read, so a second try is quicker
+// let request = null; // makes the text for another AI chat, if Claude cannot answer
+//
+// const makeNote = (text) => { $('make-note').textContent = text; };
+//
+// function showSource(id) {
+//   for (const tab of $('from-tabs').children) {
+//     const on = tab.id === id;
+//     tab.setAttribute('aria-selected', on);
+//     tab.tabIndex = on ? 0 : -1;
+//     $(tab.getAttribute('aria-controls')).hidden = !on;
+//   }
+// }
+//
+// async function ask(url, body) {
+//   const res = await fetch(url, { method: 'POST', body: JSON.stringify(body), signal: work.signal });
+//   if (res.ok) return res.json();
+//   const text = await res.text();
+//   throw new Error(res.status === 404 ? 'Restart the app first: stop it in the terminal, then run npm start again.' : text);
+// }
+//
+// // Runs `job(next)`, which reports its steps and returns { name, script, source, message }.
+// async function make(job) {
+//   if (work) return;
+//   const mine = work = new AbortController();
+//   // Cancel takes the place of the button that started the work.
+//   const working = (on) => {
+//     const focused = document.activeElement?.closest?.('.from form');
+//     for (const b of document.querySelectorAll('[data-make]')) b.hidden = on;
+//     for (const b of document.querySelectorAll('[data-cancel]')) b.hidden = !on;
+//     focused?.querySelector(on ? '[data-cancel]' : '[data-make]').focus();
+//   };
+//   working(true);
+//   $('make-copy').hidden = true;
+//   request = null;
+//   let step = '';
+//   const start = Date.now();
+//   const show = () => makeNote(`${step} ${Math.round((Date.now() - start) / 1000)} s`);
+//   const timer = setInterval(show, 1000);
+//   try {
+//     const { name, script, source, message } = await job((text) => { step = text; show(); });
+//     if (saveTimer) await flush();
+//     // AI chats wrap the script in a code block. Only the script is kept.
+//     const text = script.trim().replace(/^(`{3,}|~{3,})(?:markdown|md)?[ \t]*\n([\s\S]*?)\n\1\s*$/, '$2').trim() + '\n';
+//     const p = blank(name || plain(parse(text)[0]?.heading ?? '') || 'Untitled', text);
+//     if (source) p.source = source;
+//     setProject(p);
+//     localStorage.last = p.id;
+//     await flush();
+//     $('templates').close();
+//     makeNote('');
+//     if (message) notify(message);
+//   } catch (e) {
+//     makeNote(mine.signal.aborted ? 'Cancelled. Nothing was changed.' : e.message);
+//     $('make-copy').hidden = mine.signal.aborted || !request;
+//   }
+//   clearInterval(timer);
+//   work = null;
+//   working(false);
+// }
+//
+// const FIX = 'Some scenes need a small fix. See the marked scenes.';
+//
+// function fromVideo() {
+//   const link = $('video-link').value.trim();
+//   const length = $('video-length').value;
+//   if (!link) { makeNote('Paste a video link first.'); $('video-link').focus(); return; }
+//   make(async (next) => {
+//     if (heard?.link !== link) {
+//       next('Reading the captions…');
+//       heard = { ...await ask('/api/video/read', { link }), link };
+//     }
+//     const { title, channel, url, transcript, cut } = heard;
+//     next(`Writing scenes from “${title.slice(0, 60)}”. This usually takes under a minute.`);
+//     request = () => videoPrompt({ title, channel, transcript }, length);
+//     const { script, warnings } = await ask('/api/video/script', { video: { title, channel, transcript }, length });
+//     $('video-link').value = '';
+//     return { name: title.slice(0, 80), script, source: { url, title, channel },
+//       message: cut ? 'The video is very long, so only its first part was summarized.' : warnings.length ? FIX : '' };
+//   });
+// }
+//
+// function fromRaw() {
+//   const all = $('raw').value.trim();
+//   const amount = $('raw-amount').value;
+//   const language = $('raw-language').value;
+//   if (!all) { makeNote('Paste your content first, or open a file.'); $('raw').focus(); return; }
+//   make(async (next) => {
+//     const text = all.slice(0, MAX_WORDS);
+//     next('Formatting your content. Long content can take a few minutes.');
+//     request = () => rawPrompt(text, amount, language);
+//     const { script, warnings, numbers } = await ask('/api/format', { text, amount, language });
+//     $('raw').value = '';
+//     const notes = [
+//       numbers.length && `Check these numbers, they are not in your original: ${numbers.slice(0, 8).join(', ')}${numbers.length > 8 ? '…' : ''}`,
+//       all.length > MAX_WORDS && 'Your content is very long, so only its first part was used.',
+//       warnings.length && FIX,
+//     ].filter(Boolean);
+//     return { script, message: notes.join(' ') };
+//   });
+// }
+//
+// async function openRawFile() {
+//   const [f] = $('raw-file').files;
+//   $('raw-file').value = '';
+//   if (!f) return;
+//   if (f.size > 5e6) { makeNote('This file is larger than 5 MB. Paste the part you need.'); return; }
+//   const text = await f.text();
+//   if (text.includes('\0') || text.startsWith('%PDF')) { makeNote('This is not a text file. Copy its text and paste it here. For a spreadsheet, save it as CSV first.'); return; }
+//   $('raw').value = text;
+//   makeNote(`Opened ${f.name}.`);
+// }
+//
+// async function copyRequest() {
+//   try {
+//     await navigator.clipboard.writeText(`${systemPrompt()}\n\n${request()}`);
+//     makeNote('Copied. Paste it into an AI chat, then paste the answer into a Blank video.');
+//   } catch { makeNote('The browser blocked copying. Allow clipboard access for this page.'); }
+// }
+//
+// ---- pronunciation ----
+
+async function hearWord(button, text) {
+  if (!text.trim()) return;
+  button.disabled = true;
+  $('words-note').textContent = 'Making the sound…';
+  try {
+    const [bytes] = await speak([text], project.sound);
+    await audio.playOnce(bytes);
+    $('words-note').textContent = `Voice read: ${text}`;
+  } catch (e) { $('words-note').textContent = e.message; }
+  button.disabled = false;
+}
+
+function addWords(entries) {
+  // A single empty row is only a placeholder.
+  for (const row of [...$('word-rows').children]) if ([...row.querySelectorAll('input')].every((i) => !i.value.trim())) row.remove();
+  const rows = entries.map(wordRow);
+  $('word-rows').append(...rows);
+  saveWords();
+  rows.at(-1).scrollIntoView({ block: 'nearest' });
+  rows[0].querySelectorAll('input')[1].focus();
+}
+
+// Abbreviations in this video that no list covers, with a suggested spelling.
+function showFound() {
+  const text = scenes.flatMap((s) => spokenParts(s).map((p) => p.text)).join('\n');
+  const found = unlisted(text, words);
+  $('words-found').hidden = !found.length;
+  $('words-found').firstElementChild.textContent = `Also in this video, not in any list: ${found.join(', ')}.`;
+  $('found-add').onclick = () => addWords(found.map((word) => ({ word, say: spell(word) })));
+}
+
+function showBuiltin() {
+  const own = new Set(words.map((w) => w.word.toLowerCase()));
+  $('builtin-list').replaceChildren(...Object.entries(GROUPS).flatMap(([group, list]) => [
+    Object.assign(document.createElement('h3'), { textContent: group }),
+    ...list.map(({ word, say }) => {
+      const replaced = own.has(word.toLowerCase());
+      const row = Object.assign(document.createElement('div'), { className: `word builtin${replaced ? ' replaced' : ''}` });
+      const cell = (textContent) => Object.assign(document.createElement('span'), { textContent });
+      const listen = Object.assign(document.createElement('button'), { textContent: 'Listen', onclick: () => hearWord(listen, say) });
+      const change = Object.assign(document.createElement('button'), { textContent: replaced ? 'Changed' : 'Change', disabled: replaced, onclick: () => addWords([{ word, say }]) });
+      row.append(cell(word), cell(say), listen, change);
+      return row;
+    }),
+  ]));
+}
+
+function wordRow({ word = '', say = '' } = {}) {
+  const row = Object.assign(document.createElement('div'), { className: 'word' });
+  const field = (value, label) => {
+    const input = Object.assign(document.createElement('input'), { value, autocomplete: 'off', spellcheck: false, onchange: saveWords });
+    input.setAttribute('aria-label', label);
+    return input;
+  };
+  const button = (textContent, onclick) => Object.assign(document.createElement('button'), { textContent, onclick });
+  const from = field(word, 'Word in script');
+  const to = field(say, 'Say it as');
+  const listen = button('Listen', () => {
+    const entry = { word: from.value, say: to.value };
+    hearWord(listen, respell(entry.word, [entry], readsBurmese(project.sound.voice)) || entry.say);
+  });
+  row.append(from, to, listen, button('Remove', () => { row.remove(); saveWords(); }));
+  return row;
+}
+
+async function saveWords() {
+  words = [...$('word-rows').children].map((row) => {
+    const [word, say] = [...row.querySelectorAll('input')].map((i) => i.value.trim());
+    return { word, say };
+  }).filter((w) => w.word && w.say);
+  refresh();
+  showFound();
+  showBuiltin();
+  const res = await fetch('/api/words', { method: 'PUT', body: JSON.stringify(words) }).catch(() => null);
+  if (!res?.ok) $('words-note').textContent = 'Not saved. Is the server still running?';
+}
+
+function openWords() {
+  pause();
+  $('word-rows').replaceChildren(...words.map(wordRow), ...(words.length ? [] : [wordRow()]));
+  $('words-note').textContent = '';
+  showFound();
+  showBuiltin();
+  $('words').showModal();
+}
+
+function wordsClosed() {
+  audio.stop();
+  const old = scenes.filter((s, i) => project.takes[i]?.auto && isStale(s, project.takes[i])).length;
+  if (old) notify(`${old} ${old === 1 ? 'scene needs' : 'scenes need'} a new voice. Open Sound and click “Auto voice for all scenes”.`);
+}
+
+// ---- music ----
+
+function showSound() {
+  const s = project.sound;
+  $('voice-name').value = s.voice;
+  $('rate').value = s.rate;
+  $('pitch').value = s.pitch;
+  $('music').value = s.music;
+  $('volume').value = s.volume;
+  $('effects').checked = s.effects;
+  $('music-file').hidden = s.music !== 'file';
+  $('music-file').firstElementChild.textContent = s.clipName || 'No file chosen.';
+}
+
+async function hearVoice() {
+  pause();
+  busy = true;
+  controls();
+  notify('Making a sample…');
+  const { sound } = project;
+  const burmese = readsBurmese(sound.voice);
+  const sample = burmese ? 'မင်္ဂလာပါ။ Server က database ကို ဘယ်လို သုံးလဲ ကြည့်ရအောင်။' : 'Hello. Let us see how a server uses a database.';
+  try {
+    const [bytes] = await speak([sample], sound);
+    await audio.playOnce(bytes);
+    notify('');
+  } catch (e) { notify(e.message); }
+  busy = false;
+  controls();
+}
+
+function setSound(change) {
+  pause();
+  Object.assign(project.sound, change);
+  showSound();
+  save();
+  audio.loadAll(project.id, [], project.sound).catch((e) => notify(e.message));
+}
+
+// ---- export ----
+
+const RESTART = 'The app was updated. In its terminal, press Ctrl+C, run npm start, and reload this page. Until then, some buttons do not work.';
+
+let abort = null;
+let ready = null; // the finished export: { video, file, print, shape }
+
+const DRAWN = 2; // raise it when the app draws videos differently
+
+// Changes when the exported video would look or sound different.
+async function fingerprint() {
+  const { text, look, takes, sound } = project;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound])));
+  return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+const savedUrl = (shape) => `/api/projects/${project.id}/video/${shape}`;
+const exportButtons = (...shown) => { for (const id of ['export-again', 'export-remove', 'export-save', 'export-cover', 'download']) $(id).hidden = !shown.includes(id); };
+
+function showVideo(url, file) {
+  $('progress').hidden = true;
+  $('result').src = url;
+  $('download').href = url;
+  $('download').download = file;
+  $('result').hidden = false;
+  $('export-cancel').textContent = 'Close';
+}
+
+// Shows the saved video, if there is one for this shape. Otherwise exports.
+async function openExport() {
+  pause();
+  const shape = shapeOf(project.look);
+  const saved = project.saved?.[shape];
+  if (!saved) return runExport();
+  const there = await fetch(savedUrl(shape), { headers: { range: 'bytes=0-0' } }).catch(() => null);
+  await there?.body?.cancel();
+  if (!there?.ok) return runExport(); // the file was removed by hand
+  const same = saved.print === await fingerprint();
+  $('export-title').textContent = 'Saved video';
+  $('export-note').textContent = `${saved.file}, saved ${new Date(saved.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. ${same ? 'It is up to date.' : 'The video or the app changed after that. Export again to include the changes.'}`;
+  $('download').textContent = 'Download';
+  showVideo(`${savedUrl(shape)}?at=${saved.at}`, saved.file);
+  exportButtons('export-again', 'export-remove', 'export-cover', 'download');
+  $('exporter').showModal();
+}
+
+async function saveExport() {
+  const { video, file, print, shape } = ready;
+  $('export-save').disabled = true;
+  $('export-save').textContent = 'Saving…';
+  try {
+    const res = await fetch(savedUrl(shape), { method: 'PUT', body: video });
+    if (!res.ok) throw new Error(res.status === 404 ? RESTART : await res.text());
+    project.saved = { ...project.saved, [shape]: { file, print, at: Date.now() } };
+    await flush();
+    $('export-title').textContent = 'Video saved';
+    $('export-note').classList.remove('bad');
+    $('export-note').textContent = 'Saved in the app. Next time, Export MP4 opens it at once.';
+    $('export-save').hidden = true;
+  } catch (e) {
+    $('export-title').textContent = 'Not saved';
+    $('export-note').classList.add('bad');
+    $('export-note').textContent = `${e instanceof TypeError ? 'Is the server still running?' : e.message}`;
+  }
+  $('export-save').disabled = false;
+  $('export-save').textContent = 'Save';
+}
+
+async function downloadCover() {
+  const url = URL.createObjectURL(await coverOf(timeline, project.look));
+  Object.assign(document.createElement('a'), { href: url, download: $('download').download.replace(/\.mp4$/, '') + '-thumbnail.jpg' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function removeExport() {
+  const shape = shapeOf(project.look);
+  const res = await fetch(savedUrl(shape), { method: 'DELETE' }).catch(() => null);
+  if (!res?.ok) { $('export-note').textContent = 'Not removed. Is the server still running?'; return; }
+  delete project.saved[shape];
+  await flush();
+  $('exporter').close();
+  notify('Saved video removed');
+}
+
+function clearExport() {
+  $('export-note').classList.remove('bad');
+  const url = $('result').src;
+  ready = null;
+  if (!url) return;
+  $('result').pause();
+  $('result').removeAttribute('src');
+  $('result').load();
+  $('download').removeAttribute('href');
+  if (url.startsWith('blob:')) URL.revokeObjectURL(url); // frees the memory of the video
+}
+
+async function runExport() {
+  pause();
+  clearExport();
+  const silent = timeline.entries.filter((e) => !e.take).length;
+  abort = new AbortController();
+  $('export-title').textContent = 'Exporting';
+  $('export-note').textContent = silent ? `${silent} of ${timeline.entries.length} scenes have no voice. They will only have captions.` : 'Keep this tab open.';
+  $('progress').hidden = false;
+  $('progress').value = 0;
+  $('result').hidden = true;
+  exportButtons();
+  $('export-cancel').textContent = 'Cancel';
+  if (!$('exporter').open) $('exporter').showModal();
+  try {
+    const shape = shapeOf(project.look);
+    const print = await fingerprint();
+    await audio.loadAll(project.id, timeline.entries, project.sound);
+    const { file, video } = await exportVideo({
+      timeline, sound: project.sound, look: project.look, name: project.name, signal: abort.signal,
+      onProgress: (p) => { $('progress').value = p; },
+    });
+    ready = { video, file, print, shape };
+    $('export-title').textContent = 'Video ready';
+    $('export-note').textContent = `${file} is in your browser’s downloads. Save also keeps it in the app, so you can watch and download it again without exporting.`;
+    $('download').textContent = 'Download again';
+    showVideo(URL.createObjectURL(video), file);
+    exportButtons('export-save', 'export-cover', 'download');
+    $('download').click();
+  } catch (e) {
+    if (e.name === 'AbortError') { abort = null; $('exporter').close(); return; }
+    $('export-title').textContent = 'Export failed';
+    $('export-note').textContent = e.message;
+  }
+  abort = null;
+  $('progress').hidden = true;
+  $('export-cancel').textContent = 'Close';
+}
+
+// ---- events ----
+
+const finder = createFinder({ area: $('text'), insert: insertInline, show: () => follow(true, true) });
+const suggester = createSuggester({ area: $('text'), list: $('suggest'), ruler: $('ruler'), insert: insertInline });
+function typed(e) {
+  if (inserting) return;
+  edit($('text').value);
+  finder.update();
+  suggester.typed(e);
+}
+$('text').oninput = typed;
+document.addEventListener('selectionchange', () => { if (project && !$('text').disabled) follow(false); });
+$('name').oninput = () => { project.name = $('name').value; save(); };
+$('projects').onchange = (e) => openProject(e.target.value);
+$('new').onclick = openTemplates;
+$('delete-open').onclick = openDeleter;
+$('delete-list').onchange = countDeleted;
+$('delete-now').onclick = deleteVideos;
+$('delete-cancel').onclick = () => $('deleter').close();
+$('deleter').oncancel = (e) => { if (deleting) e.preventDefault(); };
+// NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
+// $('from-video').onsubmit = (e) => { e.preventDefault(); fromVideo(); };
+// $('from-raw').onsubmit = (e) => { e.preventDefault(); fromRaw(); };
+// $('raw-pick').onclick = () => $('raw-file').click();
+// $('raw-file').onchange = openRawFile;
+// for (const b of document.querySelectorAll('[data-cancel]')) b.onclick = () => work?.abort();
+// $('make-copy').onclick = copyRequest;
+// $('templates').onclose = () => work?.abort();
+// wireTabs($('from-tabs'), showSource);
+// showSource('from-link');
+$('pattern').onchange = (e) => setLook({ pattern: e.target.value });
+$('style').onchange = (e) => setLook({ style: e.target.value });
+$('background').oninput = (e) => setLook({ background: e.target.value });
+$('background-reset').onclick = () => setLook({ background: null });
+wireTabs(document.querySelector('#side .tabs'), showTab);
+$('play').onclick = () => (clock ? pause() : play());
+$('seek').oninput = () => { pause(); seek(+$('seek').value); };
+$('record').onclick = toggleRecord;
+$('step').onclick = nextStep;
+$('upload').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const [f] = $('file').files;
+  $('file').value = '';
+  if (f) { pause(); await storeTake(current(), f, []); }
+};
+$('auto').onclick = () => {
+  const t = project.takes[current()];
+  if (t && !t.auto && !confirm('Replace your own recording of this scene with an automatic voice?')) return;
+  makeVoices([current()]);
+};
+$('words-open').onclick = openWords;
+$('words-close').onclick = () => $('words').close();
+$('words').onclose = wordsClosed;
+$('word-add').onclick = () => { const row = wordRow(); $('word-rows').append(row); row.querySelector('input').focus(); };
+$('auto-all').onclick = autoAll;
+$('voice-name').onchange = (e) => setSound({ voice: e.target.value });
+$('pitch').onchange = (e) => setSound({ pitch: e.target.value });
+$('voice-listen').onclick = hearVoice;
+$('rate').onchange = (e) => setSound({ rate: e.target.value });
+$('music').onchange = (e) => setSound({ music: e.target.value });
+$('volume').onchange = (e) => setSound({ volume: +e.target.value });
+$('effects').onchange = (e) => setSound({ effects: e.target.checked });
+$('music-pick').onclick = () => $('music-input').click();
+$('music-input').onchange = async () => {
+  const [f] = $('music-input').files;
+  $('music-input').value = '';
+  if (!f) return;
+  try { setSound({ clip: (await storeClip(f)).clip, clipName: f.name }); } catch (e) { notify(e.message); }
+};
+$('drop').onclick = () => { pause(); project.takes[current()] = null; refresh(); save(); };
+$('watch-open').onclick = () => { pause(); showHelp($('watch')); };
+$('watch-close').onclick = () => $('watch').close();
+$('watch').onclose = () => $('watch').querySelector('video').pause();
+$('export').onclick = openExport;
+$('export-cancel').onclick = () => (abort ? abort.abort() : $('exporter').close());
+$('exporter').oncancel = (e) => { if (abort) { e.preventDefault(); abort.abort(); } };
+$('exporter').onclose = clearExport;
+$('export-again').onclick = runExport;
+$('export-save').onclick = saveExport;
+$('export-cover').onclick = downloadCover;
+$('export-remove').onclick = removeExport;
+$('help').onclick = () => openGuide();
+$('icons-open').onclick = () => openGuide('Icons');
+$('copy-ai').onclick = () => copyText(instructions(), 'Copied. Paste it into an AI chat and add your topic at the end.');
+$('guide-close').onclick = () => $('guide').close();
+for (const b of document.querySelectorAll('[data-snippet]')) {
+  b.onclick = () => insertBlock(SNIPPETS[b.dataset.snippet]);
+}
+
+addEventListener('keydown', (e) => {
+  // The browser's own search cannot replace, and does not show the scene.
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !rec && !document.querySelector('dialog[open]')
+    && (e.code === 'KeyF' || (e.code === 'KeyH' && e.ctrlKey))) {
+    e.preventDefault();
+    finder.open(e.code === 'KeyH' ? 'replace-text' : 'find-text');
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (rec) {
+    if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) nextStep(); }
+    else if (e.code === 'KeyR' && !e.repeat) toggleRecord();
+    return;
+  }
+  if (e.target.closest('input, textarea, select, button, a')) return;
+  if (e.code === 'Space') { e.preventDefault(); clock ? pause() : play(); }
+  else if (e.code === 'KeyR') toggleRecord();
+});
+addEventListener('pagehide', () => { if (saveTimer) flush(); });
+
+// ---- start ----
+
+for (const [label, voices] of Object.entries(VOICES)) {
+  const group = Object.assign(document.createElement('optgroup'), { label });
+  group.append(...Object.entries(voices).map(([value, name]) => new Option(name, value)));
+  $('voice-name').append(group);
+}
+const names = (list) => Object.fromEntries(Object.entries(list).map(([k, item]) => [k, item.name]));
+// NOT IN V1: add ['video-length', names(LENGTHS)], ['raw-amount', names(AMOUNTS)], ['raw-language', names(LANGUAGES)] to this list.
+for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC]]) {
+  for (const [value, label] of Object.entries(options)) $(id).append(new Option(label, value));
+}
+const samples = ['400 20px "Plex Sans"', '600 20px "Plex Sans"', '700 20px "Plex Sans"', '400 20px "Plex Mono"', '600 20px "Plex Mono"'];
+await Promise.all([
+  ...samples.map((f) => document.fonts.load(f, 'A')),
+  ...[400, 600, 700].map((w) => document.fonts.load(`${w} 20px "Noto My"`, 'က')),
+]);
+clearTextCache();
+
+$('shapes').append(...Object.entries(SHAPES).map(([value, { name, ratio }]) => Object.assign(document.createElement('button'), { value, textContent: `${name} ${ratio}`, onclick: () => setLook({ shape: value }) })));
+$('themes').append(...Object.entries(THEMES).map(themeButton));
+showTab('tab-scenes');
+words = await (await fetch('/api/words')).json();
+// Says at once when a program is not installed, not only after the work is done.
+// An older server does not know /api/current, so it needs a restart as well.
+async function showProblems() {
+  const get = async (url, other) => { const r = await fetch(url); return r.ok ? r.json() : other; };
+  const problems = await get('/api/missing', []);
+  if (!await get('/api/current', false)) problems.unshift(RESTART);
+  $('missing').hidden = !problems.length;
+  $('missing').replaceChildren(...problems.map((textContent) => Object.assign(document.createElement('p'), { textContent })));
+}
+showProblems().catch(() => {});
+addEventListener('focus', () => showProblems().catch(() => {}));
+if (!await openLast()) showHelp($('watch')); // a new user starts with the tutorial

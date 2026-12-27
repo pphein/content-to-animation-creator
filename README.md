@@ -1,0 +1,145 @@
+# Content to animation
+
+Paste software and computer science content, add a voice, and export an MP4: portrait 1080x1920 for Shorts, Reels and TikTok, or landscape 1920x1080 for YouTube. Everything runs on your computer except the optional auto voice.
+
+## Start
+
+1. Install [Node](https://nodejs.org) 20.15 or newer, [ffmpeg](https://ffmpeg.org) for exporting and [uv](https://docs.astral.sh/uv/) for the auto voice.
+
+   **Windows** (in PowerShell)
+
+   ```powershell
+   winget install OpenJS.NodeJS.LTS
+   winget install Gyan.FFmpeg
+   winget install astral-sh.uv
+   ```
+
+   **Mac** (with [Homebrew](https://brew.sh))
+
+   ```sh
+   brew install node ffmpeg uv
+   ```
+
+   **Linux** (Debian or Ubuntu; install Node from [nodejs.org](https://nodejs.org), because the packaged one can be old)
+
+   ```sh
+   sudo apt install ffmpeg
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+2. Unzip the app and open a **new** terminal in its folder. Then start it:
+
+   ```sh
+   npm start
+   ```
+
+3. Open http://localhost:4600 in a recent Chrome, Edge or Firefox. Keep the terminal open while you work, and press **Ctrl+C** in it to stop the app.
+
+The app says so if ffmpeg or uv is missing. The auto voice also needs internet. The app has been tested on Linux.
+
+## Watch me
+
+The tutorial opens by itself when you have no videos yet. Click **Watch me** in the app at any time for a short tutorial video in Burmese, with Burmese or English captions (choose them in the player's ⋮ menu). Click a step beside it to jump there. Below the video are the script format, the keyboard shortcuts and fixes for common problems. The file is [public/help/watch-me.mp4](public/help/watch-me.mp4).
+
+## Make a video
+
+1. Click **New video**, pick a template or Blank, and paste your content. Paragraphs are what you say. Lists, code, diagrams and tables are what people see. **Format guide** in the app lists every block.
+2. Select a scene and press **R** to record. Items that are still to come are faint: press **Space** each time the next one should appear. Press **R** to stop.
+   Or click **Auto voice for all scenes** to have the script read for you. It reads paragraphs, list items and quotes.
+3. Pick background music and effects under **Sound**. Music gets quieter while someone speaks.
+4. Choose **Portrait 9:16** or **Landscape 16:9** above the preview. You can change it at any time: the script, voices and timing stay the same. A new video starts with the shape you used last.
+5. Click **Export MP4**. The video downloads to your device when it is ready. The first scene is its thumbnail, and **Thumbnail** downloads that picture as a JPG, for example for YouTube. **Save** in the same window also keeps it in the app, one portrait and one landscape for each video. After that, **Export MP4** opens the saved one at once to watch or download, and tells you if you changed the video since. **Export again** makes a new one.
+
+**Suggestions** open while you type: `/` at the start of a line lists every block, `:` finds icons, `{` colors, and `@` settings. In a `motion` or `dialogue` block they list drawings, actions, characters and feelings. Choose with **↑ ↓**, insert with **Enter** or **Tab**, close with **Esc**. The rules are in `public/suggest.js`.
+
+To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes to the replace box). Each match is highlighted and its scene is shown. **Ctrl+Z** in the script undoes a replacement.
+
+Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording.
+
+<!-- NOT IN V1: video link and raw content. The code is commented out in public/index.html, public/app.js, public/help.js and server.mjs.
+
+## Make a video from a link
+
+Click **New video**, paste a link under **Video link** and click **Make scenes**. The app reads the video's captions with [yt-dlp](https://github.com/yt-dlp/yt-dlp) (through `uv`), and [Claude Code](https://claude.com/claude-code) on this computer writes a Burmese summary as scenes. It uses your Claude login, so there is no API key, but it counts towards your Claude usage and sends the captions to Anthropic.
+
+- Only the captions are read, not the picture. For a video without captions, paste its words under **Raw content or data**.
+- Without Claude Code, copy the request into any AI chat and paste the answer into a Blank video.
+- Check the facts and the wording before you publish, and credit the original video.
+
+## Format raw content or data
+
+Click **New video**, open **Raw content or data**, and paste notes, an article, CSV, JSON, a log or code, or open a text file. Choose how much to keep and the language, then click **Format it**. This also uses Claude Code, so the content is sent to Anthropic: do not paste secrets or private data. The app lists numbers in the result that are not in your original. Check those first.
+
+-->
+
+## Format extras
+
+**Format guide** in the app shows every one of these with a preview and an Insert button.
+
+- A ```` ```motion ```` block shows moving drawings, one per line, such as `server: API`. There are drawings for technology, computer science, software engineering, security, DevOps/SRE, content creation, social media, storytelling, characters, feelings and toddlers. **Format guide → Motion** has them all, with a search.
+- Actions such as `typing`, `using phone`, `watching facebook`, `watching youtube`, `gaming`, `cooking` and `football` can have a person in front: `girl using phone: Su`. The **Action** button inserts an example, and **Format guide → Actions** shows them all and lets you choose the person. They are in `public/motion-actions.js`, and the people are `WHO` in `public/motion-bright.js`.
+- A ```` ```dialogue ```` block makes characters talk: `boy Aung (happy): Hello!`. Each has a speech bubble and their own auto voice. **Format guide → Dialogue** lists the characters and feelings.
+- `:database:` draws an icon, in any text, list item or diagram box.
+- `<javascript>` is shown exactly like that, as code, and the voice reads only the word. Pasted HTML, such as `<b>` or `<h1>Title</h1>`, is still removed. Put it in backticks to show it.
+- `{green:text}` colors words, `==text==` highlights them.
+- `good{3}` and `bad{1-2}` after a code language mark right and wrong lines. `diff` blocks do it from `+` and `-`.
+- `@theme ocean`, `@background #0E4430`, `@pattern dots` and `@style bold` under a heading change one scene.
+
+## Stories for toddlers
+
+**New video → For toddlers** has six templates: a bedtime story, sharing, animal sounds, counting to five, washing and brushing, and the rainbow. The pieces also work in any script:
+
+- Animals move and can talk in a dialogue: `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile` and `squirrel`.
+- Drawings for play and learning, such as `counting`, `shapes`, `colors`, `rainbow`, `train`, `brushing` and `hug`. They are in `public/motion-toddler.js`.
+- Icons such as `:toy-horse:`, `:ice-cream:` and `:one:` to `:five:`, under **For toddlers** in the icon list.
+
+## Write scripts with an AI chat
+
+In **Format guide**, click **Copy for AI** and paste the text into any AI chat with your topic at the end. Paste the answer into a new video. The instructions are built from the guide's own data in `public/instructions.js`.
+
+## Design
+
+The **Design** tab has color themes, a custom background color, background patterns and four styles (Clean, Bold, Soft, Terminal). To add a theme, add one line to `THEME_SEEDS` in `public/look.js`. To add a starter template, add an entry to `public/templates.js`, or to `public/templates-motion.js` if it uses moving drawings, or to `public/templates-toddler.js` if it is for small children.
+
+## Sound
+
+- **Auto voice** is experimental. It uses the unofficial `edge-tts` package, which sends your script to Microsoft's online speech service. It is free and needs no key, but Microsoft can change or block it, and it comes with no licence for commercial use. For guaranteed terms, Azure Speech offers the same voices with a key.
+- **Voices**: Nilar and Thiha are native Burmese voices. Ava, Emma and Brian are English voices that also read Burmese, with an accent. The rest read English only.
+- **Pronunciation** (in the Sound panel) fixes words the auto voice says wrong, without changing captions. Common abbreviations (HTML, CSS, ACID…) are built in for the Burmese voices, in `public/abbreviations.js`. Your own list is saved in `pronunciation.json` and shared by all videos.
+- **Music and effects** are generated by the app in `public/sound.js`, so they carry no third-party copyright. If you use your own music file, check that you may publish it.
+
+## Files
+
+- `projects/` holds your scripts, voice recordings and saved exports. Back this folder up. **Delete** in the app removes a video with its recordings for good.
+- `public/parser.js` turns text into scenes, `timeline.js` sets the timing, `render.js` draws frames, `motion.js` and the `motion-*.js` files draw the moving drawings.
+- `public/speech.js` and `speak.py` make the auto voice. `public/audio.js` mixes all sound.
+- `video.mjs` and `public/summary.js` are for making a video from a link or raw content. That feature is commented out in this version. Search for `NOT IN V1` to find every part.
+- `public/help.js` holds the steps of the **Watch me** tutorial. After changing the interface or the steps, record it again with `node tools/watch-me.mjs` (about two minutes, needs internet). It does not touch your videos.
+- `server.mjs` saves projects and runs ffmpeg. It only accepts connections from this computer.
+
+- `tools/release.mjs` makes the ZIP to publish: `npm run release` writes it to `dist/`. It contains only the app, never your videos, exports or pronunciation list.
+
+Run `npm test` for the tests.
+
+## Web version (pilot)
+
+`web/` is a test page that makes the MP4 in the visitor's browser, without ffmpeg. It uses the same drawing, sound and voice code as the app. Nothing is saved on a server. Only the auto voice needs one: `web/api/speak.py`, a small Vercel function.
+
+- Try it here: `npm run web`, then open http://localhost:4700. The pilot code is `pilot-test`.
+- `node tools/web.mjs` puts the files for Vercel in `dist-web/`. Deploy that folder, not the whole project:
+
+  ```sh
+  node tools/web.mjs
+  cd dist-web
+  npx vercel@latest                          # makes the project and a first preview
+  npx vercel@latest env add PILOT_CODE       # a code of 6 or more letters and numbers, for all environments
+  npx vercel@latest --prod                   # again, so that it uses the code
+  ```
+
+- The auto voice works only for people with the pilot code. Without `PILOT_CODE` it is off. It uses the unofficial `edge-tts`, so keep it to a small test.
+
+## Licence
+
+This app is under the [MIT License](LICENSE). Fonts are under the SIL Open Font License and icons (Tabler Icons) under the MIT License, both included in `public/fonts/`.
+
+Facebook, YouTube, TikTok, Instagram and other names and logos belong to their owners. This project is not connected with them, or approved or sponsored by them.

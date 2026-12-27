@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Content to animation: pilot</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%23173a9e'/><path d='M9 7l8 5-8 5z' fill='%23ffd43b'/></svg>">
+<link rel="stylesheet" href="pilot.css">
+<script type="importmap">{ "imports": { "mediabunny": "./vendor/mediabunny.min.mjs", "mediabunny-aac": "./vendor/mediabunny-aac-encoder.min.mjs" } }</script>
+</head>
+<body>
+<main>
+  <h1>Make a video in your browser</h1>
+  <p>This is a test. Please try it on your phone or computer, then send us the result at the bottom.</p>
+  <p class="my" lang="my">ဒါက စမ်းသပ်မှုပါ။ ကိုယ့်ဖုန်း ဒါမှမဟုတ် ကွန်ပျူတာမှာ စမ်းကြည့်ပြီး အောက်ဆုံးက ရလဒ်ကို ပို့ပေးပါ။</p>
+
+  <section aria-labelledby="can-title">
+    <h2 id="can-title">Can this browser do it?</h2>
+    <dl id="can" aria-live="polite"><dt>Loading. This can take a moment on a slow connection.</dt><dd></dd></dl>
+  </section>
+
+  <section aria-labelledby="make-title">
+    <h2 id="make-title">Your video</h2>
+    <fieldset id="form" disabled>
+    <label for="template">Start from</label>
+    <select id="template"></select>
+    <label for="text">Script</label>
+    <textarea id="text" rows="10" spellcheck="false"></textarea>
+    <div class="pair">
+      <div><label for="shape">Shape</label><select id="shape"></select></div>
+      <div><label for="music">Music</label><select id="music"></select></div>
+    </div>
+    <label class="tick"><input id="talk" type="checkbox"> Auto voice (experimental)</label>
+    <div id="voice-box" hidden>
+      <div class="pair">
+        <div><label for="voice">Voice</label><select id="voice"></select></div>
+        <div><label for="code">Pilot code</label><input id="code" type="password" autocomplete="off" placeholder="You got it with the link"></div>
+      </div>
+      <p>The script is sent to Microsoft’s online voices through our server. Do not use private text.</p>
+    </div>
+    <div class="row">
+      <button id="make" class="main">Loading…</button>
+    </div>
+    </fieldset>
+    <div class="row"><button id="stop" hidden>Cancel</button></div>
+    <div id="working" hidden>
+      <p id="step" role="status"></p>
+      <progress id="progress" max="1" value="0" aria-label="Progress"></progress>
+      <p>Keep this page open and the screen on.</p>
+    </div>
+    <p id="problem" class="bad" role="alert" hidden></p>
+  </section>
+
+  <section id="done" aria-labelledby="done-title" hidden>
+    <h2 id="done-title">Your video is ready</h2>
+    <video id="result" controls playsinline></video>
+    <div class="row"><a id="download" class="button">Download</a></div>
+  </section>
+
+  <section aria-labelledby="report-title">
+    <h2 id="report-title">Result to send us</h2>
+    <p>It has your browser, the time it took and the size. It does not have your script.</p>
+    <textarea id="report" rows="8" readonly aria-label="Result"></textarea>
+    <div class="row"><button id="copy">Copy</button></div>
+  </section>
+
+  <footer>
+    <p>The video is made on your device. Only the auto voice uses a server. Nothing is saved here: closing the page removes your video, so download it first.</p>
+    <p>Free software: <a href="LICENSE.txt">MIT License</a>. It uses <a href="vendor/LICENSE-mediabunny.txt">Mediabunny (MPL-2.0)</a>, with an AAC encoder built from <a href="vendor/licenses-aac-encoder/ffmpeg/COPYING.LGPLv2.1">FFmpeg (LGPL-2.1)</a>. Source code of both: <a href="https://github.com/Vanilagy/mediabunny" rel="noreferrer">github.com/Vanilagy/mediabunny</a>.</p>
+  </footer>
+</main>
+<script type="module" src="pilot.js"></script>
+</body>
+</html>

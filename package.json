@@ -1,0 +1,14 @@
+{
+  "name": "content-to-animation-creator",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "release": "node tools/release.mjs",
+    "web": "node tools/web.mjs --run"
+  },
+  "engines": { "node": ">=20.15" }
+}

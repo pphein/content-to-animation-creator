@@ -1,0 +1,188 @@
+// Colors, background patterns and visual styles. A look is
+// { theme, background, pattern, style }; resolveLook turns it into a palette.
+import { MONO, SANS } from './text.js';
+
+const THEME_SEEDS = {
+  blueprint: ['Blueprint', '#173A9E', '#FFD43B', '#FF9A6B'],
+  night: ['Night', '#15181D', '#5FE3A1', '#FFA36F'],
+  paper: ['Paper', '#EEF1F6', '#C4301C', '#1B5BCB'],
+  black: ['Black', '#000000', '#3DD6FF', '#FF7AB2'],
+  chalkboard: ['Chalkboard', '#2A3D36', '#F6D365', '#FF9F80'],
+  forest: ['Forest', '#0E4430', '#F9C74F', '#FF9B71'],
+  ocean: ['Ocean', '#07495A', '#7CF0D3', '#FFC06A'],
+  plum: ['Plum', '#431B52', '#FFA9C6', '#FFD166'],
+  crimson: ['Crimson', '#85172B', '#FFDB99', '#9FE3FF'],
+  coffee: ['Coffee', '#3C2A21', '#FFB454', '#8FE0C0'],
+  tangerine: ['Tangerine', '#FF8A3D', '#26124A', '#8A0F2E'],
+  lemon: ['Lemon', '#FFDF3F', '#B3123F', '#1B46B8'],
+  mint: ['Mint', '#CFF1DE', '#0B6B4B', '#B23A12'],
+  sky: ['Sky', '#CFE4FF', '#1642C2', '#B8260F'],
+  rose: ['Rose', '#FFDCE4', '#A80F45', '#1D55B5'],
+};
+export const THEMES = Object.fromEntries(Object.entries(THEME_SEEDS).map(([id, [name, bg, accent, hot]]) => [id, { name, bg, accent, hot }]));
+
+export const PATTERNS = {
+  grid: 'Grid', dots: 'Dots', lines: 'Lines', diagonal: 'Diagonal', circuit: 'Circuit', binary: 'Binary', gradient: 'Gradient', plain: 'Plain',
+};
+
+export const STYLES = {
+  clean: { name: 'Clean', radius: 1, stroke: 1, heading: 'plain', family: SANS },
+  bold: { name: 'Bold', radius: 0, stroke: 2.2, heading: 'block', family: SANS },
+  soft: { name: 'Soft', radius: 2.2, stroke: 0, heading: 'bar', family: SANS },
+  terminal: { name: 'Terminal', radius: 0.25, stroke: 1, heading: 'prompt', family: MONO },
+};
+
+// Portrait for Shorts, Reels and TikTok, landscape for YouTube and presentations.
+export const SHAPES = {
+  portrait: { name: 'Portrait', ratio: '9:16', w: 1080, h: 1920 },
+  landscape: { name: 'Landscape', ratio: '16:9', w: 1920, h: 1080 },
+};
+export const shapeOf = (look) => (Object.hasOwn(SHAPES, look?.shape ?? '') ? look.shape : 'portrait');
+
+export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait' };
+
+// ---- color ----
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hex = (v) => `#${v.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
+export const mix = (a, b, p) => { const y = rgb(b); return hex(rgb(a).map((n, i) => n + (y[i] - n) * p)); };
+const luminance = (c) => {
+  const [r, g, b] = rgb(c).map((n) => { n /= 255; return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const contrast = (a, b) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+const INK = '#0E1526';
+const WHITE = '#FFFFFF';
+const BLACK = '#000000';
+const best = (bg, options) => options.reduce((a, b) => (contrast(b, bg) > contrast(a, bg) ? b : a));
+
+// Moves a color towards white or black until it is readable on every surface.
+function readable(color, surfaces, min) {
+  // surfaces[0] is the background; one of white or black always reaches 4.5.
+  const end = best(surfaces[0], [WHITE, BLACK]);
+  for (let p = 0; p <= 1; p += 0.05) {
+    const c = mix(color, end, p);
+    if (surfaces.every((s) => contrast(c, s) >= min)) return c;
+  }
+  return end;
+}
+
+// For dark and for light backgrounds.
+const TONES = {
+  red: ['#FF8F8F', '#C01F1F'], orange: ['#FFB067', '#A84A00'], yellow: ['#FFE066', '#7D5C00'], green: ['#7FE3A0', '#137A3C'],
+  blue: ['#8CC4FF', '#1A56C4'], purple: ['#CDB2FF', '#6A35C2'], pink: ['#FFA8D2', '#B51E70'], gray: ['#B9C2D0', '#556072'],
+};
+
+const cache = new Map();
+export function resolveLook(look) {
+  const { theme, background, pattern, style } = { ...DEFAULT_LOOK, ...look };
+  const key = [theme, background, pattern, style].join('|');
+  if (cache.has(key)) return cache.get(key);
+  const seed = THEMES[theme] ?? THEMES.blueprint;
+  const bg = /^#[0-9a-f]{6}$/i.test(background ?? '') ? background : seed.bg;
+  const dark = best(bg, [WHITE, BLACK]) === WHITE;
+  // Panels move away from the text color, so text on them gains contrast.
+  const panel = dark ? (luminance(bg) < 0.02 ? mix(bg, WHITE, 0.1) : mix(bg, BLACK, 0.38)) : mix(bg, WHITE, 0.78);
+  const on = [bg, panel];
+  const text = readable(dark ? WHITE : INK, on, 4.5);
+  const accent = readable(seed.accent, on, 4.5);
+  const tone = (d, l) => readable(dark ? d : l, on, 4.5);
+  const result = {
+    key, bg, panel, text, accent, pattern: PATTERNS[pattern] ? pattern : 'grid',
+    line: readable(mix(bg, text, 0.45), on, 2),
+    dim: readable(mix(bg, text, 0.72), on, 4.5),
+    hot: readable(seed.hot, on, 3),
+    onAccent: best(accent, [WHITE, BLACK]) === WHITE ? WHITE : readable(INK, [accent], 4.5),
+    faint: (a) => `rgba(${rgb(text).join(',')},${a})`,
+    shade: dark ? mix(bg, BLACK, 0.45) : mix(bg, seed.accent, 0.22),
+    glow: dark ? mix(bg, WHITE, 0.1) : mix(bg, WHITE, 0.5),
+    code: { kw: accent, str: tone('#9BE8B4', '#1C7A45'), num: tone('#FFB08A', '#A14A00'), com: tone('#97A6C4', '#5B6880'), fn: tone('#A9D5FF', '#1B5BCB') },
+    // Named colors, shifted until they are readable on this background.
+    tones: Object.fromEntries(Object.entries(TONES).map(([name, [d, l]]) => [name, tone(d, l)])),
+    ...(STYLES[style] ?? STYLES.clean),
+  };
+  if (cache.size > 200) cache.clear();
+  cache.set(key, result);
+  return result;
+}
+
+// ---- background ----
+
+let painted = { key: '', canvas: null };
+
+export function drawBackground(ctx, c, W, H) {
+  const key = `${c.key}|${W}`;
+  if (painted.key !== key) {
+    const canvas = new OffscreenCanvas(W, H);
+    paint(canvas.getContext('2d', { alpha: false }), c, W, H);
+    painted = { key, canvas };
+  }
+  ctx.drawImage(painted.canvas, 0, 0);
+}
+
+function paint(ctx, c, W, H) {
+  ctx.fillStyle = c.bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = ctx.fillStyle = c.faint(0.06);
+  ctx.lineWidth = 2;
+  // Repeatable randomness: preview and export must be identical.
+  let seed = 11;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  ctx.beginPath();
+  switch (c.pattern) {
+    case 'grid':
+      for (let x = 60; x < W; x += 120) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      for (let y = 60; y < H; y += 120) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      break;
+    case 'dots':
+      ctx.fillStyle = c.faint(0.13);
+      for (let x = 30; x < W; x += 60) for (let y = 30; y < H; y += 60) { ctx.moveTo(x + 4, y); ctx.arc(x, y, 4, 0, 7); }
+      ctx.fill();
+      return;
+    case 'lines':
+      for (let y = 90; y < H; y += 90) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      break;
+    case 'diagonal':
+      ctx.lineWidth = 26;
+      ctx.strokeStyle = c.faint(0.035);
+      for (let x = -H; x < W; x += 110) { ctx.moveTo(x, H + 20); ctx.lineTo(x + H + 40, -20); }
+      break;
+    case 'circuit':
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = c.faint(0.08);
+      for (let i = 0; i < 34; i++) {
+        let x = Math.round(random() * 18) * 60;
+        let y = Math.round(random() * 32) * 60;
+        ctx.moveTo(x + 9, y);
+        ctx.arc(x, y, 9, 0, 7);
+        const side = random() < 0.5 ? -1 : 1;
+        const down = random() < 0.5 ? -1 : 1;
+        ctx.moveTo(x, y + 9 * down);
+        ctx.lineTo(x, y += (1 + Math.floor(random() * 3)) * 60 * down);
+        ctx.lineTo(x += 60 * side, y += 60 * down);
+        ctx.lineTo(x += (1 + Math.floor(random() * 4)) * 60 * side, y);
+      }
+      break;
+    case 'binary':
+      ctx.font = `400 34px ${MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = c.faint(0.07);
+      for (let x = 30; x < W; x += 60) for (let y = 50; y < H; y += 66) if (random() < 0.6) ctx.fillText(random() < 0.5 ? '0' : '1', x, y);
+      return;
+    case 'gradient': {
+      const g = ctx.createLinearGradient(0, 0, W * 0.4, H);
+      g.addColorStop(0, c.glow);
+      g.addColorStop(0.45, c.bg);
+      g.addColorStop(1, c.shade);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    default:
+  }
+  ctx.stroke();
+}

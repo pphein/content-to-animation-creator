@@ -1,0 +1,188 @@
+// Mixed Burmese/English text layout for canvas.
+// Burmese has no spaces between words, so line breaks come from Intl.Segmenter.
+
+import { ICONS } from './icons.js';
+import { COLORS, markup, runs } from './markup.js';
+
+export const SANS = '"Plex Sans", "Noto My", sans-serif';
+export const MONO = '"Plex Mono", "Noto My", monospace';
+
+const words = new Intl.Segmenter('my', { granularity: 'word' });
+const graphemes = new Intl.Segmenter('my', { granularity: 'grapheme' });
+const measurer = (globalThis.OffscreenCanvas ? new OffscreenCanvas(8, 8) : null)?.getContext('2d');
+const cache = new Map();
+
+export const clearTextCache = () => cache.clear();
+
+export function measure(text, font) {
+  measurer.font = font;
+  return measurer.measureText(text).width;
+}
+
+export const splitGraphemes = (s) => [...graphemes.segment(s)].map((g) => g.segment);
+
+export const fontFor = (style, size, weight, family = SANS) =>
+  style === 'code' ? `400 ${Math.round(size * 0.9)}px ${MONO}` : `${style === 'bold' || style === 'mark' || COLORS.includes(style) ? 700 : weight} ${size}px ${family}`;
+
+const CLOSING = /^[။၊,.!?;:)\]}”’%…]+$/;
+const ASCII = /^[\x21-\x7e]+$/;
+
+// Unbreakable pieces: words, with punctuation kept on the word it belongs to.
+function tokens(text) {
+  const out = [];
+  for (const run of runs(text)) {
+    if (run.style === 'icon') { out.push(run); continue; }
+    let fresh = true;
+    for (const { segment } of words.segment(run.text)) {
+      const prev = out.at(-1);
+      const glue = prev && prev.style !== 'icon' && !/\s$/.test(prev.text) && prev.style === run.style && !fresh
+        && (CLOSING.test(segment) || /[([{“‘]$/.test(prev.text) || (ASCII.test(segment) && ASCII.test(prev.text)));
+      if (glue) prev.text += segment;
+      else out.push({ text: segment, style: run.style });
+      fresh = false;
+    }
+  }
+  return out;
+}
+
+export function layout(text, { size, weight = 400, maxWidth, family = SANS }) {
+  const key = `${family}|${size}|${weight}|${maxWidth}|${text}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+
+  const widthOf = (t) => (t.style === 'icon' ? size * 1.12 : measure(t.text, fontFor(t.style, size, weight, family)));
+  const lines = [];
+  let line = [];
+  let width = 0;
+  const push = () => {
+    while (line.length && !line.at(-1).text.trim()) width -= line.pop().w;
+    // Joining neighbours lets the browser shape each run as a whole.
+    const joined = [];
+    for (const t of line) {
+      const prev = joined.at(-1);
+      if (prev && prev.style === t.style && t.style !== 'icon') prev.text += t.text;
+      else joined.push({ text: t.text, style: t.style });
+    }
+    let x = 0;
+    for (const r of joined) {
+      r.x = x;
+      r.w = widthOf(r);
+      x += r.w;
+    }
+    if (joined.length) lines.push({ runs: joined, width: x });
+    line = [];
+    width = 0;
+  };
+  const add = (t) => {
+    if (!t.text.trim() && !line.length) return;
+    t.w = widthOf(t);
+    if (width + t.w > maxWidth && line.length && t.text.trim()) {
+      // Burmese puts spaces between phrases. Breaking there reads better than
+      // breaking inside a phrase, unless it would leave the line too short.
+      const space = line.findLastIndex((k) => !k.text.trim());
+      const tail = space > 0 ? line.slice(space + 1) : [];
+      const w = tail.reduce((a, k) => a + k.w, 0);
+      const keep = tail.length && w < maxWidth * 0.55 && w + t.w <= maxWidth;
+      if (keep) line.length = space;
+      push();
+      if (keep) { line = tail; width = w; }
+    }
+    if (t.w > maxWidth && t.style !== 'icon' && [...t.text].length > 1) {
+      let part = '';
+      for (const g of splitGraphemes(t.text)) {
+        if (part && measure(part + g, fontFor(t.style, size, weight, family)) > maxWidth) {
+          line.push({ text: part, style: t.style, w: 0 });
+          push();
+          part = '';
+        }
+        part += g;
+      }
+      t = { text: part, style: t.style, w: measure(part, fontFor(t.style, size, weight, family)) };
+    }
+    line.push(t);
+    width += t.w;
+  };
+  tokens(text).forEach(add);
+  push();
+
+  const leading = /[\u1000-\u109f]/.test(text) ? 1.62 : 1.3; // room for stacked Burmese marks
+  const result = { lines, size, weight, family, lineHeight: size * leading, width: Math.max(0, ...lines.map((l) => l.width)) };
+  result.height = lines.length * result.lineHeight;
+  if (cache.size > 3000) cache.clear();
+  cache.set(key, result);
+  return result;
+}
+
+// Largest size at which the text fits the box.
+export function fit(text, { max, min, maxWidth, maxHeight = Infinity, maxLines = Infinity, weight, family }) {
+  let l;
+  for (let size = max; size >= min; size -= 2) {
+    l = layout(text, { size, weight, maxWidth, family });
+    if (l.height <= maxHeight && l.lines.length <= maxLines) return l;
+  }
+  return l;
+}
+
+// `c` is the palette. Without it, all text uses `color`, as on an accent fill.
+export function drawText(ctx, l, x, y, { color, bold = color, chip, align = 'left', maxWidth = 0, c }) {
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  const plate = (left, r, base, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    // Burmese marks reach further above and below the line than Latin letters.
+    const [up, down] = /[\u1000-\u109f]/.test(r.text) ? [1.02, 0.52] : [0.92, 0.32];
+    ctx.roundRect(left + r.x - 6, base - l.size * up, r.w + 12, l.size * (up + down), 8);
+    ctx.fill();
+  };
+  l.lines.forEach((line, i) => {
+    const left = align === 'center' ? x + (maxWidth - line.width) / 2 : x;
+    const base = y + i * l.lineHeight + l.lineHeight / 2 + l.size * 0.34;
+    for (const r of line.runs) {
+      if (r.style === 'icon') {
+        drawIcon(ctx, r.text, left + r.x + l.size * 0.03, base - l.size * 0.87, l.size * 1.06, bold);
+        continue;
+      }
+      if (r.style === 'code' && chip) plate(left, r, base, chip);
+      if (r.style === 'mark' && c) plate(left, r, base, c.accent);
+      ctx.font = fontFor(r.style, l.size, l.weight, l.family);
+      ctx.fillStyle = r.style === 'bold' ? bold : r.style === 'mark' && c ? c.onAccent : c?.tones[r.style] ?? color;
+      ctx.fillText(r.text, left + r.x, base);
+    }
+  });
+}
+
+const outlines = new Map();
+export function drawIcon(ctx, name, x, y, size, color) {
+  if (!outlines.has(name)) outlines.set(name, new Path2D(ICONS[name]));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.1;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.setLineDash([]);
+  ctx.stroke(outlines.get(name));
+  ctx.restore();
+}
+
+export const sentences = (text) => text.split(/(?<=။)\s*|(?<=[.!?])\s+/).filter((s) => s.trim());
+
+// Splits speech into screen-sized pieces, preferring sentence ends.
+export function chunk(text, { size, weight, maxWidth, maxLines }) {
+  const out = [];
+  for (const s of sentences(text)) {
+    const prev = out.at(-1);
+    if (prev && [...prev].length < 24 && layout(`${prev} ${s}`, { size, weight, maxWidth }).lines.length <= maxLines) {
+      out[out.length - 1] = `${prev} ${s}`;
+      continue;
+    }
+    const { lines } = layout(s, { size, weight, maxWidth });
+    const parts = Math.ceil(lines.length / maxLines);
+    const per = Math.ceil(lines.length / parts);
+    for (let i = 0; i < lines.length; i += per) {
+      out.push(lines.slice(i, i + per).map((l) => l.runs.map(markup).join('').trim()).join(' '));
+    }
+  }
+  return out;
+}

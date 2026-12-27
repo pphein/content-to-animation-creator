@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { suggest } from '../public/suggest.js';
+import { parse } from '../public/parser.js';
+
+// `|` is the cursor. Returns the labels, or the text after the first match is taken.
+const at = (s) => suggest(s.replace('|', ''), s.indexOf('|'));
+const labels = (s) => at(s)?.items.map((i) => i.label) ?? [];
+const take = (s, label) => {
+  const r = at(s);
+  const item = label ? r.items.find((i) => i.label === label) : r.items[0];
+  const text = s.replace('|', '');
+  return text.slice(0, r.from) + item.insert + text.slice(r.to);
+};
+const motion = (line, end = '\n```') => `\`\`\`motion\n${line}${end}`;
+const talk = (line) => `\`\`\`dialogue\nboy Aung: hi\n${line}\n\`\`\``;
+
+test('blocks are suggested at the start of a line and get their end', () => {
+  assert.equal(take('```mo|'), '```motion\n|\n```');
+  assert.equal(take('```mo|\nserver\n```'), '```motion\nserver\n```'); // it has an end already
+  assert.equal(take('```mo|\n\n```flow\nA -> B\n```'), '```motion\n|\n```\n\n```flow\nA -> B\n```');
+  assert.equal(take('```py|'), '```python\n|\n```');
+  assert.ok(labels('/|').length > 12);
+  assert.equal(take('/di|'), '```dialogue\n|\n```');
+  assert.deepEqual([labels('a /|'), labels('/etc|')], [[], []]);
+});
+
+test('every block from the / menu can be parsed', () => {
+  for (const { label, insert } of at('/|').items) {
+    const text = insert.startsWith('| ') ? insert : insert.replace('|', { motion: 'server', action: 'typing', dialogue: 'boy: hi', code: 'a', settings: 'theme ocean' }[label] ?? '');
+    assert.deepEqual(parse(`## A\n\n${text}`).flatMap((s) => s.warnings), [], label);
+  }
+});
+
+test('drawings and actions in a motion block', () => {
+  assert.equal(take(motion('ser|')), motion('server: '));
+  assert.equal(take(motion('mic|')), motion('microphone: '));
+  assert.equal(take(motion('ser|: API')), motion('server: API'));
+  assert.equal(take(motion('girl typ|')), motion('girl typing: '));
+  assert.equal(take(motion('girl face|')), motion('girl watching facebook: '));
+  assert.deepEqual(labels(motion('gi|')).slice(0, 3), ['girl', 'girl …', 'giraffe']);
+  assert.equal(labels('a :hea|')[0], 'heart');
+  assert.deepEqual(labels(motion('server: ty|')), []);
+  assert.deepEqual(labels(motion('server\n```\n\nser|', '')), []);
+  for (const { insert, more } of at(motion('|')).items) if (!more) assert.deepEqual(parse(motion(insert))[0].warnings, [], insert);
+});
+
+test('characters, names and feelings in a dialogue', () => {
+  assert.equal(take(talk('gi|')), talk('girl '));
+  assert.equal(take(talk('Au|')), talk('boy Aung: '));
+  assert.equal(take(talk('boy Aung (ha|')), talk('boy Aung (happy): '));
+  assert.equal(take(talk('boy Aung (ha|): hello')), talk('boy Aung (happy): hello'));
+  assert.deepEqual(labels(talk('boy Aung: gi|')), []);
+});
+
+test('icons, colors and settings', () => {
+  assert.equal(take('- :datab|'), '- :database:');
+  assert.equal(take('a {gre|'), 'a {green:|}');
+  assert.equal(take('@th|'), '@theme |');
+  assert.equal(take('@theme oc|'), '@theme ocean');
+  for (const s of ['10:3|', 'std::st|', 'note:da|', ':database:|', '```js\na = :da|', '```js\n{re|', 'abc|', '|']) assert.deepEqual(labels(s), [], s);
+});
+
+test('Enter starts a new line when nothing is half typed', () => {
+  assert.equal(at(motion('|')).pick, -1);
+  assert.equal(at(motion('server|')).pick, -1);
+  assert.equal(at('```|').pick, -1);
+  assert.equal(at('```js|').pick, -1);
+  assert.equal(at(motion('serv|')).pick, 0);
+  assert.equal(at(motion('girl |')).pick, -1);
+  assert.equal(at('/|').pick, 0);
+  assert.equal(at('မြန်မာ :hea|').pick, 0);
+});

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content to animation</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 16'><rect width='9' height='16' rx='1.5' fill='%23173A9E'/><rect x='2' y='9' width='5' height='1.6' fill='%23FFD43B'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <select id="projects" aria-label="Open video"></select>
+  <input id="name" aria-label="Video name" placeholder="Video name" autocomplete="off">
+  <button id="new">New video</button>
+  <button id="delete-open">Delete</button>
+  <button id="watch-open">Watch me</button>
+  <span id="saved" role="status"></span>
+  <button id="export" class="primary">Export MP4</button>
+  <div id="missing" role="alert" hidden></div>
+</header>
+
+<main>
+  <section id="script">
+    <div class="bar" role="toolbar" aria-label="Insert a visual">
+      <span>Insert</span>
+      <button data-snippet="list">List</button>
+      <button data-snippet="code">Code</button>
+      <button data-snippet="flow">Flow</button>
+      <button data-snippet="sequence">Sequence</button>
+      <button data-snippet="motion">Motion</button>
+      <button data-snippet="action">Action</button>
+      <button data-snippet="dialogue">Dialogue</button>
+      <button data-snippet="array">Array</button>
+      <button data-snippet="table">Table</button>
+      <button data-snippet="quote">Quote</button>
+      <button id="icons-open">Icon</button>
+      <button id="find-open" title="Ctrl+F">Find</button>
+      <button id="help">Format guide</button>
+    </div>
+    <div id="find" role="search" aria-label="Find and replace" hidden>
+      <input id="find-text" type="text" placeholder="Find" aria-label="Find" autocomplete="off" spellcheck="false">
+      <button id="find-prev" aria-label="Previous match" title="Shift+Enter">↑</button>
+      <button id="find-next" aria-label="Next match" title="Enter">↓</button>
+      <button id="find-close">Close</button>
+      <input id="replace-text" type="text" placeholder="Replace with" aria-label="Replace with" autocomplete="off" spellcheck="false">
+      <button id="replace-one">Replace</button>
+      <button id="replace-all">Replace all</button>
+      <div class="options">
+        <label><input id="find-case" type="checkbox"> Match case</label>
+        <label title="For English words. Burmese has no spaces between words."><input id="find-word" type="checkbox"> Whole word</label>
+        <span id="find-count" role="status"></span>
+      </div>
+    </div>
+    <p id="source" hidden>Summary of <a target="_blank" rel="noopener noreferrer"></a></p>
+    <div class="editor">
+    <div id="marks" aria-hidden="true"></div>
+    <div id="ruler" aria-hidden="true"></div>
+    <textarea id="text" spellcheck="false" aria-label="Video script" aria-autocomplete="list" aria-controls="suggest" placeholder="Paste your content here, or type / for suggestions.
+
+Paragraphs become your voice script and captions.
+Headings start a new scene.
+Lists, code, diagrams and tables are drawn on screen."></textarea>
+    <ul id="suggest" role="listbox" aria-label="Suggestions" hidden></ul>
+    </div>
+  </section>
+
+  <section id="stage">
+    <div id="shapes" role="group" aria-label="Video shape"></div>
+    <canvas id="canvas" width="1080" height="1920"></canvas>
+    <div class="transport">
+      <button id="play">Play</button>
+      <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position">
+      <output id="clock">0:00 / 0:00</output>
+    </div>
+  </section>
+
+  <section id="side">
+    <div id="voice">
+      <h2 id="voice-title">Voice</h2>
+      <p id="prompter" lang="my"></p>
+      <p id="hint"></p>
+      <div class="row">
+        <button id="auto">Auto voice</button>
+        <button id="record" class="record">Record</button>
+        <button id="step" hidden>Next step</button>
+        <button id="upload">Use audio file</button>
+        <button id="drop">Remove voice</button>
+        <input id="file" type="file" accept="audio/*,video/webm" hidden>
+      </div>
+      <ul id="warnings"></ul>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Video settings">
+      <button role="tab" id="tab-scenes" aria-controls="panel-scenes">Scenes</button>
+      <button role="tab" id="tab-design" aria-controls="panel-design">Design</button>
+      <button role="tab" id="tab-sound" aria-controls="panel-sound">Sound</button>
+    </div>
+    <div role="tabpanel" id="panel-design" aria-labelledby="tab-design" hidden>
+      <div id="themes" role="group" aria-label="Color theme"></div>
+      <div class="grid">
+        <label for="background">Background color</label><span class="pick"><input id="background" type="color"><button id="background-reset">Use theme color</button></span>
+        <label for="pattern">Pattern</label><select id="pattern"></select>
+        <label for="style">Style</label><select id="style"></select>
+      </div>
+      <p class="note">Text and accent colors adjust to your background so they stay readable.</p>
+    </div>
+    <div role="tabpanel" id="panel-sound" aria-labelledby="tab-sound" hidden>
+      <div class="grid">
+        <label for="voice-name">Auto voice <small>(experimental)</small></label><span class="pick"><select id="voice-name"></select><button id="voice-listen">Listen</button></span>
+        <label for="rate">Speed</label><select id="rate"></select>
+        <label for="pitch">Pitch</label><select id="pitch"></select>
+        <label for="music">Music</label><select id="music"></select>
+        <label for="volume">Music volume</label><input id="volume" type="range" min="0" max="100" step="5">
+        <label for="effects">Sound effects</label><input id="effects" type="checkbox">
+      </div>
+      <p id="music-file" hidden><span></span> <button id="music-pick">Choose file</button></p>
+      <input id="music-input" type="file" accept="audio/*" hidden>
+      <div class="row">
+        <button id="auto-all">Auto voice for all scenes</button>
+        <button id="words-open">Pronunciation</button>
+      </div>
+      <p class="note">Auto voice is experimental. It sends your script to Microsoft's online speech service in an unofficial way, so it can stop working, and it comes with no licence for commercial use. For videos that earn money, record your own voice. Scenes you recorded yourself are kept.</p>
+    </div>
+    <div role="tabpanel" id="panel-scenes" aria-labelledby="tab-scenes">
+      <ol id="scenes"></ol>
+    </div>
+  </section>
+</main>
+
+<dialog id="watch" aria-labelledby="watch-title">
+  <div class="top"><h2 id="watch-title">Watch me: how to make a video</h2><button id="watch-close">Close</button></div>
+  <div class="watch">
+    <video controls playsinline preload="metadata" src="/help/watch-me.mp4" aria-label="Tutorial"></video>
+    <ol aria-label="Steps"></ol>
+  </div>
+  <div class="docs"></div>
+</dialog>
+
+<dialog id="deleter" aria-labelledby="delete-title">
+  <h2 id="delete-title">Delete videos</h2>
+  <p>The script and voice recordings are deleted from this computer. This cannot be undone. Exported videos saved in the app are deleted too. MP4 files you downloaded are kept.</p>
+  <ul id="delete-list"></ul>
+  <p id="delete-note" role="status"></p>
+  <div class="row">
+    <button id="delete-cancel">Cancel</button>
+    <button id="delete-now" class="danger">Delete</button>
+  </div>
+</dialog>
+
+<dialog id="exporter">
+  <h2 id="export-title">Exporting</h2>
+  <p id="export-note"></p>
+  <progress id="progress" max="1" value="0"></progress>
+  <video id="result" controls playsinline hidden></video>
+  <div class="row">
+    <button id="export-cancel">Cancel</button>
+    <button id="export-again" hidden>Export again</button>
+    <button id="export-remove" title="Remove the saved video from the app" hidden>Remove</button>
+    <button id="export-save" hidden>Save</button>
+    <button id="export-cover" title="Download the thumbnail as a JPG picture" hidden>Thumbnail</button>
+    <a id="download" class="button primary" hidden>Download again</a>
+  </div>
+</dialog>
+
+<dialog id="templates">
+  <h2>New video</h2>
+  <!-- NOT IN V1: video link and raw content. The code is commented out in app.js and server.mjs too.
+  <div class="tabs" role="tablist" aria-label="Start from" id="from-tabs">
+    <button role="tab" id="from-link" aria-controls="from-video">Video link</button>
+    <button role="tab" id="from-text" aria-controls="from-raw">Raw content or data</button>
+  </div>
+  <div class="from">
+    <form id="from-video" role="tabpanel" aria-labelledby="from-link">
+      <p>Paste a link, such as YouTube. The app reads the captions, summarizes them in Burmese and makes the scenes.</p>
+      <div class="row">
+        <input id="video-link" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="Video link" autocomplete="off" spellcheck="false">
+        <select id="video-length" aria-label="Length of the new video"></select>
+        <button class="primary" data-make>Make scenes</button>
+        <button type="button" class="cancel" data-cancel hidden>Cancel</button>
+      </div>
+    </form>
+    <form id="from-raw" role="tabpanel" aria-labelledby="from-text">
+      <p>Paste notes, an article, CSV, JSON, a log or code. The app turns it into formatted scenes.</p>
+      <textarea id="raw" rows="6" aria-label="Raw content or data" spellcheck="false" placeholder="language,users&#10;Python,1200&#10;Go,450"></textarea>
+      <div class="row">
+        <button id="raw-pick" type="button">Open a file</button>
+        <input id="raw-file" type="file" hidden accept=".txt,.md,.csv,.tsv,.json,.jsonl,.log,.sql,.xml,.yaml,.yml,.html,.js,.ts,.py,.java,.go,.sh,text/*">
+        <select id="raw-amount" aria-label="How much to keep"></select>
+        <select id="raw-language" aria-label="Language of the scenes"></select>
+        <button class="primary" data-make>Format it</button>
+        <button type="button" class="cancel" data-cancel hidden>Cancel</button>
+      </div>
+    </form>
+    <p id="make-note" role="status"></p>
+    <button id="make-copy" type="button" hidden>Copy the request for an AI chat</button>
+  </div>
+  <h3>From a template</h3>
+  -->
+  <p>Start from a template and replace the text with your own. You can change the design later.</p>
+  <div id="template-list"></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="words">
+  <h2>Pronunciation</h2>
+  <p>Write how a word should sound. Only the auto voice changes. Captions keep the original word. The list is shared by all your videos.</p>
+  <div class="word head"><span>Word in script</span><span>Say it as</span></div>
+  <div id="word-rows"></div>
+  <p id="words-found" hidden><span></span> <button id="found-add">Add them</button></p>
+  <p id="words-note" role="status"></p>
+  <div class="row">
+    <button id="word-add">Add word</button>
+    <button id="words-close" class="primary">Done</button>
+  </div>
+  <details id="builtin">
+    <summary>Built-in abbreviations</summary>
+    <p class="note">Nilar and Thiha use these automatically. To change one, click Change. Your version is used instead.</p>
+    <div id="builtin-list"></div>
+  </details>
+</dialog>
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <header>
+    <h2 id="guide-title">Format guide</h2>
+    <span id="guide-note" role="status"></span>
+    <button id="copy-ai" class="primary">Copy for AI</button>
+    <button id="guide-close">Close</button>
+  </header>
+  <div class="tabs" role="tablist" aria-label="Guide sections" id="guide-tabs"></div>
+  <div role="tabpanel" id="guide-body" tabindex="0"></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

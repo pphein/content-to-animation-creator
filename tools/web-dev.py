@@ -1,10 +1,10 @@
-"""Runs dist-web/ on this computer, with the real voice function. Used by `npm run web`."""
+"""Runs the web version on this computer, with the real voice function. Used by `npm run web`."""
 import os
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent / "dist-web"
+ROOT = Path(__file__).resolve().parent.parent / "web"
 sys.path.insert(0, str(ROOT / "api"))
 from speak import handler as voice  # noqa: E402
 

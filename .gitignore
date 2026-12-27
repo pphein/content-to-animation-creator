@@ -3,6 +3,7 @@ projects/
 exports/
 dist/
 dist-web/
+web/public/
 .github/modernize/
 pronunciation.json
 

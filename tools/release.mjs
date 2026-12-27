@@ -11,7 +11,7 @@ const PARTS = ['public', 'test', 'tools', 'web', 'server.mjs', 'video.mjs', 'spe
 const files = [];
 const add = (name) => {
   const full = path.join(ROOT, name);
-  if (statSync(full).isDirectory()) for (const inner of readdirSync(full).sort()) { if (!inner.startsWith('.')) add(`${name}/${inner}`); }
+  if (statSync(full).isDirectory()) for (const inner of readdirSync(full).sort()) { if (!inner.startsWith('.') && inner !== '__pycache__' && `${name}/${inner}` !== 'web/public') add(`${name}/${inner}`); }
   else files.push({ name, data: readFileSync(full) });
 };
 PARTS.forEach(add);

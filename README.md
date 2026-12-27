@@ -126,16 +126,8 @@ Run `npm test` for the tests.
 `web/` is a test page that makes the MP4 in the visitor's browser, without ffmpeg. It uses the same drawing, sound and voice code as the app. Nothing is saved on a server. Only the auto voice needs one: `web/api/speak.py`, a small Vercel function.
 
 - Try it here: `npm run web`, then open http://localhost:4700. The pilot code is `pilot-test`.
-- `node tools/web.mjs` puts the files for Vercel in `dist-web/`. Deploy that folder, not the whole project:
-
-  ```sh
-  node tools/web.mjs
-  cd dist-web
-  npx vercel@latest                          # makes the project and a first preview
-  npx vercel@latest env add PILOT_CODE       # a code of 6 or more letters and numbers, for all environments
-  npx vercel@latest --prod                   # again, so that it uses the code
-  ```
-
+- Vercel builds it from GitHub on every push. In the project's settings, set **Root Directory** to `web` and leave the other build settings alone: `web/vercel.json` has them.
+- Add the setting `PILOT_CODE` under **Environment Variables**, a code of 6 or more letters and numbers, and deploy again.
 - The auto voice works only for people with the pilot code. Without `PILOT_CODE` it is off. It uses the unofficial `edge-tts`, so keep it to a small test.
 
 ## Licence

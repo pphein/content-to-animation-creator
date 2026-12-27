@@ -1,10 +1,11 @@
-// Puts the web version together in dist-web/, ready for Vercel. `npm run web` also runs it here.
+// Puts the page of the web version together in web/public/. Vercel runs this for
+// every push (see web/vercel.json), and `npm run web` runs the page here.
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const OUT = path.join(ROOT, 'dist-web');
+const OUT = path.join(ROOT, 'web', 'public');
 const from = (...p) => path.join(ROOT, ...p);
 const to = (...p) => path.join(OUT, ...p);
 
@@ -18,16 +19,14 @@ const follow = (name) => {
 };
 follow('pilot.js');
 
+rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-for (const old of ['public', 'api', 'vercel.json', 'requirements.txt']) rmSync(to(old), { recursive: true, force: true }); // .vercel stays
-for (const name of files) cpSync(existsSync(from('web', name)) ? from('web', name) : from('public', name), to('public', name));
-cpSync(from('web', 'index.html'), to('public', 'index.html'));
-cpSync(from('web', 'pilot.css'), to('public', 'pilot.css'));
-cpSync(from('web', 'vendor'), to('public', 'vendor'), { recursive: true });
-cpSync(from('public', 'fonts'), to('public', 'fonts'), { recursive: true });
-cpSync(from('LICENSE'), to('public', 'LICENSE.txt'));
-cpSync(from('web', 'api', 'speak.py'), to('api', 'speak.py'));
-for (const name of ['vercel.json', 'requirements.txt']) cpSync(from('web', name), to(name));
-console.log(`dist-web/ is ready: ${readdirSync(to('public')).length} items in public/`);
+for (const name of files) cpSync(existsSync(from('web', name)) ? from('web', name) : from('public', name), to(name));
+cpSync(from('web', 'index.html'), to('index.html'));
+cpSync(from('web', 'pilot.css'), to('pilot.css'));
+cpSync(from('web', 'vendor'), to('vendor'), { recursive: true });
+cpSync(from('public', 'fonts'), to('fonts'), { recursive: true });
+cpSync(from('LICENSE'), to('LICENSE.txt'));
+console.log(`web/public/ is ready: ${readdirSync(OUT).length} items`);
 
-if (process.argv.includes('--run')) spawn('uv', ['run', '--quiet', '--with-requirements', to('requirements.txt'), from('web', 'dev.py')], { stdio: 'inherit' });
+if (process.argv.includes('--run')) spawn('uv', ['run', '--quiet', '--with-requirements', from('web', 'requirements.txt'), from('tools', 'web-dev.py')], { stdio: 'inherit' });

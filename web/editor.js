@@ -1,4 +1,5 @@
 // What only the web version of the editor has: backup, restore and the pilot code.
+import { isCode, savedCode, useCode } from './code.js';
 import * as store from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,15 +39,10 @@ $('backup-file').onchange = async () => {
   $('backup-pick').disabled = false;
 };
 
-// The voice function reads the code from a cookie.
-const saved = () => { try { return localStorage.pilotCode ?? ''; } catch { return ''; } };
-$('pilot-code').value = saved();
+$('pilot-code').value = savedCode();
 $('pilot-code').onchange = () => {
   const code = $('pilot-code').value.trim();
-  const fine = /^[\w-]{6,64}$/.test(code);
-  $('pilot-note').textContent = !code || fine ? '' : 'A code has 6 or more letters and numbers.';
-  if (code && !fine) return;
-  try { localStorage.pilotCode = code; } catch { /* only for this visit */ }
-  document.cookie = `pilot=${code}; path=/api; max-age=${code ? 2592000 : 0}; samesite=strict${location.protocol === 'https:' ? '; secure' : ''}`;
+  const fine = !code || isCode(code);
+  $('pilot-note').textContent = fine ? '' : 'A code has 6 or more letters and numbers.';
+  if (fine) useCode(code);
 };
-if (saved()) $('pilot-code').onchange();

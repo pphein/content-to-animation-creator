@@ -8,6 +8,7 @@ import { TEMPLATES } from './templates.js';
 import { clearTextCache } from './text.js';
 import { buildTimeline } from './timeline.js';
 import { check, makeVideo } from './encode.js';
+import { isCode, savedCode, useCode } from './code.js';
 
 const $ = (id) => document.getElementById(id);
 const seconds = (from) => (performance.now() - from) / 1000;
@@ -65,8 +66,8 @@ async function make() {
   const talk = $('talk').checked;
   if (talk) {
     const code = $('code').value.trim();
-    if (!/^[\w-]{6,64}$/.test(code)) { $('code').focus(); return fail('Enter the pilot code for the auto voice, or turn the auto voice off.'); }
-    document.cookie = `pilot=${code}; path=/api; max-age=2592000; samesite=strict${location.protocol === 'https:' ? '; secure' : ''}`;
+    if (!isCode(code)) { $('code').focus(); return fail('Enter the pilot code for the auto voice, or turn the auto voice off.'); }
+    useCode(code);
   }
   stop = new AbortController();
   busy(true);
@@ -133,6 +134,11 @@ $('template').value = 'How a website opens';
 useTemplate();
 $('template').onchange = useTemplate;
 $('talk').onchange = () => { $('voice-box').hidden = !$('talk').checked; };
+if (savedCode()) {
+  $('code').value = savedCode();
+  $('talk').checked = true;
+  $('voice-box').hidden = false;
+}
 $('make').onclick = make;
 $('stop').onclick = () => stop?.abort();
 $('copy').onclick = async () => {

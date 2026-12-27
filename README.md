@@ -129,7 +129,7 @@ Run `npm test` for the tests.
 - The editor is the page of the app itself. `tools/web.mjs` puts it together, and a file in `web/` takes the place of the one with the same name in `public/`: `store.js` (saving) and `export.js`.
 - Vercel builds it from GitHub on every push. In the project's settings, set **Root Directory** to `web` and leave the other build settings alone: `web/vercel.json` has them.
 - Add the setting `PILOT_CODE` under **Environment Variables**, a code of 6 or more letters and numbers, and deploy again.
-- The auto voice works only for people with the pilot code. Without `PILOT_CODE` it is off. It uses the unofficial `edge-tts`, so keep it to a small test.
+- The auto voice works only for people with the pilot code. A link that ends in `#code=THE-CODE` fills it in for them. Without `PILOT_CODE` it is off. It uses the unofficial `edge-tts`, so keep it to a small test.
 
 ## Licence
 

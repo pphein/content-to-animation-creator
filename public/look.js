@@ -1,5 +1,6 @@
 // Colors, background patterns and visual styles. A look is
 // { theme, background, pattern, style }; resolveLook turns it into a palette.
+// `codeSize` is the font size of code in pixels, or null to choose it by the code.
 import { MONO, SANS } from './text.js';
 
 const THEME_SEEDS = {
@@ -39,7 +40,8 @@ export const SHAPES = {
 };
 export const shapeOf = (look) => (Object.hasOwn(SHAPES, look?.shape ?? '') ? look.shape : 'portrait');
 
-export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait' };
+export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null };
+export const CODE_SIZE = { min: 24, max: 96 };
 
 // ---- color ----
 

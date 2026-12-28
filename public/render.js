@@ -13,6 +13,7 @@ const BOUNDS = {
 };
 // The bounds of the frame that is being drawn. drawFrame sets them every time.
 let W, H, X, CW, TOP, CAPTION, BOTTOM, wide;
+let codeSize; // of the whole video, or nothing
 function setShape(look, e) {
   const shape = shapeOf(look);
   ({ w: W, h: H } = SHAPES[shape]);
@@ -53,6 +54,7 @@ export function drawFrame(ctx, e, t, look) {
   if (e?.opening) { e = opened(e); t += AHEAD; }
   const c = resolveLook({ ...look, ...e?.scene.look }); // a scene may have its own look
   setShape(look, e);
+  codeSize = look?.codeSize;
   ctx.globalAlpha = 1;
   drawBackground(ctx, c, W, H);
   if (!e) return;
@@ -289,11 +291,15 @@ const DRAW = {
     };
     // As large as the lines allow, then smaller if all of it fits on the screen
     // that way. Longer code stays large and scrolls.
-    let l = at(CODE.max);
-    while (l.rows.length > v.lines.length && l.size > CODE.min) l = at(l.size - 2);
-    const large = l;
-    while (l.rows.length * l.lh > view && l.size > CODE.min) l = at(l.size - 2);
-    if (l.rows.length * l.lh > view) l = large.size > CODE.scroll ? at(CODE.scroll) : large;
+    // A size that the user chose, for this block or for the video, is kept as it is.
+    const chosen = v.size ?? codeSize;
+    let l = at(chosen || CODE.max);
+    if (!chosen) {
+      while (l.rows.length > v.lines.length && l.size > CODE.min) l = at(l.size - 2);
+      const large = l;
+      while (l.rows.length * l.lh > view && l.size > CODE.min) l = at(l.size - 2);
+      if (l.rows.length * l.lh > view) l = large.size > CODE.scroll ? at(CODE.scroll) : large;
+    }
     const { size, gutter, rows, lh } = l;
 
     const full = rows.length * lh;

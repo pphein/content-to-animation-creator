@@ -2,7 +2,7 @@
 // Rule: paragraphs are the voice script; everything structured is drawn on screen.
 
 import { masked, plain, unknownIcons } from './markup.js';
-import { PATTERNS, STYLES, THEMES } from './look.js';
+import { CODE_SIZE, PATTERNS, STYLES, THEMES } from './look.js';
 import { motionFor } from './motion.js';
 import { dialogueVisual } from './cast.js';
 
@@ -371,7 +371,7 @@ function motionVisual(lines) {
 const LINES = /^(\d+)(?:-(\d+))?$/;
 
 function codeVisual(lang, lines, info) {
-  // {1-2} steps through lines, good{3} and bad{4} mark right and wrong ones.
+  // {1-2} steps through lines, good{3} and bad{4} mark right and wrong ones, size{60} sets the font size.
   const pick = (re) => (info.match(re)?.[1] ?? '').split(',').map((g) => g.trim().match(LINES)).filter(Boolean)
     .map((m) => [+m[1], +(m[2] ?? m[1])]).filter(([a, b]) => a >= 1 && a <= b && a <= lines.length);
   while (lines.length && !lines[0].trim()) lines = lines.slice(1);
@@ -385,9 +385,12 @@ function codeVisual(lang, lines, info) {
   const good = [...expand(pick(/\bgood\{([^}]*)\}/)), ...signed('+')];
   const bad = [...expand(pick(/\bbad\{([^}]*)\}/)), ...signed('-')];
   const warnings = [];
+  const asked = info.match(/\bsize\{([^}]*)\}/)?.[1].trim();
+  const size = /^\d+$/.test(asked ?? '') && +asked >= CODE_SIZE.min && +asked <= CODE_SIZE.max ? +asked : null;
+  if (asked !== undefined && !size) warnings.push(`size{${asked}} is not used. Write a number from ${CODE_SIZE.min} to ${CODE_SIZE.max}, such as size{60}.`);
   if (lines.length > 40) warnings.push('More than 40 lines of code scroll by quickly. Divide them over two scenes.');
   if (Math.max(...lines.map((l) => l.length)) > 52) warnings.push('Long code lines will wrap. Lines under 34 characters stay whole in portrait.');
-  return [{ type: 'code', lang, lines, groups, ...(good.length && { good }), ...(bad.length && { bad }), warnings }];
+  return [{ type: 'code', lang, lines, groups, ...(good.length && { good }), ...(bad.length && { bad }), ...(size && { size }), warnings }];
 }
 
 // Carries recordings across edits. `old` is [{ scene, take }]; `orphans` holds

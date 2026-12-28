@@ -33,6 +33,7 @@ const COLOR_USES = [
 const CODE = [
   { title: 'Step through lines', note: '{1,3-4} highlights line 1, then lines 3 to 4. Press Space for each step while recording.', text: '```js {1,2-3}\nfunction add(a, b) {\n  const sum = a + b;\n  return sum;\n}\n```' },
   { title: 'Right and wrong lines', note: 'good{…} marks lines green, bad{…} marks them red.', text: '```python bad{2} good{4}\n# မှား\nif user == None:\n# မှန်\nif user is None:\n    return\n```' },
+  { title: 'Font size', note: 'size{…} sets the font size of one block, from 24 to 96. For the whole video, use Design → Code font size.', text: '```js size{72}\nlet a = 1;\na += 1;\n```' },
   { title: 'Before and after', note: 'In a diff block, lines that start with - are red and + are green.', text: '```diff\n- var count = 0;\n+ let count = 0;\n  count += 1;\n```' },
   { title: 'Terminal commands', note: 'Use sh for commands. Text after # is a comment.', text: '```sh\n# Branch အသစ် ဖန်တီး\ngit switch -c login\ngit push -u origin login\n```' },
 ];

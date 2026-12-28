@@ -1,7 +1,7 @@
 import { parse, plain, alignTakes, rangeOf } from './parser.js';
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
 import { codeTime, drawFrame } from './render.js';
-import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
+import { CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
 import { buildGuide, instructions } from './guide.js';
 import { TEMPLATES } from './templates.js';
 // NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
@@ -477,6 +477,17 @@ function showLook() {
   $('style').value = look.style;
   $('background').value = resolveLook(look).bg.toLowerCase();
   $('background-reset').hidden = !look.background;
+  $('code-size').value = look.codeSize ?? 48; // the middle of what is chosen automatically
+  $('code-size-now').textContent = look.codeSize ? `${look.codeSize} px` : 'Automatic';
+  $('code-size-reset').hidden = !look.codeSize;
+}
+
+// Shows a scene with code, so the new size can be seen.
+function setCodeSize(codeSize) {
+  setLook({ codeSize });
+  if (rec || busy || clock || timeline.entries[current()]?.scene.visual.type === 'code') return;
+  const e = timeline.entries.find((x) => x.scene.visual.type === 'code');
+  if (e) seek(e.start + codeTime(e, 0));
 }
 
 function setLook(change) {
@@ -1100,6 +1111,9 @@ $('deleter').oncancel = (e) => { if (deleting) e.preventDefault(); };
 $('pattern').onchange = (e) => setLook({ pattern: e.target.value });
 $('style').onchange = (e) => setLook({ style: e.target.value });
 $('background').oninput = (e) => setLook({ background: e.target.value });
+Object.assign($('code-size'), CODE_SIZE);
+$('code-size').oninput = (e) => setCodeSize(+e.target.value);
+$('code-size-reset').onclick = () => setCodeSize(null);
 $('background-reset').onclick = () => setLook({ background: null });
 wireTabs(document.querySelector('#side .tabs'), showTab);
 $('play').onclick = () => (clock ? pause() : play());

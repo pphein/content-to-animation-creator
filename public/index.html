@@ -101,8 +101,9 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <label for="background">Background color</label><span class="pick"><input id="background" type="color"><button id="background-reset">Use theme color</button></span>
         <label for="pattern">Pattern</label><select id="pattern"></select>
         <label for="style">Style</label><select id="style"></select>
+        <label for="code-size">Code font size</label><span class="pick"><input id="code-size" type="range" step="2"><output id="code-size-now" for="code-size"></output><button id="code-size-reset" title="Choose the size automatically">Auto</button></span>
       </div>
-      <p class="note">Text and accent colors adjust to your background so they stay readable.</p>
+      <p class="note">Text and accent colors adjust to your background so they stay readable. For one code block only, write its size after the language: <code>```js size{60}</code></p>
     </div>
     <div role="tabpanel" id="panel-sound" aria-labelledby="tab-sound" hidden>
       <div class="grid">

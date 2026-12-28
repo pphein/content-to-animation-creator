@@ -95,6 +95,8 @@ section { min-height: 0; min-width: 0; }
 .tabs { display: flex; position: sticky; top: 0; z-index: 1; background: var(--sheet); border-bottom: 1px solid var(--line); padding: 0 8px; }
 .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 9px 12px; color: var(--soft); background: none; }
 .tabs [aria-selected=true] { color: var(--ink); border-color: var(--blue); font-weight: 600; }
+#code-size { flex: 1; width: 0; min-width: 60px; }
+#code-size-now { align-self: center; white-space: nowrap; }
 #panel-design, #panel-sound { padding: 12px 16px 16px; }
 #panel-scenes { padding-top: 8px; }
 #themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; margin-bottom: 14px; }

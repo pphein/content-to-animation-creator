@@ -124,3 +124,15 @@ test('long code has time to scroll, and every line has a moment on the screen', 
   const steps = entry(code(30, ' {1-3,20-22}'), null);
   assert.ok(codeTime(steps, 1) < steps.cues[1] && codeTime(steps, 20) > steps.cues[1]);
 });
+
+test('a code block can have its own font size', () => {
+  const block = (info) => parse(`## A\n\`\`\`js ${info}\na\nb\n\`\`\``)[0];
+  assert.equal(block('size{60}').visual.size, 60);
+  assert.equal(block('').visual.size, undefined);
+  const all = block('{1,2} size{ 72 } good{1}').visual;
+  assert.deepEqual([all.size, all.groups, all.good], [72, [[1, 1], [2, 2]], [1]]);
+  for (const bad of ['size{big}', 'size{4}', 'size{}', 'size{500}']) {
+    assert.equal(block(bad).visual.size, undefined);
+    assert.match(block(bad).warnings[0], /from 24 to 96/);
+  }
+});

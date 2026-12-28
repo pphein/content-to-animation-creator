@@ -162,6 +162,58 @@ export function drawText(ctx, l, x, y, { color, bold = color, chip, align = 'lef
   });
 }
 
+// The words of a plain text, with punctuation kept on the word before it.
+export function wordsOf(text) {
+  const out = [];
+  for (const { segment } of words.segment(text)) {
+    if (!segment.trim()) continue;
+    if (out.length && CLOSING.test(segment)) out[out.length - 1] += segment;
+    else out.push(segment);
+  }
+  return out;
+}
+
+// Text whose words light up while they are read. `pace` has [letters before the
+// word, seconds] for each word, and `t` counts from the start of the text.
+export function drawSpoken(ctx, l, x, y, o, pace, t) {
+  const now = pace.findLastIndex(([, at]) => t >= at);
+  const from = now < 0 ? 0 : pace[now][0];
+  const to = now < 0 ? 0 : pace[now + 1]?.[0] ?? Infinity;
+  const [read, word] = [[], []]; // the places of the words
+  let n = 0;
+  l.lines.forEach((line, i) => {
+    const left = o.align === 'center' ? x + (o.maxWidth - line.width) / 2 : x;
+    for (const r of line.runs) {
+      if (r.style === 'icon') { if (n < to) read.push([left + r.x, i, r.w]); continue; }
+      const font = fontFor(r.style, l.size, l.weight, l.family);
+      let before = '';
+      for (const { segment } of words.segment(r.text)) {
+        const a = before ? measure(before, font) : 0;
+        before += segment;
+        if (segment.trim() && n < to) (n >= from ? word : read).push([left + r.x + a, i, measure(before, font) - a]);
+        n += segment.replace(/\s/g, '').length;
+      }
+    }
+  });
+  const inside = (places, options) => {
+    if (!places.length) return;
+    ctx.save();
+    ctx.beginPath();
+    for (const [px, i, w] of places) ctx.rect(px - 1, y + i * l.lineHeight - 2, w + 2, l.lineHeight + 4);
+    ctx.clip();
+    drawText(ctx, l, x, y, options);
+    ctx.restore();
+  };
+  // Only the word that is read now has the accent color, not the bold ones too.
+  const calm = { ...o, bold: o.color };
+  ctx.save();
+  ctx.globalAlpha *= 0.5;
+  drawText(ctx, l, x, y, calm);
+  ctx.restore();
+  inside(read, calm);
+  inside(word, { ...o, color: o.bold });
+}
+
 const outlines = new Map();
 export function drawIcon(ctx, name, x, y, size, color) {
   if (!outlines.has(name)) outlines.set(name, new Path2D(ICONS[name]));

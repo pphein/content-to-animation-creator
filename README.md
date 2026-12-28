@@ -58,7 +58,7 @@ To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes
 
 Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording. With **Sound → Auto sync** on, scenes that already have an auto voice get a new one about two seconds after you change the script, the voice or the pronunciation. Your own recordings are never replaced.
 
-**Business content.** For company pages there are nineteen more blocks. **Business** above the script shows an example of each one.
+**Business content.** For company pages there are twenty-nine more blocks. **Business** above the script shows an example of each one.
 
 | Block | Shows |
 |---|---|
@@ -78,11 +78,21 @@ Editing the script keeps your recordings. A scene is marked when its script no l
 | `pricing` | Up to 3 plans with prices and lists. `:star:` marks the one you recommend |
 | `offer` | An old and a new price with `title:`, `was:`, `now:`, `code:`, `until:` and `note:` |
 | `swot` | Strengths, weaknesses, opportunities and threats |
+| `hook` | 1 to 3 short lines that jump in, for the first seconds |
+| `poll` | `question:`, 2 to 4 answers with `-` and a `note:`. With numbers (`- Coffee: 62`) it shows the result |
+| `quiz` | `question:` and answers, with `[x]` before the right one. A timer (`time:`) runs before the answer is shown, and `answer:` explains it |
+| `comment` | A comment and your answer: `name:`, `text:`, `reply:` and `likes:` |
+| `chat` | Messages on a phone: `Customer: Hello`, and `Me:` on the right. `title:` is the name at the top |
+| `follow` | Like, share and follow for the end: `title:`, `name:`, `button:`, `note:` and `icons:` (like, comment, share, send, save) |
+| `recap` | A page for each month or day: `January: The start`. Add ` \| shop` at the end of a line for your photo with the name shop. To fill all lines, click inside the recap, then **Picture → Put photos in the recap** |
+| `ask` | A question sticker: `title:`, `question:` and `answer:` |
+| `slider` | A slider sticker: `question:`, `icon:`, `value:` from 0 to 100 and `note:` |
+| `top` | A countdown to number 1. The best one is last, or number the lines |
 | `announce` | News, such as an opening or a holiday: `title:`, `tag:`, `text:`, `date:`, `time:`, `place:` and `note:` |
 | `event` | An invitation: `title:`, `date:`, `time:`, `place:`, `host:`, `price:` and `note:`. A date such as `17 April` is a calendar page |
 | `product` | One product: `photo:` (the name of your picture), `icon:` (shown when there is no photo; without it, an icon that fits the name is used), `width:` and `height:` (the size of the photo, 100 to 1900; with only one, the other follows the photo; with both, the photo fills that size and its edges are cut if its shape is different; a size that is too big for the screen gets smaller), `name:`, `text:`, `was:`, `now:`, `badge:` and a list of points |
 
-**Design → Brand name** shows your company or page name on every scene. **New video → Business and marketing** has eight scripts to start from. Their numbers, names and quotes are only examples, so write your own over them.
+**Design → Brand name** shows your company or page name on every scene. **New video → Business and marketing** has eight scripts to start from. Their numbers, names and quotes are only examples, so write your own over them. **New video → TikTok and Facebook trends** has scripts for popular kinds of short videos.
 
 **Your own pictures.** Click **Picture** above the script to add photos, screenshots or product pictures (JPG, PNG, WebP or SVG), or drop or paste them into the script. A `picture` block shows them by name, with a caption after the colon:
 
@@ -90,7 +100,7 @@ Editing the script keeps your recordings. A scene is marked when its script no l
     shop: Our new shop
     ```
 
-Several names follow each other, one step each. `picture carousel` slides from one to the next, with the neighbours at the sides and dots below. **Picture → Insert all as carousel** writes it for you. `picture still` does not zoom, for screenshots. `picture full` fills the whole screen behind the heading. **Design → Logo** shows a logo on every scene, beside the brand name. **Brand position** puts them at the top or bottom, left, center or right, or in the center of the screen. **Brand style** can make them a watermark: small in that position, large in the middle, or repeated over the whole video, with a strength you choose. Pictures are stored with the video, at most 2160 pixels long, and without the place a phone may have written into them.
+Several names follow each other, one step each. `picture carousel` slides from one to the next, with the neighbours at the sides and dots below. **Picture → Insert all as carousel** writes it for you. `picture polaroid` lets photos with white frames fall on a pile. `picture still` does not zoom, for screenshots. `picture full` fills the whole screen behind the heading. **Design → Logo** shows a logo on every scene, beside the brand name. **Brand position** puts them at the top or bottom, left, center or right, or in the center of the screen. **Brand style** can make them a watermark: small in that position, large in the middle, or repeated over the whole video, with a strength you choose. Pictures are stored with the video, at most 2160 pixels long, and without the place a phone may have written into them.
 
 **Scene time.** A scene lasts as long as its voice, or as long as its text needs. To choose the time yourself, click the scene and write the seconds (2 to 300) in **Scene time** under **Voice**. This adds a line such as `@time 8` to the script, which you can also write yourself: under a heading, or below the paragraph or block. Without a voice, the steps are spread over that time. With a voice, the scene waits after it. A voice is never cut off, so a time that is too short has no effect. **Automatic** removes the line.
 
@@ -159,6 +169,8 @@ In **Format guide**, click **Copy for AI** and paste the text into any AI chat w
 **Design → Scene transition** chooses how scenes change: rise (the usual one), none, fade, slide, up, cover, wipe, circle, blinds, zoom or flash. Scenes keep their length, and the logo stays in its place.
 
 **Design → Season effect** shows small moving things behind the whole video: sales (9.9, 10.10, 11.11, 12.12, Black Friday, Cyber Monday …), world events (New Year, Valentine's Day, Easter, Eid, Diwali, Halloween, Christmas …), Myanmar festivals and days (one for every month from Thingyan to Tabaung, national days and state days) and weather. **Guide → Themes** shows all of them with their dates. **Use its colors** changes to a matching theme. `@season thingyan` under a heading does it for one scene, and `@season none` leaves it out there. The effects are in `public/season.js` and `public/season-events.js`, where a new event is one more recipe. **New video → Seasons and sales** has scripts to start from.
+
+**For social media.** Above the preview, choose Portrait 9:16, Landscape 16:9, Square 1:1 or Feed 4:5. In **Design**, **Captions → Word by word** lights up each word while it is read. With an auto voice, the time of every sentence is exact and the words inside it are shared out by length. **Loop ending** goes back to the first picture at the end. **Preview guide** shows about where phone apps put their buttons, or what the Instagram profile grid cuts off (3:4). It is never in the exported video. **Swipe post** at the top makes a JPG picture of each scene for an Instagram or Facebook carousel, without voice and captions. **Post text** makes a text with a few hashtags from your script, for TikTok, Instagram or Facebook.
 
 The **Design** tab has color themes, a custom background color, background patterns and four styles (Clean, Bold, Soft, Terminal). To add a theme, add one line to `THEME_SEEDS` in `public/look.js`. To add a starter template, add an entry to `public/templates.js`, or to `public/templates-motion.js` if it uses moving drawings, or to `public/templates-toddler.js` if it is for small children.
 

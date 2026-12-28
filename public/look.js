@@ -38,10 +38,13 @@ export const STYLES = {
 export const SHAPES = {
   portrait: { name: 'Portrait', ratio: '9:16', w: 1080, h: 1920 },
   landscape: { name: 'Landscape', ratio: '16:9', w: 1920, h: 1080 },
+  square: { name: 'Square', ratio: '1:1', w: 1080, h: 1080 }, // posts and ads in the Facebook feed
+  feed: { name: 'Feed', ratio: '4:5', w: 1080, h: 1350 },
 };
 export const shapeOf = (look) => (Object.hasOwn(SHAPES, look?.shape ?? '') ? look.shape : 'portrait');
 
-export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto', season: 'none' };
+export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto', season: 'none', captions: 'normal', loop: false };
+export const CAPTIONS = { normal: 'Normal', words: 'Word by word' };
 // Where the logo and brand name are, and how they look. `alpha` is how strong a
 // watermark is in percent, unless `look.brandAlpha` says something else.
 export const BRAND_PLACES = {

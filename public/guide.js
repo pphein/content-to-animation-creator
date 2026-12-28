@@ -91,6 +91,24 @@ const MARKETING_USES = [
   { title: 'SWOT', note: 'swot: four names with a colon, each with a short list.', text: '## SWOT\n\n```swot\nStrengths:\n- အဖွဲ့ ကောင်း\nWeaknesses:\n- Budget နည်း\nOpportunities:\n- Online ဈေးကွက်\nThreats:\n- ပြိုင်ဘက် များ\n```' },
 ];
 
+const TREND_USES = [
+  { title: 'A hook', note: 'hook: 1 to 3 very short lines. Each one jumps in. Use it as the first scene, because people decide in the first seconds.', text: '```hook\nရပ်လိုက်ပါ!\nဒါကို **မသိသေးဘူး**လား\n```' },
+  { title: 'A poll', note: 'poll: a question and 2 to 4 answers with -. People choose in the comments. With numbers, such as - Coffee: 62, it shows the result.', text: '```poll\nquestion: မနက်ဆို ဘာသောက်လဲ?\n- ကော်ဖီ\n- လက်ဖက်ရည်\nnote: Comment မှာ A လား B လား ရေးပါ\n```' },
+  { title: 'A quiz', note: 'quiz: put [x] before the right answer. A timer runs, then the answer is shown. time: is 1 to 15 seconds, and the voice is quiet during it. answer: explains it.', text: '```quiz\nquestion: မြန်မာနိုင်ငံရဲ့ မြို့တော်က?\n- ရန်ကုန်\n- [x] နေပြည်တော်\n- မန္တလေး\ntime: 3\nanswer: ၂၀၀၆ ခုနှစ်ကတည်းကပါ\n```' },
+  { title: 'Answer a comment', note: 'comment: name, text, reply and likes. Only text is needed. Use a real comment, and ask before you show the name of a person.', text: '```comment\nname: Customer\ntext: နယ်ကို ပို့ပေးလား?\nreply: **ပို့ပေးပါတယ်!** ၃ ရက်အတွင်း ရောက်မယ်\n```' },
+  { title: 'A chat', note: 'chat: each line is a name, a colon and the message. Me: is on the right. The other person types for a moment first. title: is the name at the top. For an example only: do not show it as a real chat.', text: '```chat\ntitle: Online Shop\nCustomer: အိတ်လေး ရှိသေးလား?\nMe: ရှိပါသေးတယ်\nCustomer: ဘယ်လောက်လဲ?\nMe: 30,000 Ks ပါ။ **ပို့ခ အခမဲ့**\n```' },
+  { title: 'Like, share and follow', note: 'follow: title, name, button and note. The button is pressed by itself. Good as the last scene.', text: '```follow\ntitle: နောက်ထပ် **ကြည့်ချင်လား?**\nname: My Page\nbutton: Follow\n```' },
+  { title: 'Top 5', note: 'top counts down. Write the best one last, or number the lines. A few words can come after a colon.', text: '## ရောင်းအား အကောင်းဆုံး\n\n```top\n5. ထီး\n4. ဦးထုပ်\n3. ဖိနပ်\n2. အိတ်\n1. အင်္ကျီ: အရောင် ၁၀ မျိုး\n```' },
+];
+
+const INSTAGRAM_USES = [
+  { title: 'A year or month recap', note: 'recap: a title, then one line for each month or day. Each page falls on the pile. To add photos, click inside the recap, press Picture, add your photos, then press Put photos in the recap. You can also write | and the name of a photo at the end of a line, such as January: The start | shop. The words can be left out.', text: '```recap\ntitle: ငါတို့ရဲ့ **တစ်နှစ်တာ**\nJanuary: Page စဖွင့်\nJune: အဖွဲ့ဝင် အသစ်\nDecember: ကျေးဇူးတင်ပါတယ်!\n```' },
+  { title: 'A photo dump', note: 'picture polaroid: your photos in white frames fall on a pile, one step each. Text after the colon is written on the frame.', text: '```picture polaroid\nphoto1: မနက်ခင်း\nphoto2: သူငယ်ချင်းများ\nphoto3: ခရီး\n```' },
+  { title: 'A question sticker', note: 'ask: title, question and answer. The question is typed, then your answer comes.', text: '```ask\ntitle: ဘာမေးချင်လဲ?\nquestion: ဘယ်လို စခဲ့တာလဲ?\nanswer: ဖုန်း **တစ်လုံးတည်းနဲ့ပါ**\n```' },
+  { title: 'A slider sticker', note: 'slider: question, icon, value from 0 to 100, and note. In a video it only moves by itself, so ask people to answer in the comments.', text: '```slider\nquestion: ဘယ်လောက် **ကြိုက်လဲ?**\nicon: flame\nvalue: 90\n```' },
+  { title: 'Ask to save and send', note: 'icons: in a follow block chooses the small pictures: like, comment, share, send, save.', text: '```follow\ntitle: နောက်မှ ကြည့်ဖို့ **Save ထားပါ**\nname: My Page\nbutton: Save\nicons: like, send, save\n```' },
+];
+
 const DIAGRAMS = [
   { title: 'Flow', note: 'A -> B: label. Each arrow is one step, and arrows can go back.', text: '```flow\n:browser: Client -> :api: API: request\nAPI -> :cache: Cache: get\nAPI -> :database: DB: query\nAPI -> Client: response\n```' },
   { title: 'Sequence', note: 'Messages in order. Use --> for a dashed reply.', text: '```sequence\nClient -> Server: SYN\nServer --> Client: SYN-ACK\nClient -> Server: ACK\n```' },
@@ -256,7 +274,7 @@ const TITLES = {
   flyingdrone: 'Flying a drone',
   football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -475,6 +493,8 @@ export function buildGuide(actions) {
       el('p', { textContent: 'Blocks for company pages: results, plans, offers and customers. They appear step by step, like lists. Without a script, the auto voice reads them.' }),
       examples(BUSINESS_USES, moving),
       el('h3', { textContent: 'Workflow' }), examples(WORKFLOW_USES, moving),
+      el('h3', { textContent: 'TikTok and Facebook trends' }), examples(TREND_USES, moving),
+      el('h3', { textContent: 'Instagram trends' }), el('p', { textContent: 'For a post that people swipe through, press Swipe post at the top. It makes one picture for each scene.' }), examples(INSTAGRAM_USES, moving),
       el('h3', { textContent: 'Marketing' }), examples(MARKETING_USES, moving),
       el('p', {}, 'To show your company or page name on every scene, write it in Design → Brand name. Moving drawings for business are in ', el('b', { textContent: 'Motion' }), ', and ready scripts are in New video.'),
     ],

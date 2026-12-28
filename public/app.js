@@ -2,10 +2,12 @@ import { SCENE_TIME, parse, plain, alignTakes, rangeOf, settingEdit, visualsOf }
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
 import { FONTS, fontsIn, loadFonts } from './fonts.js';
 import { SEASON_GROUPS } from './season-events.js';
+import { slidePictures, zip } from './slides.js';
+import { POST_APPS, postText } from './post.js';
 import { SEASONS } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { codeTime, drawFrame, partStarts } from './render.js';
-import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, brandOf, CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
+import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, CAPTIONS, brandOf, CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
 import { buildGuide, instructions } from './guide.js';
 import { TEMPLATES } from './templates.js';
 // NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
@@ -22,7 +24,7 @@ import { createSuggester } from './suggest.js';
 import * as store from './store.js';
 import { showHelp } from './help.js';
 import { createFinder } from './find.js';
-import { bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
+import { photosInRecap, bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('canvas').getContext('2d', { alpha: false });
@@ -253,6 +255,7 @@ let shown = -2;
 
 function refresh() {
   timeline = buildTimeline(scenes, project.takes);
+  timeline.loop = project.look.loop; // for the music
   needFonts();
   showSplits();
   time = Math.min(time, Math.max(0, timeline.total - 0.01));
@@ -282,11 +285,40 @@ function draw() {
   const t = rec ? rec.elapsed() + LEAD : e ? time - e.start : 0;
   // A scene that was chosen in the list is shown, not the one that leaves.
   drawFrame(ctx, e && !clock && t < 0.05 ? { ...e, before: undefined } : e, t, project.look);
+  if (safe) drawSafe();
   if (rec) drawComing(e, t);
   $('seek').value = time;
   $('clock').textContent = `${mmss(time)} / ${mmss(timeline.total)}`;
   if (i !== shown) { shown = i; showScene(i); }
   if (rec) showSteps();
+}
+
+// Where the buttons and texts of the phone apps are, about, or what the profile
+// grid cuts off. Only in the preview.
+let safe = '';
+function drawSafe() {
+  const c = resolveLook(project.look);
+  ctx.save();
+  const shape = shapeOf(project.look);
+  const { w: W, h: H } = SHAPES[shape];
+  const [sx, sy] = [Math.max(0, (W - (H * 3) / 4) / 2), Math.max(0, (H - (W * 4) / 3) / 2)];
+  const cut = 'Cut off in the grid';
+  const places = safe === 'grid' ? (sy ? [[0, 0, W, sy, cut], [0, H - sy, W, sy, cut]] : [[0, 0, sx, H, cut], [W - sx, 0, sx, H, cut]])
+    : shape === 'portrait' ? [[0, 0, 1080, 130, 'Top bar'], [0, 1570, 1080, 350, 'Name, text and music'], [960, 820, 120, 750, 'Buttons']] : [];
+  for (const [x, y, w, h, label] of places) {
+    ctx.fillStyle = 'rgba(224, 49, 49, .42)';
+    ctx.fillRect(x, y, w, h);
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    if (h > w) ctx.rotate(-Math.PI / 2);
+    ctx.font = `600 36px ${c.family}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    if (Math.min(w, h) > 50) ctx.fillText(label, 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function showScene(i) {
@@ -730,7 +762,12 @@ function showLook() {
   const shape = shapeOf(look);
   const { w, h } = SHAPES[shape];
   if ($('canvas').width !== w) Object.assign($('canvas'), { width: w, height: h });
-  $('canvas').classList.toggle('wide', w > h);
+  $('canvas').height = h;
+  $('canvas').style.setProperty('--ratio', w / h);
+  $('canvas').classList.toggle('wide', w / h > 0.7);
+  $('captions').value = look.captions;
+  $('loop').checked = !!look.loop;
+
   for (const b of $('shapes').children) b.setAttribute('aria-pressed', b.value === shape);
   for (const b of $('themes').children) b.setAttribute('aria-pressed', !look.background && b.value === look.theme);
   $('pattern').value = look.pattern;
@@ -787,6 +824,7 @@ function showTransition() {
 
 function setLook(change) {
   Object.assign(project.look, change);
+  timeline.loop = project.look.loop;
   showLook();
   draw();
   needFonts();
@@ -871,7 +909,7 @@ function insertBlock(text) {
 
 // ---- pictures ----
 
-const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : v.type === 'product' && v.photo ? [v.photo] : []));
+const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : v.type === 'product' && v.photo ? [v.photo] : v.type === 'recap' ? v.items.flatMap((i) => i.photo ?? []) : []));
 const lostPictures = (scene) => [...new Set(usedPictures(scene))].filter((name) => !Object.hasOwn(project.images, name))
   .map((name) => `No picture is called "${name}". Add it with the Picture button.`);
 
@@ -883,7 +921,9 @@ function openPictures() {
 }
 
 function showPictures() {
-  $('picture-carousel').hidden = Object.keys(project.images).length < 2;
+  const all = Object.keys(project.images);
+  $('picture-carousel').hidden = all.length < 2;
+  $('picture-recap').hidden = !all.length || !photosInRecap($('text').value, $('text').selectionStart, all);
   const button = (textContent, onclick, more) => Object.assign(document.createElement('button'), { textContent, onclick, ...more });
   $('picture-list').replaceChildren(...Object.entries(project.images).map(([name, { clip, w, h }]) => {
     const figure = document.createElement('figure');
@@ -901,9 +941,18 @@ function showPictures() {
   }));
 }
 
-// Inside a picture block only the names are added.
+// Inside a picture block only the names are added, and in a recap they go to its lines.
 function insertPictures(names, mode = '') {
   const area = $('text');
+  const recap = !mode && photosInRecap(area.value, area.selectionStart, names);
+  if (recap) {
+    area.focus();
+    area.setSelectionRange(recap.from, recap.to);
+    insertInline(recap.insert);
+    area.setSelectionRange(recap.caret, recap.caret);
+    follow(true);
+    return;
+  }
   const before = area.value.slice(0, area.selectionStart);
   const open = [...before.matchAll(/^\s*```(\w*)/gm)];
   if (!mode && open.length % 2 && open.at(-1)[1].toLowerCase() === 'picture') insertInline(`${/(^|\n)$/.test(before) ? '' : '\n'}${names.map((n) => `${n}: `).join('\n')}`);
@@ -1341,11 +1390,11 @@ const DRAWN = 2; // raise it when the app draws videos differently
 
 // Changes when the exported video would look or sound different.
 async function fingerprint() {
-  const { text, look: { brand, logo, brandPlace, brandStyle, brandAlpha, transition, font, season, ...look }, images, takes, sound: { sync, tone, ...sound } } = project;
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound, ...(brand || logo || Object.keys(images).length ? [brand, logo, images, brandPlace, brandStyle, brandAlpha] : []), ...(transition !== 'rise' ? [{ transition }] : []), ...(font !== 'auto' ? [{ font }] : []), ...(season !== 'none' ? [{ season }] : [])])));
+  const { text, look: { brand, logo, brandPlace, brandStyle, brandAlpha, transition, font, season, captions, loop, ...look }, images, takes, sound: { sync, tone, ...sound } } = project;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound, ...(brand || logo || Object.keys(images).length ? [brand, logo, images, brandPlace, brandStyle, brandAlpha] : []), ...(transition !== 'rise' ? [{ transition }] : []), ...(font !== 'auto' ? [{ font }] : []), ...(season !== 'none' ? [{ season }] : []), ...(captions !== 'normal' ? [{ captions }] : []), ...(loop ? [{ loop }] : [])])));
   return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
-const exportButtons = (...shown) => { for (const id of ['export-again', 'export-remove', 'export-save', 'export-cover', 'download']) $(id).hidden = !shown.includes(id); };
+const exportButtons = (...shown) => { for (const id of ['export-again', 'export-remove', 'export-save', 'export-cover', 'export-post', 'download']) $(id).hidden = !shown.includes(id); };
 
 function showVideo(url, file) {
   $('progress').hidden = true;
@@ -1369,7 +1418,7 @@ async function openExport() {
   $('export-note').textContent = `${saved.file}, saved ${new Date(saved.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. ${same ? 'It is up to date.' : 'The video or the app changed after that. Export again to include the changes.'}`;
   $('download').textContent = 'Download';
   showVideo(url, saved.file);
-  exportButtons('export-again', 'export-remove', 'export-cover', 'download');
+  exportButtons('export-again', 'export-remove', 'export-cover', 'export-post', 'download');
   $('exporter').showModal();
 }
 
@@ -1450,7 +1499,7 @@ async function runExport() {
     $('export-note').textContent = `${file} is in your browser’s downloads. Save also keeps it in the app, so you can watch and download it again without exporting.`;
     $('download').textContent = 'Download again';
     showVideo(URL.createObjectURL(video), file);
-    exportButtons('export-save', 'export-cover', 'download');
+    exportButtons('export-save', 'export-cover', 'export-post', 'download');
     $('download').click();
   } catch (e) {
     if (e.name === 'AbortError') { abort = null; $('exporter').close(); return; }
@@ -1496,6 +1545,81 @@ $('deleter').oncancel = (e) => { if (deleting) e.preventDefault(); };
 // showSource('from-link');
 $('transition').onchange = (e) => { setLook({ transition: e.target.value }); showTransition(); };
 $('font').onchange = (e) => setLook({ font: e.target.value });
+$('captions').onchange = (e) => setLook({ captions: e.target.value });
+$('loop').onchange = (e) => { pause(); setLook({ loop: e.target.checked }); if (e.target.checked && timeline.total) seek(Math.max(0, timeline.total - 0.3)); };
+$('safe').onchange = (e) => { safe = e.target.value; draw(); };
+
+// ---- pictures for a swipe post ----
+
+const MOST = 20; // pictures in one Instagram post
+let swipe = []; // [{ name, blob, url }]
+let swiping = 0;
+function clearSwipe() {
+  swiping++;
+  for (const { url } of swipe) URL.revokeObjectURL(url);
+  swipe = [];
+  $('swipe-list').replaceChildren();
+  $('swipe-all').disabled = true;
+  $('swipe-share').hidden = true;
+}
+async function openSwipe() {
+  pause();
+  clearSwipe();
+  const mine = swiping;
+  $('swipe-note').textContent = timeline.entries.length ? 'Making pictures…' : 'Write a script first.';
+  $('swipe').showModal();
+  if (!timeline.entries.length) return;
+  try {
+    await loadFonts(fontsIn(project.look, scenes));
+    const lost = await loadPictures(project);
+    if (lost.length) throw new Error(`Missing picture: ${lost.join(', ')}. Add it again.`);
+    const blobs = await slidePictures(timeline, project.look, (n, all) => { if (mine === swiping) $('swipe-note').textContent = `Making picture ${n} of ${all}…`; });
+    if (mine !== swiping) return;
+    const word = project.name.normalize('NFKD').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 30) || 'post';
+    swipe = blobs.map((blob, i) => ({ blob, name: `${word}-${String(i + 1).padStart(2, '0')}.jpg`, url: URL.createObjectURL(blob) }));
+    $('swipe-list').append(...swipe.map(({ name, url }, i) => {
+      const li = document.createElement('li');
+      const a = Object.assign(document.createElement('a'), { href: url, download: name });
+      a.append(Object.assign(document.createElement('img'), { src: url, alt: `Picture ${i + 1}` }));
+      li.append(a);
+      return li;
+    }));
+    $('swipe-note').textContent = `${swipe.length} ${swipe.length === 1 ? 'picture' : 'pictures'}.${swipe.length > MOST ? ` Instagram takes up to ${MOST} in one post.` : ''}`;
+    $('swipe-all').disabled = false;
+    $('swipe-share').hidden = !navigator.canShare?.({ files: swipeFiles() });
+  } catch (e) {
+    if (mine === swiping) $('swipe-note').textContent = `The pictures could not be made. ${e.message}`;
+  }
+}
+const swipeFiles = () => swipe.map(({ name, blob }) => new File([blob], name, { type: 'image/jpeg' }));
+$('swipe-open').onclick = openSwipe;
+$('swipe').onclose = clearSwipe;
+$('swipe-close').onclick = () => $('swipe').close();
+$('swipe-share').onclick = () => navigator.share({ files: swipeFiles() }).catch((e) => { if (e.name !== 'AbortError') $('swipe-note').textContent = `Sharing did not work. ${e.message}`; });
+$('swipe-all').onclick = async () => {
+  const [{ name }] = swipe;
+  const files = await Promise.all(swipe.map(async (s) => ({ name: s.name, bytes: new Uint8Array(await s.blob.arrayBuffer()) })));
+  const url = URL.createObjectURL(zip(files));
+  Object.assign(document.createElement('a'), { href: url, download: name.replace(/-\d+\.jpg$/, '.zip') }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
+
+// ---- text of the post ----
+
+function showPost(name) {
+  for (const b of $('post-apps').children) b.setAttribute('aria-pressed', b.value === name);
+  $('post-text').value = postText(scenes, project.look, name);
+  $('post-note').textContent = '';
+}
+$('post-apps').append(...Object.entries(POST_APPS).map(([value, textContent]) => Object.assign(document.createElement('button'), { value, textContent, onclick: () => showPost(value) })));
+$('post-open').onclick = $('export-post').onclick = () => { pause(); showPost(Object.keys(POST_APPS)[0]); $('post').showModal(); };
+$('post-close').onclick = () => $('post').close();
+$('post-copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('post-text').value); $('post-note').textContent = 'Copied. Paste it when you post the video.'; } catch {
+    $('post-text').select();
+    $('post-note').textContent = 'Press Ctrl+C to copy the selected text.';
+  }
+};
 $('season').onchange = (e) => setLook({ season: e.target.value });
 $('season-colors').onclick = () => setLook({ theme: SEASONS[project.look.season].theme, background: null });
 $('transition-play').onclick = () => showTransition();
@@ -1567,6 +1691,7 @@ $('export-cover').onclick = downloadCover;
 $('export-remove').onclick = removeExport;
 $('pictures-open').onclick = openPictures;
 $('pictures-close').onclick = () => $('pictures').close();
+$('picture-recap').onclick = () => { $('pictures').close(); insertPictures(Object.keys(project.images).filter((name) => !scenes.some((s) => usedPictures(s).includes(name)))); };
 $('picture-carousel').onclick = () => { $('pictures').close(); insertPictures(Object.keys(project.images), 'carousel'); };
 $('picture-add').onclick = () => $('picture-file').click();
 $('picture-file').onchange = async (e) => {
@@ -1634,7 +1759,7 @@ $('season').append(new Option(SEASONS.none.name, 'none'), ...Object.entries(SEAS
   part.append(...Object.entries(SEASONS).filter(([, s]) => s.group === group).map(([id, s]) => new Option(s.name, id)));
   return part;
 }));
-for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC], ['transition', names(TRANSITIONS)], ['font', { auto: 'Automatic (from the style)', ...names(FONTS) }]]) {
+for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC], ['captions', CAPTIONS], ['transition', names(TRANSITIONS)], ['font', { auto: 'Automatic (from the style)', ...names(FONTS) }]]) {
   for (const [value, label] of Object.entries(options)) $(id).append(new Option(label, value));
 }
 const samples = ['400 20px "Plex Sans"', '600 20px "Plex Sans"', '700 20px "Plex Sans"', '400 20px "Plex Mono"', '600 20px "Plex Mono"'];

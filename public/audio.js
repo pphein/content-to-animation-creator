@@ -58,7 +58,7 @@ function leveled(key, target, buffer = buffers.get(key)) {
   return gains.get(key);
 }
 
-function schedule(c, { entries, total }, sound, from, base) {
+function schedule(c, { entries, total, loop }, sound, from, base) {
   const nodes = [];
   const add = (buffer, at, gain) => {
     const skip = Math.max(0, from - at);
@@ -90,7 +90,7 @@ function schedule(c, { entries, total }, sound, from, base) {
     const g = c.createGain();
     node.buffer = music;
     node.loop = true;
-    const levels = musicLevels(speech, from, total, leveled(musicKey(sound), 0.12) * (sound.volume / 100) ** 2);
+    const levels = musicLevels(speech, from, total, leveled(musicKey(sound), 0.12) * (sound.volume / 100) ** 2, loop);
     g.gain.value = 0;
     g.gain.setValueCurveAtTime(levels, base, (levels.length - 1) * STEP);
     node.connect(g).connect(c.destination);

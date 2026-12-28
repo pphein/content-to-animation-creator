@@ -4,7 +4,7 @@
 import { getClip, putClip } from './store.js';
 
 const MOST = 2160; // the longer side in pixels, enough to fill a video
-export const PICTURE_MODES = { carousel: 'Slides from one picture to the next', still: 'No slow zoom, for screenshots', full: 'Fills the whole screen, behind the heading' };
+export const PICTURE_MODES = { carousel: 'Slides from one picture to the next', still: 'No slow zoom, for screenshots', full: 'Fills the whole screen, behind the heading', polaroid: 'Photos with a white frame fall on a pile' };
 const NAME = /^([a-z0-9][a-z0-9-]*)\s*(?:[:：]\s*(.*))?$/i;
 
 export function pictureVisual(lines, info, clean) {
@@ -22,6 +22,45 @@ export function pictureVisual(lines, info, clean) {
   if (mode === 'carousel' && items.length === 1) warnings.push('A carousel needs two or more pictures, one name per line.');
   if (items.length > 6) warnings.push('More than 6 pictures in one scene go by fast.');
   return [{ type: 'picture', mode, items, warnings }];
+}
+
+// Puts photos into the recap block around the caret: "January: The start | shop".
+// The line of the caret is first, then the lines without a photo, then new lines.
+// Returns the change { from, to, insert, caret }, or null outside a recap.
+export function photosInRecap(text, caret, names) {
+  const lines = text.split('\n');
+  const row = text.slice(0, caret).split('\n').length - 1;
+  let open = -1; // the line that starts the block around the caret
+  for (let i = 0; i <= row; i++) {
+    const fence = /^\s*`{3,}\s*([a-z]*)/i.exec(lines[i]);
+    if (fence) open = open < 0 ? i : i === row ? open : -1;
+  }
+  if (open < 0 || !/^\s*`{3,}\s*recap\s*$/i.test(lines[open])) return null;
+  let end = lines.findIndex((l, i) => i > open && /^\s*`{3,}\s*$/.test(l));
+  if (end < 0) end = Math.max(open, lines.findLastIndex((l, i) => i > open && l.trim())) + 1; // still being written
+  const body = lines.slice(open + 1, end);
+  const page = (l) => l.trim() && !/^\s*title\s*[:：]/i.test(l);
+  const free = (l) => page(l) && !/\|\s*[^|\s]/.test(l);
+  const here = row - open - 1;
+  const order = [...body.keys()].filter((i) => free(body[i])).sort((a, b) => (a < here) - (b < here) || a - b);
+  if (names.length === 1 && body[here] !== undefined && page(body[here]) && !free(body[here])) order.unshift(here); // another photo for this line
+  let last = 0;
+  for (const name of names) {
+    const i = order.shift();
+    if (i === undefined) last = body.push(`${name}: | ${name}`) - 1;
+    else {
+      const words = body[i].replace(/\s*\|.*$/, '').trimEnd();
+      body[i] = `${words}${/[:：]/.test(words.replace(/^\s*:[a-z0-9-]+:/i, '')) ? '' : ':'} | ${name}`;
+      last = i;
+    }
+  }
+  const from = lines.slice(0, open + 1).join('\n').length + 1;
+  const old = lines.slice(open + 1, end).join('\n');
+  const next = body.findIndex((l, i) => i > last && free(l)); // the next photo goes there
+  const at = next < 0 ? last : next;
+  const fresh = from > text.length; // nothing below the first line yet
+  const insert = body.join('\n') + (end > open + 1 || end >= lines.length ? '' : '\n');
+  return { from: Math.min(from, text.length), to: Math.min(from + old.length, text.length), insert: (fresh ? '\n' : '') + insert, caret: from + body.slice(0, at + 1).join('\n').length };
 }
 
 // ---- what can be drawn now ----

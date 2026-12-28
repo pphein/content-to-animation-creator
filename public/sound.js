@@ -190,7 +190,7 @@ export const effectSounds = () => (effects ??= (async () => {
 
 // Music level over time: lower while someone speaks, with a fade at both ends.
 export const STEP = 0.05;
-export function musicLevels(speech, from, total, level) {
+export function musicLevels(speech, from, total, level, loop) { // `loop`: the video starts again at once
   const joined = [];
   for (const [a, b] of speech) {
     if (joined.length && a - joined.at(-1)[1] < 1.5) joined.at(-1)[1] = b;
@@ -201,7 +201,7 @@ export function musicLevels(speech, from, total, level) {
     const t = from + i * STEP;
     let duck = 0;
     for (const [a, b] of joined) duck = Math.max(duck, Math.min(1, Math.max(0, 1 - Math.max(a - t, (t - b) / 2) / 0.4)));
-    const fade = Math.min(1, t / 0.8, Math.max(0, (total - t) / 1.5));
+    const fade = Math.min(1, t / (loop ? 0.1 : 0.8), Math.max(0, (total - t) / (loop ? 0.1 : 1.5)));
     return level * fade * (1 - 0.55 * duck);
   });
 }

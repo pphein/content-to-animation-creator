@@ -10,25 +10,28 @@ import { TRANSITIONS, blend, transitionOf } from './transitions.js';
 import { drawFull, drawPicture } from './render-picture.js';
 import { DRAW_BUSINESS } from './render-business.js';
 import { FEELINGS } from './cast.js';
-import { layout, fit, drawIcon, drawText, chunk, measure, splitGraphemes, baseFont, setFont, MONO } from './text.js';
+import { layout, fit, drawIcon, drawSpoken, drawText, chunk, measure, splitGraphemes, baseFont, setFont, MONO } from './text.js';
 
 // Phone apps cover the top, the bottom and part of the right edge of a Short,
 // so everything in a portrait video stays inside these bounds.
 const BOUNDS = {
   portrait: { X: 84, TOP: 230, CAPTION: { y: 1370, h: 190 }, BOTTOM: 1320 },
   landscape: { X: 120, TOP: 76, CAPTION: { y: 896, h: 140 }, BOTTOM: 866 },
+  square: { X: 72, TOP: 116, CAPTION: { y: 800, h: 180 }, BOTTOM: 772 },
+  feed: { X: 72, TOP: 136, CAPTION: { y: 1060, h: 180 }, BOTTOM: 1032 },
 };
 // The bounds of the frame that is being drawn. drawFrame sets them every time.
 let W, H, X, CW, TOP, CAPTION, BOTTOM, wide;
 let codeSize; // of the whole video, or nothing
+let spoken; // whether words light up while they are read
 function setShape(look, e) {
   const shape = shapeOf(look);
   ({ w: W, h: H } = SHAPES[shape]);
   ({ X, TOP, CAPTION, BOTTOM } = BOUNDS[shape]);
   CW = W - X * 2;
   wide = shape === 'landscape';
-  // A landscape video is low, so scenes without captions use their place.
-  if (wide && e && (!e.scene.narration || e.scene.visual.type === 'talk')) BOTTOM = H - TOP;
+  // The other videos are lower, so scenes without captions use their place.
+  if (shape !== 'portrait' && e && (!e.scene.narration || e.scene.visual.type === 'talk')) BOTTOM = H - TOP;
 }
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -95,25 +98,35 @@ export function drawFrame(ctx, e, t, look) {
   const { style, side } = brandOf(look);
   // The brand does not move with the scenes, unless it is behind them.
   const still = style !== 'solid' || side !== 'middle';
+  const mix = (name, one, at, two, then, p) => {
+    const c = resolveLook({ ...look, ...two.scene.look });
+    const { w, h } = SHAPES[shapeOf(look)];
+    const [a, b] = [[one, at], [two, then]].map(([scene, when], i) => {
+      if (sheets[i]?.width !== w || sheets[i].height !== h) sheets[i] = new OffscreenCanvas(w, h);
+      drawMoment(sheets[i].getContext('2d', { alpha: false }), scene, when, look, !still);
+      return sheets[i];
+    });
+    blend(ctx, name, a, b, p, W, H, c);
+    if (still) drawBrand(ctx, look, c, isFull(two) || isFull(one));
+  };
+  if (loops(look, e) && t > e.dur - LOOP) {
+    // The last frame is the first one of the video, so it starts again without a jump.
+    const name = transitionOf(look, e.loop.scene);
+    mix(TRANSITIONS[name].time ? name : 'fade', e, t, e.loop, 0, clamp((t - e.dur + LOOP) / (LOOP - 1 / 30)));
+    return;
+  }
   if (!(t < time)) { drawMoment(ctx, e, t, look, true); return; }
-  const c = resolveLook({ ...look, ...e.scene.look });
-  const { w, h } = SHAPES[shapeOf(look)];
-  const [a, b] = [e.before, e].map((one, i) => {
-    if (sheets[i]?.width !== w || sheets[i].height !== h) sheets[i] = new OffscreenCanvas(w, h);
-    const to = sheets[i].getContext('2d', { alpha: false });
-    drawMoment(to, one, i ? t : one.dur, look, !still);
-    return sheets[i];
-  });
-  blend(ctx, into, a, b, Math.max(0, t) / time, W, H, c);
-  if (still) drawBrand(ctx, look, c, isFull(e) || isFull(e.before));
+  mix(into, e.before, e.before.dur, e, t, Math.max(0, t) / time);
 }
+const LOOP = 0.6; // seconds
+const loops = (look, e) => look?.loop && e?.loop && !e.cover;
 const sheets = []; // the two scenes of a transition
 const isFull = (e) => e?.scene.visual.type === 'picture' && e.scene.visual.mode === 'full';
 
 // One scene at one moment. `branded`: with the logo and name.
 function drawMoment(ctx, e, t, look, branded) {
   // Only the usual transition moves a scene away at its end, and so does the last scene.
-  const leaves = !e?.after || transitionOf(look, e.after.scene) === 'rise';
+  const leaves = !loops(look, e) && (!e?.after || transitionOf(look, e.after.scene) === 'rise');
   const now = (e?.start ?? 0) + t; // the time in the video
   if (e?.opening) { e = opened(e); t += AHEAD; }
   const font = e?.scene.font ?? look?.font;
@@ -121,6 +134,7 @@ function drawMoment(ctx, e, t, look, branded) {
   setFont(familyOf(font));
   setShape(look, e);
   codeSize = look?.codeSize;
+  spoken = look?.captions === 'words';
   ctx.globalAlpha = 1;
   drawBackground(ctx, c, W, H);
   const out = e && leaves ? smooth((t - (e.dur - 0.28)) / 0.28) : 0;
@@ -282,7 +296,9 @@ function drawCaption(ctx, e, t, c) {
     ctx.fillStyle = c.panel;
     round(ctx, (W - w) / 2, y, w, h, 18 * c.radius);
     ctx.fill();
-    drawText(ctx, l, X + 30, y + 14, { color: c.text, bold: c.accent, c, align: 'center', maxWidth: CW - 60 });
+    const o = { color: c.text, bold: c.accent, c, align: 'center', maxWidth: CW - 60 };
+    if (spoken && cap.pace) drawSpoken(ctx, l, X + 30, y + 14, o, cap.pace, t - cap.at);
+    else drawText(ctx, l, X + 30, y + 14, o);
   });
 }
 
@@ -354,7 +370,7 @@ function room(v) {
   if (v.type === 'motion' || v.type === 'array' || v.type === 'picture') return 3;
   if (v.type === 'dialogue') return wide ? 3 : 4;
   if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
-  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product'].includes(v.type)) && !wide ? 4 : 3;
+  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product', 'poll', 'quiz', 'comment', 'chat', 'follow', 'recap', 'ask', 'slider'].includes(v.type)) && !wide ? 4 : 3;
   if (wide) return 3; // a narrow column is hard to read
   if (v.type === 'code') return v.lines.length > 4 ? 3 : 2;
   if (v.type === 'bullets') return v.items.length > 3 ? 3 : 2;
@@ -438,7 +454,11 @@ const DRAW = {
     const at = i ? e.cues[i - 1] : 0;
     const l = fit(chunks[Math.min(i, chunks.length - 1)], { max: TALK.size, min: 44, weight: TALK.weight, maxWidth: CW, maxHeight: box.h });
     const p = since(t, at, 0.4);
-    layer(ctx, p, () => drawText(ctx, l, X, box.y + (box.h - l.height) / 2 + 40 * (1 - p), { color: c.text, bold: c.accent, chip: c.panel, c }));
+    const o = { color: c.text, bold: c.accent, chip: c.panel, c };
+    const y = box.y + (box.h - l.height) / 2 + 40 * (1 - p);
+    const pace = spoken && !e.cover && e.pace?.[Math.min(i, chunks.length - 1)];
+    // The voice starts a moment after the scene.
+    layer(ctx, p, () => (pace ? drawSpoken(ctx, l, X, y, o, pace, t - (i ? at : 0.25 + (e.ahead ?? 0))) : drawText(ctx, l, X, y, o)));
   },
 
   quote(ctx, v, box, t, e, c) {

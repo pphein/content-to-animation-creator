@@ -70,11 +70,18 @@ section { min-height: 0; min-width: 0; }
 
 #stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 20px; }
 #canvas { flex: 0 1 auto; min-height: 0; height: min(calc(100dvh - 204px), 58vw); aspect-ratio: 9 / 16; border-radius: 10px; }
-#canvas.wide { flex: none; width: min(44vw, 100vw - 744px, (100dvh - 204px) * 16 / 9); height: auto; aspect-ratio: 16 / 9; }
+#canvas.wide { flex: none; width: min(44vw, 100vw - 744px, (100dvh - 204px) * var(--ratio)); height: auto; aspect-ratio: var(--ratio); }
+#swipe { width: min(860px, 94vw); }
+#swipe-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; padding: 0; list-style: none; max-height: 56vh; overflow: auto; }
+#swipe-list img { display: block; width: 100%; border-radius: 6px; }
+#post { width: min(620px, 94vw); }
+#post-text { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; margin: 10px 0; font: inherit; line-height: 1.6; resize: vertical; }
+#post-apps button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
 #shapes { display: flex; flex: none; }
 #shapes button { min-height: 32px; padding: 3px 12px; font-size: 13px; }
 #shapes button:first-child { border-radius: 8px 0 0 8px; }
-#shapes button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+#shapes button + button { margin-left: -1px; border-radius: 0; }
+#shapes button:last-child { border-radius: 0 8px 8px 0; }
 #shapes button[aria-pressed=true] { position: relative; background: var(--blue); border-color: var(--blue); color: #fff; }
 .transport { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 300px; }
 #seek { flex: 1; min-width: 0; padding: 0; accent-color: var(--blue); }

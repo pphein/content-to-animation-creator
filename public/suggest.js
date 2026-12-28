@@ -39,6 +39,16 @@ const BLOCKS = [
   ['announce', 'Marketing: news, an opening or a holiday', '```announce\ntag: Announcement\ntitle: |\ntext: \ndate: \nplace: \n```'],
   ['event', 'Marketing: an invitation with date and place', '```event\ntitle: |\ndate: 17 April\ntime: \nplace: \n```'],
   ['product', 'Marketing: your product with photo and price', '```product\nphoto: |\nname: \nwas: \nnow: \n- \n```', true],
+  ['hook', 'Trends: big words for the first seconds', '```hook\n|Stop!\nYou need this\n```'],
+  ['poll', 'Trends: ask people to choose in the comments', '```poll\nquestion: |Tea or coffee?\n- Tea\n- Coffee\nnote: \n```'],
+  ['quiz', 'Trends: a question, a timer and the answer', '```quiz\nquestion: |Is it true?\n- [x] Yes\n- No\ntime: 3\nanswer: \n```'],
+  ['comment', 'Trends: answer a comment', '```comment\nname: \ntext: |How much is it?\nreply: \n```'],
+  ['chat', 'Trends: messages on a phone', '```chat\nCustomer: |Hello\nMe: Hi!\n```'],
+  ['follow', 'Trends: ask people to like, share and follow', '```follow\ntitle: |\nname: \nbutton: Follow\n```'],
+  ['recap', 'Instagram: one page for each month', '```recap\ntitle: |My year\nJanuary: The start\nJune: The best day\n```'],
+  ['ask', 'Instagram: a question sticker and your answer', '```ask\nquestion: |How did you start?\nanswer: With a phone\n```'],
+  ['slider', 'Instagram: a slider sticker', '```slider\nquestion: |How much do you like it?\nicon: heart\nvalue: 80\n```'],
+  ['top', 'Trends: count down to number 1', '```top\n3. |Third\n2. Second\n1. Best\n```'],
   ['swot', 'Marketing: strengths, weaknesses and more', '```swot\nStrengths:\n- |\nWeaknesses:\n- \nOpportunities:\n- \nThreats:\n- \n```'],
 ];
 const LINES = [
@@ -218,6 +228,9 @@ export function suggest(text, caret) {
 
   if (block === 'picture' && (m = /^\s*([a-z0-9-]*)$/i.exec(before)) && !after.trim()) {
     return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: `${label}: ` })), m[1].toLowerCase()));
+  }
+  if (block === 'recap' && (m = /\|\s*([a-z0-9-]*)$/i.exec(before)) && !after.trim()) {
+    return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: label })), m[1].toLowerCase()));
   }
   if (block === 'product' && (m = /^\s*icon\s*:\s*([a-z0-9-]*)$/i.exec(before)) && !after.trim()) {
     return result(m[1], rank(Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: label })), m[1].toLowerCase()));

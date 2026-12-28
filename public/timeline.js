@@ -3,6 +3,7 @@ import { plain, visualsOf } from './parser.js';
 import { AT_ONCE } from './business.js';
 import { talkChunks, captionChunks, partSteps, stepsOf, waitsOf } from './render.js';
 import { spokenParts } from './speech.js';
+import { wordsOf } from './text.js';
 
 export const LEAD = 0.25; // silence before the voice starts
 const TAIL = 0.5;
@@ -21,7 +22,8 @@ export function estimate(scene) {
   if (said) return Math.max(3, speech + said.length * 0.9);
   const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
     : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : AT_ONCE.includes(v.type) ? (v.type === 'cta' || v.type === 'offer' ? 4.5 : 5.5) : v.type === 'picture' ? Math.max(1.6, v.items.length) * 2.5 : 0), 0);
-  return Math.max(3, speech, reading, stepCount(scene) * 1.6 + 1.2);
+  if (scene.visual.type === 'hook') return Math.max(2.4, speech, stepCount(scene) * 1.1 + 1); // a hook is quick
+  return Math.max(3, speech, reading, stepCount(scene) * 1.6 + (scene.visual.type === 'poll' ? 2.4 : 1.2));
 }
 
 // Start time of each chunk. Automatic voices supply exact sentence times
@@ -32,6 +34,17 @@ const weightTimes = (chunks, dur, marks) => {
   let sum = 0;
   return len.map((l) => { const t = marks?.length ? timeAt(marks, sum) : (sum / total) * dur; sum += l; return t; });
 };
+
+// When each word of the chunks is read: [letters before it, seconds after its chunk starts].
+function paces(chunks, times, dur, marks) {
+  const words = chunks.map((text) => wordsOf(plain(text)));
+  const all = weightTimes(words.flat(), dur, marks);
+  let k = 0;
+  return words.map((list, i) => {
+    let n = 0;
+    return list.map((word) => { const at = [n, Math.max(0, all[k++] - times[i])]; n += word.replace(/\s/g, '').length; return at; });
+  });
+}
 
 function timeAt(marks, chars) {
   // The last mark at a position is where the next sentence starts.
@@ -79,7 +92,8 @@ export function entry(scene, take, start = 0) {
   let voice = take?.duration ?? (scene.time ? Math.max(1, scene.time - LEAD - TAIL - pause) : estimate(scene));
   const n = stepCount(scene);
   let cues = (take?.cues ?? []).slice(0, n);
-  if (scene.visual.type === 'group' || waits.length) {
+  // The question is read before its answers, and a comment before its reply.
+  if (['group', 'poll', 'quiz', 'comment', 'chat', 'ask'].includes(scene.visual.type) || waits.length) {
     cues = spread(cues.length ? cues : groupTimes(scene, voice), n, voice);
   } else if (!cues.length && scene.visual.type === 'talk') {
     cues = weightTimes(talkChunks(scene), voice, take?.marks).slice(1);
@@ -101,6 +115,9 @@ export function entry(scene, take, start = 0) {
   }
   const captions = scene.visual.type === 'talk' ? [] : captionChunks(scene);
   let times = weightTimes(captions, voice, take?.marks);
+  const pace = paces(captions, times, voice, take?.marks);
+  const talk = scene.visual.type === 'talk' ? talkChunks(scene) : [];
+  const talkPace = paces(talk, weightTimes(talk, voice, take?.marks), voice, take?.marks);
   if (pause) {
     // Everything after a pause is later by that time, the captions too.
     const before = cues;
@@ -113,7 +130,8 @@ export function entry(scene, take, start = 0) {
     scene, take, start, voice,
     dur: Math.max(LEAD + voice + TAIL, scene.time ?? 0),
     cues: cues.map((c) => c + LEAD),
-    captions: captions.map((text, i) => ({ text, at: times[i] + LEAD })),
+    captions: captions.map((text, i) => ({ text, at: times[i] + LEAD, pace: pace[i] })),
+    pace: talkPace,
     captionsEnd: (take?.speechEnd ?? (scene.visual.type === 'dialogue' ? cues[0] - 0.2 : Infinity)) + LEAD + 0.2, // list items are read after the script
   };
 }
@@ -128,7 +146,7 @@ export function buildTimeline(scenes, takes) {
   // Neighbours, for the transitions between them.
   entries.forEach((e, i) => { e.before = entries[i - 1]; e.after = entries[i + 1]; });
   // The first frame is what people see before they press play, so it is not empty.
-  if (entries.length) entries[0].opening = true;
+  if (entries.length) { entries[0].opening = true; entries.at(-1).loop = entries[0]; } // `loop`: for videos that start again
   return { entries, total: start };
 }
 

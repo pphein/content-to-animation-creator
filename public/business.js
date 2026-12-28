@@ -1,20 +1,25 @@
 // Blocks for business content: numbers, charts, customer quotes, workflows,
 // prices and more. This file reads them. render-business.js, render-workflow.js,
-// render-marketing.js and render-promo.js draw them.
+// render-marketing.js, render-promo.js, render-trend.js and render-instagram.js draw them.
 import { ICONS } from './icons.js';
 import { plain } from './markup.js';
 
 export const BUSINESS = ['stats', 'chart', 'timeline', 'compare', 'testimonial', 'cta',
   'process', 'cycle', 'lanes', 'kanban', 'checklist', 'funnel', 'features', 'pricing', 'offer', 'swot',
-  'announce', 'event', 'product'];
+  'announce', 'event', 'product', 'hook', 'poll', 'quiz', 'comment', 'top', 'chat', 'follow', 'recap', 'ask', 'slider'];
+// The small pictures under a follow button.
+export const FOLLOW_ICONS = { like: 'heart', comment: 'comments', share: 'share', send: 'send', save: 'bookmark' };
+// Seconds to think in a quiz.
+export const QUIZ_TIME = { usual: 3, min: 1, max: 15 };
 // These have one value for each name. The first name is the main text.
 const FIELDS = {
   cta: ['title', 'button', 'link', 'note'], testimonial: ['quote', 'name', 'role', 'stars'], offer: ['title', 'was', 'now', 'code', 'until', 'note'],
   announce: ['title', 'tag', 'text', 'date', 'time', 'place', 'note'], event: ['title', 'date', 'time', 'place', 'host', 'price', 'note'],
+  follow: ['title', 'name', 'button', 'note', 'icons'], slider: ['question', 'icon', 'value', 'note'],
   product: ['name', 'photo', 'icon', 'width', 'height', 'text', 'now', 'price', 'was', 'badge'],
 };
 // Shown at once, so they have no steps.
-export const AT_ONCE = ['cta', 'offer', 'announce', 'event', 'product'];
+export const AT_ONCE = ['cta', 'offer', 'announce', 'event', 'product', 'follow', 'slider'];
 export const CHART_KINDS = { bar: 'Lines across, good for long names', column: 'Standing columns, good for months', line: 'A line over time', pie: 'Parts of a whole' };
 
 const digits = (s) => s.replace(/[\u1040-\u1049]/g, (d) => d.charCodeAt(0) - 0x1040);
@@ -138,6 +143,102 @@ export function businessVisual(type, lines, info, clean) {
     return done({ sides: sides.slice(0, 2) }, !sides.length);
   }
 
+  if (type === 'hook') {
+    const items = rows.map((row) => ({ label: clean(row.replace(/^[-*+•]\s+/, '')) })).filter((i) => i.label);
+    if (items.length > 3) warnings.push('A hook works best with 1 to 3 short lines.');
+    return done({ items }, !items.length);
+  }
+  if (type === 'top') {
+    // "5. Name" to "1. Name" in any order, or no numbers with the best one last.
+    const place = (row) => { const m = /^([\d\u1040-\u1049]{1,2})\s*[.)။]\s+/.exec(row); return m ? +digits(m[1]) : NaN; };
+    const places = rows.map(place);
+    const numbered = places.every((n, i) => n >= 1 && n <= rows.length && places.indexOf(n) === i);
+    const items = loose().map((item, i) => ({ ...item, label: item.label.replace(/^[\u1040-\u1049]{1,2}\s*[.)။]\s+/, ''), n: places[i] })).filter((i) => i.label);
+    if (numbered) items.sort((a, b) => b.n - a.n);
+    if (items.length === 1) warnings.push('A top list needs at least 2 lines.');
+    many(items.length, 7, 'places');
+    return done({ items: items.map(({ label, value }) => ({ label, value })) }, !items.length);
+  }
+  if (type === 'chat') {
+    // "Me: text" is on the right. A line without a name goes on with the same person.
+    const items = [];
+    let title;
+    for (const row of rows) {
+      const m = /^([^:：]{1,30}?)\s*[:：]\s*(.*)$/.exec(row);
+      if (m && /^title$/i.test(m[1])) { title = clean(m[2]) || undefined; continue; }
+      const who = m ? plain(m[1]) : items.at(-1)?.who;
+      const label = clean(m ? m[2] : row);
+      if (!label) continue; // still being written
+      if (who === undefined) { warnings.push('Start each message with a name, such as Customer: Hello'); continue; }
+      items.push({ label, who, mine: /^(me|i|ကျွန်တော်|ကျွန်မ|ငါ)$/i.test(who) });
+    }
+    many(items.length, 10, 'messages');
+    return done({ title, items }, !items.length);
+  }
+  if (type === 'recap') {
+    // "January: Opened the shop | shop" has a photo with the name shop.
+    let title;
+    const items = loose().flatMap((item) => {
+      if (/^title$/i.test(item.label)) { title = item.value || undefined; return []; }
+      const [, value, photo] = /^(.*?)(?:\s*\|\s*([^|]*))?$/.exec(item.value);
+      return [{ label: item.label, value, ...(photo && { photo: plain(photo).trim().toLowerCase() }) }];
+    });
+    many(items.length, 12, 'pages');
+    return done({ title, items }, !items.length);
+  }
+  if (type === 'ask') {
+    const found = {};
+    for (const row of rows) {
+      const m = /^(title|question|answer)\s*[:：]\s*(.*)$/i.exec(row);
+      const name = m ? m[1].toLowerCase() : 'question';
+      const value = clean(m ? m[2] : row);
+      if (value) found[name] = found[name] ? `${found[name]} ${value}` : value;
+    }
+    if (rows.length && !found.question) warnings.push('Write question: and the text.');
+    return done({ title: found.title, items: found.question ? [found.question, found.answer].filter(Boolean).map((label) => ({ label })) : [] }, !rows.length);
+  }
+  if (type === 'comment') {
+    const found = {};
+    for (const row of rows) {
+      const m = /^(name|text|reply|likes)\s*[:：]\s*(.*)$/i.exec(row);
+      const name = m ? m[1].toLowerCase() : 'text';
+      const value = clean(m ? m[2] : row);
+      if (value) found[name] = found[name] ? `${found[name]} ${value}` : value;
+    }
+    if (rows.length && !found.text) warnings.push('Write text: and the comment.');
+    return done({ name: found.name && plain(found.name), likes: found.likes, items: found.text ? [found.text, found.reply].filter(Boolean).map((label) => ({ label })) : [] }, !rows.length);
+  }
+  if (type === 'poll' || type === 'quiz') {
+    const found = { items: [] };
+    for (const row of rows) {
+      const item = /^(?:[-*+•]|[A-Fa-f][.)])(?:\s+(.*))?$/.exec(row);
+      const m = !item && /^(question|note|answer|time)\s*[:：]\s*(.*)$/i.exec(row);
+      if (item) {
+        const [, mark, text] = /^(?:\[([ xX✓]?)\]\s*)?(.*)$/.exec(item[1] ?? '');
+        if (!text) continue; // still being written
+        const pair = type === 'poll' && PAIR.exec(text);
+        if (mark?.trim()) { if (found.right === undefined) found.right = found.items.length; else warnings.push('Mark only one right answer with [x].'); }
+        found.items.push(pair && pair[1] && Number.isFinite(numberIn(pair[2])) ? { label: clean(pair[1]), value: clean(pair[2]) } : { label: clean(text), value: '' });
+      } else {
+        const name = m ? m[1].toLowerCase() : 'question';
+        const value = clean(m ? m[2] : row);
+        if (value) found[name] = found[name] ? `${found[name]} ${value}` : value;
+      }
+    }
+    if (rows.length && !found.question) warnings.push('Write question: and the text.');
+    if (rows.length && found.items.length < 2) warnings.push('Write at least 2 answers, such as - Coffee');
+    if (found.items.length > 4) warnings.push('At most 4 answers fit in a scene. The others are left out.');
+    found.items = found.items.slice(0, 4);
+    if (type === 'poll') { delete found.right; delete found.time; delete found.answer; return done(found, !rows.length); }
+    const asked = found.time === undefined ? QUIZ_TIME.usual : numberIn(found.time);
+    found.time = asked >= QUIZ_TIME.min && asked <= QUIZ_TIME.max ? asked : QUIZ_TIME.usual;
+    if (asked !== found.time) warnings.push(`The time to think goes from ${QUIZ_TIME.min} to ${QUIZ_TIME.max} seconds, such as time: 5`);
+    if (!(found.right < found.items.length)) { delete found.right; if (found.items.length > 1) warnings.push('Mark the right answer with [x], such as - [x] Yangon'); }
+    // The answer is one step more, after a pause to think.
+    else found.waits = { [found.items.length]: found.time };
+    return done(found, !rows.length);
+  }
+
   // The others are in FIELDS. A line without a name is the main text.
   const names = FIELDS[type];
   const found = {};
@@ -145,7 +246,7 @@ export function businessVisual(type, lines, info, clean) {
     const point = type === 'product' && /^[-*+•](?:\s+(.*))?$/.exec(row);
     if (point) { if (point[1]) (found.points ??= []).push(clean(point[1])); continue; }
     // "icon: laptop", "icon: :laptop:" and "photo: :laptop:" are all an icon.
-    const icon = type === 'product' && (/^icon\s*[:：]\s*:?([a-z0-9-]+):?\s*$/i.exec(row) ?? /^photo\s*[:：]\s*:([a-z0-9-]+):\s*$/i.exec(row));
+    const icon = (type === 'product' || type === 'slider') && (/^icon\s*[:：]\s*:?([a-z0-9-]+):?\s*$/i.exec(row) ?? /^photo\s*[:：]\s*:([a-z0-9-]+):\s*$/i.exec(row));
     if (icon) {
       if (Object.hasOwn(ICONS, icon[1].toLowerCase())) found.icon = icon[1].toLowerCase();
       else warnings.push(`No icon is called ":${icon[1]}:". See Icons in the format guide.`);
@@ -160,6 +261,19 @@ export function businessVisual(type, lines, info, clean) {
     const n = numberIn(found.stars);
     if (n >= 1 && n <= 5) found.stars = Math.round(n * 2) / 2;
     else { delete found.stars; warnings.push('Stars go from 1 to 5, such as stars: 5'); }
+  }
+  if (type === 'slider') {
+    found.icon ??= 'heart';
+    const n = found.value === undefined ? 80 : numberIn(found.value);
+    if (!(n >= 0 && n <= 100)) warnings.push('The value goes from 0 to 100, such as value: 80');
+    found.value = n >= 0 && n <= 100 ? n : 80;
+  }
+  if (type === 'follow' && found.icons) {
+    const asked = plain(found.icons).toLowerCase().split(/[\s,]+/).filter(Boolean);
+    const wrong = asked.filter((name) => !Object.hasOwn(FOLLOW_ICONS, name));
+    if (wrong.length) warnings.push(`No follow icon is called "${wrong[0]}". Use ${Object.keys(FOLLOW_ICONS).join(', ')}.`);
+    found.icons = [...new Set(asked.filter((name) => !wrong.includes(name)))];
+    if (!found.icons.length) delete found.icons;
   }
   if (type === 'product') {
     if (found.price) { found.now ??= found.price; delete found.price; }
@@ -182,11 +296,15 @@ export function businessVisual(type, lines, info, clean) {
 }
 
 // The steps of a block, and what is read when no script says it.
-export const businessSteps = (v) => (BUSINESS.includes(v.type) ? (v.items ?? v.sides ?? []).length : 0);
+export const businessSteps = (v) => (BUSINESS.includes(v.type) ? (v.items ?? v.sides ?? []).length + (v.type === 'quiz' && v.right !== undefined ? 1 : 0) : 0);
 export function businessTexts(v) {
   if (v.sides) return v.sides.map((s) => [s.name, s.price, ...s.items].filter(Boolean).join('၊ '));
+  if (v.type === 'quiz' && v.right !== undefined) return [...v.items.map((i) => i.label), [v.items[v.right].label, v.answer].filter(Boolean).join('။ ')];
+  if (v.type === 'poll') return v.items.map((i) => i.label);
   if (v.type === 'testimonial') return [v.quote].filter(Boolean);
   if (v.type === 'cta') return [v.title, v.button, v.note].filter(Boolean);
+  if (v.type === 'slider') return [v.question, v.note].filter(Boolean);
+  if (v.type === 'follow') return [v.title, v.note].filter(Boolean);
   if (v.type === 'announce') return [v.title, v.text, v.date, v.time, v.place].filter(Boolean);
   if (v.type === 'event') return [v.title, v.date, v.time, v.place].filter(Boolean);
   if (v.type === 'product') return [v.name, v.text, v.now, ...(v.points ?? [])].filter(Boolean);

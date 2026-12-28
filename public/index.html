@@ -15,6 +15,8 @@
   <button id="delete-open">Delete</button>
   <button id="watch-open">Watch me</button>
   <span id="saved" role="status"></span>
+  <button id="swipe-open" title="A picture of each scene, for a post that people swipe through">Swipe post</button>
+  <button id="post-open" title="A text and hashtags to post with your video">Post text</button>
   <button id="export" class="primary">Export MP4</button>
   <div id="missing" role="alert" hidden></div>
 </header>
@@ -125,6 +127,9 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <label for="font">Font</label><select id="font"></select>
         <label for="transition">Scene transition</label><span class="pick"><select id="transition"></select><button id="transition-play">Preview</button></span>
         <label for="season">Season effect</label><span class="pick"><select id="season"></select><button id="season-colors" hidden>Use its colors</button></span>
+        <label for="captions">Captions</label><select id="captions"></select>
+        <label for="loop">Loop ending</label><span class="check"><input id="loop" type="checkbox" aria-describedby="loop-note"><small id="loop-note">The end goes back to the first picture, so the video repeats smoothly</small></span>
+        <label for="safe">Preview guide</label><select id="safe" title="Only in the preview, not in the exported video"><option value="">None</option><option value="buttons">Buttons of the apps (portrait)</option><option value="grid">Instagram profile grid, 3:4</option></select>
         <label for="brand">Brand name</label><input id="brand" type="text" maxlength="40" placeholder="Shown on every scene" autocomplete="off">
         <label for="logo-pick">Logo</label><span class="pick"><button id="logo-pick">Choose picture</button><button id="logo-drop">Remove</button></span>
         <label for="brand-place">Brand position</label><select id="brand-place"></select>
@@ -190,7 +195,32 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
     <button id="export-remove" title="Remove the saved video from the app" hidden>Remove</button>
     <button id="export-save" hidden>Save</button>
     <button id="export-cover" title="Download the thumbnail as a JPG picture" hidden>Thumbnail</button>
+    <button id="export-post" hidden>Post text</button>
     <a id="download" class="button primary" hidden>Download again</a>
+  </div>
+</dialog>
+
+<dialog id="swipe" aria-labelledby="swipe-title">
+  <h2 id="swipe-title">Swipe post</h2>
+  <p>One picture for each scene, without voice and captions. Click a picture to download only that one. For another size, close this and choose a shape above the preview.</p>
+  <p id="swipe-note" role="status"></p>
+  <ol id="swipe-list"></ol>
+  <div class="row">
+    <button id="swipe-all" class="primary" disabled>Download all (ZIP)</button>
+    <button id="swipe-share" hidden>Share pictures</button>
+    <button id="swipe-close">Close</button>
+  </div>
+</dialog>
+
+<dialog id="post" aria-labelledby="post-title">
+  <h2 id="post-title">Post text</h2>
+  <p>Made from your script. Change it as you like, then copy it.</p>
+  <div id="post-apps" class="row" role="group" aria-label="App"></div>
+  <textarea id="post-text" rows="12" aria-label="Text of the post" spellcheck="false"></textarea>
+  <p id="post-note" role="status"></p>
+  <div class="row">
+    <button id="post-copy" class="primary">Copy</button>
+    <button id="post-close">Close</button>
   </div>
 </dialog>
 
@@ -240,6 +270,7 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
   <p id="pictures-note" role="status"></p>
   <div class="row">
     <button id="pictures-close">Close</button>
+    <button id="picture-recap" title="Each photo goes to the next month that has none" hidden>Put photos in the recap</button>
     <button id="picture-carousel" hidden>Insert all as carousel</button>
     <button id="picture-add" class="primary">Add pictures</button>
   </div>

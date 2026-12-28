@@ -91,7 +91,7 @@ function shownParts(v, all) {
   if (v.type === 'testimonial') return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (!all) return [];
   if (AT_ONCE.includes(v.type)) return businessTexts(v).map((text) => ({ text: plain(text) }));
-  if (BUSINESS.includes(v.type)) return steps(businessTexts(v));
+  if (BUSINESS.includes(v.type)) return [...(v.question ? [{ text: plain(v.question) }] : []), ...steps(businessTexts(v)), ...(v.type === 'poll' && v.note ? [{ text: plain(v.note) }] : [])];
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
   if (v.type === 'motion') return steps(v.items.map((m) => m.label));
   if (v.type === 'picture') return steps(v.items.map((i) => i.label), -1).map((p) => ({ ...p, least: 2 })); // seconds, also without a caption

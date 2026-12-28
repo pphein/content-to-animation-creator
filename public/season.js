@@ -69,7 +69,7 @@ export function drawSeason(ctx, name, t, W, H, c) {
     dot(ctx, 0, 0, 6, middle);
   };
   const flower = (x, y, a, s, petal, middle) => turned(x, y, a, s, () => petals(petal, middle));
-  const foot = W > H ? 40 : 84; // how high things on the ground are
+  const foot = W > H ? 40 : H < 1500 ? 50 : 84; // how high things on the ground are
   const water = (color, high) => {
     for (const [k, a] of [[0, 0.35], [1, 0.55]]) faded(ctx, a, () => {
       ctx.fillStyle = color;

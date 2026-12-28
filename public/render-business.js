@@ -7,6 +7,8 @@ import { INK, WHITE, star } from './motion-bright.js';
 import { TAU, box, clamp, dot, faded, line, smooth } from './motion-parts.js';
 import { DRAW_MARKETING } from './render-marketing.js';
 import { DRAW_PROMO } from './render-promo.js';
+import { DRAW_TREND } from './render-trend.js';
+import { DRAW_INSTAGRAM } from './render-instagram.js';
 import { DRAW_WORKFLOW } from './render-workflow.js';
 import { drawIcon, drawText, fit, layout, measure, baseFont } from './text.js';
 
@@ -28,6 +30,8 @@ export const DRAW_BUSINESS = {
   ...DRAW_WORKFLOW,
   ...DRAW_MARKETING,
   ...DRAW_PROMO,
+  ...DRAW_TREND,
+  ...DRAW_INSTAGRAM,
 
   stats(ctx, v, area, t, e, c) {
     const n = v.items.length;
@@ -47,7 +51,10 @@ export const DRAW_BUSINESS = {
       const y = top + Math.floor(i / cols) * (h + gap) + 40 * (1 - p);
       faded(ctx, p, () => {
         card(ctx, x, y, w, h, c);
-        const label = fit(q.label, { max: 44, min: 24, weight: 600, maxWidth: w - 48 - (q.icon ? 58 : 0), maxHeight: h * 0.36 });
+        const room = w - 48 - (q.icon ? 58 : 0);
+        const long = Math.max(1, ...(q.label.match(/[a-z]+/gi) ?? []).map((word) => layout(word, { size: 44, weight: 700, maxWidth: 9999 }).width));
+        const max = Math.max(18, Math.min(44, Math.floor((44 * room) / long))); // an English word stays whole
+        const label = fit(q.label, { max, min: Math.min(24, max), weight: 600, maxWidth: room, maxHeight: h * 0.36 });
         const value = layout(q.value, { size, weight: 700, maxWidth: w });
         const all = value.height + label.height + 6;
         const y0 = y + (h - all) / 2;

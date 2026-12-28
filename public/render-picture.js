@@ -1,6 +1,7 @@
-// Draws the user's own pictures. `v.mode` is zoom, still, full or carousel.
+// Draws the user's own pictures. `v.mode` is zoom, still, full, carousel or polaroid.
 import { pictureNamed } from './pictures.js';
 import { box, clamp, faded, smooth } from './motion-parts.js';
+import { INK, WHITE } from './motion-bright.js';
 import { drawIcon, drawText, fit } from './text.js';
 
 // Which picture is shown, since when, and until when. The first is there from the start.
@@ -99,7 +100,48 @@ function carousel(ctx, v, area, t, e, c) {
   ctx.restore();
 }
 
+// Photos with a white frame. Each step lets one more fall on the pile.
+const PLACES = [[0, 0, -0.05], [-0.07, -0.04, 0.06], [0.08, 0.03, -0.09], [-0.04, 0.05, 0.03], [0.06, -0.05, 0.1], [-0.08, 0.02, -0.03]];
+function pile(ctx, v, area, t, e, c) {
+  if (!v.items.length) return;
+  const { i: last } = shown(e, v, t);
+  const pad = Math.min(area.w, area.h) * 0.035;
+  const label = v.items.some((item) => item.label) ? Math.min(area.w, area.h) * 0.13 : pad;
+  ctx.save();
+  if (e.part) { ctx.beginPath(); ctx.rect(area.x, area.y - 12, area.w, area.h + 24); ctx.clip(); }
+  for (let i = Math.max(0, last - 5); i <= last; i++) { // the lower ones are not seen
+    const item = v.items[i];
+    const image = pictureNamed(item.name);
+    const shape = image ? Math.min(1.35, Math.max(0.75, image.width / image.height)) : 1;
+    const h = Math.min(area.h * 0.8 - pad - label, (area.w * 0.8 - pad * 2) / shape);
+    const w = h * shape;
+    const p = smooth((t - (i ? e.cues[i - 1] : 0)) / 0.45);
+    const [dx, dy, turn] = PLACES[i % PLACES.length];
+    const [fw, fh] = [w + pad * 2, h + pad + label];
+    faded(ctx, clamp(p * 2.5), () => {
+      ctx.translate(area.x + area.w / 2 + dx * area.w * 0.7, area.y + area.h / 2 + dy * area.h * 0.7 - 120 * (1 - p));
+      ctx.rotate(turn + 0.16 * (1 - p) * (i % 2 ? 1 : -1));
+      const s = 1 + 0.25 * (1 - p);
+      ctx.scale(s, s);
+      box(ctx, -fw / 2 + 5, -fh / 2 + 9, fw, fh, 10, 'rgba(0, 0, 0, .28)');
+      box(ctx, -fw / 2, -fh / 2, fw, fh, 8, WHITE);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-w / 2, -fh / 2 + pad, w, h);
+      ctx.clip();
+      if (image) cover(ctx, image, -w / 2, -fh / 2 + pad, w, h, 0);
+      else missing(ctx, item.name, -w / 2, -fh / 2 + pad, w, h, c);
+      ctx.restore();
+      if (!item.label) return;
+      const l = fit(item.label, { max: label * 0.44, min: 18, weight: 600, maxWidth: w, maxLines: 1 });
+      drawText(ctx, l, -w / 2, fh / 2 - label + (label - l.height) / 2, { color: INK, align: 'center', maxWidth: w });
+    });
+  }
+  ctx.restore();
+}
+
 export function drawPicture(ctx, v, area, t, e, c) {
+  if (v.mode === 'polaroid') { pile(ctx, v, area, t, e, c); return; }
   if (v.mode === 'carousel') { carousel(ctx, v, area, t, e, c); return; }
   if (v.mode === 'full' && !e.part) { // the picture itself is behind everything
     const { i, from } = v.items.length ? shown(e, v, t) : {};

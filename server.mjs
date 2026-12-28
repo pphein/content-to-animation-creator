@@ -255,8 +255,8 @@ const routes = [
     json(res, { ok: true });
   }],
   // The exported video that was saved in the app, one for each shape.
-  ['GET', `/api/projects/${ID}/video/(portrait|landscape)`, (req, res, [id, shape]) => file(req, res, path.join(PROJECTS, id), `${shape}.mp4`)],
-  ['PUT', `/api/projects/${ID}/video/(portrait|landscape)`, async (req, res, [id, shape]) => {
+  ['GET', `/api/projects/${ID}/video/(portrait|landscape|square|feed)`, (req, res, [id, shape]) => file(req, res, path.join(PROJECTS, id), `${shape}.mp4`)],
+  ['PUT', `/api/projects/${ID}/video/(portrait|landscape|square|feed)`, async (req, res, [id, shape]) => {
     const full = path.join(PROJECTS, id, `${shape}.mp4`);
     const tmp = `${full}.${randomUUID()}.tmp`;
     await mkdir(path.dirname(full), { recursive: true });
@@ -269,7 +269,7 @@ const routes = [
     }
     json(res, { ok: true });
   }],
-  ['DELETE', `/api/projects/${ID}/video/(portrait|landscape)`, async (req, res, [id, shape]) => {
+  ['DELETE', `/api/projects/${ID}/video/(portrait|landscape|square|feed)`, async (req, res, [id, shape]) => {
     await rm(path.join(PROJECTS, id, `${shape}.mp4`), { force: true });
     json(res, { ok: true });
   }],

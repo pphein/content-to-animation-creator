@@ -50,7 +50,7 @@ The tutorial opens by itself when you have no videos yet. Click **Watch me** in 
 4. Choose **Portrait 9:16** or **Landscape 16:9** above the preview. You can change it at any time: the script, voices and timing stay the same. A new video starts with the shape you used last.
 5. Click **Export MP4**. The video downloads to your device when it is ready. The first scene is its thumbnail, and **Thumbnail** downloads that picture as a JPG, for example for YouTube. **Save** in the same window also keeps it in the app, one portrait and one landscape for each video. After that, **Export MP4** opens the saved one at once to watch or download, and tells you if you changed the video since. **Export again** makes a new one.
 
-**Suggestions** open while you type: `/` at the start of a line lists every block, `:` finds icons, `{` colors, and `@` settings. In a `motion` or `dialogue` block they list drawings, actions, characters and feelings. Choose with **↑ ↓**, insert with **Enter** or **Tab**, close with **Esc**. The rules are in `public/suggest.js`.
+**Suggestions** open while you type: `/` at the start of a line lists every block, `:` finds icons, `{` colors, and `@` settings. After the language of a code block, a space lists `size`, steps, `good` and `bad`, and `size{` lists font sizes. In a `motion` or `dialogue` block they list drawings, actions, characters and feelings. Choose with **↑ ↓**, insert with **Enter** or **Tab**, close with **Esc**. The rules are in `public/suggest.js`.
 
 To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes to the replace box). Each match is highlighted and its scene is shown. **Ctrl+Z** in the script undoes a replacement.
 

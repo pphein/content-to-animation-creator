@@ -3,6 +3,7 @@
 import { FEELINGS, SPEAKERS } from './cast.js';
 import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, THEME_USE } from './guide.js';
 import { ICONS } from './icons.js';
+import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
 import { DEEDS, DOERS, MOTIONS, motionFor } from './motion.js';
 
@@ -31,6 +32,17 @@ const SETTINGS = [
   ['theme', 'Colors of this scene', '@theme |', true], ['background', 'Any color for this scene', '@background #0E4430'],
   ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true],
 ];
+
+// What can follow the language of a code block.
+const CODE_OPTIONS = [
+  ['size', 'Font size of this code', 'size{|}', true], ['steps', 'Highlight lines one after another, such as {1,3-4}', '{|}'],
+  ['good', 'Mark right lines, such as good{3}', 'good{|}'], ['bad', 'Mark wrong lines, such as bad{1-2}', 'bad{|}'],
+];
+const SIZES = {
+  24: 'Smallest', 30: 'Small', 36: 'Small', 42: 'Normal, for long lines', 48: 'Normal, for long code', 54: 'Normal', 60: 'Normal, for short code',
+  72: 'Large', 84: 'Very large, for a few short lines', 96: 'Largest',
+};
+const SIZE = /(?:^|[\s}])size\s*(?:\{|[:=]\s*)/i;
 
 // The block that is open where `lines` end, such as "motion", or null.
 function blockAt(lines) {
@@ -138,6 +150,24 @@ export function suggest(text, caret) {
     if ((m = /^\s*@(theme|pattern|style)\s+([a-z]*)$/i.exec(before)) && !after.trim()) {
       const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE }[m[1].toLowerCase()];
       return result(m[2], rank(Object.entries(uses).map(([label, note]) => ({ label, note, insert: label })), m[2].toLowerCase()));
+    }
+    const [fenced, , lang] = FENCE.exec(before) ?? [];
+    if (fenced) {
+      const rest = before.slice(fenced.length);
+      if (!lang || PICTURES.test(lang.toLowerCase())) return null;
+      if ((m = /(?:^|[\s}])size\s*\{(\d*)$/i.exec(rest))) {
+        const q = m[1];
+        const sizes = Object.entries(SIZES).filter(([n]) => n.startsWith(q));
+        // Any other size that is allowed can be finished with Enter too.
+        if (!SIZES[q] && +q >= CODE_SIZE.min && +q <= CODE_SIZE.max) sizes.unshift([q, 'Your own size']);
+        const r = result(q, sizes.map(([label, note]) => ({ label, note, insert: `${label}}` })), { eat: after.startsWith('}') ? 1 : 0 });
+        return r && { ...r, pick: q ? 0 : r.items.findIndex((i) => i.label === '60') };
+      }
+      if ((m = /(?:\s|\})([a-z]*)$/i.exec(rest))) {
+        const left = CODE_OPTIONS.filter(([label]) => label !== 'size' || !SIZE.test(rest + after));
+        return result(m[1], rank(left.map(([label, note, insert, more]) => ({ label, note, insert, more })), m[1].toLowerCase()).map((i) => (/\}$/.test(rest) ? { ...i, insert: ` ${i.insert}` } : i)));
+      }
+      return null; // "good{" is not a color
     }
   } else if (!PICTURES.test(block)) return null; // code
 

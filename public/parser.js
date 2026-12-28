@@ -372,6 +372,10 @@ const LINES = /^(\d+)(?:-(\d+))?$/;
 
 function codeVisual(lang, lines, info) {
   // {1-2} steps through lines, good{3} and bad{4} mark right and wrong ones, size{60} sets the font size.
+  // Other ways to write the size work too: "size {60}", "size=60", "Size: 60".
+  if (lang === 'size' && info.startsWith('{')) [lang, info] = ['', `size${info}`]; // no language
+  let asked;
+  info = info.replace(/(^|[\s}])size\s*(?:\{([^}]*)\}|[:=]\s*([^\s{]*))/gi, (_, before, a, b) => { asked ??= (a ?? b).trim(); return `${before} `; });
   const pick = (re) => (info.match(re)?.[1] ?? '').split(',').map((g) => g.trim().match(LINES)).filter(Boolean)
     .map((m) => [+m[1], +(m[2] ?? m[1])]).filter(([a, b]) => a >= 1 && a <= b && a <= lines.length);
   while (lines.length && !lines[0].trim()) lines = lines.slice(1);
@@ -385,8 +389,8 @@ function codeVisual(lang, lines, info) {
   const good = [...expand(pick(/\bgood\{([^}]*)\}/)), ...signed('+')];
   const bad = [...expand(pick(/\bbad\{([^}]*)\}/)), ...signed('-')];
   const warnings = [];
-  const asked = info.match(/\bsize\{([^}]*)\}/)?.[1].trim();
-  const size = /^\d+$/.test(asked ?? '') && +asked >= CODE_SIZE.min && +asked <= CODE_SIZE.max ? +asked : null;
+  const px = /^(\d+)(?:px)?$/i.exec(asked ?? '')?.[1];
+  const size = px >= CODE_SIZE.min && px <= CODE_SIZE.max ? +px : null;
   if (asked !== undefined && !size) warnings.push(`size{${asked}} is not used. Write a number from ${CODE_SIZE.min} to ${CODE_SIZE.max}, such as size{60}.`);
   if (lines.length > 40) warnings.push('More than 40 lines of code scroll by quickly. Divide them over two scenes.');
   if (Math.max(...lines.map((l) => l.length)) > 52) warnings.push('Long code lines will wrap. Lines under 34 characters stay whole in portrait.');

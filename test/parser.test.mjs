@@ -131,6 +131,10 @@ test('a code block can have its own font size', () => {
   assert.equal(block('').visual.size, undefined);
   const all = block('{1,2} size{ 72 } good{1}').visual;
   assert.deepEqual([all.size, all.groups, all.good], [72, [[1, 1], [2, 2]], [1]]);
+  for (const same of ['size {60}', 'Size{60}', 'size=60', 'size: 60', 'size{60px}', '{1}size{60}']) assert.equal(block(same).visual.size, 60, same);
+  assert.deepEqual(block('size {2}').visual.groups, []); // not a step
+  const bare = parse('```size{60}\na\n```')[0].visual;
+  assert.deepEqual([bare.lang, bare.size], ['', 60]);
   for (const bad of ['size{big}', 'size{4}', 'size{}', 'size{500}']) {
     assert.equal(block(bad).visual.size, undefined);
     assert.match(block(bad).warnings[0], /from 24 to 96/);

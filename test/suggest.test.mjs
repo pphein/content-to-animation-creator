@@ -71,3 +71,22 @@ test('Enter starts a new line when nothing is half typed', () => {
   assert.equal(at('/|').pick, 0);
   assert.equal(at('မြန်မာ :hea|').pick, 0);
 });
+
+test('code options and font sizes are suggested after the language', () => {
+  assert.deepEqual(labels('```js |'), ['size', 'steps', 'good', 'bad']);
+  assert.equal(at('```js |').pick, -1); // Enter still starts a new line
+  assert.equal(take('```js si|'), '```js size{|}');
+  assert.equal(take('```js {1}|', 'size'), '```js {1} size{|}');
+  assert.ok(!labels('```js size{60} |').includes('size'));
+  assert.ok(!labels('```js | size{60}').includes('size'));
+  const all = at('```js size{|}');
+  assert.equal(all.items[all.pick].label, '60');
+  for (const { label } of all.items) {
+    const text = `${take('```js size{|}', label)}\na\n\`\`\``;
+    assert.equal(parse(text)[0].visual.size, +label);
+  }
+  assert.equal(take('```js size{3|'), '```js size{30}');
+  assert.equal(take('```js size{55|}'), '```js size{55}');
+  assert.deepEqual([labels('```js size{7|'), labels('```js size{99|'), labels('```js good{|'), labels('```motion |')], [['72'], [], [], []]);
+  assert.ok(labels('a {|').includes('red'));
+});

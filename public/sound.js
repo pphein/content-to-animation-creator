@@ -3,12 +3,14 @@ export const RATE = 48000;
 export const MUSIC = { none: 'None', calm: 'Calm', focus: 'Focus (soft beat)', upbeat: 'Upbeat', file: 'My own file' };
 export const DEFAULTS = {
   voice: 'my-MM-NilarNeural', rate: '+0%', pitch: '+0Hz', music: 'calm', volume: 50, clip: null, clipName: '', effects: true,
+  tone: null, // { color, pitch } for new recordings, see tone.js
+  sync: false, // make automatic voices again when their script changes
 };
 
 const hz = (note) => 440 * 2 ** ((note - 69) / 12);
 
 // Repeatable randomness, so a track sounds the same every time.
-const random = (seed) => () => {
+export const random = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;

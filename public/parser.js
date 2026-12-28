@@ -3,6 +3,7 @@
 
 import { masked, plain, unknownIcons } from './markup.js';
 import { CODE_SIZE, PATTERNS, STYLES, THEMES } from './look.js';
+import { BUSINESS, businessVisual } from './business.js';
 import { motionFor } from './motion.js';
 import { dialogueVisual } from './cast.js';
 
@@ -14,6 +15,11 @@ const LIST = /^\s*(?:[-*+•]|\d+[.)])\s+(.*)$/;
 const ORDERED = /^\s*\d+[.)]\s+/;
 const FENCE = /^\s*(```+|~~~+)\s*([^\s{]*)(.*)$/;
 const DIRECTIVE = /^\s*@(theme|background|pattern|style)\s+(\S+)\s*$/i;
+// "@time 8" sets how long one scene lasts, in seconds.
+const TIME = /^\s*@time\s+(\d\S*(?:\s+s(?:ec(?:ond)?s?)?)?|\S+)\s*$/i;
+export const SCENE_TIME = { min: 2, max: 300 };
+// @group … @end shows several blocks in one scene. @view: a block that is not read aloud.
+const GROUP = /^\s*@(group|end|view)(?:\s+(view))?\s*$/i;
 const MAX_BULLETS = 6;
 
 // Every scene has `line`, where it starts in the text, and `pictureLine`.
@@ -21,17 +27,20 @@ export function parse(text) {
   const scenes = [];
   const cast = []; // everyone who has spoken so far
   let cur = null;
+  let view = false; // the next block is only shown
 
   const flush = () => {
-    if (cur) scenes.push(...finish(cur));
+    if (cur) scenes.push(...finish(together(cur)));
     cur = null;
+    view = false;
   };
   let line = 0;
   const open = (heading = '', level = 0, look = {}) => {
+    let times = [];
     // Settings written just before a heading belong to that heading.
-    if (cur && !cur.heading && !cur.visual && !cur.paras.length) look = { ...cur.look, ...look };
+    if (cur && !cur.heading && !cur.visual && !cur.paras.length) { look = { ...cur.look, ...look }; if (!cur.group) times = cur.times; }
     flush();
-    cur = { heading, level, visual: null, paras: [], warnings: [], look, line, paraLines: [] };
+    cur = { heading, level, visual: null, paras: [], warnings: [], look, times, line, paraLines: [] };
   };
 
   const dropped = [];
@@ -43,8 +52,25 @@ export function parse(text) {
       if (!cur) open();
       if (block.look) cur.look = { ...cur.look, ...block.look };
       else cur.warnings.push(block.text);
+    } else if (block.type === 'time') {
+      if (!cur) open();
+      // Each paragraph can be a scene: the time is for the one above it, or the first.
+      if (block.seconds) cur.times.push({ seconds: block.seconds, line, para: Math.max(0, cur.paras.length - 1) });
+      else cur.warnings.push(block.text);
+    } else if (block.type === 'group') {
+      if (!cur) open();
+      if (cur.visual || cur.group) open(cur.heading, cur.level, cur.look);
+      cur.group = { parts: [], lines: [], view: block.view, open: true, line };
+    } else if (block.type === 'end') {
+      if (!cur) open();
+      if (cur.group?.open) cur.group.open = false;
+      else cur.warnings.push('@end has no @group before it.');
+    } else if (block.type === 'view') {
+      if (!cur) open();
+      view = true;
     } else if (block.type === 'para') {
       if (!cur) open();
+      if (cur.group && !cur.group.open) open(cur.heading, Math.max(2, cur.level), cur.look); // after @end
       cur.paras.push(block.text);
       cur.paraLines.push(line);
     } else if (block.type === 'warning') {
@@ -52,8 +78,22 @@ export function parse(text) {
       cur.warnings.push(block.text);
     } else {
       if (!cur) open();
+      const shown = view;
+      view = false;
       for (const visual of toVisuals(block, cast)) {
-        if (cur.visual) open(cur.heading, cur.level, cur.look);
+        const { group } = cur;
+        if (shown || (group?.open && group.view)) visual.view = true;
+        if (group?.open) {
+          cur.warnings.push(...(visual.warnings ?? []));
+          delete visual.warnings;
+          // The paragraphs since the last block are spoken when this one appears.
+          const said = group.parts.reduce((n, part) => n + part.paras, 0);
+          const paras = cur.paras.slice(said);
+          group.parts.push({ visual: { ...visual, ...(paras.length && { say: paras.join(' ') }) }, paras: paras.length });
+          group.lines.push(line);
+          continue;
+        }
+        if (cur.visual || group) open(cur.heading, cur.level, cur.look);
         cur.visual = visual;
         cur.pictureLine = line;
         cur.warnings.push(...(visual.warnings ?? []));
@@ -69,6 +109,25 @@ export function parse(text) {
   return scenes;
 }
 
+// Turns the blocks of a group into one picture: { type: 'group', parts }. The
+// `say` of a part is what is said when it appears, `rest` what is said at the end.
+function together(section) {
+  const { group } = section;
+  if (!group) return section;
+  const { parts, lines, line } = group;
+  if (!parts.length) return { ...section, warnings: [...section.warnings, 'This @group is empty. Put lists, code or drawings between @group and @end.'] };
+  const visuals = parts.map((part) => part.visual);
+  if (visuals.length === 1) {
+    const [{ say, ...visual }] = visuals;
+    return { ...section, visual, pictureLine: lines[0] };
+  }
+  const rest = section.paras.slice(parts.reduce((n, part) => n + part.paras, 0)).join(' ');
+  return { ...section, visual: { type: 'group', parts: visuals, ...(rest && { rest }) }, pictureLine: line, partLines: lines };
+}
+
+// Every picture of a scene. A group has several.
+export const visualsOf = ({ visual }) => (visual.type === 'group' ? visual.parts : [visual]);
+
 // Where scene `i` is in `text`, as [from, to]. Parts of one long list share their lines.
 export function rangeOf(scenes, i, text) {
   const lines = text.split('\n');
@@ -83,11 +142,39 @@ export function rangeOf(scenes, i, text) {
 // A section without a visual becomes one spoken scene per paragraph.
 function finish(section) {
   const { look } = section;
-  return split(section).map((s, i) => {
-    const unknown = s.visual.type === 'code' ? [] : unknownIcons(s.raw);
+  return split(section).map((s, i, all) => {
+    const times = section.times.filter((t) => all.length === 1 || t.para === i);
+    const time = times.length && { time: times.at(-1).seconds, timeLines: times.map((t) => t.line) };
+    const unknown = unknownIcons(JSON.stringify([s.heading, s.narration, ...visualsOf(s).filter((v) => v.type !== 'code')]));
     const warnings = [...s.warnings, ...unknown.map((name) => `No icon is called ":${name}:". See Icons in the format guide.`)];
-    return { ...s, warnings, line: i ? section.paraLines[i] : section.line, pictureLine: section.pictureLine, ...(Object.keys(look).length && { look }) };
+    return { ...s, warnings, line: i ? section.paraLines[i] : section.line, pictureLine: section.pictureLine, ...(section.partLines && { partLines: section.partLines }), ...(Object.keys(look).length && { look }), ...time };
   });
+}
+
+// The change in `text` that makes scene `i` last `seconds`, or null for as long as
+// it needs: { from, to, insert }. Null when these lines belong to several scenes.
+export function timeEdit(text, i, seconds) {
+  const scenes = parse(text);
+  const { line, timeLines = [] } = scenes[i];
+  const lines = text.split('\n');
+  const start = (k) => lines.slice(0, k).reduce((n, l) => n + l.length + 1, 0);
+  let edit;
+  if (timeLines.length) {
+    // One line is changed. To remove several, everything between them is written again.
+    const [first, last] = [timeLines[0], timeLines.at(-1)];
+    const kept = lines.slice(first, last + 1).filter((_, k) => !timeLines.includes(first + k));
+    if (seconds) kept.push(`@time ${seconds}`);
+    const insert = kept.join('\n');
+    const to = start(last) + lines[last].length;
+    // Without a line there, its line break goes too.
+    edit = insert ? { from: start(first), to, insert } : first ? { from: start(first) - 1, to, insert } : { from: 0, to: Math.min(text.length, to + 1), insert };
+  } else if (seconds) {
+    const at = HEADING.test(lines[line]) || RULE.test(lines[line]) ? start(line) + lines[line].length : rangeOf(scenes, i, text)[1];
+    edit = { from: at, to: at, insert: `\n@time ${seconds}` };
+  } else return null;
+  const after = parse(text.slice(0, edit.from) + edit.insert + text.slice(edit.to));
+  const right = after.length === scenes.length && after.every((s, k) => s.raw === scenes[k].raw && s.time === (k === i ? seconds ?? undefined : scenes[k].time));
+  return right ? edit : null;
 }
 
 function split({ heading, level, visual, paras, warnings }) {
@@ -114,7 +201,7 @@ function unwrap(text) {
 }
 
 // These blocks never contain a heading, so a heading means the end is missing.
-const PICTURES = /^(motion|dialogue?|flow|sequence|array|mermaid)$/i;
+const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|${BUSINESS.join('|')})$`, 'i');
 
 // Where the block that opens at `from` ends: { end, next, closed }.
 function fenceEnd(lines, from, fence, lang) {
@@ -142,7 +229,7 @@ function* read(lines, dropped, at) {
   const ended = closing(lines.join('\n'));
   const tidy = (s) => clean(s, dropped, ended);
   let i = 0;
-  const starts = (l) => HEADING.test(l) || RULE.test(l) || LIST.test(l) || FENCE.test(l) || DIRECTIVE.test(l) || /^\s*>/.test(l) || isRow(l);
+  const starts = (l) => HEADING.test(l) || RULE.test(l) || LIST.test(l) || FENCE.test(l) || DIRECTIVE.test(l) || TIME.test(l) || GROUP.test(l) || /^\s*>/.test(l) || isRow(l);
 
   while (i < lines.length) {
     const line = lines[i];
@@ -163,8 +250,16 @@ function* read(lines, dropped, at) {
       i = next;
       yield { type: 'fence', lang: lang.toLowerCase(), info, lines: body };
       if (!closed) yield { type: 'warning', text: `The ${fence}${lang} block has no end. Add a line with ${fence} after it.` };
+    } else if ((m = line.match(GROUP))) {
+      yield { type: m[1].toLowerCase(), view: !!m[2] };
+      i++;
     } else if ((m = line.match(DIRECTIVE))) {
       yield directive(m[1].toLowerCase(), m[2].toLowerCase());
+      i++;
+    } else if ((m = line.match(TIME))) {
+      const seconds = /^\d+(\.\d+)?\s*(s|secs?|seconds?)?$/i.test(m[1]) ? Math.round(parseFloat(m[1]) * 10) / 10 : 0;
+      yield seconds >= SCENE_TIME.min && seconds <= SCENE_TIME.max ? { type: 'time', seconds }
+        : { type: 'time', text: `"${m[1]}" is not a scene time. Use ${SCENE_TIME.min} to ${SCENE_TIME.max} seconds, such as @time 8.` };
       i++;
     } else if ((m = line.match(HEADING))) {
       yield { type: 'heading', level: m[1].length, text: tidy(m[2]) };
@@ -278,6 +373,7 @@ function toVisuals(b, cast) {
   if (lang === 'array') return arrayVisual(lines);
   if (lang === 'motion') return motionVisual(lines);
   if (lang === 'dialogue' || lang === 'dialog') return dialogueVisual(lines, cast, clean);
+  if (BUSINESS.includes(lang)) return businessVisual(lang, lines, b.info, clean);
   return codeVisual(lang, lines, b.info);
 }
 
@@ -353,19 +449,48 @@ function arrayVisual(lines) {
   return [{ type: 'array', states, warnings: big ? ['More than 10 cells will look small.'] : [] }];
 }
 
-// Each line is one moving drawing: "server: API". The label is optional.
+// Each line is one moving drawing: "server: API". The label is optional. Arrows
+// connect drawings: "server: API -> database", "-->" is dashed, "<->" goes both ways.
+const LINK = /\s*(<--?>|↔|-->>|->>|-->|==>|->|→)\s*/;
 function motionVisual(lines) {
   const items = [];
+  const links = [];
   const warnings = [];
-  for (const line of lines.map((l) => l.trim()).filter(Boolean)) {
-    const m = line.match(/^:?([a-z][a-z0-9 /-]*)\s*(?::\s*(.*))?$/i);
+  const read = (text) => {
+    const m = text.match(/^:?([a-z][a-z0-9 /-]*)\s*(?::\s*(.*))?$/i);
     const name = m && motionFor(m[1]);
-    if (name) items.push({ name, label: clean(m[2] ?? '') });
-    else warnings.push(`No moving drawing for "${line}". See Motion in the format guide.`);
+    return name && { name, label: clean(m[2] ?? '') };
+  };
+  for (const line of lines.map((l) => l.trim()).filter(Boolean)) {
+    const parts = line.split(LINK);
+    const names = parts.filter((_, i) => i % 2 === 0);
+    const found = names.map(read);
+    // An arrow can also be part of a label, as in "script: a -> b".
+    const whole = names.length > 1 && names[0].includes(':') && names.some((text, i) => text && !found[i]) ? read(line) : null;
+    if (whole || names.length === 1) {
+      const item = whole ?? found[0];
+      if (item) items.push(item);
+      else warnings.push(`No moving drawing for "${line}". See Motion in the format guide.`);
+      continue;
+    }
+    let last = -1;
+    found.forEach((item, i) => {
+      if (!item) {
+        if (names[i]) warnings.push(`No moving drawing for "${names[i]}". See Motion in the format guide.`);
+        last = -1;
+        return;
+      }
+      // The same drawing on another line is the same one, so arrows can branch and return.
+      let at = items.findIndex((x, k) => k !== last && x.name === item.name && (!item.label || x.label === item.label));
+      if (at < 0) at = items.push(item) - 1;
+      const arrow = parts[i * 2 - 1];
+      if (last >= 0) links.push({ from: last, to: at, ...(arrow.startsWith('--') && { dashed: true }), ...(/^[<↔]/.test(arrow) && { both: true }) });
+      last = at;
+    });
   }
   if (!items.length && !warnings.length) warnings.push('Write the name of a drawing on each line. See Motion in the format guide.');
   if (items.length > 6) warnings.push('More than 6 moving drawings will look small.');
-  return [{ type: 'motion', items, warnings }];
+  return [{ type: 'motion', items, ...(links.length && { links }), warnings }];
 }
 
 const LINES = /^(\d+)(?:-(\d+))?$/;

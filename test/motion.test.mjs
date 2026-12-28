@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MOTION_USE } from '../public/guide.js';
+import { MOTION_USE, SAY_ACTION } from '../public/guide.js';
 import { instructions } from '../public/guide.js';
-import { MOTIONS, MOTION_GROUPS, motionFor } from '../public/motion.js';
+import { DEEDS, MOTIONS, MOTION_GROUPS, motionFor } from '../public/motion.js';
 import { parse } from '../public/parser.js';
 import { MOTION_TEMPLATES } from '../public/templates-motion.js';
+import { FIELD_TEMPLATES } from '../public/templates-fields.js';
+import { BUSINESS_TEMPLATES } from '../public/templates-business.js';
 import { TODDLER_TEMPLATES } from '../public/templates-toddler.js';
 import { spokenParts } from '../public/speech.js';
 import { entry, estimate } from '../public/timeline.js';
@@ -45,10 +47,36 @@ test('words for toddlers did not take over older ones', () => {
   for (const [word, name] of [['tree', 'tree'], ['image', 'photo'], ['sleep', 'sleeping'], ['feed', 'feed'], ['story', 'stories'], ['moon', 'night'], ['kid', 'boy'], ['puppy', 'dog'], ['chef', 'chef'], ['love', 'like'], ['talking', 'conversation']]) assert.equal(motionFor(word), name);
 });
 
+test('words for other fields find their drawings', () => {
+  for (const [word, name] of [['Stock market', 'stocks'], ['vaccine', 'syringe'], ['home', 'house'], ['Thingyan', 'waterfestival'], ['delivery', 'courier'], ['law', 'justice'], ['engineer', 'developer'], ['worker', 'builder'], ['voting', 'poll'], ['grandma praying', 'grandma praying'], ['Dad riding motorbike', 'father motorbike'], ['teacher giving speech', 'teacher presenting']]) assert.equal(motionFor(word), name);
+});
+
 test('a person can do an action', () => {
   for (const [line, name] of [['girl typing', 'girl typing'], ['Mom using phone', 'mother texting'], ['grandpa is watching YouTube', 'grandpa youtube'], ['man on facebook', 'man facebook'], ['person reading', 'man reading'], ['boy eating', 'boy eating'], ['watching facebook', 'facebook']]) assert.equal(motionFor(line), name, line);
   for (const line of ['boy server', 'cat typing', 'typing girl', 'girl', 'the', '']) assert.ok(!motionFor(line)?.includes(' '), line);
   assert.deepEqual(block('girl using phone: Su').visual.items, [{ name: 'girl texting', label: 'Su' }]);
+});
+
+test('an action can name its device or what is played', () => {
+  for (const [said, name] of [
+    ['typing on computer', 'typingcomputer'], ['typing computor', 'typingcomputer'], ['typing on her laptop', 'typing'], ['typing phone', 'texting'], ['working on the laptop', 'typing'],
+    ['watching tv', 'television'], ['watching laptop', 'watchinglaptop'], ['watching YouTube on mobile', 'watchingphone'], ['watching football on tv', 'watchingfootball'], ['watching cartoon on tv', 'television'],
+    ['playing football', 'football'], ['playing guitor', 'guitar'], ['playing the piano', 'piano'], ['playing badminton', 'tennis'], ['playing game on phone', 'gamingphone'], ['playing mobile game', 'gamingphone'], ['gaming on pc', 'gamingcomputer'],
+    ['reading on ipad', 'readingtablet'], ['video call on phone', 'videocallphone'], ['studying online on laptop', 'studyinglaptop'], ['drinking water', 'drinking'], ['driving a bus', 'driving'], ['taking a photo with a camera', 'usingcamera'],
+  ]) {
+    assert.equal(motionFor(said), name, said);
+    assert.equal(motionFor(`girl ${said}`), `girl ${name}`, said);
+    assert.equal(motionFor(`Mom is ${said}`), `mother ${name}`, said);
+  }
+  for (const said of ['watching', 'cat typing', 'typing girl', 'laptop typing words', 'reading unicorn', 'playing unicorn', 'my server']) assert.ok(!motionFor(said)?.includes(' '), said);
+  assert.equal(motionFor('girl playing unicorn'), undefined);
+});
+
+test('every action can be written the way the guide shows it', () => {
+  for (const deed of DEEDS) {
+    assert.equal(motionFor(SAY_ACTION[deed] ?? deed), deed);
+    assert.equal(motionFor(`boy ${SAY_ACTION[deed] ?? deed}`), `boy ${deed}`);
+  }
 });
 
 test('labels are read only when there is no script', () => {
@@ -63,7 +91,7 @@ test('every drawing is explained in the guide and in the AI instructions', () =>
 });
 
 test('motion templates give each drawing time to play', () => {
-  for (const { name, text } of [...MOTION_TEMPLATES, ...TODDLER_TEMPLATES]) {
+  for (const { name, text } of [...MOTION_TEMPLATES, ...TODDLER_TEMPLATES, ...FIELD_TEMPLATES, ...BUSINESS_TEMPLATES]) {
     // `estimate` is the voice time; every scene also has 0.75 s of silence.
     assert.deepEqual(parse(text).flatMap((s) => s.warnings), [], name);
     const scenes = parse(text).map((s) => ({ s, dur: estimate(s) + 0.75 }));
@@ -73,4 +101,20 @@ test('motion templates give each drawing time to play', () => {
     assert.ok(moving.length, name);
     for (const { s, dur } of moving) assert.ok(dur >= 5, `${name}, ${s.heading}: ${dur.toFixed(1)} s`);
   }
+});
+
+test('arrows connect moving drawings', () => {
+  const s = block('server: -> database:');
+  assert.deepEqual(s.visual.items, [{ name: 'server', label: '' }, { name: 'database', label: '' }]);
+  assert.deepEqual(s.visual.links, [{ from: 0, to: 1 }]);
+  assert.deepEqual(s.warnings, []);
+  const chain = block('person: User -> server: API --> database\nserver <-> cache: Hot\ndatabase -> server: API').visual;
+  assert.deepEqual(chain.items.map((m) => m.name), ['person', 'server', 'database', 'cache']);
+  assert.deepEqual(chain.links, [{ from: 0, to: 1 }, { from: 1, to: 2, dashed: true }, { from: 1, to: 3, both: true }, { from: 2, to: 1 }]);
+  assert.deepEqual(block('server: A -> server: B').visual.links, [{ from: 0, to: 1 }]);
+  assert.deepEqual(block('server -> server').visual.items.length, 2);
+  assert.deepEqual(block('server ->').warnings, []); // still typing
+  assert.match(block('server -> unicorn').warnings[0], /"unicorn"/);
+  assert.deepEqual(block('script: a -> b').visual.items, [{ name: 'script', label: 'a -> b' }]); // only a label
+  assert.equal(block('server\ndatabase').visual.links, undefined);
 });

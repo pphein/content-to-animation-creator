@@ -38,7 +38,7 @@ test('drawings and actions in a motion block', () => {
   assert.equal(take(motion('ser|: API')), motion('server: API'));
   assert.equal(take(motion('girl typ|')), motion('girl typing: '));
   assert.equal(take(motion('girl face|')), motion('girl watching facebook: '));
-  assert.deepEqual(labels(motion('gi|')).slice(0, 3), ['girl', 'girl …', 'giraffe']);
+  assert.deepEqual(labels(motion('gi|')).slice(0, 4), ['girl', 'gift', 'girl …', 'giraffe']);
   assert.equal(labels('a :hea|')[0], 'heart');
   assert.deepEqual(labels(motion('server: ty|')), []);
   assert.deepEqual(labels(motion('server\n```\n\nser|', '')), []);
@@ -51,6 +51,13 @@ test('characters, names and feelings in a dialogue', () => {
   assert.equal(take(talk('boy Aung (ha|')), talk('boy Aung (happy): '));
   assert.equal(take(talk('boy Aung (ha|): hello')), talk('boy Aung (happy): hello'));
   assert.deepEqual(labels(talk('boy Aung: gi|')), []);
+});
+
+test('actions with a device are suggested, with or without "on"', () => {
+  assert.equal(take(motion('girl typing co|')), motion('girl typing computer: '));
+  assert.equal(take(motion('girl typing on co|')), motion('girl typing computer: '));
+  assert.equal(take(motion('boy playing game ph|')), motion('boy playing game on phone: '));
+  for (const device of ['laptop', 'computer', 'tablet', 'phone']) for (const verb of ['typing', 'watching']) assert.ok(labels(motion(`girl ${verb} |`)).includes(`girl ${verb} ${device}`), `${verb} ${device}`);
 });
 
 test('icons, colors and settings', () => {
@@ -89,4 +96,10 @@ test('code options and font sizes are suggested after the language', () => {
   assert.equal(take('```js size{55|}'), '```js size{55}');
   assert.deepEqual([labels('```js size{7|'), labels('```js size{99|'), labels('```js good{|'), labels('```motion |')], [['72'], [], [], []]);
   assert.ok(labels('a {|').includes('red'));
+});
+
+test('drawings are suggested after an arrow', () => {
+  assert.equal(take(motion('server: API -> data|'), 'database'), motion('server: API -> database: '));
+  assert.ok(labels(motion('server -> |')).length > 10);
+  assert.deepEqual(labels(motion('server: a|')), []);
 });

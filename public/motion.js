@@ -12,6 +12,11 @@ import { ANIMALS, PLAY } from './motion-toddler.js';
 import { ACTIONS } from './motion-actions.js';
 import { MORE_ANIMALS } from './motion-animals.js';
 import { WHO } from './motion-bright.js';
+import { DEEDS_MORE } from './motion-deeds.js';
+import { DEVICE_NAMES, EQUIPMENT, SCREEN_DEEDS, USING } from './motion-devices.js';
+import { ENTERPRISE, WORK_DEEDS } from './motion-enterprise.js';
+import { FIELDS } from './motion-fields.js';
+import { JOBS } from './motion-jobs.js';
 import { PEOPLE } from './motion-people.js';
 import { TAU, at, box, clamp, dot, faded, gear, line, smooth, wave, words } from './motion-parts.js';
 
@@ -339,14 +344,20 @@ export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) 
 const GROUPS = {
   'People and technology': TECH, 'Computer science': CS, 'Software engineering': SOFTWARE, 'Security': SECURITY,
   'DevOps, SRE and systems': OPS, 'Content creation': CREATOR,
-  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'Actions': ACTIONS, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
+  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': JOBS, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
   'Animals for toddlers': { ...ANIMALS, ...MORE_ANIMALS }, 'Toddlers play and learn': PLAY,
+  ...FIELDS,
 };
 const DRAWINGS = Object.assign({}, ...Object.values(GROUPS));
 export const MOTIONS = Object.keys(DRAWINGS);
 export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
 
 const OTHER_NAMES = {
+  mail: 'email', newsletter: 'email', emails: 'email', emailmarketing: 'email', inbox: 'email', onlineevent: 'webinar', workshop: 'webinar', seminar: 'webinar', campaigns: 'campaign', socialmediamarketing: 'campaign', digitalmarketing: 'campaign',
+  dashboards: 'dashboard', statistics: 'dashboard', kpis: 'kpi', performance: 'kpi', okr: 'kpi', gauge: 'kpi', reports: 'report', annualreport: 'report', businessreport: 'report', milestone: 'roadmap', milestones: 'roadmap', reviews: 'review', rating: 'review', ratings: 'review', testimonial: 'review', customerreview: 'review',
+  certificates: 'certificate', certification: 'certificate', iso: 'certificate', portfolio: 'briefcase', collaboration: 'teamwork', puzzle: 'teamwork', cooperation: 'teamwork', employee: 'badge', employees: 'badge', staff: 'badge', idcard: 'badge', onboarding: 'badge', comingsoon: 'countdown', voucher: 'coupon', coupons: 'coupon', flashsale: 'coupon',
+  tasks: 'checklist', todo: 'checklist', todolist: 'checklist', requirements: 'checklist', splittest: 'abtest', abtesting: 'abtest', experiment: 'abtest', customer: 'customers', clients: 'customers', client: 'customers', crm: 'customers', community: 'customers', branding: 'brand', logo: 'brand', brandkit: 'brand', policy: 'compliance', regulation: 'compliance', audit: 'compliance', gdpr: 'compliance', contentplan: 'contentcalendar', postschedule: 'contentcalendar',
+  brainstorm: 'brainstorming', signcontract: 'signingcontract', signingdocument: 'signingcontract', signingpapers: 'signingcontract', unbox: 'unboxing', openingbox: 'unboxing', golivenow: 'goinglive', livestreaming: 'goinglive', welcome: 'welcoming', packingorder: 'packing', packingorders: 'packing', helpingcustomer: 'supporting', helpingcustomers: 'supporting', answeringcustomer: 'supporting', support: 'supporting', customersupport: 'supporting', grandopening: 'cuttingribbon', opening: 'cuttingribbon', planningwork: 'planning', kanban: 'planning', posts: 'posting', sharingpost: 'posting', postingonline: 'posting', recruitment: 'hiring', recruiting: 'hiring', recruit: 'hiring', jobs: 'hiring', vacancy: 'hiring', wearehiring: 'hiring',
   user: 'person', man: 'person', woman: 'person', persons: 'people', users: 'people', team: 'people', group: 'people',
   computers: 'computer', computor: 'computer', pc: 'computer', laptop: 'computer', desktop: 'computer',
   systems: 'system', calculators: 'calculator', servers: 'server', db: 'database', dbs: 'databases',
@@ -394,7 +405,7 @@ const OTHER_NAMES = {
   count: 'counting', numbers: 'counting', '123': 'counting', shape: 'shapes', color: 'colors', colour: 'colors', colours: 'colors', drawing: 'colors', crayons: 'colors',
   brushteeth: 'brushing', brushingteeth: 'brushing', toothbrush: 'brushing', washhands: 'handwash', washinghands: 'handwash', handwashing: 'handwash', bathtime: 'bath',
   eat: 'eating', food: 'eating', dinner: 'eating', hideandseek: 'peekaboo', clap: 'clapping', claphands: 'clapping', hugs: 'hug', cuddle: 'hug', cake: 'birthday', party: 'birthday',
-  type: 'typing', usingcomputer: 'typing', usingphone: 'texting', usephone: 'texting', playingphone: 'texting', messaging: 'texting', scrolling: 'facebook',
+  type: 'typing', usingcomputer: 'typingcomputer', usingtablet: 'typingtablet', videocall: 'videocalllaptop', videocalling: 'videocalllaptop', zoom: 'videocalllaptop', onlinemeeting: 'videocalllaptop', onlineclass: 'studyinglaptop', onlinelearning: 'studyinglaptop', elearning: 'studyinglaptop', talkingphone: 'calling', takingselfie: 'photographing', takingphotocamera: 'usingcamera', takingphotoscamera: 'usingcamera', takingpicturecamera: 'usingcamera', recordingaudio: 'recordingpodcast', recordingvoice: 'recordingpodcast', podcasting: 'recordingpodcast', makingvideo: 'recordingvideo', shootingvideo: 'recordingvideo', vlogging: 'recordingvideo', radio: 'listeningradio', readingnewspaper: 'newspaper', readingnews: 'newspaper', writingwhiteboard: 'whiteboard', writingboard: 'whiteboard', drawingwhiteboard: 'whiteboard', playingpiano: 'piano', playingkeyboard: 'piano', typingkeyboard: 'typingcomputer', pianist: 'piano', playingdrums: 'drums', drumming: 'drums', playingviolin: 'violin', playingflute: 'flute', playingvolleyball: 'volleyball', horseriding: 'ridinghorse', ridingbicycle: 'cycling', drone: 'flyingdrone', writingnotebook: 'writing', writingbook: 'writing', watchingmatch: 'watchingfootball', usingphone: 'texting', usephone: 'texting', playingphone: 'texting', messaging: 'texting', scrolling: 'facebook',
   call: 'calling', phonecall: 'calling', talkingonphone: 'calling', fb: 'facebook', watchingfacebook: 'facebook', usingfacebook: 'facebook', socialnetwork: 'facebook', yt: 'youtube', watchingyoutube: 'youtube', watchingvideo: 'youtube', watchingvideos: 'youtube',
   tv: 'television', watchingtv: 'television', watching: 'television', watchingtelevision: 'television', watchingmovie: 'television', game: 'gaming', games: 'gaming', playinggame: 'gaming', playinggames: 'gaming', videogame: 'gaming',
   read: 'reading', readingbook: 'reading', write: 'writing', studying: 'writing', study: 'writing', homework: 'writing', exam: 'writing', cook: 'cooking', kitchen: 'cooking', drink: 'drinking', tea: 'drinking', coffee: 'drinking', drinkingtea: 'drinking', drinkingcoffee: 'drinking',
@@ -403,6 +414,28 @@ const OTHER_NAMES = {
   playingguitar: 'guitar', sing: 'singing', karaoke: 'singing',
   fireman: 'firefighter', worker: 'builder', carpenter: 'builder', construction: 'builder', spaceman: 'astronaut', painter: 'artist', seller: 'shopkeeper', vendor: 'shopkeeper', novice: 'monk', magician: 'wizard', angel: 'fairy', ufo: 'alien',
   tigers: 'tiger', mice: 'mouse', rat: 'mouse', lamb: 'sheep', pony: 'horse', hen: 'chicken', rooster: 'chicken', chick: 'chicken', tortoise: 'turtle', croc: 'crocodile', alligator: 'crocodile',
+  loan: 'bank', banks: 'bank', banking: 'bank', atm: 'bank', stock: 'stocks', stockmarket: 'stocks', trading: 'stocks', investment: 'stocks', investing: 'stocks', invest: 'stocks', crypto: 'stocks',
+  saving: 'savings', piggybank: 'savings', savemoney: 'savings', contracts: 'contract', signature: 'contract', signing: 'contract', sign: 'contract', agreements: 'contract', invoices: 'invoice', receipt: 'invoice', bill: 'invoice', tax: 'invoice', taxes: 'invoice',
+  marketing: 'funnel', sales: 'funnel', salesfunnel: 'funnel', leads: 'funnel', targets: 'target', aim: 'target', focus: 'target', objective: 'target',
+  health: 'heartbeat', pulse: 'heartbeat', ecg: 'heartbeat', medicines: 'medicine', pill: 'medicine', pills: 'medicine', drug: 'medicine', drugs: 'medicine', pharmacy: 'medicine', vaccine: 'syringe', vaccination: 'syringe', injection: 'syringe', needle: 'syringe',
+  hospitals: 'hospital', clinic: 'hospital', emergency: 'ambulance', gene: 'dna', genes: 'dna', genetics: 'dna', biology: 'dna', breathing: 'lungs', breathe: 'lungs', lung: 'lungs', breath: 'lungs', germ: 'virus', germs: 'virus', covid: 'virus', bacteria: 'virus', viruses: 'virus', infection: 'virus', teeth: 'tooth', dental: 'tooth',
+  atoms: 'atom', physics: 'atom', nuclear: 'atom', magnets: 'magnet', magnetism: 'magnet', planet: 'planets', solarsystem: 'planets', space: 'planets', orbit: 'planets', eruption: 'volcano', lava: 'volcano', cells: 'microscope', lab: 'microscope', laboratory: 'microscope', research: 'microscope',
+  world: 'earth', globe: 'earth', global: 'earth', astronomy: 'telescope', electricity: 'circuit', electric: 'circuit', circuits: 'circuit', falling: 'gravity', apple: 'gravity',
+  factories: 'factory', manufacturing: 'factory', cranes: 'crane', buildingsite: 'crane', roboticarm: 'robotarm', assemblyline: 'conveyor', production: 'conveyor', conveyorbelt: 'conveyor', charging: 'battery', charge: 'battery', batteries: 'battery', solarpanel: 'solar', solarpower: 'solar', solarenergy: 'solar', renewable: 'solar', windturbine: 'turbine', windmill: 'turbine', windpower: 'turbine', wind: 'turbine',
+  fix: 'repair', fixing: 'repair', maintenance: 'repair', wrench: 'repair', tractors: 'tractor', agriculture: 'tractor', rice: 'harvest', wheat: 'harvest', crops: 'harvest', paddy: 'harvest', plant: 'watering', plants: 'watering', wateringplants: 'watering', fastfood: 'pizza', noodle: 'noodles', ramen: 'noodles', mohinga: 'noodles', soup: 'noodles', dessert: 'icecream',
+  airplane: 'plane', aeroplane: 'plane', flight: 'plane', flying: 'plane', airport: 'plane', planes: 'plane', buses: 'bus', publictransport: 'bus', motorcycles: 'motorcycle', trucks: 'truck', lorry: 'truck', transport: 'truck', logistics: 'truck', shipping: 'truck', trafficlight: 'traffic', trafficlights: 'traffic', maps: 'map', gps: 'map', location: 'map', route: 'map', directions: 'map', luggage: 'suitcase', baggage: 'suitcase',
+  shoppingcart: 'cart', ecommerce: 'cart', onlineshop: 'cart', onlineshopping: 'cart', checkout: 'cart', parcels: 'parcel', box: 'parcel', order: 'parcel', stores: 'store', business: 'store', smallbusiness: 'store', warehouse: 'forklift', inventory: 'forklift', sale: 'discount', pricetag: 'discount', price: 'discount', promotion: 'discount', gifts: 'gift', present: 'gift', presents: 'gift',
+  home: 'house', houses: 'house', realestate: 'house', rent: 'house', cities: 'city', town: 'city', building: 'city', buildings: 'city', skyline: 'city', washingmachine: 'washer', laundry: 'washer', washingclothes: 'washer', lift: 'elevator', elevators: 'elevator',
+  recycling: 'recycle', environment: 'recycle', eco: 'recycle', thunder: 'storm', lightning: 'storm', thunderstorm: 'storm', weather: 'storm', winter: 'snow', snowman: 'snow', snowing: 'snow', forests: 'forest', woods: 'forest', jungle: 'forest', waves: 'ocean', beach: 'ocean', dolphin: 'ocean', sunset: 'sunrise', morning: 'sunrise', dawn: 'sunrise',
+  court: 'gavel', verdict: 'gavel', auction: 'gavel', law: 'justice', legal: 'justice', scales: 'justice', fairness: 'justice', election: 'ballot', elections: 'ballot', ballotbox: 'ballot', tvnews: 'news', breakingnews: 'news', journalism: 'news', flags: 'flag', country: 'flag', nation: 'flag', announcement: 'megaphone', announce: 'megaphone', loudspeaker: 'megaphone', advertising: 'megaphone', ads: 'megaphone',
+  winner: 'trophy', win: 'trophy', winning: 'trophy', champion: 'trophy', award: 'trophy', prize: 'trophy', medals: 'medal', firework: 'fireworks', newyear: 'fireworks', strategy: 'chess',
+  temple: 'pagoda', shwedagon: 'pagoda', stupa: 'pagoda', lanterns: 'lantern', thadingyut: 'lantern', tazaungdaing: 'lantern', thingyan: 'waterfestival', songkran: 'waterfestival', festival: 'waterfestival', lotusflower: 'lotus',
+  judges: 'judge', attorney: 'lawyer', advocate: 'lawyer', captain: 'pilot', journalist: 'reporter', newsreader: 'reporter', anchor: 'reporter', waitress: 'waiter', army: 'soldier', military: 'soldier', chauffeur: 'driver', taxidriver: 'driver', delivery: 'courier', deliveryman: 'courier', rider: 'courier', postman: 'courier', sportsman: 'athlete', trainer: 'coach', dressmaker: 'tailor', hairdresser: 'barber', hairstylist: 'barber', cameraman: 'photographer', investigator: 'detective', spy: 'detective',
+  technician: 'electrician', plumbers: 'plumber', fisher: 'fisherman', bookkeeper: 'accountant', banker: 'accountant', callcenter: 'operator', customerservice: 'operator', helpdesk: 'operator', receptionist: 'operator', sick: 'patient', traveler: 'tourist', traveller: 'tourist', backpacker: 'tourist', boxers: 'boxer', dancers: 'dancer', wedding: 'bride',
+  presentation: 'presenting', speech: 'presenting', givingspeech: 'presenting', paint: 'painting', paintingwall: 'painting', plantingtree: 'planting', plantingtrees: 'planting', plantingrice: 'planting', dig: 'digging', catchingfish: 'fishing', meditate: 'meditating', meditation: 'meditating', pray: 'praying', prayer: 'praying', worship: 'praying',
+  takingphoto: 'photographing', takingphotos: 'photographing', takingpicture: 'photographing', takingpictures: 'photographing', pay: 'paying', payment: 'paying', payments: 'paying', qrcode: 'paying', mobilepayment: 'paying', travel: 'traveling', travelling: 'traveling', trip: 'traveling', vacation: 'traveling', climb: 'climbing', mountain: 'climbing',
+  playingbasketball: 'basketball', playingtennis: 'tennis', badminton: 'tennis', playingbadminton: 'tennis', stretching: 'yoga', doingyoga: 'yoga', skateboard: 'skating', skateboarding: 'skating', sew: 'sewing', sewingclothes: 'sewing', iron: 'ironing', ironingclothes: 'ironing', carry: 'carrying', carryingboxes: 'carrying', moving: 'carrying', wait: 'waiting', celebrate: 'celebrating', celebration: 'celebrating', cheering: 'celebrating', success: 'celebrating',
+  listen: 'listening', listeningtomusic: 'listening', listeningmusic: 'listening', donate: 'donating', donation: 'donating', charity: 'donating', giving: 'donating', weigh: 'weighing', weight: 'weighing', measuringweight: 'weighing', diet: 'weighing', hammer: 'hammering', woodwork: 'hammering', ridingmotorbike: 'motorbike', ridingmotorcycle: 'motorbike', scooter: 'motorbike',
   income: 'money', revenue: 'money', coins: 'money',
 };
 const known = (word) => {
@@ -412,17 +445,55 @@ const known = (word) => {
 
 // Who can do what, as in "girl typing" or "grandpa watching youtube".
 export const DOERS = Object.keys(WHO);
-export const DEEDS = [...Object.keys(ACTIONS), 'brushing', 'handwash', 'eating', 'peekaboo', 'clapping'];
+export const DEEDS = [...MOTION_GROUPS.Actions, ...MOTION_GROUPS['Actions with devices'], 'brushing', 'handwash', 'eating', 'peekaboo', 'clapping'];
+
+// Other words for the parts of an action, with common spelling mistakes.
+const SAME_WORDS = {
+  computor: 'computer', compute: 'computer', pc: 'computer', desktop: 'computer', laptops: 'laptop', labtop: 'laptop', macbook: 'laptop', notebook: 'laptop',
+  mobile: 'phone', smartphone: 'phone', cellphone: 'phone', handphone: 'phone', iphone: 'phone', android: 'phone', telephone: 'phone', ipad: 'tablet', tab: 'tablet', television: 'tv',
+  guitor: 'guitar', gitar: 'guitar', guiter: 'guitar', drum: 'drums', soccer: 'football', futsal: 'football', badminton: 'tennis', games: 'game', videogame: 'game', videogames: 'game',
+  watch: 'watching', wathcing: 'watching', watchin: 'watching', looking: 'watching', seeing: 'watching', streaming: 'watching', type: 'typing', use: 'using', work: 'typing', working: 'typing', coding: 'typing', programming: 'typing', chatting: 'typing', texting: 'typing', writing: 'typing',
+  read: 'reading', browsing: 'reading', scrolling: 'reading', gaming: 'game', study: 'studying', learning: 'studying', learn: 'studying', play: 'playing', plays: 'playing', drive: 'driving', ride: 'riding', drink: 'drinking', eat: 'eating', cook: 'cooking', listen: 'listening', zoom: 'videocall',
+};
+const SMALL_WORDS = new Set(['is', 'a', 'an', 'the', 'on', 'her', 'his', 'their', 'my', 'with', 'in', 'at', 'to', 'by', 'from', 'using']);
+const ON_TV = { football: 'watchingfootball', match: 'watchingfootball', sport: 'watchingfootball', sports: 'watchingfootball', youtube: 'youtube', video: 'youtube', videos: 'youtube', facebook: 'facebook' };
+// Any object fits these: "drinking water", "driving bus".
+const ANY_OBJECT = { drinking: 'drinking', eating: 'eating', cooking: 'cooking', driving: 'driving' };
+
+// The action in a phrase such as "watching youtube on laptop", or undefined.
+function deedFor(phrase) {
+  const exact = known(phrase);
+  if (DEEDS.includes(exact)) return exact;
+  const said = phrase.toLowerCase().split(/[\s-]+/).filter(Boolean);
+  const short = said.filter((w, i) => !SMALL_WORDS.has(w) || (w === 'using' && !i));
+  const close = known(short.join(''));
+  if (DEEDS.includes(close)) return close;
+  const [verb, ...rest] = short.join(' ').replace(/\bvideo ?(call|calling|chat|meeting)\b/, 'videocall').split(' ').map((w) => (Object.hasOwn(SAME_WORDS, w) ? SAME_WORDS[w] : w));
+  if (!rest.length) return undefined;
+  const right = known([verb, ...rest].join(''));
+  if (DEEDS.includes(right)) return right;
+  const device = rest.findLast((w) => DEVICE_NAMES.includes(w));
+  const activity = verb === 'using' ? (rest.includes('videocall') ? 'videocall' : 'typing') : verb === 'game' || (verb === 'playing' && (rest.includes('game') || rest[0] === device)) ? 'gaming' : verb;
+  if (device && SCREEN_DEEDS.includes(activity)) return activity !== 'typing' ? activity + device : { laptop: 'typing', phone: 'texting' }[device] ?? activity + device;
+  if (activity === 'gaming') return 'gaming';
+  if (verb === 'watching') {
+    const what = rest.find((w) => Object.hasOwn(ON_TV, w));
+    return what ? ON_TV[what] : rest.includes('tv') ? 'television' : undefined;
+  }
+  if (Object.hasOwn(ANY_OBJECT, verb)) return ANY_OBJECT[verb];
+  return verb === 'playing' && rest.length === 1 && DEEDS.includes(rest[0]) ? rest[0] : undefined;
+}
 
 // The drawing for a word such as "Users" or "Git branch", or undefined. For
 // "Mom using phone" it is "mother texting".
 export const motionFor = (word) => {
   const name = known(word);
   if (name) return name;
-  const [first, ...rest] = word.trim().toLowerCase().split(/\s+/).filter((w) => !['is', 'a', 'an', 'the', 'on', 'her', 'his', 'with'].includes(w));
+  const [first, ...rest] = word.trim().toLowerCase().replace(/^(a|an|the|my) /, '').split(/\s+/);
   const who = first && (Object.hasOwn(WHO, first) ? first : { person: 'man', people: undefined }[known(first)] ?? known(first));
-  const deed = known(rest.join(' '));
-  return Object.hasOwn(WHO, who ?? '') && DEEDS.includes(deed) ? `${who} ${deed}` : undefined;
+  if (!Object.hasOwn(WHO, who ?? '')) return deedFor(word);
+  const deed = deedFor(rest.join(' '));
+  return deed && `${who} ${deed}`;
 };
 
 // Draws `name` in a square of `size` around (x, y), `t` seconds after it appeared.

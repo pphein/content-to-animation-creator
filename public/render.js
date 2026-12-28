@@ -2,6 +2,8 @@
 import { runs } from './markup.js';
 import { SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
 import { drawMotion, drawSpeaker } from './motion.js';
+import { businessSteps } from './business.js';
+import { DRAW_BUSINESS } from './render-business.js';
 import { FEELINGS } from './cast.js';
 import { layout, fit, drawIcon, drawText, chunk, measure, splitGraphemes, MONO, SANS } from './text.js';
 
@@ -35,7 +37,27 @@ const since = (t, at, len = 0.45) => ease((t - at) / len);
 const TALK = { size: 74, weight: 600, maxWidth: 912, maxLines: 5 };
 const CAP = { size: 46, weight: 600, maxWidth: 852, maxLines: 2 };
 export const talkChunks = (scene) => chunk(scene.narration, TALK);
-export const captionChunks = (scene) => chunk(scene.narration, CAP);
+// In a group, the text of one block does not share a caption with the next.
+export const captionChunks = ({ narration, visual }) => (
+  visual.type === 'group' ? [...visual.parts.map((v) => v.say), visual.rest].filter(Boolean) : [narration]).flatMap((text) => chunk(text, CAP));
+
+// How many steps a picture has, and how many it has as a part of a group, where
+// its appearance is a step too.
+export function stepsOf(v) {
+  switch (v.type) {
+    case 'bullets': case 'motion': return v.items.length;
+    case 'dialogue': return v.said.length;
+    case 'code': return v.groups.length;
+    case 'flow': case 'sequence': return v.edges.length;
+    case 'table': return v.rows.length;
+    case 'array': return v.states.length - 1;
+    case 'group': return v.parts.reduce((sum, part) => sum + partSteps(part), 0);
+    default: return businessSteps(v);
+  }
+}
+export const partSteps = (v) => (v.type === 'array' ? v.states.length : Math.max(1, stepsOf(v)));
+// The first step of each part.
+export const partStarts = (v) => v.parts.map((_, i) => v.parts.slice(0, i).reduce((sum, part) => sum + partSteps(part), 0));
 
 // The first scene of a video starts as if its first second had passed: what fades
 // in at the start is there from the first frame. Everything later keeps its time.
@@ -57,6 +79,7 @@ export function drawFrame(ctx, e, t, look) {
   codeSize = look?.codeSize;
   ctx.globalAlpha = 1;
   drawBackground(ctx, c, W, H);
+  if (look?.brand) drawBrand(ctx, look.brand, c);
   if (!e) return;
 
   const { heading, visual } = e.scene;
@@ -73,6 +96,14 @@ export function drawFrame(ctx, e, t, look) {
     drawCaption(ctx, e, t, c);
   });
   ctx.restore();
+}
+
+// The name of a company or a page, above every scene. It stays during changes.
+function drawBrand(ctx, text, c) {
+  const size = wide ? 30 : 38;
+  const l = fit(text, { max: size, min: 20, weight: 700, maxWidth: CW * 0.8, maxLines: 1, family: c.family });
+  const line = { ...l, lines: l.lines.slice(0, 1) };
+  drawText(ctx, line, X, wide ? 18 : TOP - 74, { color: c.dim, bold: c.accent, c });
 }
 
 // Draws the scene heading in the chosen style and returns the height it used.
@@ -202,7 +233,70 @@ export function codeTime(e, n) {
   return Math.min(e.cues[s] + 0.7, (e.cues[s + 1] ?? e.dur) - 0.05);
 }
 
+// The room a part of a group gets: 6 is the whole screen.
+function room(v) {
+  if (v.type === 'motion' || v.type === 'array') return 3;
+  if (v.type === 'dialogue') return wide ? 3 : 4;
+  if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
+  if (v.type in DRAW_BUSINESS) return v.items?.length > 3 && !wide ? 4 : 3;
+  if (wide) return 3; // a narrow column is hard to read
+  if (v.type === 'code') return v.lines.length > 4 ? 3 : 2;
+  if (v.type === 'bullets') return v.items.length > 3 ? 3 : 2;
+  if (v.type === 'table') return v.rows.length > 2 ? 3 : 2;
+  return v.type === 'quote' && v.text.length > 80 ? 3 : 2;
+}
+
 const DRAW = {
+  ...DRAW_BUSINESS,
+  // Several pictures in one scene, below each other, or side by side in
+  // landscape. They appear in turn. When there is no more room, the first ones
+  // move out of the way.
+  group(ctx, v, box, t, e, c) {
+    const GAP = 44;
+    const across = wide;
+    const view = across ? CW : box.h;
+    const rooms = v.parts.map(room);
+    const all = rooms.reduce((a, b) => a + b, 0);
+    const unit = all <= 7 ? (view - GAP * (rooms.length - 1)) / all : (view - GAP) / 6;
+    const slots = [];
+    for (const n of rooms) slots.push({ at: slots.length ? slots.at(-1).at + slots.at(-1).size + GAP : 0, size: n * unit });
+    const first = partStarts(v);
+    const start = first.map((k) => e.cues[k]);
+    const now = start.findLastIndex((s) => t >= s);
+    if (now < 0) return;
+    // Everything so far is centered, or ends at the edge when it is too long.
+    const goal = (k) => { const end = slots[k].at + slots[k].size; return end <= view ? (end - view) / 2 : end - view; };
+    const move = lerp(goal(Math.max(0, now - 1)), goal(now), smooth((t - start[now]) / 0.6));
+    const pans = slots.at(-1).at + slots.at(-1).size > view + 1;
+
+    const whole = { X, CW, wide };
+    ctx.save();
+    if (pans) {
+      ctx.beginPath();
+      if (across) ctx.rect(X - 12, 0, CW + 24, H);
+      else ctx.rect(0, box.y - 12, W, box.h + 24);
+      ctx.clip();
+    }
+    ctx.translate(across ? -move : 0, across ? 0 : -move);
+    v.parts.slice(0, now + 1).forEach((part, i) => {
+      const { at, size } = slots[i];
+      const seen = Math.min(at + size, move + view) - Math.max(at, move);
+      if (seen <= 0) return;
+      const area = across ? { x: whole.X + at, y: box.y, w: size, h: box.h } : { x: whole.X, y: box.y + at, w: whole.CW, h: size };
+      X = area.x;
+      CW = area.w;
+      wide = part.type !== 'flow' && area.w > area.h * 1.4;
+      // The part has its own clock, which starts when it appears.
+      const next = Number.isFinite(start[i + 1]) ? start[i + 1] : e.dur;
+      const until = pans || next - start[i] > 3 ? next : e.dur;
+      const cues = e.cues.slice(first[i], first[i] + partSteps(part)).map((q) => q - start[i]);
+      const own = { ...e, scene: { ...e.scene, visual: part }, cues: part.type === 'array' ? cues.slice(1) : cues.slice(0, stepsOf(part)), dur: until - start[i], ahead: start[i] <= 0.3 ? e.ahead : 0 };
+      layer(ctx, clamp((seen / size) * 1.4), () => DRAW[part.type](ctx, part, area, t - start[i], own, c));
+    });
+    ctx.restore();
+    ({ X, CW, wide } = whole);
+  },
+
   title(ctx, v, box, t, e, c) {
     const l = fit(e.scene.heading, { max: 124, min: 60, weight: 700, maxWidth: CW, maxHeight: box.h * 0.8, family: c.family });
     const y = box.y + (box.h - l.height) / 2;
@@ -416,8 +510,8 @@ const DRAW = {
       const w = st.cells.length * cell + (st.cells.length - 1) * gap;
       return st.cells.map((_, i) => X + (CW - w) / 2 + i * (cell + gap));
     };
-    const note = cur.note ? fit(cur.note, { max: 54, min: 34, weight: 600, maxWidth: CW, maxHeight: 340 }) : null;
-    const y = box.y + (box.h - cell - 380) / 2;
+    const note = cur.note ? fit(cur.note, { max: 54, min: 34, weight: 600, maxWidth: CW, maxHeight: Math.min(340, Math.max(70, box.h - cell - 130)) }) : null;
+    const y = box.y + (box.h - cell - Math.min(380, Math.max(0, box.h - cell))) / 2; // a group gives it less room
     const to = xs(cur);
     const from = prev ? xs(prev) : [];
     const longest = Math.max(...v.states.flatMap((k) => k.cells.map((q) => measure(q.value, `600 100px ${MONO}`))));
@@ -474,25 +568,71 @@ const DRAW = {
   motion(ctx, v, box, t, e, c) {
     const n = v.items.length;
     if (!n) return;
-    const cols = wide ? (n > 4 ? 3 : n) : n > 2 ? 2 : 1;
+    const links = v.links ?? [];
+    const joined = links.length > 0; // arrows need room between the drawings
+    const flat = wide || (joined && CW > box.h * 1.1);
+    const cols = flat ? (n > 4 ? 3 : n) : n > 2 ? 2 : 1;
     const rows = Math.ceil(n / cols);
-    const gap = 36;
+    // An arrow between two drawings of a row that are not neighbours runs above the row.
+    const jumps = ({ from, to }) => Math.floor(from / cols) === Math.floor(to / cols) && Math.abs(from - to) > 1;
+    const over = links.some(jumps) ? 90 : 0;
+    const gap = joined ? 130 : 36;
+    const down = joined ? 100 + over : 36;
     const cw = (CW - gap * (cols - 1)) / cols;
-    const ch = Math.min(820, (box.h - gap * (rows - 1)) / rows);
+    const ch = Math.min(820, (box.h - over - down * (rows - 1)) / rows);
     const labels = v.items.map((m) => m.label && fit(m.label, { max: n > 2 ? 46 : 58, min: 26, weight: 600, maxWidth: cw, maxHeight: ch * 0.32 }));
     const space = Math.max(0, ...labels.map((l) => (l ? l.height + 22 : 0)));
     const size = Math.min(cw - 20, ch - space, 640);
     const cell = size + space;
-    const top = box.y + (box.h - cell * rows - gap * (rows - 1)) / 2;
+    const top = box.y + (box.h + over - cell * rows - down * (rows - 1)) / 2;
     const now = active(e, t);
-    v.items.forEach((m, i) => {
+    const places = v.items.map((_, i) => {
       const row = Math.floor(i / cols);
       const inRow = row === rows - 1 ? n - cols * row : cols; // a last row with fewer is centered
-      const x = X + (CW - inRow * cw - (inRow - 1) * gap) / 2 + (i % cols) * (cw + gap);
-      const y = top + row * (cell + gap);
-      const p = since(t, e.cues[i], 0.5);
+      // With arrows every second row runs back, so the next drawing is always near.
+      const x = joined ? X + (row % 2 ? cols - 1 - (i % cols) : i % cols) * (cw + gap)
+        : X + (CW - inRow * cw - (inRow - 1) * gap) / 2 + (i % cols) * (cw + gap);
+      return { x, y: top + row * (cell + down) };
+    });
+    // Where the line between two drawings leaves the first one.
+    const edge = (i, k) => {
+      const mid = (q) => [places[q].x + cw / 2, places[q].y + size / 2];
+      const [x, y] = mid(i);
+      const [dx, dy] = mid(k).map((q, a) => q - [x, y][a]);
+      const w = size / 2 + 14;
+      const h = dy > 0 && labels[i] ? size / 2 + 22 + labels[i].height + 10 : size / 2 + 14;
+      const f = Math.min(dx ? w / Math.abs(dx) : Infinity, dy ? h / Math.abs(dy) : Infinity, 0.45);
+      return [x + dx * f, y + dy * f];
+    };
+    links.forEach(({ from, to, dashed, both }, i) => {
+      const at = e.cues[Math.max(from, to)];
+      const p = smooth((t - at) / 0.5);
+      if (p <= 0) return;
+      let pts = [edge(from, to), edge(to, from)];
+      if (jumps(links[i])) {
+        const back = to < from ? 1 : 0; // an answer has its own lane
+        const lane = places[from].y - 40 - back * 34;
+        const [a, b] = [from, to].map((q) => places[q].x + cw / 2 + (back ? 26 : -26));
+        pts = [[a, places[from].y - 10], [a, lane], [b, lane], [b, places[to].y - 10]];
+      // An answer runs beside the question.
+      } else if (links.some((l, k) => k !== i && l.from === to && l.to === from)) {
+        const long = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) || 1;
+        const [sx, sy] = [-(pts[1][1] - pts[0][1]) / long * 26, (pts[1][0] - pts[0][0]) / long * 26];
+        pts.forEach((q) => { q[0] += sx; q[1] += sy; });
+      }
+      const color = Math.max(from, to) === now ? c.accent : c.line;
+      drawPath(ctx, pts, p, color, dashed);
+      if (both) drawPath(ctx, [...pts].reverse(), p, color, dashed);
+      // The dot shows the direction, and goes back when there are two.
+      const run = t - at - 0.6;
+      pulse(ctx, both && Math.floor(run / 1.3) % 2 ? [...pts].reverse() : pts, run, c.hot);
+    });
+    v.items.forEach((m, i) => {
+      const { x, y } = places[i];
+      const born = e.cues[i] + (links.some((l) => Math.max(l.from, l.to) === i) ? 0.3 : 0); // the arrow comes first
+      const p = since(t, born, 0.5);
       layer(ctx, p, () => {
-        drawMotion(ctx, m.name, x + cw / 2, y + size / 2 + 40 * (1 - p), size * lerp(0.8, 1, p), t - e.cues[i], c, c.family);
+        drawMotion(ctx, m.name, x + cw / 2, y + size / 2 + 40 * (1 - p), size * lerp(0.8, 1, p), t - born, c, c.family);
         if (labels[i]) drawText(ctx, labels[i], x, y + size + 22, { color: i === now && n > 1 ? c.accent : c.text, bold: c.accent, chip: c.panel, c, align: 'center', maxWidth: cw });
       });
     });
@@ -725,7 +865,7 @@ const flowCache = new WeakMap();
 // Layered layout: from top to bottom, or from left to right in landscape. Loops
 // and long jumps run along a lane on the right, or below.
 function flowLayout(v, box) {
-  const key = `${box.y}|${box.h}|${wide}`;
+  const key = `${box.y}|${box.h}|${X}|${CW}|${wide}`;
   const hit = flowCache.get(v);
   if (hit?.key === key) return hit;
 
@@ -850,7 +990,7 @@ const KEYWORDS = new Set(('abstract as async await break case catch class const 
   + 'SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE INDEX ON JOIN LEFT RIGHT INNER OUTER GROUP BY ORDER LIMIT PRIMARY KEY AND OR NOT NULL AS '
   + 'BEGIN COMMIT ROLLBACK').split(' '));
 
-function highlight(line, lang) {
+export function highlight(line, lang) {
   const hash = /^(py|python|sh|bash|shell|zsh|ya?ml|rb|ruby|toml|dockerfile|r|elixir|make|makefile)$/.test(lang);
   const comment = lang === 'sql' ? '--.*' : hash ? '#.*' : '\\/\\/.*|\\/\\*.*?(?:\\*\\/|$)';
   const re = new RegExp(`(${comment})|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(\\b\\d[\\w.]*\\b)|([A-Za-z_$][\\w$]*)(?=(\\s*\\()?)`, 'g');
@@ -867,40 +1007,89 @@ function highlight(line, lang) {
   return parts;
 }
 
+// Divides one line of code, as [kind, text] parts, into rows of at most `width`.
+// It breaks at spaces. A longer piece breaks after its brackets and commas, and
+// only a name or word longer than a whole row is cut. So a row does not start
+// with a comma or a closing bracket.
+export function wrapParts(parts, width, size) {
+  const line = parts.map(([, s]) => s).join('');
+  // The rest of a long line starts a little further in than the line itself.
+  const lead = `${/^\s*/.exec(line)[0]}  `;
+  const indent = size(lead) < width / 2 ? lead : '';
+  const inner = size(indent);
+  const rows = [[]];
+  let x = 0;
+  let empty = true; // nothing but spaces in this row
+  const put = (kind, s) => {
+    const last = rows.at(-1).at(-1);
+    if (last?.[0] === kind) last[1] += s;
+    else rows.at(-1).push([kind, s]);
+    x += size(s);
+    if (s.trim()) empty = false;
+  };
+  const wrap = () => { rows.push(indent ? [['', indent]] : []); x = inner; empty = true; };
+  const wide = (bits) => bits.reduce((sum, [, s]) => sum + size(s), 0);
+  // Puts `bits` in this row or the next one, or says that no row is wide enough.
+  const fits = (bits) => {
+    const w = wide(bits);
+    if (x + w > width) {
+      if (empty || inner + w > width) return false;
+      wrap();
+    }
+    bits.forEach(([kind, s]) => put(kind, s));
+    return true;
+  };
+
+  // Words without spaces, which can have several colors: "add(a," is one.
+  const words = [];
+  let open = false;
+  for (const [kind, s] of parts) {
+    for (const bit of s.match(/\s+|\S+/g) ?? []) {
+      const space = !bit.trim();
+      if (space || !open) words.push([]);
+      words.at(-1).push([kind, bit]);
+      open = !space;
+    }
+  }
+  for (const word of words) {
+    if (!word[0][1].trim()) {
+      if (x + size(word[0][1]) <= width) put(...word[0]);
+      else if (!empty) wrap();
+      continue;
+    }
+    if (fits(word)) continue;
+    // Pieces that end with their brackets and commas: "add(", "first,", "second);".
+    const pieces = [[]];
+    let ended = false;
+    for (const [kind, s] of word) {
+      for (const bit of s.match(/[,;()[\]{}]+|[^,;()[\]{}]+/g)) {
+        const mark = /^[,;()[\]{}]/.test(bit);
+        if (ended && !mark) pieces.push([]);
+        pieces.at(-1).push([kind, bit]);
+        ended = mark;
+      }
+    }
+    for (const piece of pieces) {
+      if (fits(piece)) continue;
+      const letters = piece.flatMap(([kind, s]) => splitGraphemes(s).map((g) => [kind, g]));
+      letters.forEach(([kind, g], n) => {
+        // The last letter goes along with all the marks after it.
+        const mark = ([, m]) => /[,;()[\]{}]/.test(m);
+        const rest = letters.slice(n + 1);
+        const tail = !mark([kind, g]) && rest.length && rest.every(mark) ? wide(rest) : 0;
+        if (x + size(g) + tail > width && !empty) wrap();
+        put(kind, g);
+      });
+    }
+  }
+  return rows;
+}
+
 const wrapCache = new Map();
 function wrapCode(parts, font, width) {
   const key = `${font}|${width}|${JSON.stringify(parts)}`;
   if (wrapCache.has(key)) return wrapCache.get(key);
-  const out = [[]];
-  // The rest of a long line starts a little further in than the line itself.
-  const lead = `${/^\s*/.exec(parts.map(([, s]) => s).join(''))[0]}  `;
-  const indent = measure(lead, font) < width / 2 ? lead : '';
-  const inner = measure(indent, font);
-  let x = 0;
-  const wrap = () => { out.push(indent ? [['', indent]] : []); x = inner; };
-  for (const [kind, s] of parts) {
-    const w = measure(s, font);
-    if (x + w <= width) { out.at(-1).push([kind, s]); x += w; continue; }
-    // Between words if possible. Only a word longer than a whole row is cut.
-    for (const word of s.match(/\s+|\S+/g) ?? []) {
-      const ww = measure(word, font);
-      if (x + ww <= width) { out.at(-1).push([kind, word]); x += ww; continue; }
-      if (!word.trim()) { wrap(); continue; }
-      if (inner + ww <= width) { wrap(); out.at(-1).push([kind, word]); x += ww; continue; }
-      let part = '';
-      for (const g of splitGraphemes(word)) {
-        const gw = measure(g, font);
-        if (x + gw > width) {
-          if (part) out.at(-1).push([kind, part]);
-          wrap();
-          part = '';
-        }
-        part += g;
-        x += gw;
-      }
-      if (part) out.at(-1).push([kind, part]);
-    }
-  }
+  const out = wrapParts(parts, width, (text) => measure(text, font));
   if (wrapCache.size > 4000) wrapCache.clear();
   wrapCache.set(key, out);
   return out;

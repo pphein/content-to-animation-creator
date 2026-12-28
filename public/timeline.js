@@ -1,31 +1,25 @@
 // Decides when every scene starts and when each step inside it appears.
-import { plain } from './parser.js';
-import { talkChunks, captionChunks } from './render.js';
+import { plain, visualsOf } from './parser.js';
+import { talkChunks, captionChunks, partSteps, stepsOf } from './render.js';
+import { spokenParts } from './speech.js';
 
 export const LEAD = 0.25; // silence before the voice starts
 const TAIL = 0.5;
 
 export function stepCount(scene) {
-  const v = scene.visual;
-  switch (v.type) {
-    case 'bullets': case 'motion': return v.items.length;
-    case 'dialogue': return v.said.length;
-    case 'code': return v.groups.length;
-    case 'flow': case 'sequence': return v.edges.length;
-    case 'table': return v.rows.length;
-    case 'array': return v.states.length - 1;
-    case 'talk': return Math.max(0, talkChunks(scene).length - 1);
-    default: return 0;
-  }
+  if (scene.visual.type === 'talk') return Math.max(0, talkChunks(scene).length - 1);
+  return stepsOf(scene.visual);
 }
 
 export function estimate(scene) {
   const { said } = scene.visual;
-  const text = plain([scene.narration, ...(said ?? []).map((s) => s.text)].join(' '));
+  const text = scene.visual.type === 'group' ? spokenParts(scene).map((p) => p.text).join(' ')
+    : plain([scene.narration, ...(said ?? []).map((s) => s.text)].join(' '));
   const burmese = (text.match(/[\u1000-\u109f]/g) ?? []).length;
   const speech = burmese / 15 + (text.length - burmese) / 14;
   if (said) return Math.max(3, speech + said.length * 0.9);
-  const reading = scene.visual.type === 'code' ? scene.visual.lines.length * 0.45 : 0; // long code scrolls
+  const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
+    : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : v.type === 'cta' ? 4.5 : 0), 0);
   return Math.max(3, speech, reading, stepCount(scene) * 1.6 + 1.2);
 }
 
@@ -46,11 +40,44 @@ function timeAt(marks, chars) {
   return next && next[0] > c0 ? t0 + ((chars - c0) / (next[0] - c0)) * (next[1] - t0) : t0;
 }
 
+// Steps of a group that were not marked are spread between the ones that were.
+// `known` can have gaps: the auto voice only knows when something is read.
+function spread(known, n, voice) {
+  const cues = Array.from({ length: n }, (_, i) => known[i] ?? null);
+  cues[0] ??= 0;
+  for (let i = 0; i < n; i++) {
+    if (cues[i] !== null) continue;
+    let j = i;
+    while (j < n && cues[j] === null) j++;
+    const from = cues[i - 1];
+    const to = Math.max(from, j < n ? cues[j] : voice - 0.6);
+    for (let k = i; k < j; k++) cues[k] = from + ((to - from) * (k - i + 1)) / (j - i + 1);
+  }
+  return cues;
+}
+
+// Without a voice that knows better, a group moves on by the length of its texts.
+function groupTimes(scene, voice) {
+  const said = spokenParts(scene).map((p) => ({ step: p.step, size: plain(p.text).length + 3 }));
+  const all = said.reduce((sum, p) => sum + p.size, 0);
+  const known = [];
+  let at = 0;
+  for (const { step, size } of said) {
+    if (step >= 0) known[step] ??= (at / all) * voice;
+    at += size;
+  }
+  return known;
+}
+
+// `scene.time` is the length someone chose with @time. A voice is never cut off:
+// the scene waits after it, or lasts longer than the chosen time.
 export function entry(scene, take, start = 0) {
-  const voice = take?.duration ?? estimate(scene);
+  const voice = take?.duration ?? (scene.time ? scene.time - LEAD - TAIL : estimate(scene));
   const n = stepCount(scene);
   let cues = (take?.cues ?? []).slice(0, n);
-  if (!cues.length && scene.visual.type === 'talk') {
+  if (scene.visual.type === 'group') {
+    cues = spread(cues.length ? cues : groupTimes(scene, voice), n, voice);
+  } else if (!cues.length && scene.visual.type === 'talk') {
     cues = weightTimes(talkChunks(scene), voice, take?.marks).slice(1);
   } else if (!cues.length && scene.visual.type === 'dialogue') {
     // Each line gets time for its length, after the script. Short ones get a moment more.
@@ -69,7 +96,7 @@ export function entry(scene, take, start = 0) {
   const times = weightTimes(captions, voice, take?.marks);
   return {
     scene, take, start, voice,
-    dur: LEAD + voice + TAIL,
+    dur: Math.max(LEAD + voice + TAIL, scene.time ?? 0),
     cues: cues.map((c) => c + LEAD),
     captions: captions.map((text, i) => ({ text, at: times[i] + LEAD })),
     captionsEnd: (take?.speechEnd ?? (scene.visual.type === 'dialogue' ? cues[0] - 0.2 : Infinity)) + LEAD + 0.2, // list items are read after the script

@@ -11,24 +11,24 @@ const YOUTUBE = '#FF0033';
 const BEZEL = '#4A4458';
 
 // A whole person from the side.
-const figure = (ctx, x, y, scale, t, c, who, o) => body(ctx, x, y, scale, t, { ...c, text: c.front, tones: { ...c.tones, orange: c.skin } },
+export const figure = (ctx, x, y, scale, t, c, who, o) => body(ctx, x, y, scale, t, { ...c, text: c.front, tones: { ...c.tones, orange: c.skin } },
   { hair: 'short', shirt: c.tones.blue, ...o, ...(who && { hair: who.hair, shirt: c.clothes?.[who.shirt] ?? c.tones[who.shirt] }), hairColor: who?.grey ? c.grey : c.hair });
 
 // Angles for a leg of two parts of 25 from the hip to a foot at (x, y).
-function reach(x, y) {
+export function reach(x, y) {
   const d = Math.min(49.5, Math.hypot(x, y));
   const to = Math.atan2(x, y);
   const bend = Math.acos(d / 50);
   return [to + bend, to - bend];
 }
 
-function ground(ctx, t, c, speed) {
+export function ground(ctx, t, c, speed) {
   line(ctx, [[-94, 88], [94, 88]], 6, c.line);
   for (let i = 0; i < 5; i++) { const x = 94 - ((t * speed + i * 46) % 230); if (x > -88 && x < 80) line(ctx, [[x, 96], [x + 13, 96]], 4, c.line); }
 }
 
 // A phone in one or two hands, seen from behind.
-const phoneBack = (ctx, x, y, turn = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(turn); box(ctx, -13, -22, 26, 44, 5, BEZEL); dot(ctx, -6, -15, 3.4, '#A9B4C6'); ctx.restore(); };
+export const phoneBack = (ctx, x, y, turn = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(turn); box(ctx, -13, -22, 26, 44, 5, BEZEL); dot(ctx, -6, -15, 3.4, '#A9B4C6'); ctx.restore(); };
 
 function thumb(ctx, x, y, s, color) {
   at(ctx, x, y, s, () => { box(ctx, -12, -2, 7, 16, 2, color); box(ctx, -3, -2, 17, 16, 5, color); line(ctx, [[1, 0], [4, -11]], 7, color); });

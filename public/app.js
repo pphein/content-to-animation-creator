@@ -1,6 +1,6 @@
-import { parse, plain, alignTakes, rangeOf } from './parser.js';
+import { SCENE_TIME, parse, plain, alignTakes, rangeOf, timeEdit, visualsOf } from './parser.js';
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
-import { codeTime, drawFrame } from './render.js';
+import { codeTime, drawFrame, partStarts } from './render.js';
 import { CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
 import { buildGuide, instructions } from './guide.js';
 import { TEMPLATES } from './templates.js';
@@ -9,6 +9,7 @@ import { TEMPLATES } from './templates.js';
 import { clearTextCache } from './text.js';
 import * as audio from './audio.js';
 import { DEFAULTS, MUSIC } from './sound.js';
+import { COLORS as VOICE_COLORS, TONE, toneOf } from './tone.js';
 import { PITCHES, RATES, VOICES, isVoice, readsBurmese, sourceOf, speak, spokenParts, synthesize } from './speech.js';
 import { respell } from './words.js';
 import { GROUPS, spell, unlisted } from './abbreviations.js';
@@ -28,6 +29,7 @@ const SNIPPETS = {
   sequence: '```sequence\nClient -> Server: SYN\nServer --> Client: SYN-ACK\nClient -> Server: ACK\n```',
   motion: '```motion\nperson: User\ncomputer: Browser\nserver: Server\ndatabase: Database\n```',
   action: '```motion\ngirl using phone: Su\nboy watching youtube: Aung\n```',
+  group: '@group\n\nThis is said first.\n\n- First point\n- Second point\n\nThen this is said.\n\n```motion\ngirl typing: Su\n```\n\n```js\nlet a = 1;\n```\n\n@end',
   dialogue: '```dialogue\nboy Aung: Hi! What is an API?\nteacher Su (thinking): It lets two apps talk to each other.\nboy (happy): Now I understand!\n```',
   array: '```array\n[5] [2] 9 1 : compare 5 and 2\n[2] [5] 9 1 : swap\n2 5 [9] [1] : compare 9 and 1\n2 5 [1] [9] : swap\n```',
   table: '| Stack | Queue |\n|---|---|\n| LIFO | FIFO |\n| push / pop | enqueue / dequeue |',
@@ -41,6 +43,7 @@ let time = 0;
 let clock = null; // set while playing
 let rec = null; // set while recording
 let busy = false; // microphone starting or a clip being stored
+let hearing = false; // a recording is played by itself
 let words = []; // pronunciation list, shared by all videos
 let making = null; // set while automatic voices are being made
 let saveTimer = 0;
@@ -68,6 +71,7 @@ function setProject(p) {
   showSound();
   refresh();
   audio.loadAll(p.id, timeline.entries, p.sound).catch((e) => notify(e.message));
+  syncSoon();
 }
 
 const blank = (name, text = '', look = {}) => ({ id: crypto.randomUUID(), name, look: { ...DEFAULT_LOOK, ...look }, text, takes: [], orphans: [], sound: { ...DEFAULTS } });
@@ -80,6 +84,7 @@ function edit(text) {
   refresh();
   follow(true);
   save();
+  syncSoon();
 }
 
 // Shows the scene that the text cursor is in. `edited` also moves to a moment
@@ -101,6 +106,12 @@ function follow(edited, found) {
     const step = before.filter((l) => (type === 'array' ? l.trim() && !/^\s*[`~]{3}/.test(l) : /[:：]\s*\S/.test(l))).length - (type === 'array' ? 2 : 1);
     const from = e.cues[step] ?? 0;
     t = Math.min(t, Math.max(from + 0.6, step < 0 ? (e.cues[0] ?? t) - 0.05 : 0));
+  }
+  if (type === 'group') {
+    // The moment before the next part appears, when all of this one is there.
+    const part = Math.max(0, e.scene.partLines.findLastIndex((l) => l <= row));
+    const next = e.cues[partStarts(e.scene.visual)[part + 1]];
+    if (next !== undefined) t = Math.min(t, next - 0.05);
   }
   if (row > e.scene.pictureLine && type === 'code') {
     // Long code scrolls: go to a moment when this line is on the screen.
@@ -234,7 +245,7 @@ function showScene(i) {
   });
   const e = timeline.entries[i];
   $('voice-title').textContent = e ? `Voice for scene ${i + 1} of ${timeline.entries.length}` : 'Voice';
-  const said = e?.scene.visual.said?.map((s) => `${e.scene.visual.cast[s.who].name}: ${plain(s.text)}`) ?? [];
+  const said = e ? visualsOf(e.scene).flatMap((v) => v.said?.map((s) => `${v.cast[s.who].name}: ${plain(s.text)}`) ?? []) : [];
   $('prompter').textContent = e ? [plain(e.scene.narration), ...said].filter(Boolean).join('\n') || 'This scene has no script. Add a paragraph under it, or just record.' : 'Paste content on the left to create scenes.';
   $('prompter').classList.toggle('empty', !e?.scene.narration && !said.length);
   const n = e ? stepCount(e.scene) : 0;
@@ -256,9 +267,11 @@ function controls() {
   $('upload').hidden = !!rec;
   $('upload').disabled = !e || busy;
   $('drop').hidden = !!rec || !e?.take;
+  showTone(e?.take);
+  showTime(e);
   $('play').textContent = clock ? 'Pause' : 'Play';
   $('play').disabled = $('export').disabled = $('seek').disabled = !e || !!rec || busy;
-  for (const id of ['text', 'projects', 'new', 'delete-open', 'name', 'voice-name', 'voice-listen', 'rate', 'pitch', 'music', 'volume', 'effects', 'music-pick', 'drop', 'words-open', 'help', 'icons-open']) $(id).disabled = !!rec || busy;
+  for (const id of ['text', 'projects', 'new', 'delete-open', 'name', 'voice-name', 'voice-listen', 'rate', 'pitch', 'music', 'volume', 'effects', 'sync', 'music-pick', 'drop', 'words-open', 'help', 'business', 'icons-open']) $(id).disabled = !!rec || busy;
   finder.lock();
   $('shapes').inert = $('scenes').inert = !!rec || busy;
 }
@@ -272,6 +285,7 @@ function seek(t) {
 
 async function play() {
   if (!timeline.entries.length || rec || busy || clock) return;
+  hush();
   if (time >= timeline.total - 0.1) time = 0;
   busy = true;
   controls();
@@ -295,10 +309,119 @@ async function play() {
 }
 
 function pause() {
+  hush();
   if (!clock) return;
   clock = null;
   audio.stop();
   controls();
+}
+
+// ---- scene time ----
+
+const seconds = (n) => String(Math.round(n * 10) / 10);
+
+function showTime(e) {
+  $('scene-time').hidden = !!rec || !e;
+  if ($('scene-time').hidden) return;
+  const { time: chosen } = e.scene;
+  $('scene-seconds').value = chosen ?? '';
+  $('scene-seconds').placeholder = seconds(e.dur);
+  $('scene-seconds').disabled = busy;
+  $('scene-time-reset').hidden = !chosen;
+  $('scene-time-reset').disabled = busy;
+  $('scene-time-note').textContent = !chosen ? 'Automatic. Write a number to change it.'
+    : e.dur > chosen + 0.05 ? `The voice needs ${seconds(e.dur)} seconds, so the scene lasts that long.` : '';
+}
+
+// Writes @time in the script, so that it can be undone and stays with its scene.
+// `n` is null for the automatic time.
+function setTime(n) {
+  const i = current();
+  const chosen = scenes[i]?.time ?? null;
+  if (i < 0 || rec || busy || n === chosen) { controls(); return; }
+  if (n !== null && !(n >= SCENE_TIME.min && n <= SCENE_TIME.max)) {
+    controls();
+    $('scene-time-note').textContent = `Use ${SCENE_TIME.min} to ${SCENE_TIME.max} seconds.`;
+    return;
+  }
+  const area = $('text');
+  const change = timeEdit(area.value, i, n);
+  if (!change) {
+    controls();
+    $('scene-time-note').textContent = 'This scene shares its lines with another one. Give it its own heading or list to set its time.';
+    return;
+  }
+  const into = time - timeline.entries[i].start;
+  const from = document.activeElement;
+  const { scrollTop, selectionStart, selectionEnd } = area;
+  const moved = (p) => (p <= change.from ? p : Math.max(change.from, p + change.insert.length - (change.to - change.from)));
+  area.setSelectionRange(change.from, change.to);
+  insertInline(change.insert);
+  area.setSelectionRange(moved(selectionStart), moved(selectionEnd));
+  area.scrollTop = scrollTop;
+  if (from !== area) { area.blur(); from?.focus(); }
+  const e = timeline.entries[i];
+  seek(e.start + Math.min(into, e.dur - 0.05));
+}
+
+// ---- voice color and tone ----
+
+const toneText = (n) => (n ? `${n > 0 ? '+' : '−'}${Math.abs(n)}` : '0');
+
+// Only for recordings and audio files: the auto voice has its own pitch.
+function showTone(take) {
+  $('tone').hidden = !!rec || !take || !!take.auto;
+  if ($('tone').hidden) return;
+  const { color, pitch } = toneOf(take) ?? { color: 'natural', pitch: 0 };
+  $('tone-color').value = color;
+  $('tone-pitch').value = pitch;
+  $('tone-now').textContent = toneText(pitch);
+  $('tone-listen').textContent = hearing ? 'Stop' : 'Listen';
+  $('tone-reset').disabled = busy || !toneOf(take);
+  for (const id of ['tone-color', 'tone-pitch', 'tone-listen', 'tone-all']) $(id).disabled = busy;
+}
+
+function hush() {
+  if (!hearing) return;
+  hearing = false;
+  audio.stop();
+  controls();
+}
+
+// `change` is { color } or { pitch }, or null for the original voice.
+function setTone(change) {
+  const take = project.takes[current()];
+  if (!take || take.auto) return;
+  pause();
+  take.tone = change && toneOf({ tone: { ...take.tone, ...change } });
+  controls();
+  save();
+  audio.loadTake(project.id, take).catch((e) => notify(e.message));
+}
+
+async function hearTone() {
+  if (hearing) { hush(); return; }
+  pause();
+  busy = true;
+  controls();
+  try {
+    await audio.hearTake(project.id, project.takes[current()], () => { if (hearing) hush(); });
+    hearing = true;
+  } catch (e) { notify(e.message); }
+  busy = false;
+  controls();
+}
+
+function toneForAll() {
+  pause();
+  const tone = toneOf(project.takes[current()]);
+  const own = project.takes.filter((t) => t && !t.auto);
+  for (const t of own) t.tone = tone;
+  project.sound.tone = tone; // for recordings made from now on
+  controls();
+  save();
+  notify(`Used for ${own.length} ${own.length === 1 ? 'recording' : 'recordings'} and for new ones.`);
+  audio.loadAll(project.id, timeline.entries, project.sound).catch((e) => notify(e.message));
 }
 
 // ---- voice ----
@@ -306,11 +429,12 @@ function pause() {
 function liveEntry() {
   const scene = scenes[rec.index];
   const voice = Math.max(estimate(scene), rec.elapsed() + 2);
-  const e = entry(scene, { duration: voice, cues: rec.cues });
+  const free = { ...scene, time: undefined }; // the recording decides, not @time
+  const e = entry(free, { duration: voice, cues: rec.cues });
   // Steps wait until the speaker asks for them.
   e.cues = e.cues.map((c, i) => (i < rec.cues.length ? c : Infinity));
   // Captions follow the usual speed of speaking. The recording sets the real times.
-  e.captions = entry(scene, null).captions;
+  e.captions = entry(free, null).captions;
   e.captionsEnd = scene.visual.type === 'dialogue' ? e.cues[0] : Infinity;
   return e;
 }
@@ -321,7 +445,7 @@ let ahead = null;
 function comingEntry(e) {
   const { type } = e.scene.visual;
   const next = rec.cues.length;
-  if (next >= rec.steps || !(['bullets', 'motion', 'table', 'flow', 'sequence'].includes(type) || (type === 'dialogue' && !next))) return null;
+  if (next >= rec.steps || !(['bullets', 'motion', 'table', 'flow', 'sequence', 'stats', 'chart', 'timeline', 'compare'].includes(type) || (type === 'dialogue' && !next))) return null;
   return { ...e, coming: true, cues: e.cues.map((c, i) => (i < next || (type === 'dialogue' && i) ? c : -2)) };
 }
 function drawComing(e, t) {
@@ -380,7 +504,9 @@ async function storeTake(index, blob, cues) {
   controls();
   try {
     const { clip, buffer } = await storeClip(blob);
-    project.takes[index] = { clip, duration: buffer.duration, cues, narration: scenes[index].narration };
+    const old = project.takes[index];
+    const tone = old && !old.auto ? old.tone : project.sound.tone;
+    project.takes[index] = { clip, duration: buffer.duration, cues, narration: scenes[index].narration, ...(tone && { tone }) };
     save();
   } catch (e) { notify(e.message); }
   busy = false;
@@ -388,12 +514,76 @@ async function storeTake(index, blob, cues) {
   seek(timeline.entries[index].start);
 }
 
-async function storeClip(blob) {
+async function storeClip(blob, id = project.id) {
   const buffer = await audio.decode(await blob.arrayBuffer()).catch(() => { throw new Error('This audio could not be read.'); });
   const clip = crypto.randomUUID();
-  await store.putClip(project.id, clip, blob).catch((e) => { throw new Error(`The audio could not be saved. ${e.message}`); });
+  await store.putClip(id, clip, blob).catch((e) => { throw new Error(`The audio could not be saved. ${e.message}`); });
   audio.remember(clip, buffer);
   return { clip, buffer };
+}
+
+// An automatic voice for one scene, or null when it has nothing to read.
+async function autoTake(scene, { voice, rate, pitch }) {
+  const { id } = project;
+  const source = sourceOf(scene, words, voice);
+  const made = await synthesize(scene, { voice, rate, pitch }, words, audio.decode);
+  if (!made) return null;
+  const { samples, sampleRate, cues, marks, speechEnd } = made;
+  const { clip, buffer } = await storeClip(new Blob([audio.wav([samples], sampleRate)]), id);
+  return { clip, duration: buffer.duration, cues, marks, speechEnd, narration: scene.narration, auto: true, source, voice, rate, pitch };
+}
+
+// Whether an automatic voice no longer matches its script or the sound settings.
+function outdated(scene, take) {
+  const { voice, rate, pitch } = project.sound;
+  return !!take?.auto && (take.voice !== voice || take.rate !== rate || (take.pitch ?? '+0Hz') !== pitch || isStale(scene, take));
+}
+
+// ---- auto sync ----
+
+// Makes automatic voices again a moment after a change, while the user goes on
+// working. Own recordings, and scenes without a voice, are left alone.
+const SYNC_WAIT = 2000;
+let syncTimer = 0;
+let syncing = false;
+function syncSoon() {
+  clearTimeout(syncTimer);
+  if (project.sound.sync) syncTimer = setTimeout(syncVoices, SYNC_WAIT);
+}
+
+async function syncVoices() {
+  if (syncing) return; // it looks for more work when it is done
+  if (rec || busy || clock || document.querySelector('dialog[open]')) { syncSoon(); return; }
+  const p = project;
+  const silent = new Set(); // scenes with nothing left to read
+  const next = () => (project === p && p.sound.sync ? scenes.findIndex((s, i) => outdated(s, p.takes[i]) && !silent.has(s)) : -1);
+  syncing = true;
+  let again = false;
+  try {
+    for (let i = next(); i >= 0; i = next()) {
+      const scene = scenes[i];
+      const old = p.takes[i];
+      notify(`Updating the voice of scene ${i + 1}…`);
+      const take = await autoTake(scene, { ...p.sound });
+      // Never change the sound during a recording, while it plays or in an export.
+      while (project === p && (rec || busy || clock || abort)) await new Promise((r) => { setTimeout(r, 300); });
+      if (project !== p) break;
+      if (!take) { silent.add(scene); notify(''); continue; }
+      // The script or the voice may have changed again in the meantime.
+      const at = p.takes.indexOf(old);
+      if (!p.sound.sync) { notify(''); break; }
+      if (at < 0 || outdated(scenes[at], take)) { again = true; break; }
+      const here = current();
+      const into = time - timeline.entries[here].start;
+      p.takes[at] = take;
+      refresh();
+      const e = timeline.entries[here]; // stay in the scene that is on the screen
+      seek(e.start + Math.min(into, e.dur - 0.05));
+      save();
+    }
+  } catch (e) { if (project === p) notify(e.message); } // the next change tries again
+  syncing = false;
+  if (again || project !== p) syncSoon();
 }
 
 async function makeVoices(indexes) {
@@ -410,13 +600,9 @@ async function makeVoices(indexes) {
     notify(`Making voice ${done + 1} of ${indexes.length}…`);
     try {
       const scene = scenes[i];
-      const made = await synthesize(scene, { voice, rate, pitch }, words, audio.decode);
-      if (made) {
-        const { samples, sampleRate, cues, marks, speechEnd } = made;
-        const { clip, buffer } = await storeClip(new Blob([audio.wav([samples], sampleRate)]));
-        project.takes[i] = {
-          clip, duration: buffer.duration, cues, marks, speechEnd, narration: scene.narration, auto: true, source: sourceOf(scene, words, voice), voice, rate, pitch,
-        };
+      const take = await autoTake(scene, { voice, rate, pitch });
+      if (take) {
+        project.takes[i] = take;
         refresh();
       }
       done++;
@@ -432,11 +618,7 @@ async function makeVoices(indexes) {
 
 function autoAll() {
   if (making) { making.stop = true; return; }
-  const { voice, rate, pitch } = project.sound;
-  const todo = scenes.map((_, i) => i).filter((i) => {
-    const t = project.takes[i];
-    return !t || (t.auto && (t.voice !== voice || t.rate !== rate || (t.pitch ?? '+0Hz') !== pitch || isStale(scenes[i], t)));
-  });
+  const todo = scenes.map((_, i) => i).filter((i) => !project.takes[i] || outdated(scenes[i], project.takes[i]));
   if (todo.length) makeVoices(todo);
   else notify('Every scene already has a voice.');
 }
@@ -477,6 +659,7 @@ function showLook() {
   $('style').value = look.style;
   $('background').value = resolveLook(look).bg.toLowerCase();
   $('background-reset').hidden = !look.background;
+  if (document.activeElement !== $('brand')) $('brand').value = look.brand ?? '';
   $('code-size').value = look.codeSize ?? 48; // the middle of what is chosen automatically
   $('code-size-now').textContent = look.codeSize ? `${look.codeSize} px` : 'Automatic';
   $('code-size-reset').hidden = !look.codeSize;
@@ -485,9 +668,10 @@ function showLook() {
 // Shows a scene with code, so the new size can be seen.
 function setCodeSize(codeSize) {
   setLook({ codeSize });
-  if (rec || busy || clock || timeline.entries[current()]?.scene.visual.type === 'code') return;
-  const e = timeline.entries.find((x) => x.scene.visual.type === 'code');
-  if (e) seek(e.start + codeTime(e, 0));
+  const has = (x) => !!x && visualsOf(x.scene).some((v) => v.type === 'code');
+  if (rec || busy || clock || has(timeline.entries[current()])) return;
+  const e = timeline.entries.find(has);
+  if (e) seek(e.start + (e.scene.visual.type === 'code' ? codeTime(e, 0) : e.cues[partStarts(e.scene.visual)[e.scene.visual.parts.findIndex((v) => v.type === 'code')]] + 1));
 }
 
 function setLook(change) {
@@ -906,6 +1090,7 @@ function openWords() {
 
 function wordsClosed() {
   audio.stop();
+  if (project.sound.sync) { syncSoon(); return; }
   const old = scenes.filter((s, i) => project.takes[i]?.auto && isStale(s, project.takes[i])).length;
   if (old) notify(`${old} ${old === 1 ? 'scene needs' : 'scenes need'} a new voice. Open Sound and click “Auto voice for all scenes”.`);
 }
@@ -920,6 +1105,7 @@ function showSound() {
   $('music').value = s.music;
   $('volume').value = s.volume;
   $('effects').checked = s.effects;
+  $('sync').checked = s.sync;
   $('music-file').hidden = s.music !== 'file';
   $('music-file').firstElementChild.textContent = s.clipName || 'No file chosen.';
 }
@@ -947,6 +1133,7 @@ function setSound(change) {
   showSound();
   save();
   audio.loadAll(project.id, [], project.sound).catch((e) => notify(e.message));
+  syncSoon();
 }
 
 // ---- export ----
@@ -958,7 +1145,7 @@ const DRAWN = 2; // raise it when the app draws videos differently
 
 // Changes when the exported video would look or sound different.
 async function fingerprint() {
-  const { text, look, takes, sound } = project;
+  const { text, look, takes, sound: { sync, tone, ...sound } } = project;
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound])));
   return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
@@ -1142,6 +1329,7 @@ $('voice-listen').onclick = hearVoice;
 $('rate').onchange = (e) => setSound({ rate: e.target.value });
 $('music').onchange = (e) => setSound({ music: e.target.value });
 $('volume').onchange = (e) => setSound({ volume: +e.target.value });
+$('sync').onchange = (e) => setSound({ sync: e.target.checked });
 $('effects').onchange = (e) => setSound({ effects: e.target.checked });
 $('music-pick').onclick = () => $('music-input').click();
 $('music-input').onchange = async () => {
@@ -1150,6 +1338,17 @@ $('music-input').onchange = async () => {
   if (!f) return;
   try { setSound({ clip: (await storeClip(f)).clip, clipName: f.name }); } catch (e) { notify(e.message); }
 };
+$('scene-seconds').onchange = (e) => setTime(e.target.value.trim() ? Math.round(+e.target.value * 10) / 10 : null);
+$('scene-seconds').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
+$('scene-time-reset').onclick = () => setTime(null);
+$('tone-color').replaceChildren(...Object.entries(VOICE_COLORS).map(([value, { name }]) => new Option(name, value)));
+Object.assign($('tone-pitch'), TONE);
+$('tone-color').onchange = (e) => setTone({ color: e.target.value });
+$('tone-pitch').oninput = (e) => { $('tone-now').textContent = toneText(+e.target.value); };
+$('tone-pitch').onchange = (e) => setTone({ pitch: +e.target.value });
+$('tone-listen').onclick = hearTone;
+$('tone-reset').onclick = () => setTone(null);
+$('tone-all').onclick = toneForAll;
 $('drop').onclick = () => { pause(); project.takes[current()] = null; refresh(); save(); };
 $('watch-open').onclick = () => { pause(); showHelp($('watch')); };
 $('watch-close').onclick = () => $('watch').close();
@@ -1163,6 +1362,8 @@ $('export-save').onclick = saveExport;
 $('export-cover').onclick = downloadCover;
 $('export-remove').onclick = removeExport;
 $('help').onclick = () => openGuide();
+$('business').onclick = () => openGuide('Business');
+$('brand').oninput = () => setLook({ brand: $('brand').value.trim() });
 $('icons-open').onclick = () => openGuide('Icons');
 $('copy-ai').onclick = () => copyText(instructions(), 'Copied. Paste it into an AI chat and add your topic at the end.');
 $('guide-close').onclick = () => $('guide').close();

@@ -1,5 +1,6 @@
 // Suggestions while typing in the script: blocks, drawings, actions, characters,
 // feelings, icons, colors and settings.
+import { BUSINESS, CHART_KINDS } from './business.js';
 import { FEELINGS, SPEAKERS } from './cast.js';
 import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, THEME_USE } from './guide.js';
 import { ICONS } from './icons.js';
@@ -7,7 +8,7 @@ import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
 import { DEEDS, DOERS, MOTIONS, motionFor } from './motion.js';
 
-const PICTURES = /^(motion|dialogue?|flow|sequence|array|mermaid)$/;
+const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|${BUSINESS.join('|')})$`);
 const FENCE = /^\s*(`{3,}|~{3,})\s*([^\s{]*)/;
 
 // `|` is where the cursor goes. `more` opens the next suggestions.
@@ -18,6 +19,12 @@ const BLOCKS = [
   ['flow', 'Boxes and arrows', '```flow\n|Client -> Server: request\n```'],
   ['sequence', 'Messages in order', '```sequence\n|Client -> Server: SYN\n```'],
   ['array', 'Cells that move', '```array\n|[5] [2] 9 : compare\n```'],
+  ['stats', 'Big numbers that count up', '```stats\n|Customers: 12,500\nGrowth: +38%\n```'],
+  ['chart', 'A bar, column, line or pie chart', '```chart |\nJanuary: 120\nFebruary: 180\n```', true],
+  ['timeline', 'Dates and plans', '```timeline\n|January: Start\nMarch: Launch\n```'],
+  ['compare', 'Two sides, such as before and after', '```compare\n:x: Before:\n- |\n:check: After:\n- \n```'],
+  ['testimonial', 'What a customer says', '```testimonial\nquote: |\nname: \nrole: \nstars: 5\n```'],
+  ['cta', 'Call to action with a button', '```cta\ntitle: |\nbutton: \nlink: \n```'],
 ];
 const LINES = [
   ['heading', 'A new scene', '## |'],
@@ -27,11 +34,16 @@ const LINES = [
   ['quote', 'One big statement', '> |'],
   ['table', '2 or 3 columns', '| A | B |\n|---|---|\n| 1 | 2 |'],
   ['scene', 'A new scene without a heading', '---\n\n|'],
+  ['group', 'Several blocks in one scene', '@group\n\n- |\n\n@end'],
 ];
 const SETTINGS = [
   ['theme', 'Colors of this scene', '@theme |', true], ['background', 'Any color for this scene', '@background #0E4430'],
   ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true],
+  ['time', 'How long this scene lasts, in seconds', '@time |', true],
+  ['group', 'Several blocks in one scene', '@group\n\n- |\n\n@end'], ['end', 'The end of a group', '@end'], ['view', 'The next block is shown, not read aloud', '@view\n|'],
 ];
+
+const TIMES = { 3: 'Very short', 5: 'Short', 8: 'Normal', 10: 'Normal', 15: 'Long', 20: 'Long', 30: 'Very long', 60: 'One minute' };
 
 // What can follow the language of a code block.
 const CODE_OPTIONS = [
@@ -82,12 +94,16 @@ function rank(items, q) {
 }
 
 const say = (deed) => SAY_ACTION[deed] ?? deed;
+// [what is written, the action]. These two actions also have a device.
+const WRITTEN = [...DEEDS.map((d) => [say(d), d]), ['typing laptop', 'typing'], ['typing phone', 'texting']];
+// "typing on computer" and "typing computer" are the same.
+const short = (s) => s.replace(/\b(on|with|the|a|to) /g, '');
 
 function drawings(q) {
   const [first, ...rest] = q.split(' ');
   if (DOERS.includes(first) && rest.length) {
     const typed = rest.join(' ');
-    return rank(DEEDS.map((d) => ({ label: say(d), note: MOTION_USE[d], also: typed && d.startsWith(typed) })), typed)
+    return rank(WRITTEN.map(([label, d]) => ({ label, note: MOTION_USE[d], also: typed && (d.startsWith(typed) || short(label).startsWith(short(typed))) })), typed)
       .map((i) => ({ ...i, label: `${first} ${i.label}`, insert: `${first} ${i.label}: ` }));
   }
   const same = q && motionFor(q); // "mic" finds the microphone
@@ -151,9 +167,13 @@ export function suggest(text, caret) {
       const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE }[m[1].toLowerCase()];
       return result(m[2], rank(Object.entries(uses).map(([label, note]) => ({ label, note, insert: label })), m[2].toLowerCase()));
     }
+    if ((m = /^\s*@time\s+(\d*)$/i.exec(before)) && !after.trim()) {
+      return result(m[1], Object.entries(TIMES).filter(([n]) => n.startsWith(m[1])).map(([label, note]) => ({ label, note: `Seconds. ${note}`, insert: label })), { pick: -1 });
+    }
     const [fenced, , lang] = FENCE.exec(before) ?? [];
     if (fenced) {
       const rest = before.slice(fenced.length);
+      if (lang?.toLowerCase() === 'chart' && (m = /^\s+([a-z]*)$/i.exec(rest)) && !after.trim()) return result(m[1], rank(Object.entries(CHART_KINDS).map(([label, note]) => ({ label, note, insert: label })), m[1].toLowerCase()));
       if (!lang || PICTURES.test(lang.toLowerCase())) return null;
       if ((m = /(?:^|[\s}])size\s*\{(\d*)$/i.exec(rest))) {
         const q = m[1];
@@ -171,7 +191,8 @@ export function suggest(text, caret) {
     }
   } else if (!PICTURES.test(block)) return null; // code
 
-  if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before))) {
+  // After an arrow comes another drawing: "server: API -> ".
+  if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before.replace(/^.*(?:>|→|↔)\s*/, '')))) {
     const colon = /^\s*:\s?/.exec(after)?.[0].length ?? 0;
     // After "girl " nothing is chosen yet, so Enter still starts a new line.
     return result(m[1], drawings(m[1].toLowerCase()), { eat: colon, pick: /\s$/.test(m[1]) ? -1 : 0 });

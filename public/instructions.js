@@ -41,13 +41,14 @@ const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`:
 export function aiInstructions({ examples, colors, themes, patterns, styles, languages, motions, doers, deeds, speakers, feelings }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
-  return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) that teach software engineering and computer science. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
+  return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
 
 # How a script works
 
 - Each heading starts a new scene. \`---\` starts a scene without a heading.
 - Normal paragraphs are the VOICE. They are read aloud and shown as captions. Never put stage directions, notes or labels such as "Narrator:" in them.
 - Lists, tables, quotes, code and diagrams are the PICTURE. Each scene shows one picture.
+- For longer content that belongs together, \`@group\` … \`@end\` (each on its own line) shows 2 to 4 pictures in one scene. Inside it, write a voice paragraph before each picture. \`@view\` on the line above a list or quote shows it without reading it aloud.
 - In a scene, write in this order: heading, optional @ settings, voice paragraph, picture.
 - List items and quotes are shown AND read aloud after the paragraph, so do not repeat them in it. A scene with a quote needs no paragraph.
 
@@ -71,7 +72,7 @@ ${blocks}
 
 # Motion drawings
 
-Names for \`motion\` blocks and what each drawing does. Write one per line as \`name: label\`.
+Names for \`motion\` blocks and what each drawing does. Write one per line as \`name: label\`. To show direction, connect them with arrows on one line: \`server: API -> database: Data\`. \`-->\` is dashed, \`<->\` goes both ways.
 ${list(motions)}
 
 # Actions
@@ -80,6 +81,7 @@ To show someone doing something, write a person and then an action on a line of 
 
 - People: ${doers.join(', ')}
 - Actions: ${deeds.join(', ')}
+- For a device, write it after the action, as in \`boy typing computer\` or \`girl playing game phone\`. Devices: laptop, computer, tablet, phone, tv (only for watching).
 
 # Dialogues
 
@@ -87,6 +89,15 @@ A \`dialogue\` block shows characters who speak in speech bubbles, each with the
 
 - Characters: ${speakers.join(', ')}
 - Feelings: ${feelings.join(', ')}
+
+# Business videos
+
+For company pages, products, results, jobs and events:
+
+- Address the customer. Open with their problem or a surprising number, then one benefit in each scene. End with a \`cta\` block instead of a quote.
+- Use \`stats\`, \`chart\`, \`timeline\`, \`compare\` and \`testimonial\` where they fit, at most one in a scene. At most 4 numbers in \`stats\`, 6 values in a chart, 5 dates in a timeline and 4 short points on each side of a comparison.
+- Use only numbers, names, prices, dates and customer quotes that I give you. Never invent them. If one is missing, ask me, or write a clear placeholder such as [number].
+- Calm themes, one or two for the whole video, and friendly but professional words.
 
 # Videos for toddlers
 
@@ -118,6 +129,8 @@ ${list(patterns)}
 ${list(styles)}
 
 \`@background #0E4430\` sets any color, as six hex digits.
+
+\`@time 8\` makes one scene last 8 seconds (2 to 300). Under a heading it is for the first scene there, after a paragraph or block for the scene above it. Without it a scene lasts as long as its voice, so leave it out unless the user asks for exact times. A voice is never cut off.
 
 # Code languages
 

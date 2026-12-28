@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse, rangeOf, alignTakes } from '../public/parser.js';
 import { entry } from '../public/timeline.js';
-import { codeTime } from '../public/render.js';
+import { codeTime, highlight, wrapParts } from '../public/render.js';
 
 const types = (s) => parse(s).map((x) => x.visual.type);
 
@@ -138,5 +138,22 @@ test('a code block can have its own font size', () => {
   for (const bad of ['size{big}', 'size{4}', 'size{}', 'size{500}']) {
     assert.equal(block(bad).visual.size, undefined);
     assert.match(block(bad).warnings[0], /from 24 to 96/);
+  }
+});
+
+test('long code lines do not break before a comma or a closing bracket', () => {
+  const rows = (text, width) => wrapParts(highlight(text, 'js'), width, (s) => s.length).map((r) => r.map(([, s]) => s).join(''));
+  assert.deepEqual(rows('function step6(a, b) {', 16), ['function ', '  step6(a, b) {']);
+  assert.deepEqual(rows('function step6(a, b) {', 11), ['function ', '  step6(a, ', '  b) {']);
+  assert.deepEqual(rows('add(first,second);', 12), ['add(first,', '  second);']);
+  assert.deepEqual(rows('short(1);', 20), ['short(1);']);
+  const lines = ['  const user = await getUser(1, "name", [2, 3]);', 'if (a[b[c]]) { run({ x: [1,2,3] }); }', 'abcdefghijklmnopqrstuvwxyz();', 'items.map((x)=>x.name).filter(Boolean),', '# မင်္ဂလာပါခင်ဗျာ, ok)'];
+  for (const line of lines) {
+    for (let width = 9; width < 40; width++) {
+      const out = rows(line, width);
+      assert.equal(out.join('').replace(/\s/g, ''), line.replace(/\s/g, ''), 'nothing is lost');
+      for (const r of out) assert.ok(r.length <= width, `${width}: ${r}`);
+      for (const r of out.slice(1)) assert.ok(r.trim() && (!/^\s*[,;)\]}]/.test(r) || line.includes(` ${r.trim()[0]}`)), `${width}: ${JSON.stringify(out)}`);
+    }
   }
 });

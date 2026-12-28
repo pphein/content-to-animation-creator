@@ -33,6 +33,8 @@
       <button data-snippet="array">Array</button>
       <button data-snippet="table">Table</button>
       <button data-snippet="quote">Quote</button>
+      <button data-snippet="group" title="Several blocks in one scene">Group</button>
+      <button id="business" title="Numbers, charts, timelines, comparisons, customer quotes, calls to action">Business</button>
       <button id="icons-open">Icon</button>
       <button id="find-open" title="Ctrl+F">Find</button>
       <button id="help">Format guide</button>
@@ -88,6 +90,23 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <button id="drop">Remove voice</button>
         <input id="file" type="file" accept="audio/*,video/webm" hidden>
       </div>
+      <div id="tone" role="group" aria-label="Color and tone of your recording" hidden>
+        <div class="grid">
+          <label for="tone-color">Voice color</label><select id="tone-color"></select>
+          <label for="tone-pitch">Tone</label><span class="pick"><input id="tone-pitch" type="range" step="1"><output id="tone-now" for="tone-pitch"></output></span>
+        </div>
+        <div class="row">
+          <button id="tone-listen">Listen</button>
+          <button id="tone-reset">Original voice</button>
+          <button id="tone-all">Use for all recordings</button>
+        </div>
+      </div>
+      <div id="scene-time" hidden>
+        <label for="scene-seconds">Scene time</label>
+        <input id="scene-seconds" type="number" min="2" max="300" step="any" inputmode="decimal" aria-describedby="scene-time-note"> seconds
+        <button id="scene-time-reset">Automatic</button>
+        <small id="scene-time-note"></small>
+      </div>
       <ul id="warnings"></ul>
     </div>
     <div class="tabs" role="tablist" aria-label="Video settings">
@@ -101,6 +120,7 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <label for="background">Background color</label><span class="pick"><input id="background" type="color"><button id="background-reset">Use theme color</button></span>
         <label for="pattern">Pattern</label><select id="pattern"></select>
         <label for="style">Style</label><select id="style"></select>
+        <label for="brand">Brand name</label><input id="brand" type="text" maxlength="40" placeholder="Shown on every scene" autocomplete="off">
         <label for="code-size">Code font size</label><span class="pick"><input id="code-size" type="range" step="2"><output id="code-size-now" for="code-size"></output><button id="code-size-reset" title="Choose the size automatically">Auto</button></span>
       </div>
       <p class="note">Text and accent colors adjust to your background so they stay readable. For one code block only, write its size after the language: <code>```js size{60}</code></p>
@@ -110,6 +130,7 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <label for="voice-name">Auto voice <small>(experimental)</small></label><span class="pick"><select id="voice-name"></select><button id="voice-listen">Listen</button></span>
         <label for="rate">Speed</label><select id="rate"></select>
         <label for="pitch">Pitch</label><select id="pitch"></select>
+        <label for="sync">Auto sync</label><span class="check"><input id="sync" type="checkbox" aria-describedby="sync-note"><small id="sync-note">Update auto voices when the script changes</small></span>
         <label for="music">Music</label><select id="music"></select>
         <label for="volume">Music volume</label><input id="volume" type="range" min="0" max="100" step="5">
         <label for="effects">Sound effects</label><input id="effects" type="checkbox">

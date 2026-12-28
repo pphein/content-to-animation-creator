@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { instructions, EXAMPLES, PATTERN_USE, STYLE_USE, THEME_USE } from '../public/guide.js';
+import { instructions, EXAMPLES, PATTERN_USE, STYLE_USE, THEME_USE, SAY_ACTION } from '../public/guide.js';
 import { PATTERNS, STYLES, THEMES } from '../public/look.js';
 import { DEEDS, DOERS, motionFor } from '../public/motion.js';
 import { parse } from '../public/parser.js';
@@ -26,7 +26,7 @@ test('an unknown icon name is reported, other colons are not', () => {
 
 test('every action is in the AI instructions and works for every person', () => {
   const part = instructions().split('# Actions\n')[1].split('\n# ')[0];
-  for (const name of [...DOERS, ...DEEDS]) assert.ok(part.includes(name), name);
+  for (const name of [...DOERS, ...DEEDS.map((d) => SAY_ACTION[d] ?? d)]) assert.ok(part.includes(name), name);
   for (const who of DOERS) for (const deed of DEEDS) assert.equal(motionFor(`${who} ${deed}`), `${who} ${deed}`);
   for (const [said, deed] of [['using phone', 'texting'], ['watching tv', 'television'], ['washing hands', 'handwash'], ['brushing teeth', 'brushing']]) assert.equal(motionFor(`girl ${said}`), `girl ${deed}`);
 });

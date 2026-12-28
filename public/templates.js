@@ -1,10 +1,14 @@
 // Starting points for new videos. The thumbnail is scene number `show`, at `at` (0 to 1) of its length.
 import { MOTION_TEMPLATES } from './templates-motion.js';
+import { BUSINESS_TEMPLATES } from './templates-business.js';
+import { FIELD_TEMPLATES } from './templates-fields.js';
 import { TODDLER_TEMPLATES } from './templates-toddler.js';
 
 export const TEMPLATES = [
   { name: 'Blank', group: 'Start here', about: 'Start empty and paste your own content.', look: {}, text: '' },
   ...TODDLER_TEMPLATES,
+  ...BUSINESS_TEMPLATES,
+  ...FIELD_TEMPLATES,
   ...MOTION_TEMPLATES,
   {
     name: 'Characters talk', group: 'Stories', about: 'Two friends, a teacher and a lesson.', show: 1, at: 0.4,

@@ -66,8 +66,9 @@ const DOCS = [
   ]],
   ['If something goes wrong', [
     ['The auto voice does not answer', HELP.voice],
+    ['You do not like how your recording sounds', 'Click its scene, then choose a Voice color and a Tone under Voice. Listen plays it. Original voice brings your recording back.'],
     ['A word sounds wrong', 'Open Sound, then Pronunciation, and write how it should sound.'],
-    ['A scene is marked red', 'Its text changed after the voice was made. Click Auto voice for all scenes again. It only remakes those scenes.'],
+    ['A scene is marked red', 'Its text changed after the voice was made. Click Auto voice for all scenes again. It only remakes those scenes. With Auto sync under Sound, this happens by itself.'],
     ['A drawing is missing', 'Click its scene and read the red note on the right. The name is probably not in Format guide.'],
     // NOT IN V1:
     // ['A video link does not work', 'The video needs captions. If it has none, paste its words under Raw content or data.'],

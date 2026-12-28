@@ -14,6 +14,7 @@ const BASICS = [
   { title: 'Heading and script', note: '## starts a new scene. Paragraphs are what you say, and become captions.', text: '## Server\n\nServer က request ကို လက်ခံပါတယ်။\n\n> Request တိုင်းမှာ **response** ရှိတယ်' },
   { title: 'List', note: 'Items appear one at a time. Use 1. 2. 3. for numbers.', text: '## Tips\n\n- Code ကို ဖတ်ပါ\n- `git status` ကြည့်ပါ\n- Test ရေးပါ' },
   { title: 'Table', note: 'Rows appear one at a time. Use 2 or 3 columns.', text: '| Stack | Queue |\n|---|---|\n| LIFO | FIFO |\n| push / pop | enqueue / dequeue |' },
+  { title: 'Scene time', note: '@time sets how many seconds one scene lasts, from 2 to 300. Write it under the heading, or below the paragraph or block. A longer voice is never cut off.', text: '## ခဏ စဉ်းစားကြည့်ပါ\n@time 8\n\n- API ဆိုတာ ဘာလဲ?\n- ဘယ်မှာ သုံးလဲ?' },
   { title: 'Big statement', note: '--- starts a scene without a heading.', text: '---\n\n> တစ်ခါ ရေး၊ **အမြဲ သုံး**' },
 ];
 
@@ -30,12 +31,30 @@ const COLOR_USES = [
   { title: 'Words in < >', note: 'A word such as <javascript> is shown exactly like that, as code. The voice reads only the word. In bold, a highlight or a color it takes that style.', text: '> Script ရေးဖို့ <javascript> ကို သုံးပါတယ်' },
 ];
 
+const GROUPS = [
+  { title: 'Several blocks in one scene', note: 'Everything between @group and @end stays in one scene. The blocks appear one after another.', text: '## Login လုပ်ပုံ\n\n@group\n\n```motion\ngirl typing: မြမြ\n```\n\n- Password ရိုက်\n- Server က စစ်\n\n```js\nif (ok) login();\n```\n\n@end' },
+  { title: 'Say something for each block', note: 'A paragraph is spoken when the block below it appears.', text: '## Cache\n\n@group\n\nCache က data ကို ခဏ သိမ်းထားပါတယ်။\n\n```motion\ncache: Cache\n```\n\nCode နဲ့ ဒီလို ရေးပါတယ်။\n\n```js\ncache.set("user", su);\ncache.get("user");\n```\n\n@end' },
+  { title: 'Only show, do not read', note: 'The auto voice reads lists, quotes and dialogues. Write @view above one to only show it, or @group view for the whole group.', text: '## Git\n\n@group\n\nCommand သုံးခုကို မှတ်ထားပါ။\n\n@view\n- git add\n- git commit\n- git push\n\n```motion\nboy typing: Aung\n```\n\n@end' },
+];
+
 const CODE = [
   { title: 'Step through lines', note: '{1,3-4} highlights line 1, then lines 3 to 4. Press Space for each step while recording.', text: '```js {1,2-3}\nfunction add(a, b) {\n  const sum = a + b;\n  return sum;\n}\n```' },
   { title: 'Right and wrong lines', note: 'good{…} marks lines green, bad{…} marks them red.', text: '```python bad{2} good{4}\n# မှား\nif user == None:\n# မှန်\nif user is None:\n    return\n```' },
   { title: 'Font size', note: 'size{…} sets the font size of one block, from 24 to 96. For the whole video, use Design → Code font size.', text: '```js size{72}\nlet a = 1;\na += 1;\n```' },
   { title: 'Before and after', note: 'In a diff block, lines that start with - are red and + are green.', text: '```diff\n- var count = 0;\n+ let count = 0;\n  count += 1;\n```' },
   { title: 'Terminal commands', note: 'Use sh for commands. Text after # is a comment.', text: '```sh\n# Branch အသစ် ဖန်တီး\ngit switch -c login\ngit push -u origin login\n```' },
+];
+
+const BUSINESS_USES = [
+  { title: 'Big numbers', note: 'stats counts up to each number. One per line: name, colon, value. An icon can come first.', text: '## ဒီနှစ် ရလဒ်\n\n```stats\n:users: Customers: 12,500+\n:trending: Growth: +38%\n:star: Rating: 4.8\n```' },
+  { title: 'Bar chart', note: 'chart draws your numbers. Values such as 1.2M, 85% or $900 work.', text: '## ရောင်းအား\n\n```chart\nYangon: 420\nMandalay: 310\nNaypyidaw: 180\nTaunggyi: 95\n```' },
+  { title: 'Column chart', note: 'Write column after chart. Good for months. Numbers below zero go down.', text: '```chart column\nJan: 120\nFeb: 180\nMar: 150\nApr: 260\n```' },
+  { title: 'Line chart', note: 'chart line shows a change over time.', text: '```chart line\n2022: 1.2M\n2023: 1.9M\n2024: 2.4M\n2025: 3.8M\n```' },
+  { title: 'Pie chart', note: 'chart pie shows parts of a whole, with their share in percent.', text: '```chart pie\nFacebook: 55\nTikTok: 30\nYouTube: 15\n```' },
+  { title: 'Timeline', note: 'Dates, a plan, a roadmap or the history of a company.', text: '```timeline\nQ1: သုတေသန\nQ2: Beta စမ်းသပ်\nQ3: Launch\nQ4: မြို့ ၁၀ မြို့\n```' },
+  { title: 'Before and after', note: 'Two names with a colon, each with a list. Put :x: or :check: before a name to mark its whole side. Also for us and others, or do and do not.', text: '```compare\n:x: Before:\n- စာရွက်နဲ့ မှတ်\n- ရက်ပေါင်းများစွာ စောင့်\n:check: After:\n- App နဲ့ မှတ်\n- ၅ မိနစ်ပဲ ကြာ\n```' },
+  { title: 'Customer quote', note: 'quote, name, role and stars (1 to 5). The auto voice reads the quote. Use real words from real customers.', text: '```testimonial\nquote: ဝန်ဆောင်မှု **မြန်ပြီး** အဆင်ပြေပါတယ်\nname: ဖောက်သည် အမည်\nrole: ရာထူး၊ ကုမ္ပဏီ\nstars: 5\n```' },
+  { title: 'Call to action', note: 'The last scene: title, button, link and note. All but one can be left out.', text: '```cta\ntitle: အခမဲ့ **စမ်းကြည့်ပါ**\nbutton: Sign up\nlink: example.com\nnote: ၁၄ ရက် အခမဲ့\n```' },
 ];
 
 const DIAGRAMS = [
@@ -49,13 +68,30 @@ const MOTION_USES = [
   { title: 'One moving drawing', note: 'A single drawing fills the scene. The text after : is its label, and you can leave it out.', text: '## Server ဆိုတာ\n\nServer က အမြဲ အလုပ်လုပ်နေပါတယ်။\n\n```motion\nserver: Web server\n```' },
   { title: 'Steps of a workflow', note: 'Put the steps in order. Labels can be Burmese or English.', text: '```motion\nidea: Idea ရှာ\nscript: Script ရေး\ncamera: ရိုက်ကူး\nediting: တည်းဖြတ်\n```' },
   { title: 'Several drawings', note: 'One per line, up to 6. Each line is one step, so they appear one at a time.', text: '```motion\nperson: User\ncomputer: Browser\nserver: API\ndatabase: Data\n```' },
+  { title: 'Arrows between drawings', note: '-> shows the direction, --> is dashed and <-> goes both ways. Write the same drawing on another line to connect it again.', text: '```motion\nperson: User -> server: API\nserver <-> database: Data\n```' },
   { title: 'A cast of characters', note: 'Introduce who is in the story. Give each one a name.', text: '```motion\nboy: မောင်မောင်\ngirl: မြမြ\nteacher: ဆရာမ\ncat: ဖိုးဝ\n```' },
   { title: 'A story in feelings', note: 'The same story, one feeling per step. Use conversation, argument or friends when characters meet.', text: '```motion\nconfused: နားမလည်ဘူး\nthinking: စဉ်းစားမယ်\nhappy: သိသွားပြီ\n```' },
 ];
 
 // How an action is written in a script, where that is not its short name.
-export const SAY_ACTION = { texting: 'using phone', facebook: 'watching facebook', youtube: 'watching youtube', television: 'watching tv', handwash: 'washing hands', brushing: 'brushing teeth' };
+export const SAY_ACTION = { texting: 'using phone', facebook: 'watching facebook', youtube: 'watching youtube', television: 'watching tv', handwash: 'washing hands', brushing: 'brushing teeth', photographing: 'taking photo', motorbike: 'riding motorbike', basketball: 'playing basketball', tennis: 'playing tennis', planting: 'planting tree', listening: 'listening to music',
+  typingcomputer: 'typing computer', typingtablet: 'typing tablet', watchinglaptop: 'watching laptop', watchingcomputer: 'watching computer',
+  watchingtablet: 'watching tablet', watchingphone: 'watching phone', gaminglaptop: 'playing game on laptop', gamingcomputer: 'playing game on computer',
+  gamingtablet: 'playing game on tablet', gamingphone: 'playing game on phone', readinglaptop: 'reading on laptop', readingcomputer: 'reading on computer',
+  readingtablet: 'reading on tablet', readingphone: 'reading on phone', videocalllaptop: 'video call on laptop', videocallcomputer: 'video call on computer',
+  videocalltablet: 'video call on tablet', videocallphone: 'video call on phone', studyinglaptop: 'studying on laptop', studyingcomputer: 'studying on computer',
+  studyingtablet: 'studying on tablet', studyingphone: 'studying on phone', watchingfootball: 'watching football', piano: 'playing piano',
+  drums: 'playing drums', violin: 'playing violin', flute: 'playing flute', volleyball: 'playing volleyball',
+  playingchess: 'playing chess', newspaper: 'reading newspaper', whiteboard: 'writing on whiteboard', recordingvideo: 'recording video',
+  usingcamera: 'taking photo with camera', recordingpodcast: 'recording podcast', listeningradio: 'listening to radio', ridinghorse: 'riding horse',
+  flyingdrone: 'flying drone',
+  signingcontract: 'signing contract', goinglive: 'going live', packing: 'packing order', supporting: 'helping customer',
+  cuttingribbon: 'cutting ribbon', posting: 'posting online',
+  football: 'playing football', guitar: 'playing guitar',
+};
 const ACTION_USES = [
+  { title: 'Action and device', note: 'Write the device after the action: laptop, computer, tablet, phone or tv. It works with typing, watching, reading, studying, playing game and video call.', text: '```motion\nboy typing on computer: မောင်မောင်\ngirl watching phone: မြမြ\nfather watching tv: ဖေဖေ\ngrandma video call on tablet: ဘွားဘွား\n```' },
+  { title: 'Play something', note: 'Music and sport: playing guitar, piano, drums, violin, flute, football, volleyball, basketball, tennis or chess.', text: '```motion\nboy playing football: ဘောလုံး\ngirl playing guitar: ဂစ်တာ\nstudent playing piano: စန္ဒရား\n```' },
   { title: 'Say who does it', note: 'Write a person, then the action. The text after : is the label, such as a name.', text: '```motion\ngirl using phone: မြမြ\nboy gaming: မောင်မောင်\ngrandpa watching youtube: ဘိုးဘိုး\nmother cooking: မေမေ\n```' },
   { title: 'One action in a scene', note: 'A single action fills the scene. Good for a story with a voice.', text: '## ညနေခင်း\n\nမြမြ Facebook ကြည့်နေပါတယ်။\n\n```motion\ngirl watching facebook\n```' },
   { title: 'A day in steps', note: 'The same person, one action per step.', text: '```motion\nman walking: မနက်\nman typing: နေ့လယ်\nman football: ညနေ\nman reading: ည\n```' },
@@ -125,12 +161,66 @@ export const MOTION_USE = {
   monk: 'Holds an alms bowl. Monks, wisdom, folk tales', princess: 'Smells a flower. Princesses, fairy tales', fairy: 'Waves a wand. Fairies, wishes', wizard: 'Holds a glowing staff. Magic, wise advice', pirate: 'Looks through a telescope. Pirates, treasure hunts', clown: 'Juggles three balls. Fun, the circus, multitasking', alien: 'Waves as a ship flies by. Space, strangers',
   tiger: 'Swings a striped tail. Tigers, strength', panda: 'Eats bamboo. Pandas, calm', fox: 'Sways a big tail. Foxes, clever tricks', mouse: 'Nibbles cheese. Mice, someone small', sheep: 'Fluffy wool breathes. Sheep, farms, bedtime', horse: 'Shakes its mane. Horses, travel', chicken: 'Flaps and an egg appears. Farms, mornings', penguin: 'Waddles in a scarf. Penguins, cold places',
   turtle: 'Hides in its shell and looks out. Turtles, slow and steady', giraffe: 'Bends a long neck. Giraffes, tall things', crocodile: 'Snaps its mouth. Crocodiles, danger in stories', squirrel: 'Eats an acorn. Squirrels, saving for later',
+  bank: 'Coins fall into a bank. Banking, loans', stocks: 'Candles rise and fall. Stock markets, investing, risk', savings: 'Coins go into a piggy bank. Saving money, budgets', contract: 'A page is signed and approved. Contracts, agreements, policies', invoice: 'A receipt is printed. Bills, taxes, costs', funnel: 'Many go in, a few come out. Marketing, sales, hiring',
+  target: 'An arrow hits the middle. Goals, focus, target customers', heartbeat: 'A heart beats and draws its line. Health, fitness', medicine: 'Pills fall from a bottle. Medicine, pharmacies', syringe: 'A plunger is pushed. Vaccines, injections, blood tests', hospital: 'Windows light up. Hospitals, clinics', ambulance: 'Hurries with its light on. Emergencies, first aid',
+  dna: 'A double helix turns. Biology, family traits', lungs: 'Breathe in and out. Breathing, smoking, air pollution', virus: 'A germ wobbles. Diseases, hygiene, also computer viruses', tooth: 'A tooth is brushed until it shines. Dental care', atom: 'Electrons run around a nucleus. Physics, chemistry', magnet: 'Pulls steel balls. Magnetism, attracting customers',
+  planets: 'Planets circle the sun. Space, astronomy', volcano: 'Lava shoots out. Geography, disasters', microscope: 'Cells move under a lens. Biology, research', earth: 'The world turns. Geography, the environment, global news', telescope: 'Follows a star. Astronomy, looking ahead', circuit: 'A switch closes and a bulb lights up. Electricity, electronics',
+  gravity: 'An apple falls. Physics, forces', factory: 'Chimneys smoke and a gear turns. Manufacturing, pollution', crane: 'Lifts blocks onto a building. Construction, projects', robotarm: 'Picks up a part and puts it down. Automation, robotics', conveyor: 'Boxes pass and get a stamp. Production lines, quality checks', battery: 'Charges to 100%. Energy, electric cars, rest',
+  solar: 'Sunlight lights a bulb. Solar power, clean energy', turbine: 'Wind turns two turbines. Wind power, climate', repair: 'A wrench turns a nut. Repairs, maintenance, support', tractor: 'Drives over a field. Farming, machines', harvest: 'Rice turns golden. Harvests, farming, results', watering: 'A plant grows and flowers. Gardening, growth, care',
+  pizza: 'Slices are taken one by one. Food, sharing, fractions', noodles: 'Chopsticks lift hot noodles. Restaurants, recipes', icecream: 'Three scoops land on a cone. Desserts, summer', plane: 'Flies past clouds. Flights, travel, going abroad', bus: 'Drives with people inside. Public transport, school trips', motorcycle: 'Rides along a road. Motorcycles, road safety',
+  truck: 'Carries goods. Logistics, moving house', traffic: 'A light changes from red to green. Road safety, rules', map: 'A route is drawn to a pin. Directions, trips, roadmaps', suitcase: 'Rolls along. Travel, packing, working abroad', cart: 'Goods fall into a cart. Online shops, checkout', parcel: 'A box is closed, taped and approved. Orders, delivery',
+  store: 'A shop opens its door. Small business, opening day', forklift: 'Puts a box on a shelf. Warehouses, stock', discount: 'A price tag shows -50%. Sales, promotions', gift: 'A present opens. Gifts, prizes, surprises', house: 'Lights go on and smoke rises. Homes, real estate, family', city: 'Windows light up in tall buildings. Cities, companies',
+  washer: 'Clothes turn. Laundry, housework', elevator: 'The floor number climbs and doors open. Buildings, levels', recycle: 'Three arrows turn around a leaf. Recycling, the environment', storm: 'Lightning flashes. Storms, weather, trouble', snow: 'Snow falls on a snowman. Winter, cold places', forest: 'Trees sway and birds fly. Nature, forests',
+  ocean: 'Waves roll and a dolphin jumps. The sea, holidays', sunrise: 'The sun comes up. Mornings, new beginnings', gavel: 'A hammer comes down. Courts, decisions, auctions', justice: 'Scales tip and find their balance. Law, fairness, comparing', ballot: 'A vote goes into a box. Elections, choices', news: 'A news program with a headline. News, announcements',
+  flag: 'A flag waves. Countries, national days', megaphone: 'Calls out loud. Announcements, advertising', trophy: 'A cup shines. Winning, awards', medal: 'A medal swings. Sport, honors', fireworks: 'Rockets burst into colors. New Year, celebrations', chess: 'A knight moves and gives check. Strategy, thinking ahead',
+  pagoda: 'A golden pagoda shines. Myanmar, faith, full moon days', lantern: 'Lights float up. Thadingyut, Tazaungdaing, wishes', waterfestival: 'Water flies from a silver bowl. Thingyan, New Year', lotus: 'A lotus opens on the water. Calm, faith, beauty', judge: 'Brings down a hammer. Courts, decisions', lawyer: 'Points out a line in a file. Law, contracts, advice',
+  pilot: 'Salutes as a plane passes. Flights, dream jobs', reporter: 'Speaks to a camera. News, interviews', dentist: 'Holds a mirror next to a tooth. Dental care', mechanic: 'Turns a big wrench. Repairs, garages', waiter: 'Carries a hot dish. Restaurants, service', soldier: 'Salutes. Soldiers, duty',
+  driver: 'Turns a steering wheel. Taxis, trucks, road safety', courier: 'Brings a parcel. Delivery, online orders', athlete: 'Lifts a gold cup. Sport, winning', coach: 'Blows a whistle. Training, teamwork', tailor: 'Sews with needle and thread. Clothes, fashion', barber: 'Snaps scissors. Hair salons, beauty',
+  photographer: 'Takes a photo with a flash. Photography, events', detective: 'Looks through a magnifier. Mysteries, research', electrician: 'Joins two wires. Electricity, safety', plumber: 'Stops a leaking pipe. Repairs, solving problems', gardener: 'Holds a growing flower. Gardens, care', fisherman: 'Lifts a fish. Fishing, rivers, patience',
+  accountant: 'Adds up numbers. Accounts, taxes, budgets', operator: 'Answers calls with a headset. Customer service, call centers', patient: 'Has a bandage and gets better. Illness, insurance, recovery', tourist: 'Reads a map. Travel, guides', sailor: 'Waves above the sea. Ships, voyages', boxer: 'Throws punches. Boxing, competition',
+  miner: 'Swings a pickaxe. Mining, hard work', dancer: 'Dances with a silk scarf. Myanmar dance, culture', bride: 'Holds flowers under a veil. Weddings', groom: 'Opens a box with a ring. Weddings, proposals', presenting: 'Points at a growing chart. Lessons, pitches, reports', painting: 'Paints a wall. Decorating, a new look',
+  planting: 'Puts a young tree in the ground. Farming, the environment', digging: 'Digs with a spade. Farming, construction, hard work', fishing: 'Waits until a fish bites. Hobbies, patience', meditating: 'Sits and breathes. Calm, health, faith', praying: 'Holds the hands together. Faith, respect, hope', photographing: 'Takes a picture with a phone. Memories, travel',
+  paying: 'Scans a code to pay. Mobile payments, shopping', traveling: 'Walks with a suitcase. Travel, working abroad', climbing: 'Climbs to a flag. Goals, challenges', basketball: 'Throws a ball into a basket. Sport, reaching a goal', tennis: 'Hits a ball back. Tennis, badminton', yoga: 'Stands on one leg. Health, balance',
+  skating: 'Rides a skateboard and jumps. Hobbies, youth', sewing: 'Works at a sewing machine. Clothes, factories, small business', ironing: 'Moves an iron over cloth. Housework', carrying: 'Walks with a stack of boxes. Moving, warehouses', waiting: 'Looks at a watch. Queues, delays, slow apps', celebrating: 'Throws up both arms under confetti. Success, parties',
+  listening: 'Nods to music. Music, podcasts, learning languages', donating: 'Puts a heart into a box. Charity, kindness', weighing: 'Stands on a scale. Health, diets', hammering: 'Drives a nail into wood. Building, repairs', motorbike: 'Rides with a helmet. Going to work, delivery, road safety',
+  typingcomputer: 'Writes on a computer. Office work, coding', typingtablet: 'Writes on a tablet. Notes, forms', watchinglaptop: 'Watches a video on a laptop. Films, online videos', watchingcomputer: 'Watches a video on a computer. Videos, tutorials',
+  watchingtablet: 'Watches a video on a tablet. Cartoons, children', watchingphone: 'Watches a video on a phone. Short videos, free time', gaminglaptop: 'Plays a game on a laptop. Games, breaks', gamingcomputer: 'Plays a game on a computer. Computer games, esports',
+  gamingtablet: 'Plays a game on a tablet. Learning games', gamingphone: 'Plays a game on a phone. Mobile games, screen time', readinglaptop: 'Reads an article on a laptop. Research, news', readingcomputer: 'Reads an article on a computer. Documents, research',
+  readingtablet: 'Reads an article on a tablet. E-books, magazines', readingphone: 'Reads an article on a phone. News, blogs', videocalllaptop: 'Talks to someone on a laptop. Online meetings, remote work', videocallcomputer: 'Talks to someone on a computer. Meetings, support',
+  videocalltablet: 'Talks to someone on a tablet. Family calls, doctors online', videocallphone: 'Talks to someone on a phone. Family far away, friends', studyinglaptop: 'Follows an online lesson on a laptop. Courses, e-learning', studyingcomputer: 'Follows an online lesson on a computer. Courses, training',
+  studyingtablet: 'Follows an online lesson on a tablet. School, homework', studyingphone: 'Follows an online lesson on a phone. Learning anywhere', watchingfootball: 'Cheers for a goal on TV. Matches, fans', piano: 'Plays the keys. Music lessons, concerts',
+  drums: 'Beats two drums. Bands, rhythm, festivals', violin: 'Moves a bow over the strings. Classical music', flute: 'Fingers move on a flute. Music, culture', volleyball: 'Hits a ball over a net. Team sport',
+  playingchess: 'Moves a piece on a board. Strategy, thinking', newspaper: 'Holds a wide newspaper. News, mornings', whiteboard: 'Draws a plan on a board. Lessons, planning, system design', recordingvideo: 'Films with a camera on a stand. Vlogs, film making',
+  usingcamera: 'A camera flashes and a photo appears. Photography, events', recordingpodcast: 'Talks into a microphone. Podcasts, radio shows, voice work', listeningradio: 'Listens to an old radio. News, music, old times', ridinghorse: 'Gallops over a field. Travel, sport, stories',
+  flyingdrone: 'Steers a drone. Filming, farming, technology',
+  email: 'A letter leaves its envelope. Email, newsletters, inquiries', webinar: 'A speaker on a screen with viewers. Webinars, online events', campaign: 'One message becomes many posts. Campaigns, digital marketing', dashboard: 'Charts move on a screen. Data, performance, monitoring results',
+  kpi: 'A needle climbs to green. Goals, performance, KPIs', report: 'A page with charts gets finished. Reports, results', roadmap: 'A road passes milestones to a flag. Strategy, plans', review: 'A customer gives five stars. Reviews, satisfaction',
+  certificate: 'Gets a ribbon. Quality, training, ISO', briefcase: 'Plans, ideas and money come out. Business services, portfolio', teamwork: 'Four pieces join. Teamwork, partnership, solutions', badge: 'An employee card swings. Staff, new colleagues, events',
+  countdown: '3, 2, 1, go. Launches, offers that end soon', coupon: 'A 20% voucher is cut out. Discounts, promotions', checklist: 'Tasks are ticked. Requirements, how to apply, audits', abtest: 'Two versions compete and B wins. Ads, testing',
+  customers: 'A company in the middle of happy customers. Community, CRM', brand: 'A logo, letters and colors. Branding, design', compliance: 'Rules are checked under a shield. Policies, regulations, trust', contentcalendar: 'Posts fill a month. Content plans, schedules',
+  brainstorming: 'Notes with ideas fill a board. Workshops, creativity', signingcontract: 'Signs a page. Deals, partnerships, new jobs', unboxing: 'Opens a parcel that shines. New products, reviews', goinglive: 'Talks to a phone in a ring light. Live sales, creators',
+  welcoming: 'Waves at an open door. New staff, new customers', packing: 'Puts goods into a box. Online shops, delivery', supporting: 'Answers questions with a headset. Customer care, help desk', cuttingribbon: 'Cuts a red ribbon. Openings, launches',
+  planning: 'Moves tasks over a board. Projects, agile teams', posting: 'Shares a post, and likes come in. Social media, marketing teams', hiring: 'Holds a sign that says We are hiring. Vacancies, recruitment',
   clapping: 'Claps to a beat. Songs, well done', hug: 'A child and a bear hug. Love, saying sorry, sharing', birthday: 'Candles are blown out. Birthdays, parties',
 };
 
-const TITLES = { texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc' };
+const TITLES = {
+  kpi: 'KPI', abtest: 'A/B test', contentcalendar: 'Content calendar', signingcontract: 'Signing a contract',
+  goinglive: 'Going live', packing: 'Packing an order', supporting: 'Helping a customer', cuttingribbon: 'Cutting a ribbon',
+  posting: 'Posting online',
+  typingcomputer: 'Typing on a computer', typingtablet: 'Typing on a tablet', watchinglaptop: 'Watching a laptop', watchingcomputer: 'Watching a computer',
+  watchingtablet: 'Watching a tablet', watchingphone: 'Watching a phone', gaminglaptop: 'Playing a game on a laptop', gamingcomputer: 'Playing a game on a computer',
+  gamingtablet: 'Playing a game on a tablet', gamingphone: 'Playing a game on a phone', readinglaptop: 'Reading on a laptop', readingcomputer: 'Reading on a computer',
+  readingtablet: 'Reading on a tablet', readingphone: 'Reading on a phone', videocalllaptop: 'Video call on a laptop', videocallcomputer: 'Video call on a computer',
+  videocalltablet: 'Video call on a tablet', videocallphone: 'Video call on a phone', studyinglaptop: 'Studying on a laptop', studyingcomputer: 'Studying on a computer',
+  studyingtablet: 'Studying on a tablet', studyingphone: 'Studying on a phone', watchingfootball: 'Watching football', piano: 'Playing the piano',
+  drums: 'Playing the drums', violin: 'Playing the violin', flute: 'Playing the flute', volleyball: 'Playing volleyball',
+  playingchess: 'Playing chess', newspaper: 'Reading a newspaper', whiteboard: 'Writing on a whiteboard', recordingvideo: 'Recording a video',
+  usingcamera: 'Taking a photo with a camera', recordingpodcast: 'Recording a podcast', listeningradio: 'Listening to the radio', ridinghorse: 'Riding a horse',
+  flyingdrone: 'Flying a drone',
+  football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...CODE, ...DIAGRAMS, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...BUSINESS_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -152,7 +242,7 @@ export const STYLE_USE = {
 export const LANGUAGES = 'js ts python java go rust c cpp csharp php kotlin swift ruby sql sh yaml dockerfile diff';
 
 export const instructions = () => aiInstructions({
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, languages: LANGUAGES, motions: MOTION_USE, doers: DOERS, deeds: DEEDS, speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, languages: LANGUAGES, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
 const el = (tag, props = {}, ...children) => {
@@ -260,6 +350,7 @@ export function buildGuide(actions) {
 
   return {
     Basics: () => [el('p', { textContent: 'Paragraphs are what you say. Everything else is what people see. Auto voice also reads list items and quotes.' }), examples(BASICS)],
+    Groups: () => [el('p', { textContent: 'A group shows several blocks in one scene, for long content that belongs together. In portrait they are below each other, in landscape side by side. When there is no more room, the first ones move out of the way.' }), examples(GROUPS)],
     Icons: icons,
     Colors: colors,
     Themes: () => [
@@ -317,5 +408,10 @@ export function buildGuide(actions) {
       examples(DIALOGUE_USES, moving),
     ],
     Diagrams: () => [examples(DIAGRAMS)],
+    Business: () => [
+      el('p', { textContent: 'Blocks for company pages: results, plans, offers and customers. They appear step by step, like lists. Without a script, the auto voice reads them.' }),
+      examples(BUSINESS_USES, moving),
+      el('p', {}, 'To show your company or page name on every scene, write it in Design → Brand name. Moving drawings for business are in ', el('b', { textContent: 'Motion' }), ', and ready scripts are in New video.'),
+    ],
   };
 }

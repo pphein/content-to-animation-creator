@@ -38,7 +38,7 @@ test('every character sounds different, also from the narrator', () => {
     assert.equal(new Set([...voices.map((v) => v.voice + v.pitch), narrator + sound.pitch]).size, cast.length + 1);
     for (const v of voices) { assert.match(v.pitch, /^[+-]\d{1,2}Hz$/); assert.match(v.rate, /^[+-]\d{1,2}%$/); }
   }
-  assert.deepEqual(kinds.filter((k) => !['man', 'woman'].includes(k)).sort(), [...MOTION_GROUPS.Characters, ...MOTION_GROUPS['Animals for toddlers']].sort());
+  assert.deepEqual(kinds.filter((k) => !['man', 'woman'].includes(k)).sort(), [...MOTION_GROUPS.Characters, ...MOTION_GROUPS['People at work'], ...MOTION_GROUPS['Animals for toddlers']].sort());
 });
 
 test('changing who speaks makes the voice out of date', () => {

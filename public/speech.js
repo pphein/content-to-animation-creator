@@ -1,6 +1,8 @@
 // Builds one voice clip per scene from online speech, one sentence at a time,
 // so the exact time of every sentence and every list item is known.
+import { BUSINESS, businessTexts } from './business.js';
 import { plain } from './parser.js';
+import { partSteps } from './render.js';
 import { sentences } from './text.js';
 import { respell } from './words.js';
 import { ABBREVIATIONS } from './abbreviations.js';
@@ -43,21 +45,45 @@ export function castVoice({ female, pitch, rate }, sound) {
 
 // What gets said: the script, then list items and quotes. A scene without a
 // script reads its heading and its on-screen text. `step` reveals that step.
+// In a group, each block follows the script that was written before it.
 export function spokenParts({ heading, visual: v, narration }) {
   const say = (text) => sentences(plain(text)).map((t) => ({ text: t, script: true }));
-  const steps = (items, first = 0) => items.map((text, i) => ({ text: plain(text), step: i + first }));
-  const parts = narration ? say(narration) : heading && v.type !== 'dialogue' ? [{ text: plain(heading) }] : [];
-  if (v.type === 'bullets') parts.push(...steps(v.items));
-  else if (v.type === 'dialogue') parts.push(...v.said.map((s, step) => ({ text: plain(s.text), step, speaker: v.cast[s.who] })));
-  else if (v.type === 'quote') parts.push({ text: plain(v.text) });
-  else if (!narration && v.type === 'table') parts.push(...steps(v.rows.map((r) => r.join('၊ '))));
-  else if (!narration && v.type === 'motion') parts.push(...steps(v.items.map((m) => m.label)));
-  else if (!narration && v.type === 'array') parts.push(...steps(v.states.map((s) => s.note), -1));
-  else if (!narration && (v.type === 'flow' || v.type === 'sequence')) {
-    const name = new Map(v.nodes.map((n) => [n.id, n.label]));
-    parts.push(...steps(v.edges.map((e) => e.label || `${name.get(e.from)}, ${name.get(e.to)}`)));
+  const title = !narration && heading && v.type !== 'dialogue' ? [{ text: plain(heading) }] : [];
+  if (v.type !== 'group') return [...(narration ? say(narration) : title), ...shownParts(v, !narration)];
+  const parts = title;
+  let first = 0; // the first step of the block
+  for (const part of v.parts) {
+    const script = part.say ? say(part.say) : [];
+    // The block appears when its script starts. A dialogue waits for its first line.
+    if (script.length && part.type !== 'dialogue') script[0].step = first;
+    // An array has one step more in a group: its first line.
+    const own = shownParts(part, !narration).map((p) => ({ ...p, step: p.step >= -1 ? p.step + first + (part.type === 'array' ? 1 : 0) : first }));
+    parts.push(...script, ...own);
+    first += partSteps(part);
   }
+  if (v.rest) parts.push(...say(v.rest));
   return parts;
+}
+
+// What is read of a picture. `all`: there is no script, so read what can be read.
+function shownParts(v, all) {
+  if (v.view) return [];
+  const steps = (items, first = 0) => items.map((text, i) => ({ text: plain(text), step: i + first }));
+  if (v.type === 'bullets') return steps(v.items);
+  if (v.type === 'dialogue') return v.said.map((s, step) => ({ text: plain(s.text), step, speaker: v.cast[s.who] }));
+  if (v.type === 'quote') return [{ text: plain(v.text) }];
+  if (v.type === 'testimonial') return businessTexts(v).map((text) => ({ text: plain(text) }));
+  if (!all) return [];
+  if (v.type === 'cta') return businessTexts(v).map((text) => ({ text: plain(text) }));
+  if (BUSINESS.includes(v.type)) return steps(businessTexts(v));
+  if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
+  if (v.type === 'motion') return steps(v.items.map((m) => m.label));
+  if (v.type === 'array') return steps(v.states.map((s) => s.note), -1);
+  if (v.type === 'flow' || v.type === 'sequence') {
+    const name = new Map(v.nodes.map((n) => [n.id, n.label]));
+    return steps(v.edges.map((e) => e.label || `${name.get(e.from)}, ${name.get(e.to)}`));
+  }
+  return [];
 }
 
 // English voices already know the usual abbreviations, so only the native
@@ -105,7 +131,7 @@ export async function synthesize(scene, sound, words, decode) {
   let speechEnd = null;
   let sampleRate = 48000;
   for (const part of parts) {
-    if (part.step >= 0) cues[part.step] = at;
+    if (part.step >= 0) cues[part.step] ??= at;
     if (part.script) marks.push([chars, at]);
     if (part.sound >= 0) {
       const bytes = sounds[part.sound];

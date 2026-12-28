@@ -18,6 +18,10 @@ export const SPEAKERS = {
   monk: [M, -18, -14], princess: [F, 32, 0], fairy: [F, 50, 6], wizard: [M, -30, -14], pirate: [M, -34, 0], clown: [M, 40, 10], alien: [M, 58, -6],
   tiger: [M, -32, -4], panda: [M, 26, -12], fox: [F, 24, 6], mouse: [F, 68, 10], sheep: [F, 36, -6], horse: [M, -20, 4], chicken: [F, 54, 12], penguin: [M, 44, 4], turtle: [M, -26, -20],
   giraffe: [F, 14, -10], crocodile: [M, -36, -8], squirrel: [F, 62, 12],
+  judge: [M, -34, -12], lawyer: [M, -12, 2], pilot: [M, -18, -2], reporter: [F, 20, 8], dentist: [F, 16, -2], mechanic: [M, -24, 2], waiter: [M, 22, 4], soldier: [M, -28, 4], driver: [M, -14, 4],
+  courier: [M, 26, 8], athlete: [M, 18, 6], coach: [M, -22, 8], tailor: [F, -16, -6], barber: [M, 20, 2], photographer: [F, 24, 2], detective: [M, -30, -8], electrician: [M, 16, 0], plumber: [M, -26, 2],
+  gardener: [F, 18, -6], fisherman: [M, -24, -10], accountant: [M, 14, -6], operator: [F, 28, 2], patient: [M, 14, -14], tourist: [F, 26, 6], sailor: [M, -18, 4], boxer: [M, -32, 2], miner: [M, -28, -2], dancer: [F, 34, -2],
+  bride: [F, 30, -4], groom: [M, 18, -2],
 };
 
 // What a feeling does to the face.

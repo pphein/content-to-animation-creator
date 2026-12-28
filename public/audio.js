@@ -1,6 +1,7 @@
 // Voice clips: recording, playback and mixing. Uses one clock for sound and picture.
 import { LEAD } from './timeline.js';
 import { getClip } from './store.js';
+import { changeTone, toneOf } from './tone.js';
 import { RATE, STEP, effectSounds, musicLevels, rms, track } from './sound.js';
 
 let ctx;
@@ -18,11 +19,31 @@ export async function load(project, clip) {
   return buffers.get(clip);
 }
 
+// Voices with another color or tone: only the last one of every clip is kept.
+const toned = new Map(); // clip → { key, work, buffer }
+const toneKey = (take, tone) => `${take.clip}|${tone.color}|${tone.pitch}`;
+
+export async function loadTake(project, take) {
+  const original = await load(project, take.clip);
+  const tone = toneOf(take);
+  if (!tone) return original;
+  const key = toneKey(take, tone);
+  let made = toned.get(take.clip);
+  if (made?.key !== key) {
+    made = { key };
+    toned.set(take.clip, made);
+    made.work = changeTone(original, tone).then((buffer) => { made.buffer = buffer; });
+    made.work.catch(() => { if (toned.get(take.clip) === made) toned.delete(take.clip); });
+  }
+  await made.work;
+  return made.buffer;
+}
+
 const musicKey = (sound) => (sound.music === 'file' ? sound.clip : sound.music);
 
 export async function loadAll(project, entries, { effects, music, clip }) {
   await Promise.all([
-    ...entries.filter((e) => e.take).map((e) => load(project, e.take.clip)),
+    ...entries.filter((e) => e.take).map((e) => loadTake(project, e.take)),
     effects && effectSounds().then((s) => { fx = s; }),
     music === 'file' ? clip && load(project, clip)
       : music !== 'none' && track(music).then((b) => buffers.set(music, b)),
@@ -32,8 +53,8 @@ export async function loadAll(project, entries, { effects, music, clip }) {
 let fx;
 const gains = new Map();
 // Brings every clip to the same loudness, whatever microphone or file it came from.
-function leveled(key, target) {
-  if (!gains.has(key)) gains.set(key, Math.min(8, target / Math.max(rms(buffers.get(key)), 1e-4)));
+function leveled(key, target, buffer = buffers.get(key)) {
+  if (!gains.has(key)) gains.set(key, Math.min(8, target / Math.max(rms(buffer), 1e-4)));
   return gains.get(key);
 }
 
@@ -53,7 +74,10 @@ function schedule(c, { entries, total }, sound, from, base) {
   const speech = [];
   entries.forEach((e, i) => {
     if (e.take) {
-      add(buffers.get(e.take.clip), e.start + LEAD, leveled(e.take.clip, 0.11));
+      const tone = toneOf(e.take);
+      const key = tone ? toneKey(e.take, tone) : e.take.clip;
+      const voice = tone ? toned.get(e.take.clip).buffer : buffers.get(key);
+      add(voice, e.start + LEAD, leveled(key, 0.11, voice));
       speech.push([e.start + LEAD, e.start + LEAD + e.voice]);
     }
     if (!sound.effects) return;
@@ -93,6 +117,20 @@ export async function playOnce(bytes) {
   const node = c.createBufferSource();
   node.buffer = await decode(bytes);
   node.connect(c.destination);
+  node.start();
+  playing = [node];
+}
+
+// Plays one voice by itself, as loud as in the video. `onEnd` runs when it ends or is stopped.
+export async function hearTake(project, take, onEnd) {
+  const buffer = await loadTake(project, take);
+  const c = context();
+  await c.resume();
+  stop();
+  const tone = toneOf(take);
+  const node = new AudioBufferSourceNode(c, { buffer });
+  node.connect(new GainNode(c, { gain: leveled(tone ? toneKey(take, tone) : take.clip, 0.11, buffer) })).connect(c.destination);
+  node.onended = onEnd;
   node.start();
   playing = [node];
 }

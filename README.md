@@ -54,7 +54,24 @@ The tutorial opens by itself when you have no videos yet. Click **Watch me** in 
 
 To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes to the replace box). Each match is highlighted and its scene is shown. **Ctrl+Z** in the script undoes a replacement.
 
-Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording.
+Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording. With **Sound → Auto sync** on, scenes that already have an auto voice get a new one about two seconds after you change the script, the voice or the pronunciation. Your own recordings are never replaced.
+
+**Business content.** For company pages there are six more blocks. **Business** above the script shows an example of each one.
+
+| Block | Shows |
+|---|---|
+| `stats` | Big numbers that count up: `Customers: 12,500+` |
+| `chart` | A chart of your numbers. Write `bar`, `column`, `line` or `pie` after `chart` |
+| `timeline` | Dates and plans: `Q1: Launch` |
+| `compare` | Two sides with lists, such as `:x: Before:` and `:check: After:` |
+| `testimonial` | A customer's words with `quote:`, `name:`, `role:` and `stars:` |
+| `cta` | A call to action with `title:`, `button:`, `link:` and `note:` |
+
+**Design → Brand name** shows your company or page name on every scene. **New video → Business and marketing** has six scripts to start from. Their numbers, names and quotes are only examples, so write your own over them.
+
+**Scene time.** A scene lasts as long as its voice, or as long as its text needs. To choose the time yourself, click the scene and write the seconds (2 to 300) in **Scene time** under **Voice**. This adds a line such as `@time 8` to the script, which you can also write yourself: under a heading, or below the paragraph or block. Without a voice, the steps are spread over that time. With a voice, the scene waits after it. A voice is never cut off, so a time that is too short has no effect. **Automatic** removes the line.
+
+**Change your voice.** When a scene has your own recording or audio file, **Voice color** (Warm, Bright, Clear, Radio host, Soft, Phone call, Echo, Big hall, Robot) and **Tone** (−6 lower to +6 higher) appear under **Voice**. **Listen** plays only that voice. **Use for all recordings** gives every recording, and new ones, the same sound. Speed and captions stay the same, the original recording is kept, and **Original voice** brings it back. The auto voice has its own pitch under **Sound**. The code is in `public/tone.js`.
 
 <!-- NOT IN V1: video link and raw content. The code is commented out in public/index.html, public/app.js, public/help.js and server.mjs.
 
@@ -76,12 +93,13 @@ Click **New video**, open **Raw content or data**, and paste notes, an article, 
 
 **Format guide** in the app shows every one of these with a preview and an Insert button.
 
-- A ```` ```motion ```` block shows moving drawings, one per line, such as `server: API`. There are drawings for technology, computer science, software engineering, security, DevOps/SRE, content creation, social media, storytelling, characters, feelings and toddlers. **Format guide → Motion** has them all, with a search.
+- A ```` ```motion ```` block shows moving drawings, one per line, such as `server: API`. Arrows connect them: `server: API -> database: Data`, with `-->` for a dashed arrow and `<->` for both ways. There are drawings for technology, computer science, software engineering, security, DevOps/SRE, content creation, social media, storytelling, characters, people at work, feelings and toddlers, and for other fields: business, health, science, industry, farming and food, travel, shops, homes, nature, public life, sport and Myanmar culture. **Format guide → Motion** has them all, with a search.
 - Actions such as `typing`, `using phone`, `watching facebook`, `watching youtube`, `gaming`, `cooking` and `football` can have a person in front: `girl using phone: Su`. The **Action** button inserts an example, and **Format guide → Actions** shows them all and lets you choose the person. They are in `public/motion-actions.js`, and the people are `WHO` in `public/motion-bright.js`.
 - A ```` ```dialogue ```` block makes characters talk: `boy Aung (happy): Hello!`. Each has a speech bubble and their own auto voice. **Format guide → Dialogue** lists the characters and feelings.
 - `:database:` draws an icon, in any text, list item or diagram box.
 - `<javascript>` is shown exactly like that, as code, and the voice reads only the word. Pasted HTML, such as `<b>` or `<h1>Title</h1>`, is still removed. Put it in backticks to show it.
 - `{green:text}` colors words, `==text==` highlights them.
+- `@group` … `@end` shows several blocks (motion, lists, code, tables and so on) in one scene, one after another. A paragraph is spoken when the block below it appears. `@view` above a block, or `@group view`, shows it without reading it aloud.
 - Code is as large as its lines allow. When it is too long for the screen, it scrolls up during the scene, or to each step when you mark lines, such as ```` ```js {1-3,8-12} ````.
 - The font size of code is chosen for you. Set your own for the whole video under **Design → Code font size**, or for one block with `size{60}` after the language (24 to 96).
 - `good{3}` and `bad{1-2}` after a code language mark right and wrong lines. `diff` blocks do it from `+` and `-`.
@@ -94,6 +112,17 @@ Click **New video**, open **Raw content or data**, and paste notes, an article, 
 - Animals move and can talk in a dialogue: `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile` and `squirrel`.
 - Drawings for play and learning, such as `counting`, `shapes`, `colors`, `rainbow`, `train`, `brushing` and `hug`. They are in `public/motion-toddler.js`.
 - Icons such as `:toy-horse:`, `:ice-cream:` and `:one:` to `:five:`, under **For toddlers** in the icon list.
+
+## Videos for other fields
+
+**New video → Work and daily life** has six templates: saving money, healthy habits, a small business, road safety, the environment and Thingyan. The pieces also work in any script:
+
+- 30 people at work who can talk in a dialogue, such as `judge`, `pilot`, `reporter`, `mechanic`, `courier` and `patient`. They are in `public/motion-jobs.js`.
+- Business drawings and actions in `public/motion-enterprise.js`: 20 drawings such as `webinar`, `campaign`, `dashboard`, `kpi`, `roadmap`, `review`, `coupon` and `content calendar`, and 11 actions such as `woman going live`, `man helping customer`, `girl posting online` and `boss signing contract`.
+- 37 actions with devices, music and sport, in `public/motion-devices.js`. Write the device after the action: `boy typing on computer`, `girl watching laptop`, `father watching tv`, `student playing game on phone`. Laptop, computer, tablet and phone work with typing, watching, reading, studying, playing game and video call. Others are `playing guitar`, `piano`, `drums`, `violin`, `flute`, `football`, `volleyball` or `chess`, `riding horse`, `recording video` and more. Common spelling mistakes such as `computor` and `guitor` are understood.
+- 25 more actions, such as `teacher presenting`, `grandma praying`, `man paying` and `girl planting tree`. They are in `public/motion-deeds.js`.
+- 76 drawings by field, such as `bank`, `hospital`, `factory`, `harvest`, `plane`, `parcel`, `gavel` and `pagoda`. They are in `public/motion-fields.js`.
+- Icons by field, such as `:briefcase:`, `:syringe:` and `:luggage:`.
 
 ## Write scripts with an AI chat
 

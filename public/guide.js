@@ -253,7 +253,7 @@ export function buildGuide(actions) {
     }));
     legend.style.background = c.panel;
     return [el('p', { textContent: 'Write the language after ```. Code is colored by meaning, and the colors follow your theme:' }), legend,
-      el('p', {}, 'Languages: ', el('code', { textContent: LANGUAGES }), '. Others work too, with // comments. Keep lines under 52 characters and code under 22 lines.'),
+      el('p', {}, 'Languages: ', el('code', { textContent: LANGUAGES }), '. Others work too, with // comments. Lines under 34 characters stay whole in portrait, longer ones wrap. Code that is too long for the screen scrolls up during the scene, or to each step if you mark lines with {1-3,8-12}.'),
       examples(CODE)];
   };
 

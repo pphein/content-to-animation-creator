@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse, rangeOf, alignTakes } from '../public/parser.js';
+import { entry } from '../public/timeline.js';
+import { codeTime } from '../public/render.js';
 
 const types = (s) => parse(s).map((x) => x.visual.type);
 
@@ -111,4 +113,14 @@ test('finds the lines of a scene in the script', () => {
   assert.equal(found[1], `## Two\n${list}\n\nSpoken\n\nFirst para`);
   assert.equal(found.at(-2), '## Three\n\nA');
   assert.equal(found.at(-1), 'B');
+});
+
+test('long code has time to scroll, and every line has a moment on the screen', () => {
+  const code = (n, info = '') => parse(`## A\n\`\`\`js${info}\n${Array.from({ length: n }, (_, i) => `a${i}`).join('\n')}\n\`\`\``)[0];
+  assert.ok(entry(code(30), null).dur > entry(code(3), null).dur + 5);
+  const plainCode = entry(code(30), null);
+  const times = plainCode.scene.visual.lines.map((_, n) => codeTime(plainCode, n));
+  assert.ok(times.every((t, n) => t > 0 && t < plainCode.dur && (!n || t > times[n - 1])));
+  const steps = entry(code(30, ' {1-3,20-22}'), null);
+  assert.ok(codeTime(steps, 1) < steps.cues[1] && codeTime(steps, 20) > steps.cues[1]);
 });

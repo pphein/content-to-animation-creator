@@ -82,6 +82,7 @@ Click **New video**, open **Raw content or data**, and paste notes, an article, 
 - `:database:` draws an icon, in any text, list item or diagram box.
 - `<javascript>` is shown exactly like that, as code, and the voice reads only the word. Pasted HTML, such as `<b>` or `<h1>Title</h1>`, is still removed. Put it in backticks to show it.
 - `{green:text}` colors words, `==text==` highlights them.
+- Code is as large as its lines allow. When it is too long for the screen, it scrolls up during the scene, or to each step when you mark lines, such as ```` ```js {1-3,8-12} ````.
 - `good{3}` and `bad{1-2}` after a code language mark right and wrong lines. `diff` blocks do it from `+` and `-`.
 - `@theme ocean`, `@background #0E4430`, `@pattern dots` and `@style bold` under a heading change one scene.
 

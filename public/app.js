@@ -1,6 +1,6 @@
 import { parse, plain, alignTakes, rangeOf } from './parser.js';
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
-import { drawFrame } from './render.js';
+import { codeTime, drawFrame } from './render.js';
 import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
 import { buildGuide, instructions } from './guide.js';
 import { TEMPLATES } from './templates.js';
@@ -101,6 +101,11 @@ function follow(edited, found) {
     const step = before.filter((l) => (type === 'array' ? l.trim() && !/^\s*[`~]{3}/.test(l) : /[:：]\s*\S/.test(l))).length - (type === 'array' ? 2 : 1);
     const from = e.cues[step] ?? 0;
     t = Math.min(t, Math.max(from + 0.6, step < 0 ? (e.cues[0] ?? t) - 0.05 : 0));
+  }
+  if (row > e.scene.pictureLine && type === 'code') {
+    // Long code scrolls: go to a moment when this line is on the screen.
+    const blank = project.text.split('\n').slice(e.scene.pictureLine + 1).findIndex((l) => l.trim());
+    t = Math.min(t, codeTime(e, Math.max(0, row - e.scene.pictureLine - 1 - blank)));
   }
   seek(e.start + Math.max(0, t));
 }

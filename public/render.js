@@ -41,12 +41,12 @@ export const captionChunks = (scene) => chunk(scene.narration, CAP);
 const AHEAD = 1;
 function opened(e) {
   const later = (s) => (s <= 0.3 ? s : s + AHEAD);
-  return { ...e, dur: e.dur + AHEAD, cues: e.cues.map(later), captions: e.captions.map((k) => ({ ...k, at: k.at + AHEAD })), captionsEnd: e.captionsEnd + AHEAD };
+  return { ...e, ahead: AHEAD, dur: e.dur + AHEAD, cues: e.cues.map(later), captions: e.captions.map((k) => ({ ...k, at: k.at + AHEAD })), captionsEnd: e.captionsEnd + AHEAD };
 }
 
 // A picture of the whole scene without its caption, for the thumbnail.
 export function drawCover(ctx, e, look) {
-  drawFrame(ctx, { ...e, opening: false, captions: [] }, e.dur - 0.5, look);
+  drawFrame(ctx, { ...e, opening: false, cover: true, captions: [] }, e.dur - 0.5, look);
 }
 
 export function drawFrame(ctx, e, t, look) {
@@ -154,6 +154,52 @@ const active = (e, t) => e.cues.findLastIndex((q) => t >= q);
 
 const leadingIcon = (s) => { const [first, more] = runs(s); return more && first.style === 'icon' ? first.text : null; };
 
+// Code sizes: the largest, the smallest, and the largest that scrolls.
+const CODE = { max: 60, min: 42, scroll: 48 };
+
+// Code without steps scrolls evenly between these times of its scene.
+const codeSpan = (e) => {
+  const ahead = e.ahead ?? 0; // the first scene is drawn ahead of its time
+  const dur = e.dur - ahead;
+  const from = Math.min(1.8, dur * 0.25);
+  return [ahead + from, ahead + dur - Math.min(1.5, dur * 0.25)];
+};
+
+// How far code that is too tall has scrolled up at `t`. `span` gives the place
+// of a step, or is null without steps.
+function codeScroll(e, t, span, full, view) {
+  const most = full - view;
+  if (!span) {
+    if (e.cover) return 0;
+    const [from, to] = codeSpan(e);
+    return most * clamp((t - from) / (to - from));
+  }
+  const goal = (s, at) => {
+    if (s < 0) return 0;
+    const [top, height] = span(s);
+    if (height <= view) return clamp(top + height / 2 - view / 2, 0, most);
+    // A step taller than the screen scrolls by itself.
+    const start = e.cues[s] + 1;
+    const end = Math.min(e.cues[s + 1] ?? Infinity, e.dur - 0.5) - 0.5; // a step still to come has no time
+    return lerp(top, top + height - view, clamp((at - start) / Math.max(0.1, end - start)));
+  };
+  const s = active(e, t);
+  if (s < 0) return 0;
+  return lerp(goal(s - 1, e.cues[s]), goal(s, t), smooth((t - e.cues[s]) / 0.6));
+}
+
+// A moment of a code scene when line `n`, counted from 0, is on the screen.
+export function codeTime(e, n) {
+  const { lines, groups } = e.scene.visual;
+  if (!groups.length) {
+    const [from, to] = codeSpan(e);
+    return lerp(from, to, clamp(n / Math.max(1, lines.length - 1)));
+  }
+  const away = groups.map(([a, b]) => Math.max(a - n - 1, n + 1 - b, 0));
+  const s = away.indexOf(Math.min(...away));
+  return Math.min(e.cues[s] + 0.7, (e.cues[s + 1] ?? e.dur) - 0.05);
+}
+
 const DRAW = {
   title(ctx, v, box, t, e, c) {
     const l = fit(e.scene.heading, { max: 124, min: 60, weight: 700, maxWidth: CW, maxHeight: box.h * 0.8, family: c.family });
@@ -231,57 +277,72 @@ const DRAW = {
   },
 
   code(ctx, v, box, t, e, c) {
-    const pad = 36;
-    let size = 44;
-    let rows, lh, gutter;
-    do {
+    const pad = 24;
+    const tall = /[\u1000-\u109f]/.test(v.lines.join('')) ? 1.75 : 1.5;
+    const view = box.h - pad * 2;
+    const digits = '0'.repeat(String(v.lines.length).length);
+    const at = (size) => {
       const font = `400 ${size}px ${MONO}`;
-      gutter = measure('0'.repeat(String(v.lines.length).length), font) + 28;
-      rows = v.lines.flatMap((line, n) => wrapCode(highlight(line, v.lang), font, CW - pad * 2 - gutter).map((parts, k) => ({ n, parts, first: k === 0 })));
-      lh = size * (/[\u1000-\u109f]/.test(v.lines.join('')) ? 1.75 : 1.5);
-      size -= 2;
-    } while ((rows.length * lh + pad * 2 > box.h || (size >= 28 && rows.length > v.lines.length)) && size >= (wide ? 16 : 20));
-    size += 2;
+      const gutter = measure(digits, font) + 28;
+      const rows = v.lines.flatMap((line, n) => wrapCode(highlight(line, v.lang), font, CW - pad * 2 - gutter).map((parts, k) => ({ n, parts, first: k === 0 })));
+      return { size, gutter, rows, lh: size * tall };
+    };
+    // As large as the lines allow, then smaller if all of it fits on the screen
+    // that way. Longer code stays large and scrolls.
+    let l = at(CODE.max);
+    while (l.rows.length > v.lines.length && l.size > CODE.min) l = at(l.size - 2);
+    const large = l;
+    while (l.rows.length * l.lh > view && l.size > CODE.min) l = at(l.size - 2);
+    if (l.rows.length * l.lh > view) l = large.size > CODE.scroll ? at(CODE.scroll) : large;
+    const { size, gutter, rows, lh } = l;
 
-    const h = rows.length * lh + pad * 2;
+    const full = rows.length * lh;
+    const h = Math.min(full, view) + pad * 2;
     const y = box.y + (box.h - h) / 2;
     const intro = since(t, 0.05);
     const step = active(e, t);
     const lit = (n, s) => s < 0 || (n + 1 >= v.groups[s][0] && n + 1 <= v.groups[s][1]);
+    // The rows of a step: [top, height], from the top of the code.
+    const span = (s) => {
+      const a = rows.findIndex((r) => lit(r.n, s));
+      const b = rows.findLastIndex((r) => lit(r.n, s));
+      return [a * lh, (b - a + 1) * lh];
+    };
+    const scroll = full > view ? codeScroll(e, t, v.groups.length ? span : null, full, view) : 0;
+    const top = y + pad - scroll;
     layer(ctx, intro, () => {
       ctx.fillStyle = c.panel;
       round(ctx, X, y, CW, h, 24 * c.radius);
       ctx.fill();
+      if (full > view) ctx.clip();
       rows.forEach((r, i) => {
         const tone = v.good?.includes(r.n + 1) ? c.tones.green : v.bad?.includes(r.n + 1) ? c.tones.red : null;
         if (!tone) return;
-        layer(ctx, 0.2, () => { ctx.fillStyle = tone; ctx.fillRect(X, y + pad + i * lh, CW, lh + 0.5); });
+        layer(ctx, 0.2, () => { ctx.fillStyle = tone; ctx.fillRect(X, top + i * lh, CW, lh + 0.5); });
       });
       if (step >= 0) {
         // The highlight slides from the previous focus to the new one.
-        const span = (s) => {
-          const a = rows.findIndex((r) => lit(r.n, s));
-          const b = rows.findLastIndex((r) => lit(r.n, s));
-          return [y + pad + a * lh, (b - a + 1) * lh];
-        };
         const p = since(t, e.cues[step]);
         const to = span(step);
         const from = step ? span(step - 1) : to;
         ctx.save();
         ctx.globalAlpha *= 0.17 * (step ? 1 : p);
         ctx.fillStyle = c.accent;
-        ctx.fillRect(X, lerp(from[0], to[0], p), CW, lerp(from[1], to[1], p));
+        ctx.fillRect(X, top + lerp(from[0], to[0], p), CW, lerp(from[1], to[1], p));
         ctx.restore();
         ctx.fillStyle = c.accent;
-        ctx.fillRect(X, lerp(from[0], to[0], p), 8, lerp(from[1], to[1], p) * (step ? 1 : p));
+        ctx.fillRect(X, top + lerp(from[0], to[0], p), 8, lerp(from[1], to[1], p) * (step ? 1 : p));
       }
       ctx.font = `400 ${size}px ${MONO}`;
       ctx.textBaseline = 'alphabetic';
       rows.forEach((r, i) => {
         const p = since(t, 0.2 + Math.min(i * 0.07, 1.2), 0.35);
         const f = step < 0 ? 1 : lerp(lit(r.n, step - 1) ? 1 : 0.38, lit(r.n, step) ? 1 : 0.38, since(t, e.cues[step]));
-        layer(ctx, p * f, () => {
-          const base = y + pad + i * lh + lh / 2 + size * 0.34;
+        // Lines fade at the edges that the code scrolls through.
+        const seen = i * lh - scroll;
+        const edge = full > view ? clamp(Math.min(seen + lh, view - seen) / lh) : 1;
+        layer(ctx, p * f * edge, () => {
+          const base = top + i * lh + lh / 2 + size * 0.34;
           const mark = v.good?.includes(r.n + 1) ? 'check' : v.bad?.includes(r.n + 1) ? 'x' : null;
           if (r.first && mark) {
             drawIcon(ctx, mark, X + pad + gutter - 28 - size, base - size * 0.84, size, mark === 'x' ? c.tones.red : c.tones.green);
@@ -805,23 +866,34 @@ function wrapCode(parts, font, width) {
   const key = `${font}|${width}|${JSON.stringify(parts)}`;
   if (wrapCache.has(key)) return wrapCache.get(key);
   const out = [[]];
+  // The rest of a long line starts a little further in than the line itself.
+  const lead = `${/^\s*/.exec(parts.map(([, s]) => s).join(''))[0]}  `;
+  const indent = measure(lead, font) < width / 2 ? lead : '';
+  const inner = measure(indent, font);
   let x = 0;
+  const wrap = () => { out.push(indent ? [['', indent]] : []); x = inner; };
   for (const [kind, s] of parts) {
     const w = measure(s, font);
     if (x + w <= width) { out.at(-1).push([kind, s]); x += w; continue; }
-    let part = '';
-    for (const g of splitGraphemes(s)) {
-      const gw = measure(g, font);
-      if (x + gw > width) {
-        if (part) out.at(-1).push([kind, part]);
-        out.push([]);
-        part = '';
-        x = 0;
+    // Between words if possible. Only a word longer than a whole row is cut.
+    for (const word of s.match(/\s+|\S+/g) ?? []) {
+      const ww = measure(word, font);
+      if (x + ww <= width) { out.at(-1).push([kind, word]); x += ww; continue; }
+      if (!word.trim()) { wrap(); continue; }
+      if (inner + ww <= width) { wrap(); out.at(-1).push([kind, word]); x += ww; continue; }
+      let part = '';
+      for (const g of splitGraphemes(word)) {
+        const gw = measure(g, font);
+        if (x + gw > width) {
+          if (part) out.at(-1).push([kind, part]);
+          wrap();
+          part = '';
+        }
+        part += g;
+        x += gw;
       }
-      part += g;
-      x += gw;
+      if (part) out.at(-1).push([kind, part]);
     }
-    if (part) out.at(-1).push([kind, part]);
   }
   if (wrapCache.size > 4000) wrapCache.clear();
   wrapCache.set(key, out);

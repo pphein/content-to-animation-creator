@@ -58,7 +58,7 @@ export function aiInstructions({ examples, colors, themes, patterns, styles, lan
 3. Make 5 to 8 scenes, 30 to 60 seconds in total. Start with a \`#\` title and a question or surprise. End with a quote scene: one thing to remember.
 4. Voice: 1 to 3 short sentences per scene.
 5. Lists: at most 5 items, each short enough for one line (about 30 Burmese characters). Tables: 2 columns, or 3 with very short cells, and at most 5 rows.
-6. Code: at most 12 lines, each under 40 characters. It must be correct.
+6. Code: at most 12 lines, each under 34 characters. It must be correct.
 7. Flow diagrams: at most 6 boxes. Sequence diagrams: at most 4 participants and 6 messages. Names and labels: 1 to 3 words.
 8. Arrays: at most 8 cells and 6 states. Values cannot contain spaces. Motion drawings: 1 to 4 in a scene. Dialogues: 2 or 3 characters and at most 6 lines in a scene, each line under 80 characters.
 9. Use only the motion drawing, icon, color, theme, pattern and style names listed below. Do not use emoji, images, links, footnotes or HTML formatting. To show a tag in normal text, put it in backticks, such as \`<h1>\`.

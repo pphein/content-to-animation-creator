@@ -385,8 +385,8 @@ function codeVisual(lang, lines, info) {
   const good = [...expand(pick(/\bgood\{([^}]*)\}/)), ...signed('+')];
   const bad = [...expand(pick(/\bbad\{([^}]*)\}/)), ...signed('-')];
   const warnings = [];
-  if (lines.length > 22) warnings.push('More than 22 lines of code will be too small to read.');
-  if (Math.max(...lines.map((l) => l.length)) > 52) warnings.push('Long code lines will wrap. Keep them under 52 characters.');
+  if (lines.length > 40) warnings.push('More than 40 lines of code scroll by quickly. Divide them over two scenes.');
+  if (Math.max(...lines.map((l) => l.length)) > 52) warnings.push('Long code lines will wrap. Lines under 34 characters stay whole in portrait.');
   return [{ type: 'code', lang, lines, groups, ...(good.length && { good }), ...(bad.length && { bad }), warnings }];
 }
 

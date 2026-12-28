@@ -25,7 +25,8 @@ export function estimate(scene) {
   const burmese = (text.match(/[\u1000-\u109f]/g) ?? []).length;
   const speech = burmese / 15 + (text.length - burmese) / 14;
   if (said) return Math.max(3, speech + said.length * 0.9);
-  return Math.max(3, speech, stepCount(scene) * 1.6 + 1.2);
+  const reading = scene.visual.type === 'code' ? scene.visual.lines.length * 0.45 : 0; // long code scrolls
+  return Math.max(3, speech, reading, stepCount(scene) * 1.6 + 1.2);
 }
 
 // Start time of each chunk. Automatic voices supply exact sentence times

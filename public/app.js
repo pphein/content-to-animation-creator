@@ -1,4 +1,4 @@
-import { parse, plain, alignTakes } from './parser.js';
+import { parse, plain, alignTakes, rangeOf } from './parser.js';
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
 import { drawFrame } from './render.js';
 import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
@@ -105,6 +105,29 @@ function follow(edited, found) {
   seek(e.start + Math.max(0, t));
 }
 
+// Scrolls the script to a scene and marks its lines. The text box does not get
+// the focus, so a phone does not open its keyboard.
+let marked = null; // the scene, while it is marked
+function markScene(i, scroll) {
+  marked = i;
+  $('scene-mark').hidden = i === null;
+  if (i === null) return;
+  const area = $('text');
+  const ruler = $('ruler'); // the same text, to measure where the lines are
+  ruler.style.width = `${area.clientWidth}px`;
+  ruler.textContent = area.value;
+  const r = new Range();
+  const [from, to] = rangeOf(scenes, i, area.value);
+  r.setStart(ruler.firstChild, from);
+  r.setEnd(ruler.firstChild, to);
+  const box = r.getBoundingClientRect();
+  const top = box.top - ruler.getBoundingClientRect().top;
+  if (scroll) area.scrollTop = top - 18;
+  Object.assign($('scene-mark').style, { top: `${top - 5}px`, height: `${box.height + 10}px` });
+  moveMark();
+}
+const moveMark = () => { $('scene-mark').style.transform = `translateY(${-$('text').scrollTop}px)`; };
+
 const slim = ({ raw, narration, heading, visual }) => ({ raw, narration, heading, visual: { type: visual.type } });
 
 function notify(text) { $('saved').textContent = text; }
@@ -176,7 +199,7 @@ function refresh() {
       span('len', `${e.dur.toFixed(1)}s`),
       span(`state ${stale ? 'stale' : e.take ? 'done' : ''}`, stale ? 'Script or pronunciation changed, make the voice again' : e.take?.auto ? 'Auto voice' : e.take ? 'Voice recorded' : 'No voice yet'),
     );
-    b.onclick = () => { pause(); seek(e.start); };
+    b.onclick = () => { pause(); seek(e.start); markScene(i, true); };
     const li = document.createElement('li');
     li.append(b);
     return li;
@@ -198,6 +221,7 @@ function draw() {
 }
 
 function showScene(i) {
+  markScene(null);
   [...$('scenes').querySelectorAll('button')].forEach((b, k) => {
     b.setAttribute('aria-current', k === i);
     // On a phone the list is part of the page, which must not jump while someone writes.
@@ -1047,6 +1071,8 @@ function typed(e) {
   suggester.typed(e);
 }
 $('text').oninput = typed;
+$('text').addEventListener('scroll', moveMark);
+new ResizeObserver(() => { if (marked !== null) markScene(marked); }).observe($('text'));
 document.addEventListener('selectionchange', () => { if (project && !$('text').disabled) follow(false); });
 $('name').oninput = () => { project.name = $('name').value; save(); };
 $('projects').onchange = (e) => openProject(e.target.value);
@@ -1139,9 +1165,10 @@ addEventListener('keydown', (e) => {
     else if (e.code === 'KeyR' && !e.repeat) toggleRecord();
     return;
   }
-  if (e.target.closest('input, textarea, select, button, a')) return;
-  if (e.code === 'Space') { e.preventDefault(); clock ? pause() : play(); }
-  else if (e.code === 'KeyR') toggleRecord();
+  if (e.target.closest('input, textarea, select')) return;
+  // R also works just after a click on a scene. Space presses the button that has the focus.
+  if (e.code === 'KeyR') { if (!e.repeat) toggleRecord(); }
+  else if (e.code === 'Space' && !e.target.closest('button, a')) { e.preventDefault(); clock ? pause() : play(); }
 });
 addEventListener('pagehide', () => { if (saveTimer) flush(); });
 

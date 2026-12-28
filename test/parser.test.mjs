@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parse, alignTakes } from '../public/parser.js';
+import { parse, rangeOf, alignTakes } from '../public/parser.js';
 
 const types = (s) => parse(s).map((x) => x.visual.type);
 
@@ -100,4 +100,15 @@ test('every scene knows its line in the text', () => {
   assert.deepEqual(parse(text).map((s) => s.line), [0, 4, 6, 14, 16]);
   assert.equal(parse(text)[2].pictureLine, 10);
   assert.deepEqual(parse(`\n\`\`\`\`markdown\n${text}\n\`\`\`\``).map((s) => s.line), [2, 6, 8, 16, 18]);
+});
+
+test('finds the lines of a scene in the script', () => {
+  const list = Array.from({ length: 8 }, (_, i) => `- item ${i}`).join('\n');
+  const text = `# One\nHello\n\n---\n\n## Two\n${list}\n\nSpoken\n\nFirst para\n\n## Three\n\nA\n\nB\n\n`;
+  const scenes = parse(text);
+  const found = scenes.map((_, i) => text.slice(...rangeOf(scenes, i, text)));
+  assert.equal(found[0], '# One\nHello');
+  assert.equal(found[1], `## Two\n${list}\n\nSpoken\n\nFirst para`);
+  assert.equal(found.at(-2), '## Three\n\nA');
+  assert.equal(found.at(-1), 'B');
 });

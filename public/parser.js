@@ -69,6 +69,17 @@ export function parse(text) {
   return scenes;
 }
 
+// Where scene `i` is in `text`, as [from, to]. Parts of one long list share their lines.
+export function rangeOf(scenes, i, text) {
+  const lines = text.split('\n');
+  const { line, pictureLine = line } = scenes[i];
+  const last = Math.max(line, pictureLine); // the rest of a long list starts where the list does
+  let end = scenes.find((s) => s.line > last)?.line ?? lines.length;
+  while (end > line + 1 && (!lines[end - 1].trim() || RULE.test(lines[end - 1]))) end--;
+  const from = lines.slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+  return [from, from + lines.slice(line, end).join('\n').length];
+}
+
 // A section without a visual becomes one spoken scene per paragraph.
 function finish(section) {
   const { look } = section;

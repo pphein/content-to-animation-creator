@@ -44,7 +44,7 @@ The tutorial opens by itself when you have no videos yet. Click **Watch me** in 
 ## Make a video
 
 1. Click **New video**, pick a template or Blank, and paste your content. Paragraphs are what you say. Lists, code, diagrams and tables are what people see. **Format guide** in the app lists every block.
-2. Select a scene and press **R** to record. Items that are still to come are faint: press **Space** each time the next one should appear. Press **R** to stop.
+2. Click a scene to see it in the preview and find its lines in the script, where they are marked. Press **R** to record. Items that are still to come are faint: press **Space** each time the next one should appear. Press **R** to stop.
    Or click **Auto voice for all scenes** to have the script read for you. It reads paragraphs, list items and quotes.
 3. Pick background music and effects under **Sound**. Music gets quieter while someone speaks.
 4. Choose **Portrait 9:16** or **Landscape 16:9** above the preview. You can change it at any time: the script, voices and timing stay the same. A new video starts with the shape you used last.

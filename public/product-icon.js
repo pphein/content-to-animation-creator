@@ -1,0 +1,14 @@
+// The drawing of a product that has no photo yet: an icon that fits its name.
+import { ICONS } from './icons.js';
+
+// The first line that fits is used, so special words are before general ones.
+const FITS = [
+  ['headphones', /head ?phones?|ear ?(phone|bud|pod)s?|air ?pods?|နားကြပ်/i], ['watch', /\bwatch(es)?\b|နာရီ/i], ['laptop', /laptops?|notebook pc|mac ?book|လက်ပ်တော့|လပ်တော့|လက်တော့/i], ['tablet', /tablets?\b|ipad/i],
+  ['desktop', /desktop|computer|monitor|\bpc\b|ကွန်ပျူတာ/i], ['mobile', /phones?\b|\bmobile|galaxy|ဖုန်း/i], ['tv', /\btv\b|television|တီဗီ/i], ['camera', /camera|ကင်မရာ/i], ['gamepad', /\bgames?\b|playstation|xbox|ဂိမ်း/i], ['keyboard', /keyboard|ကီးဘုတ်/i], ['mouse', /\bmouse\b/i], ['printer', /printer/i], ['battery', /battery|power ?bank|charger|ပါဝါဘန့်|အားသွင်း/i],
+  ['washing-machine', /washing|အဝတ်လျှော်စက်/i], ['fridge', /fridge|refrigerator|ရေခဲသေတ္တာ/i], ['air-conditioner', /air ?con|aircon|အဲကွန်း/i], ['fan', /\bfans?\b|ပန်ကာ/i], ['lamp', /\blamps?\b|မီးအိမ်/i], ['sofa', /sofa|couch|ဆိုဖာ/i], ['chair', /chair|ကုလားထိုင်/i], ['bed', /\bbeds?\b|mattress|မွေ့ရာ/i],
+  ['backpack', /backpack|school ?bag|လွယ်အိတ်/i], ['wallet', /wallet|ပိုက်ဆံအိတ်/i], ['gift', /\bgifts?\b|လက်ဆောင်/i], ['shopping-bag', /\bbags?\b|အိတ်/i], ['shoe', /shoes?\b|sneakers?|sandals?|slippers?|ဖိနပ်/i], ['glasses', /glasses|မျက်မှန်/i], ['umbrella', /umbrella|ထီး/i], ['diamond', /\brings?\b|jewel|necklace|diamond|လက်စွပ်|ဆွဲကြိုး|လက်ဝတ်ရတနာ/i], ['shirt', /shirts?\b|dress|cloth|jacket|hoodie|longyi|အင်္ကျီ|အကျီ|အဝတ်|လုံချည်|ထဘီ/i],
+  ['perfume', /perfume|ရေမွှေး/i], ['soap', /soap|shampoo|ဆပ်ပြာ|ခေါင်းလျှော်ရည်/i], ['bottle', /cream|lotion|serum|skin ?care|ခရင်မ်|လိမ်းဆေး/i], ['pill', /vitamin|medicine|ဆေးဝါး|ဗီတာမင်/i],
+  ['coffee', /coffee|latte|espresso|ကော်ဖီ/i], ['tea', /\btea\b|လက်ဖက်/i], ['cake', /\bcakes?\b|ကိတ်/i], ['bread', /bread|ပေါင်မုန့်/i], ['ice-cream', /ice ?cream|ရေခဲမုန့်/i], ['candy', /chocolate|candy|ချောကလက်|သကြားလုံး/i], ['pizza', /pizza|ပီဇာ/i], ['burger', /burger|ဘာဂါ/i], ['noodles', /noodles?|ခေါက်ဆွဲ|မုန့်ဟင်းခါး/i], ['rice', /\brice\b|ထမင်း|ဆန်/i], ['apple-fruit', /fruits?\b|apples\b|သစ်သီး|ပန်းသီး/i], ['cookie', /cookies?|snacks?|မုန့်/i],
+  ['book', /books?\b|စာအုပ်/i], ['ball', /\bball\b|football|ဘောလုံး/i], ['toy-horse', /\btoys?\b|ကစားစရာ|အရုပ်/i], ['motorbike', /motor ?(bike|cycle)|ဆိုင်ကယ်/i], ['bike', /bicycle|\bbike\b|စက်ဘီး/i], ['car', /\bcars?\b|မော်တော်ကား/i], ['home', /house|apartment|condo|အိမ်ခန်း|တိုက်ခန်း/i], ['ticket', /tickets?\b|လက်မှတ်/i], ['flower', /flowers?\b|bouquet|ပန်းစည်း|ပန်းခြင်း|ပန်းနဲ့/i],
+];
+export const productIcon = ({ icon, name = '', photo = '' }) => (icon && ICONS[icon] ? icon : [name, photo.replaceAll('-', ' ')].map((text) => FITS.find(([, words]) => words.test(text))?.[0]).find(Boolean) ?? 'shopping-bag');

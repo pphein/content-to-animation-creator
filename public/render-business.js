@@ -6,6 +6,7 @@ import { runs } from './markup.js';
 import { INK, WHITE, star } from './motion-bright.js';
 import { TAU, box, clamp, dot, faded, line, smooth } from './motion-parts.js';
 import { DRAW_MARKETING } from './render-marketing.js';
+import { DRAW_PROMO } from './render-promo.js';
 import { DRAW_WORKFLOW } from './render-workflow.js';
 import { drawIcon, drawText, fit, layout, measure, baseFont } from './text.js';
 
@@ -26,6 +27,7 @@ export function counting(text, p) {
 export const DRAW_BUSINESS = {
   ...DRAW_WORKFLOW,
   ...DRAW_MARKETING,
+  ...DRAW_PROMO,
 
   stats(ctx, v, area, t, e, c) {
     const n = v.items.length;

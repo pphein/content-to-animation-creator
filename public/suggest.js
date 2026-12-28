@@ -3,7 +3,7 @@
 import { BUSINESS, CHART_KINDS } from './business.js';
 import { PICTURE_MODES, pictureNames } from './pictures.js';
 import { FEELINGS, SPEAKERS, dialogueVisual } from './cast.js';
-import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, FONT_USE, TRANSITION_USE, THEME_USE } from './guide.js';
+import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, FONT_USE, SEASON_USE, TRANSITION_USE, THEME_USE } from './guide.js';
 import { ICONS } from './icons.js';
 import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
@@ -36,6 +36,9 @@ const BLOCKS = [
   ['features', 'Marketing: benefits with icons', '```features\n:bolt: |Fast: \n:shield: Safe: \n```'],
   ['pricing', 'Marketing: plans and prices', '```pricing\nBasic: |$10\n- \n:star: Pro: $25\n- \n```'],
   ['offer', 'Marketing: an old and a new price', '```offer\ntitle: |\nwas: $40\nnow: $30\nuntil: \n```'],
+  ['announce', 'Marketing: news, an opening or a holiday', '```announce\ntag: Announcement\ntitle: |\ntext: \ndate: \nplace: \n```'],
+  ['event', 'Marketing: an invitation with date and place', '```event\ntitle: |\ndate: 17 April\ntime: \nplace: \n```'],
+  ['product', 'Marketing: your product with photo and price', '```product\nphoto: |\nname: \nwas: \nnow: \n- \n```', true],
   ['swot', 'Marketing: strengths, weaknesses and more', '```swot\nStrengths:\n- |\nWeaknesses:\n- \nOpportunities:\n- \nThreats:\n- \n```'],
 ];
 const LINES = [
@@ -50,7 +53,7 @@ const LINES = [
 ];
 const SETTINGS = [
   ['theme', 'Colors of this scene', '@theme |', true], ['background', 'Any color for this scene', '@background #0E4430'],
-  ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true], ['transition', 'How this scene comes in', '@transition |', true], ['font', 'Font of this scene, or of the next block in a group', '@font |', true],
+  ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true], ['transition', 'How this scene comes in', '@transition |', true], ['season', 'Snow, lanterns, hearts or confetti behind this scene', '@season |', true], ['font', 'Font of this scene, or of the next block in a group', '@font |', true],
   ['time', 'How long this scene lasts, in seconds', '@time |', true], ['wait', 'A pause before the next block in a group, in seconds', '@wait |', true],
   ['group', 'Several blocks in one scene', '@group\n\n- |\n\n@end'], ['end', 'The end of a group', '@end'], ['view', 'The next block is shown, not read aloud', '@view\n|'],
 ];
@@ -176,8 +179,8 @@ export function suggest(text, caret) {
       const r = result(m[1], rank(SETTINGS.map(([label, note, insert, more]) => ({ label, note, insert, more })), m[2].toLowerCase()));
       return r && { ...r, pick: 0 };
     }
-    if ((m = /^\s*@(theme|pattern|style|transition|font)\s+([a-z]*)$/i.exec(before)) && !after.trim()) {
-      const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE, transition: TRANSITION_USE, font: FONT_USE }[m[1].toLowerCase()];
+    if ((m = /^\s*@(theme|pattern|style|transition|font|season)\s+([a-z0-9.-]*)$/i.exec(before)) && !after.trim()) {
+      const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE, transition: TRANSITION_USE, font: FONT_USE, season: SEASON_USE }[m[1].toLowerCase()];
       return result(m[2], rank(Object.entries(uses).map(([label, note]) => ({ label, note, insert: label })), m[2].toLowerCase()));
     }
     if ((m = /^\s*@time\s+(\d*)$/i.exec(before)) && !after.trim()) {
@@ -215,6 +218,16 @@ export function suggest(text, caret) {
 
   if (block === 'picture' && (m = /^\s*([a-z0-9-]*)$/i.exec(before)) && !after.trim()) {
     return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: `${label}: ` })), m[1].toLowerCase()));
+  }
+  if (block === 'product' && (m = /^\s*icon\s*:\s*([a-z0-9-]*)$/i.exec(before)) && !after.trim()) {
+    return result(m[1], rank(Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: label })), m[1].toLowerCase()));
+  }
+  if (block === 'product' && (m = /^\s*(width|height)\s*:\s*(\d*)$/i.exec(before)) && !after.trim()) {
+    const all = [300, 400, 500, 600, 700, 800, 900].map((n) => ({ label: String(n), note: `Photo ${m[1].toLowerCase()}. From 100 to 1900`, insert: String(n) }));
+    return result(m[2], rank(all, m[2]));
+  }
+  if (block === 'product' && (m = /^\s*photo\s*:\s*([a-z0-9-]*)$/i.exec(before)) && /^(\s+\d+\s*[x×*]\s*\d+)?\s*$/i.test(after)) {
+    return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: label })), m[1].toLowerCase()));
   }
   // After an arrow comes another drawing: "server: API -> ".
   if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before.replace(/^.*(?:>|→|↔)\s*/, '')))) {

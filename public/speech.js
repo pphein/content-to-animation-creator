@@ -1,6 +1,6 @@
 // Builds one voice clip per scene from online speech, one sentence at a time,
 // so the exact time of every sentence and every list item is known.
-import { BUSINESS, businessTexts } from './business.js';
+import { AT_ONCE, BUSINESS, businessTexts } from './business.js';
 import { plain } from './parser.js';
 import { partSteps, startsShown } from './render.js';
 import { sentences } from './text.js';
@@ -90,7 +90,7 @@ function shownParts(v, all) {
   if (v.type === 'quote') return [{ text: plain(v.text) }];
   if (v.type === 'testimonial') return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (!all) return [];
-  if (v.type === 'cta' || v.type === 'offer') return businessTexts(v).map((text) => ({ text: plain(text) }));
+  if (AT_ONCE.includes(v.type)) return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (BUSINESS.includes(v.type)) return steps(businessTexts(v));
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
   if (v.type === 'motion') return steps(v.items.map((m) => m.label));

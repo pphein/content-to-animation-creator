@@ -19,6 +19,17 @@ export function kept(before, value) {
   return `${p > 0 && p < 10 ? Math.round(p * 10) / 10 : Math.round(p)}%`;
 }
 
+// A round paper seal with a few words, such as "-25%" or "New".
+export function seal(ctx, x, y, r, text, c, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.14 + wave(t, 2.2) * 0.05);
+  shape(ctx, Array.from({ length: 32 }, (_, i) => [Math.cos((i * TAU) / 32) * r * (i % 2 ? 0.88 : 1), Math.sin((i * TAU) / 32) * r * (i % 2 ? 0.88 : 1)]), c.tones.red);
+  const l = fit(text, { max: r * 0.62, min: 14, weight: 700, maxWidth: r * 1.6, maxLines: 2, maxHeight: r * 1.3 });
+  put(ctx, l, -r, -l.height / 2, r * 2, { ...c, accent: inkOn(c.tones.red) }, 'center', inkOn(c.tones.red));
+  ctx.restore();
+}
+
 export const DRAW_MARKETING = {
   funnel(ctx, v, area, t, e, c) {
     const n = v.items.length;
@@ -194,14 +205,7 @@ export const DRAW_MARKETING = {
       });
       const q = since(t, start + 0.35, 0.35);
       if (off && q) faded(ctx, q, () => {
-        ctx.save();
-        ctx.translate(left + now.width + 30 + r, mid);
-        ctx.rotate(-0.14 + wave(t, 2.2) * 0.05);
-        ctx.scale(q, q);
-        shape(ctx, Array.from({ length: 32 }, (_, i) => [Math.cos((i * TAU) / 32) * r * (i % 2 ? 0.88 : 1), Math.sin((i * TAU) / 32) * r * (i % 2 ? 0.88 : 1)]), c.tones.red);
-        const l = fit(`-${off}%`, { max: r * 0.62, min: 16, weight: 700, maxWidth: r * 1.6, maxLines: 1 });
-        put(ctx, l, -r, -l.height / 2, r * 2, c, 'center', inkOn(c.tones.red));
-        ctx.restore();
+        seal(ctx, left + now.width + 30 + r, mid, r * q, `-${off}%`, c, t);
       });
       y += now.height + gap;
     }

@@ -38,7 +38,7 @@ ON users (email);
 
 const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
 
-export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, fonts, languages, motions, doers, deeds, speakers, feelings }) {
+export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
   return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
@@ -62,7 +62,7 @@ export function aiInstructions({ examples, colors, themes, patterns, styles, tra
 6. Code: at most 12 lines, each under 34 characters. It must be correct.
 7. Flow diagrams: at most 6 boxes. Sequence diagrams: at most 4 participants and 6 messages. Names and labels: 1 to 3 words.
 8. Arrays: at most 8 cells and 6 states. Values cannot contain spaces. Motion drawings: 1 to 4 in a scene. Dialogues: 2 or 3 characters and at most 6 lines in a scene, each line under 80 characters.
-9. Use only the motion drawing, icon, color, theme, pattern, style, transition and font names listed below. Use a \`picture\` block only with names of pictures that I give you. Do not use emoji, image links, other links, footnotes or HTML formatting. To show a tag in normal text, put it in backticks, such as \`<h1>\`.
+9. Use only the motion drawing, icon, color, theme, pattern, style, transition, season and font names listed below. Use a \`picture\` block only with names of pictures that I give you. Do not use emoji, image links, other links, footnotes or HTML formatting. To show a tag in normal text, put it in backticks, such as \`<h1>\`.
 10. Do not put one kind of markup inside another, such as bold inside a color. Side by side is fine, such as an icon and then a colored word.
 11. Use icons, colors and @ settings only where they help. One or two per scene is enough.
 
@@ -98,7 +98,7 @@ For company pages, products, results, jobs and events:
 
 - Address the customer. Open with their problem or a surprising number, then one benefit in each scene. End with a \`cta\` block instead of a quote.
 - Use \`stats\`, \`chart\`, \`timeline\`, \`compare\` and \`testimonial\` where they fit, at most one in a scene. At most 4 numbers in \`stats\`, 6 values in a chart, 5 dates in a timeline and 4 short points on each side of a comparison.
-- For a workflow: \`process\` (steps in order), \`cycle\` (steps that repeat, 3 to 6), \`lanes\` (which team does what, at most 4 teams), \`kanban\` (to do, doing, done) and \`checklist\`. For marketing: \`funnel\`, \`features\` (benefits with icons), \`pricing\` (at most 3 plans, \`:star:\` before the recommended one), \`offer\` (old and new price) and \`swot\`. At most 5 steps, stages or cards in one block, each with only a few words.
+- For a workflow: \`process\` (steps in order), \`cycle\` (steps that repeat, 3 to 6), \`lanes\` (which team does what, at most 4 teams), \`kanban\` (to do, doing, done) and \`checklist\`. For marketing: \`funnel\`, \`features\` (benefits with icons), \`pricing\` (at most 3 plans, \`:star:\` before the recommended one), \`offer\` (old and new price), \`announce\` (news, an opening, a holiday), \`event\` (an invitation; write the date as 17 April), \`product\` (one product; \`photo:\` only with a picture name that I give you, \`width:\` and \`height:\` only if I ask for a size; without a photo, write \`icon:\` and an icon name that fits the product) and \`swot\`. At most 5 steps, stages or cards in one block, each with only a few words.
 - Use only numbers, names, prices, dates and customer quotes that I give you. Never invent them. If one is missing, ask me, or write a clear placeholder such as [number].
 - Calm themes, one or two for the whole video, and friendly but professional words.
 
@@ -133,6 +133,9 @@ ${list(styles)}
 
 \`@transition name\` is how this scene comes in after the one before it
 ${list(transitions)}
+
+\`@season name\` shows small moving things behind this scene. Only for a festival, a season, a sale or a party. Use the one for that day. For days of remembering, such as \`martyrs\`, write calm texts and no offers
+${list(seasons)}
 
 \`@font name\` is the font of this scene. Inside a group, on the line above a block, it is for that block only
 ${list(fonts)}

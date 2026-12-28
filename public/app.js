@@ -1,6 +1,8 @@
 import { SCENE_TIME, parse, plain, alignTakes, rangeOf, settingEdit, visualsOf } from './parser.js';
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
 import { FONTS, fontsIn, loadFonts } from './fonts.js';
+import { SEASON_GROUPS } from './season-events.js';
+import { SEASONS } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { codeTime, drawFrame, partStarts } from './render.js';
 import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, brandOf, CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
@@ -735,6 +737,8 @@ function showLook() {
   $('style').value = look.style;
   $('transition').value = look.transition;
   $('font').value = look.font;
+  $('season').value = look.season;
+  $('season-colors').hidden = !SEASONS[look.season]?.theme || (look.theme === SEASONS[look.season].theme && !look.background);
   $('background').value = resolveLook(look).bg.toLowerCase();
   $('background-reset').hidden = !look.background;
   if (document.activeElement !== $('brand')) $('brand').value = look.brand ?? '';
@@ -867,7 +871,7 @@ function insertBlock(text) {
 
 // ---- pictures ----
 
-const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : []));
+const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : v.type === 'product' && v.photo ? [v.photo] : []));
 const lostPictures = (scene) => [...new Set(usedPictures(scene))].filter((name) => !Object.hasOwn(project.images, name))
   .map((name) => `No picture is called "${name}". Add it with the Picture button.`);
 
@@ -1337,8 +1341,8 @@ const DRAWN = 2; // raise it when the app draws videos differently
 
 // Changes when the exported video would look or sound different.
 async function fingerprint() {
-  const { text, look: { brand, logo, brandPlace, brandStyle, brandAlpha, transition, font, ...look }, images, takes, sound: { sync, tone, ...sound } } = project;
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound, ...(brand || logo || Object.keys(images).length ? [brand, logo, images, brandPlace, brandStyle, brandAlpha] : []), ...(transition !== 'rise' ? [{ transition }] : []), ...(font !== 'auto' ? [{ font }] : [])])));
+  const { text, look: { brand, logo, brandPlace, brandStyle, brandAlpha, transition, font, season, ...look }, images, takes, sound: { sync, tone, ...sound } } = project;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound, ...(brand || logo || Object.keys(images).length ? [brand, logo, images, brandPlace, brandStyle, brandAlpha] : []), ...(transition !== 'rise' ? [{ transition }] : []), ...(font !== 'auto' ? [{ font }] : []), ...(season !== 'none' ? [{ season }] : [])])));
   return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
 const exportButtons = (...shown) => { for (const id of ['export-again', 'export-remove', 'export-save', 'export-cover', 'download']) $(id).hidden = !shown.includes(id); };
@@ -1492,6 +1496,8 @@ $('deleter').oncancel = (e) => { if (deleting) e.preventDefault(); };
 // showSource('from-link');
 $('transition').onchange = (e) => { setLook({ transition: e.target.value }); showTransition(); };
 $('font').onchange = (e) => setLook({ font: e.target.value });
+$('season').onchange = (e) => setLook({ season: e.target.value });
+$('season-colors').onclick = () => setLook({ theme: SEASONS[project.look.season].theme, background: null });
 $('transition-play').onclick = () => showTransition();
 $('pattern').onchange = (e) => setLook({ pattern: e.target.value });
 $('style').onchange = (e) => setLook({ style: e.target.value });
@@ -1623,6 +1629,11 @@ for (const [label, voices] of Object.entries(VOICES)) {
 }
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, item]) => [k, item.name]));
 // NOT IN V1: add ['video-length', names(LENGTHS)], ['raw-amount', names(AMOUNTS)], ['raw-language', names(LANGUAGES)] to this list.
+$('season').append(new Option(SEASONS.none.name, 'none'), ...Object.entries(SEASON_GROUPS).map(([group, label]) => {
+  const part = Object.assign(document.createElement('optgroup'), { label });
+  part.append(...Object.entries(SEASONS).filter(([, s]) => s.group === group).map(([id, s]) => new Option(s.name, id)));
+  return part;
+}));
 for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC], ['transition', names(TRANSITIONS)], ['font', { auto: 'Automatic (from the style)', ...names(FONTS) }]]) {
   for (const [value, label] of Object.entries(options)) $(id).append(new Option(label, value));
 }

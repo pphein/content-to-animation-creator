@@ -41,7 +41,7 @@ export const SHAPES = {
 };
 export const shapeOf = (look) => (Object.hasOwn(SHAPES, look?.shape ?? '') ? look.shape : 'portrait');
 
-export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto' };
+export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto', season: 'none' };
 // Where the logo and brand name are, and how they look. `alpha` is how strong a
 // watermark is in percent, unless `look.brandAlpha` says something else.
 export const BRAND_PLACES = {

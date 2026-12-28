@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FONTS } from '../public/fonts.js';
+import { SEASONS } from '../public/season.js';
 import { TRANSITIONS } from '../public/transitions.js';
-import { instructions, EXAMPLES, PATTERN_USE, STYLE_USE, FONT_USE, TRANSITION_USE, THEME_USE, SAY_ACTION } from '../public/guide.js';
+import { instructions, EXAMPLES, PATTERN_USE, STYLE_USE, FONT_USE, SEASON_USE, TRANSITION_USE, THEME_USE, SAY_ACTION } from '../public/guide.js';
 import { PATTERNS, STYLES, THEMES } from '../public/look.js';
 import { DEEDS, DOERS, motionFor } from '../public/motion.js';
 import { parse } from '../public/parser.js';
@@ -16,7 +17,7 @@ test('every guide example parses without warnings', () => {
 });
 
 test('every theme, pattern and style has a usage note', () => {
-  for (const [names, uses] of [[THEMES, THEME_USE], [PATTERNS, PATTERN_USE], [STYLES, STYLE_USE], [TRANSITIONS, TRANSITION_USE], [FONTS, FONT_USE]]) {
+  for (const [names, uses] of [[THEMES, THEME_USE], [PATTERNS, PATTERN_USE], [STYLES, STYLE_USE], [TRANSITIONS, TRANSITION_USE], [FONTS, FONT_USE], [SEASONS, SEASON_USE]]) {
     assert.deepEqual(Object.keys(uses).sort(), Object.keys(names).sort());
   }
 });

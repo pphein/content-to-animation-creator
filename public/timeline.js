@@ -1,5 +1,6 @@
 // Decides when every scene starts and when each step inside it appears.
 import { plain, visualsOf } from './parser.js';
+import { AT_ONCE } from './business.js';
 import { talkChunks, captionChunks, partSteps, stepsOf, waitsOf } from './render.js';
 import { spokenParts } from './speech.js';
 
@@ -19,7 +20,7 @@ export function estimate(scene) {
   const speech = burmese / 15 + (text.length - burmese) / 14;
   if (said) return Math.max(3, speech + said.length * 0.9);
   const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
-    : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : v.type === 'cta' || v.type === 'offer' ? 4.5 : v.type === 'picture' ? Math.max(1.6, v.items.length) * 2.5 : 0), 0);
+    : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : AT_ONCE.includes(v.type) ? (v.type === 'cta' || v.type === 'offer' ? 4.5 : 5.5) : v.type === 'picture' ? Math.max(1.6, v.items.length) * 2.5 : 0), 0);
   return Math.max(3, speech, reading, stepCount(scene) * 1.6 + 1.2);
 }
 

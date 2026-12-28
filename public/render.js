@@ -5,6 +5,7 @@ import { drawMotion, drawSpeaker } from './motion.js';
 import { businessSteps } from './business.js';
 import { familyOf } from './fonts.js';
 import { bitmapOf } from './pictures.js';
+import { drawSeason, seasonOf } from './season.js';
 import { TRANSITIONS, blend, transitionOf } from './transitions.js';
 import { drawFull, drawPicture } from './render-picture.js';
 import { DRAW_BUSINESS } from './render-business.js';
@@ -113,6 +114,7 @@ const isFull = (e) => e?.scene.visual.type === 'picture' && e.scene.visual.mode 
 function drawMoment(ctx, e, t, look, branded) {
   // Only the usual transition moves a scene away at its end, and so does the last scene.
   const leaves = !e?.after || transitionOf(look, e.after.scene) === 'rise';
+  const now = (e?.start ?? 0) + t; // the time in the video
   if (e?.opening) { e = opened(e); t += AHEAD; }
   const font = e?.scene.font ?? look?.font;
   const c = resolveLook({ ...look, ...e?.scene.look, font }); // a scene may have its own look
@@ -126,6 +128,7 @@ function drawMoment(ctx, e, t, look, branded) {
   const { style, side } = brandOf(look);
   const onTop = style === 'solid' && side === 'top' && !!(look?.brand || look?.logo);
   if (full) layer(ctx, 1 - out, () => drawFull(ctx, e.scene.visual, t, e, c, W, H, !!e.scene.heading || onTop));
+  drawSeason(ctx, seasonOf(look, e?.scene), now, W, H, c);
   if (branded && style === 'solid') drawBrand(ctx, look, c, full);
   if (e) drawScene(ctx, e, t, c, out);
   if (branded && style !== 'solid') drawBrand(ctx, look, c, full);
@@ -351,7 +354,7 @@ function room(v) {
   if (v.type === 'motion' || v.type === 'array' || v.type === 'picture') return 3;
   if (v.type === 'dialogue') return wide ? 3 : 4;
   if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
-  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || v.type === 'pricing' || v.type === 'cycle') && !wide ? 4 : 3;
+  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product'].includes(v.type)) && !wide ? 4 : 3;
   if (wide) return 3; // a narrow column is hard to read
   if (v.type === 'code') return v.lines.length > 4 ? 3 : 2;
   if (v.type === 'bullets') return v.items.length > 3 ? 3 : 2;

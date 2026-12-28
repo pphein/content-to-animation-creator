@@ -58,7 +58,7 @@ To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes
 
 Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording. With **Sound → Auto sync** on, scenes that already have an auto voice get a new one about two seconds after you change the script, the voice or the pronunciation. Your own recordings are never replaced.
 
-**Business content.** For company pages there are sixteen more blocks. **Business** above the script shows an example of each one.
+**Business content.** For company pages there are nineteen more blocks. **Business** above the script shows an example of each one.
 
 | Block | Shows |
 |---|---|
@@ -78,6 +78,9 @@ Editing the script keeps your recordings. A scene is marked when its script no l
 | `pricing` | Up to 3 plans with prices and lists. `:star:` marks the one you recommend |
 | `offer` | An old and a new price with `title:`, `was:`, `now:`, `code:`, `until:` and `note:` |
 | `swot` | Strengths, weaknesses, opportunities and threats |
+| `announce` | News, such as an opening or a holiday: `title:`, `tag:`, `text:`, `date:`, `time:`, `place:` and `note:` |
+| `event` | An invitation: `title:`, `date:`, `time:`, `place:`, `host:`, `price:` and `note:`. A date such as `17 April` is a calendar page |
+| `product` | One product: `photo:` (the name of your picture), `icon:` (shown when there is no photo; without it, an icon that fits the name is used), `width:` and `height:` (the size of the photo, 100 to 1900; with only one, the other follows the photo; with both, the photo fills that size and its edges are cut if its shape is different; a size that is too big for the screen gets smaller), `name:`, `text:`, `was:`, `now:`, `badge:` and a list of points |
 
 **Design → Brand name** shows your company or page name on every scene. **New video → Business and marketing** has eight scripts to start from. Their numbers, names and quotes are only examples, so write your own over them.
 
@@ -154,6 +157,8 @@ In **Format guide**, click **Copy for AI** and paste the text into any AI chat w
 **Design → Font** has sans, serif, rounded, narrow, handwriting and code fonts, each with a matching Burmese font. **Automatic** follows the style. Code blocks always use the code font. A font is loaded only when a video uses it. Burmese has no handwriting or narrow font here, so it uses a rounded or the usual one.
 
 **Design → Scene transition** chooses how scenes change: rise (the usual one), none, fade, slide, up, cover, wipe, circle, blinds, zoom or flash. Scenes keep their length, and the logo stays in its place.
+
+**Design → Season effect** shows small moving things behind the whole video: sales (9.9, 10.10, 11.11, 12.12, Black Friday, Cyber Monday …), world events (New Year, Valentine's Day, Easter, Eid, Diwali, Halloween, Christmas …), Myanmar festivals and days (one for every month from Thingyan to Tabaung, national days and state days) and weather. **Guide → Themes** shows all of them with their dates. **Use its colors** changes to a matching theme. `@season thingyan` under a heading does it for one scene, and `@season none` leaves it out there. The effects are in `public/season.js` and `public/season-events.js`, where a new event is one more recipe. **New video → Seasons and sales** has scripts to start from.
 
 The **Design** tab has color themes, a custom background color, background patterns and four styles (Clean, Bold, Soft, Terminal). To add a theme, add one line to `THEME_SEEDS` in `public/look.js`. To add a starter template, add an entry to `public/templates.js`, or to `public/templates-motion.js` if it uses moving drawings, or to `public/templates-toddler.js` if it is for small children.
 

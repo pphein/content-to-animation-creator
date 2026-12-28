@@ -1,3 +1,4 @@
+import { SEASONS } from '../public/season.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PATTERNS, STYLES, THEMES, contrast, resolveLook } from '../public/look.js';
@@ -29,6 +30,7 @@ test('templates parse cleanly and use looks that exist', () => {
     if (t.text) assert.ok(scenes[t.show], t.name);
     assert.ok(!t.look.theme || THEMES[t.look.theme], t.name);
     assert.ok(!t.look.pattern || PATTERNS[t.look.pattern], t.name);
+    assert.ok(!t.look.season || SEASONS[t.look.season], t.name);
     assert.ok(!t.look.style || STYLES[t.look.style], t.name);
   }
 });

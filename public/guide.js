@@ -3,6 +3,8 @@ import { parse } from './parser.js';
 import { entry } from './timeline.js';
 import { drawFrame } from './render.js';
 import { FONTS, loadFonts } from './fonts.js';
+import { EVENTS, SEASON_GROUPS } from './season-events.js';
+import { SEASONS } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook } from './look.js';
 import { ICONS, ICON_GROUPS } from './icons.js';
@@ -82,6 +84,10 @@ const MARKETING_USES = [
   { title: 'Features and benefits', note: 'features shows a card for each one, with its icon.', text: '## ဘာကြောင့် ရွေးသင့်လဲ\n\n```features\n:bolt: မြန်ဆန်: ၅ မိနစ်နဲ့ ပြီး\n:shield: လုံခြုံ: Data ကို ကာကွယ်\n:heart: လွယ်ကူ: သင်စရာ မလို\n```' },
   { title: 'Plans and prices', note: 'pricing: the name and price of each plan, with a list below. Put :star: before the plan that you recommend. Up to 3 plans.', text: '## ဈေးနှုန်းများ\n\n```pricing\nBasic: $10\n- User 1\n- Email support\n:star: Pro: $25\n- User 10\n- 24/7 support\n- Reports\n```' },
   { title: 'Special offer', note: 'offer: title, was, now, code, until and note. The old price is crossed out and the discount is worked out for you.', text: '## အထူးလျှော့စျေး\n\n```offer\ntitle: ပွဲတော် **အထူးစျေး**\nwas: 40,000 Ks\nnow: 30,000 Ks\ncode: SAVE25\nuntil: ဒီလကုန်အထိ\n```' },
+  { title: 'An announcement', note: 'announce: title, tag, text, date, time, place and note. Only the title is needed.', text: '```announce\ntag: Announcement\ntitle: ဆိုင်ခွဲသစ် **ဖွင့်ပါပြီ**\ntext: ပထမဆုံးနေ့မှာ လက်ဆောင် ပေးမယ်\ndate: ၁၅ မတ်လ\nplace: မန္တလေး\n```' },
+  { title: 'An event', note: 'event: title, date, time, place, host, price and note. A date such as 17 April is shown as a calendar page.', text: '```event\ntitle: အခမဲ့ **Workshop**\ndate: 17 April\ntime: 2:00 PM\nplace: Yangon\nprice: Free\n```' },
+  { title: 'A product with your photo', note: 'product: photo, icon, width, height, name, text, now, was and badge, and a list of points. Add the photo with the Picture button and write its name, such as photo: laptop. For its size, write photo: laptop 600x400, or only width: 600 to keep the whole photo. Without a photo, an icon that fits the name is shown. Choose another one with icon: laptop. With an old and a new price, the discount is worked out for you.', text: '```product\nname: လက်လုပ် အိတ်\ntext: ပေါ့ပါးပြီး ခိုင်ခံ့\nwas: 40,000 Ks\nnow: 30,000 Ks\n- အရောင် ၅ မျိုး\n- အိမ်အရောက် ပို့\n```' },
+  { title: 'A season effect', note: '@season shows small moving things behind one scene. For the whole video, use Design → Season effect.', text: '## သင်္ကြန် အထူးစျေး\n@season thingyan\n@theme ocean\n\n```offer\ntitle: ရေပက်ရင်း **စျေးဝယ်**\nwas: 20,000 Ks\nnow: 15,000 Ks\n```' },
   { title: 'SWOT', note: 'swot: four names with a colon, each with a short list.', text: '## SWOT\n\n```swot\nStrengths:\n- အဖွဲ့ ကောင်း\nWeaknesses:\n- Budget နည်း\nOpportunities:\n- Online ဈေးကွက်\nThreats:\n- ပြိုင်ဘက် များ\n```' },
 ];
 
@@ -277,10 +283,16 @@ export const TRANSITION_USE = {
   rise: 'The usual one. Moves up and fades', none: 'Straight to the next scene', fade: 'Calm, for stories and photos', slide: 'Next step, lists and tours', up: 'Like scrolling a feed',
   cover: 'The new scene slides over the old one', wipe: 'A colored line passes. Before and after', circle: 'Opens from the middle. A reveal', blinds: 'Stripes open. News and sport', zoom: 'Goes into the scene. Energy', flash: 'A white flash. Photos, fast videos',
 };
+export const SEASON_USE = {
+  none: 'No effect in this scene', thingyan: 'Water drops, padauk flowers and waves', thadingyut: 'Paper lanterns rise above oil lamps', christmas: 'Snow and colored lights', newyear: 'Fireworks and stars',
+  lunar: 'Red lanterns and gold coins', valentine: 'Hearts rise', flowers: "Flowers and petals. Mother's Day, spring", school: 'Letters and paper planes', sale: 'Price tags with %. Any sale, clearance', party: 'Confetti and balloons. Birthdays, anniversaries',
+  rainy: 'Rain and rings on the ground', snow: 'Only snow',
+  ...Object.fromEntries(Object.entries(EVENTS).map(([name, e]) => [name, e.use])),
+};
 export const LANGUAGES = 'js ts python java go rust c cpp csharp php kotlin swift ruby sql sh yaml dockerfile diff';
 
 export const instructions = () => aiInstructions({
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, fonts: FONT_USE, languages: LANGUAGES, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
 const el = (tag, props = {}, ...children) => {
@@ -401,7 +413,7 @@ export function buildGuide(actions) {
     Colors: colors,
     Themes: () => [
       el('p', { textContent: '“Whole video” changes the design now. “One scene” inserts a line such as @theme ocean. Put that line under a scene’s heading.' }),
-      uses('Color themes', THEMES, THEME_USE, 'theme'), uses('Patterns', PATTERNS, PATTERN_USE, 'pattern'), uses('Styles', STYLES, STYLE_USE, 'style'), fonts(), uses('Transitions between scenes', TRANSITIONS, TRANSITION_USE, 'transition'),
+      uses('Color themes', THEMES, THEME_USE, 'theme'), uses('Patterns', PATTERNS, PATTERN_USE, 'pattern'), uses('Styles', STYLES, STYLE_USE, 'style'), fonts(), uses('Transitions between scenes', TRANSITIONS, TRANSITION_USE, 'transition'), ...Object.entries(SEASON_GROUPS).map(([group, label]) => uses(`Season effects: ${label}`, Object.fromEntries(Object.entries(SEASONS).filter(([, s]) => s.group === group)), SEASON_USE, 'season')),
       el('p', {}, 'Any background color for one scene: ', el('code', { textContent: '@background #0E4430' })),
     ],
     Code: code,

@@ -1,10 +1,20 @@
 // Blocks for business content: numbers, charts, customer quotes, workflows,
-// prices and more. This file reads them. render-business.js, render-workflow.js and
-// render-marketing.js draw them.
+// prices and more. This file reads them. render-business.js, render-workflow.js,
+// render-marketing.js and render-promo.js draw them.
+import { ICONS } from './icons.js';
 import { plain } from './markup.js';
 
 export const BUSINESS = ['stats', 'chart', 'timeline', 'compare', 'testimonial', 'cta',
-  'process', 'cycle', 'lanes', 'kanban', 'checklist', 'funnel', 'features', 'pricing', 'offer', 'swot'];
+  'process', 'cycle', 'lanes', 'kanban', 'checklist', 'funnel', 'features', 'pricing', 'offer', 'swot',
+  'announce', 'event', 'product'];
+// These have one value for each name. The first name is the main text.
+const FIELDS = {
+  cta: ['title', 'button', 'link', 'note'], testimonial: ['quote', 'name', 'role', 'stars'], offer: ['title', 'was', 'now', 'code', 'until', 'note'],
+  announce: ['title', 'tag', 'text', 'date', 'time', 'place', 'note'], event: ['title', 'date', 'time', 'place', 'host', 'price', 'note'],
+  product: ['name', 'photo', 'icon', 'width', 'height', 'text', 'now', 'price', 'was', 'badge'],
+};
+// Shown at once, so they have no steps.
+export const AT_ONCE = ['cta', 'offer', 'announce', 'event', 'product'];
 export const CHART_KINDS = { bar: 'Lines across, good for long names', column: 'Standing columns, good for months', line: 'A line over time', pie: 'Parts of a whole' };
 
 const digits = (s) => s.replace(/[\u1040-\u1049]/g, (d) => d.charCodeAt(0) - 0x1040);
@@ -128,10 +138,19 @@ export function businessVisual(type, lines, info, clean) {
     return done({ sides: sides.slice(0, 2) }, !sides.length);
   }
 
-  // The others have one value for each name. A line without a name is the main text.
-  const names = type === 'cta' ? ['title', 'button', 'link', 'note'] : type === 'offer' ? ['title', 'was', 'now', 'code', 'until', 'note'] : ['quote', 'name', 'role', 'stars'];
+  // The others are in FIELDS. A line without a name is the main text.
+  const names = FIELDS[type];
   const found = {};
   for (const row of rows) {
+    const point = type === 'product' && /^[-*+•](?:\s+(.*))?$/.exec(row);
+    if (point) { if (point[1]) (found.points ??= []).push(clean(point[1])); continue; }
+    // "icon: laptop", "icon: :laptop:" and "photo: :laptop:" are all an icon.
+    const icon = type === 'product' && (/^icon\s*[:：]\s*:?([a-z0-9-]+):?\s*$/i.exec(row) ?? /^photo\s*[:：]\s*:([a-z0-9-]+):\s*$/i.exec(row));
+    if (icon) {
+      if (Object.hasOwn(ICONS, icon[1].toLowerCase())) found.icon = icon[1].toLowerCase();
+      else warnings.push(`No icon is called ":${icon[1]}:". See Icons in the format guide.`);
+      continue;
+    }
     const m = /^([a-z]+)\s*[:：]\s*(.+)$/i.exec(row);
     const name = m && names.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : names[0];
     const value = clean(name === names[0] && m?.[1].toLowerCase() !== name ? row : m[2]);
@@ -141,6 +160,22 @@ export function businessVisual(type, lines, info, clean) {
     const n = numberIn(found.stars);
     if (n >= 1 && n <= 5) found.stars = Math.round(n * 2) / 2;
     else { delete found.stars; warnings.push('Stars go from 1 to 5, such as stars: 5'); }
+  }
+  if (type === 'product') {
+    if (found.price) { found.now ??= found.price; delete found.price; }
+    if (found.photo) {
+      // "laptop 600x400" is the name and the size.
+      const [, photo, w, h] = /^(.*?)(?:\s+(\d+)\s*[x×*]\s*(\d+))?$/i.exec(plain(found.photo).trim().toLowerCase());
+      found.photo = photo;
+      if (w) { found.width ??= w; found.height ??= h; }
+    }
+    for (const side of ['width', 'height']) {
+      if (found[side] === undefined) continue;
+      const n = /^\s*\d+(\.\d+)?\s*(px)?\s*$/i.test(found[side]) ? parseFloat(found[side]) : 0;
+      if (n >= 100 && n <= 1900) found[side] = n;
+      else { delete found[side]; warnings.push(`The ${side} of the photo goes from 100 to 1900, such as ${side}: 600`); }
+    }
+    many(found.points?.length ?? 0, 4, 'points');
   }
   if (rows.length && !found[names[0]] && !found.button && !found.now) warnings.push(`Write ${names[0]}: and the text.`);
   return done(found, !rows.length);
@@ -152,6 +187,9 @@ export function businessTexts(v) {
   if (v.sides) return v.sides.map((s) => [s.name, s.price, ...s.items].filter(Boolean).join('၊ '));
   if (v.type === 'testimonial') return [v.quote].filter(Boolean);
   if (v.type === 'cta') return [v.title, v.button, v.note].filter(Boolean);
+  if (v.type === 'announce') return [v.title, v.text, v.date, v.time, v.place].filter(Boolean);
+  if (v.type === 'event') return [v.title, v.date, v.time, v.place].filter(Boolean);
+  if (v.type === 'product') return [v.name, v.text, v.now, ...(v.points ?? [])].filter(Boolean);
   if (v.type === 'offer') return [v.title, v.now, v.until, v.note].filter(Boolean);
   return v.items.map((i) => (i.value ? `${i.label}၊ ${i.value}` : i.label));
 }

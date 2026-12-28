@@ -4,6 +4,7 @@
 import { masked, plain, unknownIcons } from './markup.js';
 import { CODE_SIZE, PATTERNS, STYLES, THEMES } from './look.js';
 import { FONTS } from './fonts.js';
+import { SEASONS, seasonNamed } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { BUSINESS, businessVisual } from './business.js';
 import { pictureVisual } from './pictures.js';
@@ -17,7 +18,7 @@ const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const LIST = /^\s*(?:[-*+•]|\d+[.)])\s+(.*)$/;
 const ORDERED = /^\s*\d+[.)]\s+/;
 const FENCE = /^\s*(```+|~~~+)\s*([^\s{]*)(.*)$/;
-const DIRECTIVE = /^\s*@(theme|background|pattern|style|transition|font)\s+(\S+)\s*$/i;
+const DIRECTIVE = /^\s*@(theme|background|pattern|style|transition|font|season)\s+(\S+)\s*$/i;
 // "@time 8" sets how long one scene lasts, in seconds.
 const TIME = /^\s*@time\s+(\d\S*(?:\s+s(?:ec(?:ond)?s?)?)?|\S+)\s*$/i;
 export const SCENE_TIME = { min: 2, max: 300 };
@@ -186,7 +187,7 @@ export function rangeOf(scenes, i, text) {
 function finish(section) {
   const { look } = section;
   return split(section).map((s, i, all) => {
-    const own = {}; // time, timeLines, and the same for transition and font
+    const own = {}; // time, timeLines, and the same for transition, font and season
     for (const { key, value, line, para } of section.settings) {
       if (all.length > 1 && para !== i) continue;
       own[key] = value;
@@ -198,7 +199,7 @@ function finish(section) {
   });
 }
 
-// The change in `text` that gives scene `i` its own `key`: "time", "transition" or "font",
+// The change in `text` that gives scene `i` its own `key`: "time", "transition", "font" or "season",
 // or takes it away when `value` is null: { from, to, insert }. Null when these
 // lines belong to several scenes.
 export function settingEdit(text, i, key, value) {
@@ -222,7 +223,7 @@ export function settingEdit(text, i, key, value) {
   } else return null;
   const after = parse(text.slice(0, edit.from) + edit.insert + text.slice(edit.to));
   const right = after.length === scenes.length && after.every((s, k) => s.raw === scenes[k].raw
-    && ['time', 'transition', 'font'].every((name) => s[name] === (k === i && name === key ? value ?? undefined : scenes[k][name])));
+    && ['time', 'transition', 'font', 'season'].every((name) => s[name] === (k === i && name === key ? value ?? undefined : scenes[k][name])));
   return right ? edit : null;
 }
 
@@ -371,7 +372,8 @@ function aheadOf(lines, i) {
 
 // "@theme ocean" and friends change the look of one scene.
 function directive(name, value) {
-  const own = { transition: TRANSITIONS, font: FONTS }[name]; // like @time, these are for one scene
+  const own = { transition: TRANSITIONS, font: FONTS, season: SEASONS }[name]; // like @time, these are for one scene
+  if (name === 'season') value = seasonNamed(value) ?? value;
   if (own) {
     if (Object.hasOwn(own, value)) return { type: 'setting', key: name, value };
     return { type: 'setting', text: `Unknown ${name} "${value}". Choose from: ${Object.keys(own).join(', ')}.` };

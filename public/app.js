@@ -25,7 +25,7 @@ import { createSuggester } from './suggest.js';
 import * as store from './store.js';
 import { showHelp } from './help.js';
 import { createFinder } from './find.js';
-import { photosInRecap, bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
+import { photosInChat, photosInRecap, bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('canvas').getContext('2d', { alpha: false });
@@ -922,7 +922,7 @@ function insertBlock(text) {
 
 // ---- pictures ----
 
-const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : v.type === 'product' && v.photo ? [v.photo] : v.type === 'recap' ? v.items.flatMap((i) => i.photo ?? []) : []));
+const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : v.type === 'product' && v.photo ? [v.photo] : v.type === 'recap' || v.type === 'chat' ? v.items.flatMap((i) => i.photo || []) : []));
 const lostPictures = (scene) => [...new Set(usedPictures(scene))].filter((name) => !Object.hasOwn(project.images, name))
   .map((name) => `No picture is called "${name}". Add it with the Picture button.`);
 
@@ -936,7 +936,11 @@ function openPictures() {
 function showPictures() {
   const all = Object.keys(project.images);
   $('picture-carousel').hidden = all.length < 2;
-  $('picture-recap').hidden = !all.length || !photosInRecap($('text').value, $('text').selectionStart, all);
+  const at = [$('text').value, $('text').selectionStart, all];
+  const chat = !!all.length && !!photosInChat(...at);
+  $('picture-recap').hidden = !all.length || !(chat || photosInRecap(...at));
+  $('picture-recap').textContent = chat ? 'Send all in the chat' : 'Put photos in the recap';
+  $('picture-recap').title = chat ? 'One message for each photo, from the person where the cursor is' : 'Each photo goes to the next month that has none';
   const button = (textContent, onclick, more) => Object.assign(document.createElement('button'), { textContent, onclick, ...more });
   $('picture-list').replaceChildren(...Object.entries(project.images).map(([name, { clip, w, h }]) => {
     const figure = document.createElement('figure');
@@ -954,10 +958,10 @@ function showPictures() {
   }));
 }
 
-// Inside a picture block only the names are added, and in a recap they go to its lines.
+// Inside a picture block only the names are added. In a recap they go to its lines, and in a chat they are sent.
 function insertPictures(names, mode = '') {
   const area = $('text');
-  const recap = !mode && photosInRecap(area.value, area.selectionStart, names);
+  const recap = !mode && (photosInRecap(area.value, area.selectionStart, names) ?? photosInChat(area.value, area.selectionStart, names));
   if (recap) {
     area.focus();
     area.setSelectionRange(recap.from, recap.to);

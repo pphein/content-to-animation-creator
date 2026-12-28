@@ -5,6 +5,7 @@ import { TAU, at, box, clamp, cross, dot, faded, line, ring, smooth, tick, wave 
 import { FOLLOW_ICONS, numberIn } from './business.js';
 import { heart } from './motion-figure.js';
 import { drawChat } from './render-chat.js';
+import { messagePhoto } from './render-picture.js';
 import { baseFont, drawIcon, fit, layout } from './text.js';
 
 const LETTERS = 'ABCDEF';
@@ -228,9 +229,10 @@ export const DRAW_TREND = {
     const pad = 24 * k;
     const gap = 18 * k;
     const bubbles = v.items.map((item, i) => {
-      const l = fit(item.label, { max: 46 * k, min: 22, weight: 500, maxWidth: w * 0.74 - 60 * k, maxHeight: area.h * 0.5 });
+      const shot = item.photo !== undefined && messagePhoto(item, w * 0.62, Math.min(420 * k, area.h * 0.4));
+      const l = item.label && fit(item.label, { max: 46 * k, min: 22, weight: 500, maxWidth: shot ? Math.max(shot.w - 40 * k, w * 0.4) : w * 0.74 - 60 * k, maxHeight: area.h * 0.5 });
       const name = others.length > 1 && !item.mine && v.items[i - 1]?.who !== item.who && layout(item.who, { size: 28 * k, weight: 600, maxWidth: w * 0.7 });
-      return { ...item, l, name, h: l.height + 30 * k + (name ? name.height : 0) };
+      return { ...item, l, name, shot, h: (l ? l.height + 30 * k : 0) + (shot ? shot.h + 16 * k : 0) + (name ? name.height : 0) };
     });
     let sum = pad;
     for (const b of bubbles) { b.y = sum; sum += b.h + gap; }
@@ -270,7 +272,8 @@ export const DRAW_TREND = {
           for (let j = 0; j < 3; j++) dot(ctx, x + pad + bw / 2 + (j - 1) * 26 * k, top + bh / 2 - 8 * k * Math.max(0, wave(t, 0.9, -j / 6)), 8 * k, c.dim);
           return;
         }
-        const bw = b.l.width + 60 * k;
+        const bw = Math.max(b.l ? b.l.width + 60 * k : 0, b.shot ? b.shot.w + 16 * k : 0);
+        if (b.shot) b.shot.w = bw - 16 * k;
         const nh = b.name ? b.name.height : 0;
         const left = b.mine ? x + w - pad - bw : x + pad;
         if (b.name) put(ctx, b.name, left + 8, top, 400, c, 'left', c.dim);
@@ -280,7 +283,8 @@ export const DRAW_TREND = {
           const [bx, by] = [b.mine ? -bw : 0, -b.h + nh];
           const r = 30 * k;
           box(ctx, bx, by, bw, b.h - nh, b.mine ? [r, r, 6, r] : [r, r, r, 6], fill);
-          put(ctx, b.l, bx + 30 * k, by + 15 * k, b.l.width, flat, 'left', b.mine ? c.onAccent : c.text);
+          if (b.shot) b.shot.draw(ctx, bx + 8 * k, by + 8 * k, 23 * k, c.panel, c.dim);
+          if (b.l) put(ctx, b.l, bx + 30 * k, by + 15 * k + (b.shot ? b.shot.h + 8 * k : 0), b.l.width, flat, 'left', b.mine ? c.onAccent : c.text);
         }));
       });
       ctx.restore();

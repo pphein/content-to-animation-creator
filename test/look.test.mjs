@@ -58,3 +58,18 @@ test('a brand has a position, a style and a strength that are always valid', asy
   assert.equal(brandOf({ brandStyle: 'solid', brandAlpha: 20 }).alpha, 100);
   assert.equal(brandOf({ brandStyle: 'constructor', brandPlace: 'toString' }).place, 'top-left');
 });
+
+test('the background fits every video shape', async () => {
+  const { drawBackground, resolveLook } = await import('../public/look.js');
+  const before = globalThis.OffscreenCanvas;
+  const pen = new Proxy({}, { get: () => () => pen, set: () => true });
+  globalThis.OffscreenCanvas = class { constructor(w, h) { Object.assign(this, { w, h }); } getContext() { return pen; } };
+  try {
+    const c = resolveLook({ theme: 'plum' });
+    for (const [w, h] of [[1080, 1080], [1080, 1920], [1080, 1350], [1920, 1080], [1080, 1080]]) {
+      let drawn;
+      drawBackground({ drawImage: (canvas) => { drawn = [canvas.w, canvas.h]; } }, c, w, h);
+      assert.deepEqual(drawn, [w, h]);
+    }
+  } finally { globalThis.OffscreenCanvas = before; }
+});

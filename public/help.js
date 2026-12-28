@@ -6,49 +6,71 @@ import { HELP } from './store.js';
 // `say` is what the voice says, with an English caption for each sentence.
 export const STEPS = [
   {
-    id: 'intro', title: 'What the app does', text: 'Paste content, add a voice, and export a video: portrait for Shorts, Reels and TikTok, or landscape for YouTube.',
-    say: [['စာ ထည့်လိုက်ရုံနဲ့ Shorts၊ Reels၊ TikTok အတွက် animation video ရပါတယ်။', 'Add your text and get an animation video for Shorts, Reels and TikTok.'],
+    id: 'intro', title: 'What the app does', text: 'Write text, add a voice, and export a video for TikTok, Reels, Shorts, Facebook or YouTube.',
+    say: [['စာ ထည့်လိုက်ရုံနဲ့ TikTok၊ Reels၊ Facebook အတွက် animation video ရပါတယ်။', 'Add your text and get an animation video for TikTok, Reels and Facebook.'],
       ['ဘယ်လို လုပ်ရမလဲ ကြည့်ရအောင်။', 'Let’s see how to do it.']],
   },
   {
-    id: 'start', title: 'Start a new video', text: 'Click New video. Pick a template and replace its text, or start from Blank with your own.',
+    id: 'start', title: 'Start a new video', text: 'Click New video. Pick a template for a sale, a festival, a trend, a chat or a lesson, or start from Blank.',
     say: [['New video ကို နှိပ်ပါ။', 'Click New video.'],
       // NOT IN V1: record the tutorial again after changing these lines.
       // ['Video link ထည့်ရင် အကျဉ်းချုပ်ပြီး scene တွေ ရေးပေးပါတယ်။', 'Give it a video link, and it summarizes the video as scenes.'],
       // ['ကိုယ့်မှတ်စု ဒါမှမဟုတ် data ကိုလည်း ထည့်လို့ ရပါတယ်။', 'You can also paste your own notes or data.'],
-      ['Blank နဲ့ စပြီး ကိုယ့်စာကို ထည့်လို့ ရပါတယ်။', 'You can start from Blank with your own text.'],
-      ['အခု template တစ်ခုနဲ့ စကြည့်မယ်။', 'Now let’s start with a template.']],
+      ['ဈေးရောင်းဖို့၊ ပွဲတော်၊ trend နဲ့ chat အတွက် template တွေ ရှိပါတယ်။', 'There are templates for sales, festivals, trends and chats.'],
+      ['အခု Messenger order နဲ့ စကြည့်မယ်။', 'Now let’s start with Messenger order.']],
   },
   {
-    id: 'write', title: 'Write your script', text: 'Edit the text on the left. Paragraphs are spoken. Lists, code, drawings and dialogues are shown. The preview follows your cursor.',
+    id: 'write', title: 'Write your script', text: 'Edit the text on the left. The preview follows your cursor. In a chat, write viber, whatsapp, telegram, instagram, sms or imessage to change how it looks.',
     say: [['ဘယ်ဘက်မှာ စာကို ပြင်ပါ။', 'Edit the text on the left.'],
-      ['စာပိုဒ်တွေက ပြောမယ့် အသံပါ။', 'Paragraphs are what the voice says.'],
-      ['List၊ code နဲ့ ပုံတွေက မြင်ရမယ့် အရာတွေပါ။', 'Lists, code and drawings are what people see.'],
-      ['ပြင်လိုက်တာနဲ့ preview က ချက်ချင်း ပြောင်းပါတယ်။', 'The preview changes as soon as you edit.']],
+      ['ပြင်လိုက်တာနဲ့ preview က ချက်ချင်း ပြောင်းပါတယ်။', 'The preview changes as soon as you edit.'],
+      ['Messenger နေရာမှာ Viber လို့ ရေးရင် Viber ပုံစံ ဖြစ်သွားပါတယ်။', 'Write viber in place of messenger, and it looks like Viber.']],
   },
   {
-    id: 'pictures', title: 'Add drawings and icons', text: 'Open Format guide to find icons, moving drawings, characters and diagrams. Insert puts one into your text.',
-    say: [['Format guide ထဲမှာ icon တွေ၊ လှုပ်ရှားတဲ့ ပုံတွေ ရှိပါတယ်။', 'Format guide has icons and moving drawings.'],
-      ['လိုချင်တာကို ရှာပြီး Insert ကို နှိပ်ပါ။', 'Search for what you want and click Insert.']],
+    id: 'photos', title: 'Add your photos', text: 'Click Picture and add your photos. Insert sends one in the chat, or puts it in a scene of its own.',
+    say: [['Picture ကို နှိပ်ပြီး ကိုယ့်ဓာတ်ပုံကို ထည့်ပါ။', 'Click Picture and add your own photo.'],
+      ['Insert ကို နှိပ်ရင် chat ထဲ ရောက်သွားပါတယ်။', 'Click Insert, and it goes into the chat.']],
   },
   {
-    id: 'design', title: 'Choose a design', text: 'The Design tab changes colors, patterns and style for the whole video.',
-    say: [['Design မှာ ကြိုက်တဲ့ အရောင်ကို ရွေးပါ။', 'Under Design, choose the colors you like.']],
+    id: 'guide', title: 'Look in Format guide', text: 'It has a ready example of every block: groups, code, moving drawings, actions, dialogues, pictures, chats, quizzes, a wheel, trends, offers and more. Point at an example to see it move. Insert puts it into your text.',
+    say: [['Format guide မှာ အားလုံးအတွက် နမူနာတွေ ရှိပါတယ်။', 'Format guide has examples of everything.'],
+      ['Motion နဲ့ Actions မှာ လှုပ်ရှားတဲ့ ပုံတွေ ရှိပါတယ်။', 'Motion and Actions have moving drawings.'],
+      ['Mouse တင်လိုက်ရင် လှုပ်ရှားပြပါတယ်။', 'Point at an example to see it move.'],
+      ['Dialogue မှာ ဇာတ်ကောင်တွေ စကားပြောကြပါတယ်။', 'In Dialogue, characters talk to each other.'],
+      ['Pictures မှာ ဓာတ်ပုံတွေ ပြဖို့ ပုံစံတွေ ရှိပါတယ်။', 'Pictures has ways to show your photos.'],
+      ['Business မှာ quiz၊ chat၊ ကံစမ်းဘီးနဲ့ trend တွေ ရှိပါတယ်။', 'Business has quizzes, chats, a wheel to spin and trends.'],
+      ['ကြိုက်တာကို Insert နှိပ်ပါ။', 'Click Insert on the one you like.']],
   },
   {
-    id: 'voice', title: 'Add a voice', text: 'In the Sound tab, click Auto voice for all scenes. Or select a scene and press R to record yourself.',
+    id: 'suggest', title: 'Type / for suggestions', text: 'Type / at the start of a line to add any block without opening the guide. Keep typing to search, such as /quiz.',
+    say: [['စာကြောင်းအသစ်မှာ slash ရိုက်ရင်လည်း ထည့်လို့ရတာတွေ ပေါ်လာပါတယ်။', 'Or type a slash on a new line to see what you can add.']],
+  },
+  {
+    id: 'design', title: 'Choose a design', text: 'The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.',
+    say: [['Design မှာ အရောင်နဲ့ style ကို ရွေးပါ။', 'Under Design, choose colors and a style.'],
+      ['Scene တွေ ပြောင်းတဲ့ ပုံစံကိုလည်း ရွေးနိုင်ပါတယ်။', 'You can also choose how scenes change.'],
+      ['ပွဲတော်အလိုက် effect တွေလည်း ရှိပါတယ်။', 'There are effects for festivals too.']],
+  },
+  {
+    id: 'voice', title: 'Add a voice', text: 'In the Sound tab, click Auto voice for all scenes. Or select a scene and press R to record yourself. Music is in the same tab.',
     say: [['Sound မှာ Auto voice for all scenes ကို နှိပ်ပါ။', 'Under Sound, click Auto voice for all scenes.'],
       ['Scene အားလုံးအတွက် အသံ ထွက်လာပါမယ်။', 'Every scene gets a voice.'],
       ['ကိုယ့်အသံနဲ့ Record လုပ်လည်း ရပါတယ်။', 'You can also record your own voice.']],
   },
   {
-    id: 'play', title: 'Check it', text: 'Click Play or press Space. Click a scene in the list to jump to it.',
+    id: 'play', title: 'Check it', text: 'Click Play or press Space. Click a scene in the list to jump to it and to its text.',
     say: [['Play ကို နှိပ်ပြီး စစ်ကြည့်ပါ။', 'Click Play and check it.']],
   },
   {
-    id: 'export', title: 'Export the video', text: 'Click Export MP4, and keep the tab open. The video downloads to your device when it is ready.',
-    say: [['အားလုံး ကောင်းပြီဆိုရင် Export MP4 ကို နှိပ်ပါ။', 'When everything is good, click Export MP4.'],
-      ['ပြီးသွားရင် video ကို အလိုလို download လုပ်ပေးပါတယ်။', 'When it is ready, the video downloads by itself.']],
+    id: 'export', title: 'Export the video', text: 'Choose portrait, landscape, square or feed above the preview. Then click Export MP4 and keep the tab open. The video downloads when it is ready.',
+    say: [['Video အရွယ်အစားကို ရွေးပါ။', 'Choose the shape of the video.'],
+      ['ပြီးရင် Export MP4 ကို နှိပ်ပါ။', 'Then click Export MP4.'],
+      ['Video ကို အလိုလို download လုပ်ပေးပါတယ်။', 'The video downloads by itself.']],
+  },
+  {
+    id: 'share', title: 'Post it', text: 'Post text writes words and hashtags for your post. Swipe post makes one picture of each scene.',
+    say: [['Post text က တင်ဖို့ စာနဲ့ hashtag တွေ ရေးပေးပါတယ်။', 'Post text writes the words and hashtags for your post.'],
+      ['Swipe post က scene တစ်ခုစီကို ပုံအဖြစ် ထုတ်ပေးပါတယ်။', 'Swipe post turns each scene into a picture.'],
+      ['အခု ကိုယ့် video ကို စလုပ်ကြည့်ပါ။', 'Now make your own video.']],
   },
 ];
 
@@ -56,7 +78,10 @@ const DOCS = [
   ['How to write scenes', [
     ['# Title', 'The opening scene'], ['## Heading', 'A new scene'], ['A paragraph', 'Spoken by the voice and shown as captions'], ['- item', 'A list, one item at a time'],
     ['> words', 'One big statement'], ['```motion … ```', 'Moving drawings, such as server: API'], ['girl typing: Su', 'An action, in a ```motion block. Format guide has them all under Actions'], ['```dialogue … ```', 'Characters who talk, such as boy Aung (happy): Hi!'],
-    ['```flow … ```', 'Boxes and arrows, such as App -> Server: request'], [':database:', 'An icon, anywhere in your text'],
+    ['```flow … ```', 'Boxes and arrows, such as App -> Server: request'],
+    ['```chat viber … ```', 'A chat like Viber, such as Customer: Hi! Also messenger, whatsapp, telegram, instagram, sms and imessage'], ['Me: photo: bag', 'In a chat, sends your picture called bag. Add it with the Picture button'],
+    ['```quiz … ```', 'A question with a timer. Format guide → Business also has polls, offers, products, charts and a wheel to spin'], ['---', 'A new scene without a heading'],
+    ['@wait 2', 'A pause of 2 seconds. @transition zoom and @font change one scene'], [':database:', 'An icon, anywhere in your text'],
   ]],
   ['Keyboard', [
     ['Space', 'Play or pause. While recording, show the next item'], ['R', 'Start or stop recording the selected scene'],
@@ -70,6 +95,7 @@ const DOCS = [
     ['A word sounds wrong', 'Open Sound, then Pronunciation, and write how it should sound.'],
     ['A scene is marked red', 'Its text changed after the voice was made. Click Auto voice for all scenes again. It only remakes those scenes. With Auto sync under Sound, this happens by itself.'],
     ['A drawing is missing', 'Click its scene and read the red note on the right. The name is probably not in Format guide.'],
+    ['A photo is missing', 'Click Picture, add the photo, and write its name exactly as it is shown there.'],
     // NOT IN V1:
     // ['A video link does not work', 'The video needs captions. If it has none, paste its words under Raw content or data.'],
   ]],

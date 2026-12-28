@@ -149,7 +149,7 @@ export function resolveLook(look) {
 let painted = []; // the last two: a transition shows two scenes at once
 
 export function drawBackground(ctx, c, W, H) {
-  const key = `${c.key}|${W}`;
+  const key = `${c.key}|${W}x${H}`; // square and portrait have the same width
   let found = painted.find((p) => p.key === key);
   if (!found) {
     const canvas = new OffscreenCanvas(W, H);

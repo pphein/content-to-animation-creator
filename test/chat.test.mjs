@@ -63,3 +63,38 @@ test('chat templates are clean and short', () => {
     assert.ok(total >= 10 && total <= 50, `${name}: ${total.toFixed(1)} s`);
   }
 });
+
+test('photos in a chat', async () => {
+  const s = chat('viber', 'A: photo: Bag\nMe: photo: bag-2 | **Nice** | :heart:\nA: photo: :gift:\nA: photo:\nA: photo: see it there\nphoto: x');
+  assert.deepEqual(s.visual.items.map((i) => [i.photo, i.icon, i.label, i.love]), [['bag', undefined, '', undefined], ['bag-2', undefined, '**Nice**', 'heart'], ['', 'gift', '', undefined], ['', undefined, '', undefined], [undefined, undefined, 'photo: see it there', undefined], ['x', undefined, '', undefined]]);
+  assert.equal(s.visual.items.at(-1).who, 'A'); // goes on with the same person
+  assert.deepEqual(s.warnings, []);
+  const said = spokenParts(s);
+  assert.deepEqual([said.length, said[0].least, said[1].text, said[4].least], [6, 1.6, 'Nice', undefined]);
+  assert.equal(buildTimeline([s], []).entries[0].cues.length, 6);
+});
+
+test('photos are put where the cursor is in a chat', async () => {
+  const { photosInChat } = await import('../public/pictures.js');
+  const put = (marked, names = ['bag']) => { const at = marked.indexOf('^'); const text = marked.replace('^', ''); const r = photosInChat(text, at, names); return r && text.slice(0, r.from) + r.insert + text.slice(r.to); };
+  assert.equal(put('```chat viber\nSu: Hi^\nMe: Yes\n```'), '```chat viber\nSu: Hi\nSu: photo: bag\nMe: Yes\n```');
+  assert.equal(put('```chat\nSu: ^\n```', ['a', 'b']), '```chat\nSu: photo: a\nSu: photo: b\n```');
+  assert.equal(put('```chat\nSu: photo: ^\n```'), '```chat\nSu: photo: bag\n```');
+  assert.equal(put('```chat\ntitle: Shop^\n```'), '```chat\ntitle: Shop\nMe: photo: bag\n```');
+  assert.equal(put('```chat^\nSu: Hi\n```'), '```chat\nMe: photo: bag\nSu: Hi\n```');
+  assert.equal(put('```stats\nA: 1^\n```'), null);
+  assert.equal(put('```chat\nSu: Hi\n```\n^text'), null);
+});
+
+test('photo is suggested in a message', async () => {
+  const { usePictures } = await import('../public/pictures.js');
+  usePictures({ bag: {}, shop: {} });
+  const names = (text) => suggest(text, text.length)?.items.map((i) => i.label) ?? [];
+  assert.deepEqual([names('```chat\nMe: ph'), names('```chat\nMe: photo: '), names('```chat\nMe: photo: sh'), names('```chat\ntitle: p')], [['photo'], ['bag', 'shop'], ['shop'], []]);
+  usePictures({});
+});
+
+test('text always gets a size, also with almost no room', async () => {
+  const { fit } = await import('../public/text.js');
+  assert.equal(fit('-25%', { max: 3, min: 14, maxWidth: 5, maxLines: 2 }).lines.length > 0, true);
+});

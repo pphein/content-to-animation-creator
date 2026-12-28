@@ -96,6 +96,8 @@ function shownParts(v, all) {
   if (v.type === 'testimonial') return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (!all) return [];
   if (AT_ONCE.includes(v.type)) return businessTexts(v).map((text) => ({ text: plain(text) }));
+  // A photo in a chat is seen for a moment, also without words.
+  if (v.type === 'chat') return steps(businessTexts(v)).map((p) => (v.items[p.step].photo === undefined ? p : { ...p, least: 1.6 }));
   if (BUSINESS.includes(v.type)) return [...(v.question ? [{ text: plain(v.question) }] : []), ...(v.type === 'challenge' && v.title ? [{ text: plain(v.title) }] : []), ...steps(businessTexts(v)), ...((v.type === 'poll' || v.type === 'blank' || v.type === 'challenge') && v.note ? [{ text: plain(v.note) }] : [])];
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
   if (v.type === 'motion') return steps(v.items.map((m) => m.label));

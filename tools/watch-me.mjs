@@ -39,6 +39,7 @@ const server = spawn('node', ['server.mjs'], { cwd: ROOT, env: { ...process.env,
 const chrome = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PORT + 1}`, `--user-data-dir=${path.join(TMP, 'chrome')}`, '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
 const stop = () => { chrome.kill(); server.kill(); };
 process.on('exit', stop);
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
 
 let tabs;
 for (let i = 0; i < 80 && !tabs; i++) { await wait(250); tabs = await fetch(`http://127.0.0.1:${PORT + 1}/json`).then((r) => r.json()).catch(() => null); }
@@ -51,7 +52,7 @@ mkdirSync(path.join(TMP, 'frames'));
 ws.onmessage = ({ data }) => {
   const m = JSON.parse(data);
   if (m.id) { waiting.get(m.id)(m); waiting.delete(m.id); return; }
-  if (m.method === 'Runtime.exceptionThrown') console.error('Page error:', m.params.exceptionDetails.exception?.description);
+  if (m.method === 'Runtime.exceptionThrown') { console.error('Page error:', m.params.exceptionDetails.exception?.description); process.exit(1); } // do not record a broken app
   if (m.method !== 'Page.screencastFrame') return;
   send('Page.screencastFrameAck', { sessionId: m.params.sessionId });
   const file = path.join(TMP, 'frames', `${frames.length}.jpg`);
@@ -93,7 +94,9 @@ await page("(() => { const s = document.getElementById('seek'); s.value = 12.4; 
 
 const now = () => Date.now() / 1000;
 const top = () => page("(() => { const p = document.getElementById('pointer'); p.hidePopover(); p.showPopover(); })()");
-const find = (target) => (target.startsWith('text:')
+const find = (target) => (target.startsWith('card:')
+  ? `[...document.querySelectorAll('#guide-body article')].find((a) => a.querySelector('h3').textContent === ${JSON.stringify(target.slice(5))}).querySelector('canvas')`
+  : target.startsWith('text:')
   ? `[...document.querySelectorAll('button')].find((b) => b.offsetParent && b.textContent.trim().startsWith(${JSON.stringify(target.slice(5))}))`
   : `document.querySelector(${JSON.stringify(target)})`);
 async function move(target) {
@@ -120,6 +123,23 @@ const caret = (text) => page(`(() => {
   t.scrollTop = t.scrollHeight * (k / t.value.length) - t.clientHeight / 2;
 })()`);
 
+const choose = async (id, value) => { await move(`#${id}`); await page(`(() => { const s = document.getElementById('${id}'); s.value = '${value}'; if (s.value !== '${value}') throw new Error('No ${value}'); for (const e of ['input', 'change']) s.dispatchEvent(new Event(e, { bubbles: true })); })()`); };
+const select = (text) => page(`(() => { const t = document.getElementById('text'), k = t.value.indexOf(${JSON.stringify(text)}); if (k < 0) throw new Error('Not in the script'); t.focus(); t.setSelectionRange(k, k + ${text.length}); })()`);
+// Moves the guide slowly to an example, so that people see what is on the way.
+const scrollTo = async (card) => { await page(`${find(card)}.closest('article').scrollIntoView({ block: 'center', behavior: 'smooth' })`); await wait(900); };
+// A drawn bag stands for the photo of a user.
+const addPhoto = () => page(`(async () => {
+  const c = new OffscreenCanvas(1000, 800), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#fbe6d4'); g.addColorStop(1, '#f2c6a4'); x.fillStyle = g; x.fillRect(0, 0, 1000, 800);
+  x.fillStyle = 'rgba(90,50,30,.18)'; x.beginPath(); x.ellipse(500, 690, 290, 34, 0, 0, 7); x.fill();
+  x.strokeStyle = '#8f3b2e'; x.lineWidth = 30; x.beginPath(); x.ellipse(500, 330, 140, 190, 0, Math.PI, 0); x.stroke();
+  x.fillStyle = '#c4553f'; x.beginPath(); x.moveTo(270, 320); x.lineTo(730, 320); x.lineTo(780, 650); x.quadraticCurveTo(785, 690, 745, 690); x.lineTo(255, 690); x.quadraticCurveTo(215, 690, 220, 650); x.fill();
+  x.fillStyle = '#a8432f'; x.beginPath(); x.moveTo(270, 320); x.lineTo(730, 320); x.lineTo(745, 420); x.quadraticCurveTo(500, 520, 255, 420); x.fill();
+  x.fillStyle = '#f3c65b'; x.beginPath(); x.roundRect(465, 440, 70, 56, 12); x.fill();
+  const files = new DataTransfer(); files.items.add(new File([await c.convertToBlob({ type: 'image/jpeg', quality: .92 })], 'bag.jpg', { type: 'image/jpeg' }));
+  const input = document.getElementById('picture-file'); input.files = files.files; input.dispatchEvent(new Event('change'));
+})()`);
+
 // ---- what happens in each step ----
 
 const fast = []; // waiting times that are shortened: [from, to, seconds]
@@ -143,25 +163,46 @@ const ACTIONS = {
   async start(said) {
     await click('#new');
     // NOT IN V1: await said(1); await move('#video-link'); await said(2); await click('#from-text');
-    await said(1); await move('text:Blank');
-    await said(2); await move('text:Characters talk'); await wait(500); await click('text:Characters talk'); await wait(1200);
+    await said(1); await move('text:Blank'); await page(`${find('text:Messenger order')}.scrollIntoView({ block: 'center', behavior: 'smooth' })`); await wait(1300);
+    await said(2); await move('text:Messenger order'); await wait(500); await click('text:Messenger order'); await wait(900);
   },
   async write(said) {
     await click('#text');
-    await caret('ကြည့်ရအောင်။');
-    await said(1); await caret('စိတ်ညစ်နေတာလဲ။');
-    await said(2); await caret('Password က ဘာလဲ?');
-    await said(3); await caret('boy: ၁၂၃၄၅၆ ပါ'); await wait(300); await type('။ လွယ်လို့လေ!'); await wait(900);
+    await caret('Customer: ဘယ်လောက်လဲ');
+    await said(1); await type(' ရှင့်'); await wait(500);
+    await said(2); await select('messenger'); await wait(500); await type('viber'); await wait(1500);
   },
-  async pictures(said) {
-    await caret('');
-    await send('Input.insertText', { text: '\n## ကာကွယ်ပါ\n\nကိုယ့် account ကို ကိုယ် ကာကွယ်ပါ။\n' });
-    await wait(500);
-    await click('#help'); await click('#guide-Icons'); await wait(500); await click('#guide-Motion');
-    await said(1); await click('#guide-body input[type=search]'); await type('shield'); await wait(700);
-    await click('#guide-body article:not([hidden]) .row button'); await wait(1300);
+  async photos(said) {
+    await select(':shopping-cart:'); await wait(300); await page("document.execCommand('delete')");
+    await click('#pictures-open'); await move('#picture-add'); await wait(300); await addPhoto();
+    await until("!!document.querySelector('#picture-list figure')");
+    await move('#picture-list figure button');
+    await said(1); await click('#picture-list figure button'); await wait(700);
+    // Go back in the chat, to the moment when the photo is there.
+    await move('#seek'); await page("(() => { const s = document.getElementById('seek'); s.value = 7.2; s.dispatchEvent(new Event('input')); })()"); await wait(1800);
   },
-  async design() { await click('#tab-design'); await click('#themes button:nth-child(7)'); await wait(700); await click('#themes button:nth-child(6)'); await wait(700); },
+  async guide(said) {
+    await caret('Me: ကျေးဇူးပါ\n```');
+    const look = async (card, seconds) => { await scrollTo(`card:${card}`); await move(`card:${card}`); await wait(seconds * 1000); };
+    await click('#help'); await move('#guide-Groups');
+    await said(1); await click('#guide-Motion'); await look('Teacher', 0.6);
+    await said(2); await click('#guide-Actions'); await look('Typing', 1.5);
+    await said(3); await click('#guide-Dialogue'); await look('Two people talk', 1.8);
+    await said(4); await click('#guide-Pictures'); await look('Carousel', 1.4);
+    await said(5); await click('#guide-Business'); await look('A quiz', 0.9); await look('A photo in a chat', 1.6); await look('Spin the wheel', 1.6); await look('A year or month recap', 1.2);
+    await said(6); await look('Special offer', 0.6);
+    await page(`${find('card:Special offer')}.closest('article').querySelector('.row button').id = 'insert-offer'`);
+    await click('#insert-offer'); await wait(1700);
+  },
+  async suggest() {
+    await type('/'); await wait(1500); await type('qu'); await wait(1300);
+    await page("(() => { const t = document.getElementById('text'); t.setSelectionRange(t.selectionStart - 3, t.selectionStart); document.execCommand('delete'); })()"); await wait(300);
+  },
+  async design(said) {
+    await click('#tab-design'); await click('text:AaPlum'); await wait(500); await choose('style', 'handwritten'); await wait(1000);
+    await said(1); await choose('style', 'soft'); await choose('transition', 'circle'); await click('#transition-play'); await wait(1300);
+    await said(2); await choose('season', 'thingyan'); await wait(1600); await choose('season', 'party'); await wait(1300);
+  },
   async voice(said) {
     await click('#tab-sound'); await click('#auto-all');
     await quick(3.2, () => until("document.getElementById('auto-all').textContent.startsWith('Auto') && !document.getElementById('auto-all').disabled"));
@@ -179,9 +220,16 @@ const ACTIONS = {
     await click('#play');
   },
   async export(said) {
-    await click('#export');
+    await click('text:Landscape'); await wait(700); await click('text:Square'); await wait(700); await click('text:Portrait');
+    await said(1); await click('#export');
     await quick(3.5, () => until("!document.getElementById('download').hidden"));
-    await wait(400); await said(1); await move('#download'); await wait(1500);
+    await wait(400); await said(2); await move('#download'); await wait(1200);
+  },
+  async share(said) {
+    await click('#export-post'); await wait(700); await click('#post-apps button:nth-child(3)'); await wait(700);
+    await said(1); await click('#post-close'); await click('#export-cancel'); await click('#swipe-open');
+    await until("!document.getElementById('swipe-all').disabled"); await move('#swipe-list li:nth-child(2)'); await wait(2200);
+    await said(2); await click('#swipe-close'); await click('#new'); await wait(1200);
   },
 };
 

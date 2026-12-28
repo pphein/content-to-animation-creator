@@ -33,6 +33,28 @@ function slides(ctx, v, t, e, draw) {
   faded(ctx, p, () => one(i, t));
 }
 
+// A photo in a message: its size within `maxW` x `maxH`, and its drawing with round
+// corners. Without the photo it is a card with an icon. `w` can be made larger, then the
+// photo is cut a little.
+export function messagePhoto({ photo, icon }, maxW, maxH) {
+  const image = photo && pictureNamed(photo);
+  const shape = image ? Math.min(1.9, Math.max(0.62, image.width / image.height)) : 1.25;
+  const w = Math.min(maxW, maxH * shape);
+  const h = w / shape;
+  return { w, h, draw(ctx, x, y, corners, fill, ink) {
+    const { w } = this;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, corners);
+    ctx.clip();
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+    if (image) cover(ctx, image, x, y, w, h, 0);
+    else { const size = Math.min(w, h) * 0.46; drawIcon(ctx, icon ?? 'photo', x + (w - size) / 2, y + (h - size) / 2, size, ink); }
+    ctx.restore();
+  } };
+}
+
 const missing = (ctx, name, x, y, w, h, c) => {
   box(ctx, x, y, w, h, 0, c.panel);
   const l = fit(name, { max: 46, min: 20, weight: 600, maxWidth: w - 40, maxLines: 1 });

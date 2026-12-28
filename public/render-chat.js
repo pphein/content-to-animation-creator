@@ -4,6 +4,7 @@ import { put, since } from './business-parts.js';
 import { CHAT_STYLES, clockText } from './chat-styles.js';
 import { contrast, resolveLook } from './look.js';
 import { at, box, clamp, dot, faded, line, ring, smooth, tick, wave } from './motion-parts.js';
+import { messagePhoto } from './render-picture.js';
 import { drawIcon, fit, layout } from './text.js';
 
 const PEOPLE = ['#D9480F', '#1971C2', '#2B8A3E', '#9C36B5', '#C2255C'];
@@ -50,18 +51,23 @@ export function drawChat(ctx, v, area, t, e, video) {
   const bubbles = v.items.map((item, i) => {
     const first = v.items[i - 1]?.who !== item.who;
     const last = v.items[i + 1]?.who !== item.who;
-    const l = fit(item.label, { max: 44 * k, min: 21, weight: 500, maxWidth: widest - 56 * k, maxHeight: area.h * 0.45 });
+    const shot = item.photo !== undefined && messagePhoto(item, widest * 0.86, Math.min(430 * k, area.h * 0.4));
+    const most = shot ? Math.max(shot.w + 16 * k, widest * 0.52) : widest; // words are not wider than their photo
+    const l = item.label && fit(item.label, { max: 44 * k, min: 21, weight: 500, maxWidth: most - 56 * k, maxHeight: area.h * 0.45 });
     const name = group && !item.mine && first && layout(item.who, { size: small * 1.05, weight: 700, maxWidth: widest - 56 * k });
     // The time is in the bubble, next to the last line or below it.
     const time = look.ticks && v.time && layout(clockText(v.time, Math.floor(i / 2)), { size: small * 0.92, weight: 500, maxWidth: w });
     const ticks = look.ticks && item.mine ? 40 * k : 0;
     const meta = (time ? time.width : 0) + (ticks && time ? 8 * k : 0) + ticks;
-    const end = l.lines.at(-1).width + (meta ? meta + 22 * k : 0);
-    const below = meta && end > widest - 56 * k;
-    const bw = Math.max(l.width, below ? meta : end, name ? name.width : 0, 40 * k) + 56 * k;
-    const bh = l.height + 26 * k + (name ? name.height : 0) + (below ? 30 * k : 0);
+    const rim = shot && (look.ticks || l || name) ? 8 * k : 0; // the bubble around the photo
+    const end = l ? l.lines.at(-1).width + (meta ? meta + 22 * k : 0) : 0;
+    const below = meta && end > most - 56 * k;
+    const words = l || name ? Math.max(l ? l.width : 0, l && below ? meta : end, name ? name.width : 0, 40 * k) + 56 * k : 0;
+    const bw = Math.max(words, shot ? shot.w + rim * 2 : 0);
+    if (shot) shot.w = bw - rim * 2;
+    const bh = (l ? l.height + 26 * k + (below ? 30 * k : 0) : 0) + (name ? name.height + (l && !shot ? 0 : 10 * k) : 0) + (shot ? shot.h + rim * 2 : 0);
     sum += i ? (first ? 20 : 7) * k : 0;
-    const b = { ...item, l, name, time, ticks, first, last, w: bw, bubble: bh, y: sum, h: bh + (item.love ? 26 * k : 0) };
+    const b = { ...item, l, name, shot, rim, time, ticks, first, last, w: bw, bubble: bh, y: sum, h: bh + (item.love ? 26 * k : 0) };
     sum += b.h;
     return b;
   });
@@ -134,13 +140,27 @@ export function drawChat(ctx, v, area, t, e, video) {
           ctx.fill();
         }
         if (b.name) put(ctx, b.name, bx + 28 * k, by + 8 * k, b.w, c, 'left', c.tones[NAMES[others.indexOf(b.who) % NAMES.length]]);
-        put(ctx, b.l, bx + 28 * k, by + 13 * k + (b.name ? b.name.height : 0), b.l.width, c, 'left', ink);
+        let from = by + (b.name ? b.name.height + (b.l && !b.shot ? 0 : 10 * k) : 0);
+        if (b.shot) {
+          const round = Math.max(4, r - b.rim);
+          b.shot.draw(ctx, bx + b.rim, from + b.rim, b.rim ? (b.name ? round : [...corners.slice(0, 2), round, round].map((q) => Math.max(4, q - b.rim))) : corners, v.dark ? '#3A3D45' : '#DDE1E8', v.dark ? '#C9CDD6' : '#6B7280');
+          from += b.shot.h + b.rim * 2;
+        }
+        if (b.l) put(ctx, b.l, bx + 28 * k, from + (b.shot ? 5 : 13) * k, b.l.width, c, 'left', ink);
         let end = bx + b.w - 20 * k;
-        const low = by + b.bubble - 22 * k;
-        const dim = b.mine && v.dark ? ink : p.dim;
+        let low = by + b.bubble - 22 * k;
+        let dim = b.mine && v.dark ? ink : p.dim;
+        const over = b.shot && !b.l && (b.time || b.ticks); // the time is on the photo
+        if (over) {
+          end -= 6 * k;
+          low -= 12 * k;
+          dim = '#FFFFFF';
+          const wide = (b.time ? b.time.width : 0) + b.ticks + 24 * k;
+          box(ctx, end + 10 * k - wide, low - 18 * k, wide, 36 * k, 18 * k, 'rgba(0, 0, 0, .55)');
+        }
         if (b.ticks) {
           const read = t > e.cues[i] + 0.9; // sent first, then seen
-          for (const j of read ? [0, 1] : [0]) tick(ctx, end - (12 + j * 11) * k, low, 9 * k, 3.6 * k, read ? p.tick : dim);
+          for (const j of read ? [0, 1] : [0]) tick(ctx, end - (12 + j * 11) * k, low, 9 * k, 3.6 * k, read ? (over ? '#7FD4FF' : p.tick) : dim);
           end -= b.ticks + 4 * k;
         }
         if (b.time) put(ctx, b.time, end - b.time.width, low - b.time.height / 2, b.time.width, c, 'left', dim);

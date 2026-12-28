@@ -253,6 +253,10 @@ export function suggest(text, caret) {
   if (block === 'product' && (m = /^\s*photo\s*:\s*([a-z0-9-]*)$/i.exec(before)) && /^(\s+\d+\s*[x×*]\s*\d+)?\s*$/i.test(after)) {
     return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: label })), m[1].toLowerCase()));
   }
+  if (block === 'chat' && !after.trim()) {
+    if ((m = /^\s*[^:：]+[:：]\s*photo\s*[:：]\s*([a-z0-9-]*)$/i.exec(before))) return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: label })), m[1].toLowerCase()));
+    if ((m = /^\s*(?!(?:title|style|status|time)\s*[:：])[^:：]+[:：]\s*(p[a-z]*)$/i.exec(before)) && 'photo'.startsWith(m[1].toLowerCase())) return result(m[1], [{ label: 'photo', note: 'Send one of your pictures', insert: 'photo: |', more: true }], { pick: -1 });
+  }
   // After an arrow comes another drawing: "server: API -> ".
   if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before.replace(/^.*(?:>|→|↔)\s*/, '')))) {
     const colon = /^\s*:\s?/.exec(after)?.[0].length ?? 0;

@@ -63,6 +63,21 @@ export function photosInRecap(text, caret, names) {
   return { from: Math.min(from, text.length), to: Math.min(from + old.length, text.length), insert: (fresh ? '\n' : '') + insert, caret: from + body.slice(0, at + 1).join('\n').length };
 }
 
+// The same for a chat: "Me: photo: bag" goes below the message of the caret, from the
+// same person, or behind a name that has no message yet.
+export function photosInChat(text, caret, names) {
+  const start = text.lastIndexOf('\n', caret - 1) + 1;
+  const end = (text.indexOf('\n', caret) + 1 || text.length + 1) - 1;
+  const fences = [...text.slice(0, end).matchAll(/^[^\S\n]*`{3,}[^\S\n]*(.*)$/gm)];
+  if (!(fences.length % 2) || !/^chat\b/i.test(fences.at(-1)[1])) return null;
+  const line = text.slice(start, end);
+  const own = /^\s*(?!`)(?!(?:title|style|status|time|photo)\s*[:：])([^:：]{1,30}?)\s*[:：]\s*(photo\s*[:：])?\s*(.*)$/i.exec(line);
+  const who = own?.[1] ?? 'Me';
+  const rows = names.map((name) => `${who}: photo: ${name}`).join('\n');
+  const empty = !line.trim() || (own && !own[3]);
+  return empty ? { from: start, to: end, insert: rows, caret: start + rows.length } : { from: end, to: end, insert: `\n${rows}`, caret: end + 1 + rows.length };
+}
+
 // ---- what can be drawn now ----
 
 const bitmaps = new Map(); // clip: ImageBitmap

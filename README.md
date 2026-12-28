@@ -82,7 +82,7 @@ Editing the script keeps your recordings. A scene is marked when its script no l
 | `poll` | `question:`, 2 to 4 answers with `-` and a `note:`. With numbers (`- Coffee: 62`) it shows the result |
 | `quiz` | `question:` and answers, with `[x]` before the right one. A timer (`time:`) runs before the answer is shown, and `answer:` explains it |
 | `comment` | A comment and your answer: `name:`, `text:`, `reply:` and `likes:` |
-| `chat` | Messages on a phone: `Customer: Hello`, and `Me:` on the right. `title:` is the name at the top. `chat messenger`, `viber`, `whatsapp`, `telegram`, `instagram`, `sms` and `imessage` look like that app, also with `dark` after it. With an app you can add `time: 9:41 AM`, `status: Online`, and ` \| :heart:` after a message. The styles are in `public/chat-styles.js` |
+| `chat` | Messages on a phone: `Customer: Hello`, and `Me:` on the right. `title:` is the name at the top. `chat messenger`, `viber`, `whatsapp`, `telegram`, `instagram`, `sms` and `imessage` look like that app, also with `dark` after it. With an app you can add `time: 9:41 AM`, `status: Online`, and ` \| :heart:` after a message. `Customer: photo: bag` sends your picture `bag`, `photo: bag \| Look!` has words below it, and `photo: :gift:` shows an icon instead. The styles are in `public/chat-styles.js` |
 | `follow` | Like, share and follow for the end: `title:`, `name:`, `button:`, `note:` and `icons:` (like, comment, share, send, save) |
 | `recap` | A page for each month or day: `January: The start`. Add ` \| shop` at the end of a line for your photo with the name shop. To fill all lines, click inside the recap, then **Picture → Put photos in the recap** |
 | `ask` | A question sticker: `title:`, `question:` and `answer:` |
@@ -193,7 +193,7 @@ The **Design** tab has color themes, a custom background color, background patte
 - `public/parser.js` turns text into scenes, `timeline.js` sets the timing, `render.js` draws frames, `motion.js` and the `motion-*.js` files draw the moving drawings.
 - `public/speech.js` and `speak.py` make the auto voice. `public/audio.js` mixes all sound.
 - `video.mjs` and `public/summary.js` are for making a video from a link or raw content. That feature is commented out in this version. Search for `NOT IN V1` to find every part.
-- `public/help.js` holds the steps of the **Watch me** tutorial. After changing the interface or the steps, record it again with `node tools/watch-me.mjs` (about two minutes, needs internet). It does not touch your videos.
+- `public/help.js` holds the steps of the **Watch me** tutorial. After changing the interface or the steps, record it again with `node tools/watch-me.mjs` (about four minutes, needs internet). It does not touch your videos.
 - `server.mjs` saves projects and runs ffmpeg. It only accepts connections from this computer.
 
 - `tools/release.mjs` makes the ZIP to publish: `npm run release` writes it to `dist/`. It contains only the app, never your videos, exports or pronunciation list.

@@ -6,7 +6,7 @@ const make = (name, about, look, show, ...scenes) => ({ name, group, about, show
 export const CHAT_TEMPLATES = [
   make('Messenger order', 'A customer orders in Facebook Messenger.', { theme: 'sky' }, 1,
     block('hook', 'Page မှာ', '**ဘယ်လို မှာမလဲ?**'),
-    block('chat messenger', 'title: Customer', 'time: 9:41 AM', 'Customer: ဒီအိတ်လေး ရှိသေးလား?', 'Me: ရှိပါသေးတယ်ရှင့်', 'Customer: ဘယ်လောက်လဲ?', 'Me: 30,000 Ks ပါ', 'Me: ပို့ခ **အခမဲ့** နော်', 'Customer: ယူမယ်! | :heart:', 'Me: ကျေးဇူးပါ'),
+    block('chat messenger', 'title: Customer', 'time: 9:41 AM', 'Customer: photo: :shopping-cart:', 'Customer: ဒီအိတ်လေး ရှိသေးလား?', 'Me: ရှိပါသေးတယ်ရှင့်', 'Customer: ဘယ်လောက်လဲ?', 'Me: 30,000 Ks ပါ', 'Me: ပို့ခ **အခမဲ့** နော်', 'Customer: ယူမယ်! | :heart:', 'Me: ကျေးဇူးပါ'),
     block('follow', 'title: မှာချင်ရင် **Message ပို့ပါ**', 'name: My Page', 'button: Message')),
   make('Viber customer service', 'A question about delivery, answered in Viber.', { theme: 'plum' }, 1,
     block('hook', 'ပစ္စည်း', '**ဘယ်ရောက်နေပြီလဲ?**'),

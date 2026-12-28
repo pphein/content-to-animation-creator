@@ -25,7 +25,8 @@ export function seal(ctx, x, y, r, text, c, t) {
   ctx.translate(x, y);
   ctx.rotate(-0.14 + wave(t, 2.2) * 0.05);
   shape(ctx, Array.from({ length: 32 }, (_, i) => [Math.cos((i * TAU) / 32) * r * (i % 2 ? 0.88 : 1), Math.sin((i * TAU) / 32) * r * (i % 2 ? 0.88 : 1)]), c.tones.red);
-  const l = fit(text, { max: r * 0.62, min: 14, weight: 700, maxWidth: r * 1.6, maxLines: 2, maxHeight: r * 1.3 });
+  const size = r * 0.62; // the seal grows from almost nothing
+  const l = fit(text, { max: size, min: Math.min(14, size), weight: 700, maxWidth: r * 1.6, maxLines: 2, maxHeight: r * 1.3 });
   put(ctx, l, -r, -l.height / 2, r * 2, { ...c, accent: inkOn(c.tones.red) }, 'center', inkOn(c.tones.red));
   ctx.restore();
 }

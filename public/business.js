@@ -185,7 +185,7 @@ export function businessVisual(type, lines, info, clean) {
     };
     dress(info);
     for (const row of rows) {
-      const m = /^([^:：]{1,30}?)\s*[:：]\s*(.*)$/.exec(row);
+      const m = /^(?!photo\s*[:：])([^:：]{1,30}?)\s*[:：]\s*(.*)$/i.exec(row); // "photo: bag" has no name in front
       if (m && /^title$/i.test(m[1])) { title = clean(m[2]) || undefined; continue; }
       const set = m && /^(style|status|time)$/i.exec(m[1])?.[1].toLowerCase();
       if (set) {
@@ -202,8 +202,10 @@ export function businessVisual(type, lines, info, clean) {
       const love = liked && Object.hasOwn(ICONS, liked[2]) ? liked[2] : undefined;
       const label = clean(love ? liked[1] : m ? m[2] : row);
       if (!label) continue; // still being written
+      // "photo: bag", "photo: bag | Look!" or, without a photo yet, "photo: :gift:".
+      const sent = /^photo\s*[:：]\s*(?::([a-z][a-z0-9-]*):|([a-z0-9][a-z0-9-]*))?\s*(?:\|\s*(.*))?$/i.exec(label);
       if (who === undefined) { warnings.push('Start each message with a name, such as Customer: Hello'); continue; }
-      items.push({ label, who, mine: /^(me|i|ကျွန်တော်|ကျွန်မ|ငါ)$/i.test(who), ...(love && { love }) });
+      items.push({ label: sent ? sent[3] ?? '' : label, who, ...(sent && { photo: sent[2]?.toLowerCase() ?? '', ...(Object.hasOwn(ICONS, sent[1] ?? '') && { icon: sent[1] }) }), mine: /^(me|i|ကျွန်တော်|ကျွန်မ|ငါ)$/i.test(who), ...(love && { love }) });
     }
     many(items.length, 10, 'messages');
     if (more.dark && !more.app) more.app = 'messenger';

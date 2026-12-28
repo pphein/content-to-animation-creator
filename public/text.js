@@ -139,7 +139,8 @@ export function layout(text, { size, weight = 400, maxWidth, family = base }) {
 // Largest size at which the text fits the box.
 export function fit(text, { max, min, maxWidth, maxHeight = Infinity, maxLines = Infinity, weight, family }) {
   let l;
-  for (let size = max; size >= min; size -= 2) {
+  // There is always a layout, also when little room makes `max` smaller than `min`.
+  for (let size = Math.max(max, min); size >= min; size -= 2) {
     l = layout(text, { size, weight, maxWidth, family });
     if (l.height <= maxHeight && l.lines.length <= maxLines) return l;
   }

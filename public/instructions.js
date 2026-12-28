@@ -90,12 +90,15 @@ A \`dialogue\` block shows characters who speak in speech bubbles, each with the
 - Characters: ${speakers.join(', ')}
 - Feelings: ${feelings.join(', ')}
 
+Characters can do something while they talk: write an action in the same brackets, as in \`man Ko Ko (happy, using phone): words\`. It goes on until that character gets another action, and \`(standing)\` stops it. \`man Ko Ko (typing):\` without words at the top means that they do it from the start. Use the actions from "Actions" above, only when they fit the story, and only for: ${doers.join(', ')}.
+
 # Business videos
 
 For company pages, products, results, jobs and events:
 
 - Address the customer. Open with their problem or a surprising number, then one benefit in each scene. End with a \`cta\` block instead of a quote.
 - Use \`stats\`, \`chart\`, \`timeline\`, \`compare\` and \`testimonial\` where they fit, at most one in a scene. At most 4 numbers in \`stats\`, 6 values in a chart, 5 dates in a timeline and 4 short points on each side of a comparison.
+- For a workflow: \`process\` (steps in order), \`cycle\` (steps that repeat, 3 to 6), \`lanes\` (which team does what, at most 4 teams), \`kanban\` (to do, doing, done) and \`checklist\`. For marketing: \`funnel\`, \`features\` (benefits with icons), \`pricing\` (at most 3 plans, \`:star:\` before the recommended one), \`offer\` (old and new price) and \`swot\`. At most 5 steps, stages or cards in one block, each with only a few words.
 - Use only numbers, names, prices, dates and customer quotes that I give you. Never invent them. If one is missing, ask me, or write a clear placeholder such as [number].
 - Calm themes, one or two for the whole video, and friendly but professional words.
 

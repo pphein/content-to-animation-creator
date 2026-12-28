@@ -2,7 +2,7 @@
 // feelings, icons, colors and settings.
 import { BUSINESS, CHART_KINDS } from './business.js';
 import { PICTURE_MODES, pictureNames } from './pictures.js';
-import { FEELINGS, SPEAKERS } from './cast.js';
+import { FEELINGS, SPEAKERS, dialogueVisual } from './cast.js';
 import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, FONT_USE, TRANSITION_USE, THEME_USE } from './guide.js';
 import { ICONS } from './icons.js';
 import { CODE_SIZE } from './look.js';
@@ -27,6 +27,16 @@ const BLOCKS = [
   ['compare', 'Two sides, such as before and after', '```compare\n:x: Before:\n- |\n:check: After:\n- \n```'],
   ['testimonial', 'What a customer says', '```testimonial\nquote: |\nname: \nrole: \nstars: 5\n```'],
   ['cta', 'Call to action with a button', '```cta\ntitle: |\nbutton: \nlink: \n```'],
+  ['process', 'Workflow: steps with arrows', '```process\n|Order: Customer orders\nPack: \nDeliver: \n```'],
+  ['cycle', 'Workflow: steps that repeat', '```cycle\n|Plan\nDo\nCheck\nImprove\n```'],
+  ['lanes', 'Workflow: which team does what', '```lanes\nSales: |Take the order\nWarehouse: Pack it\nSales: Tell the customer\n```'],
+  ['kanban', 'Workflow: a board such as to do, doing, done', '```kanban\nTo do:\n- |\nDoing:\n- \nDone:\n- \n```'],
+  ['checklist', 'Workflow: points that get a tick', '```checklist\n- [x] |First point\n- [ ] Next point\n```'],
+  ['funnel', 'Marketing: from visitors to customers', '```funnel\n|Visitors: 10,000\nLeads: 2,500\nCustomers: 400\n```'],
+  ['features', 'Marketing: benefits with icons', '```features\n:bolt: |Fast: \n:shield: Safe: \n```'],
+  ['pricing', 'Marketing: plans and prices', '```pricing\nBasic: |$10\n- \n:star: Pro: $25\n- \n```'],
+  ['offer', 'Marketing: an old and a new price', '```offer\ntitle: |\nwas: $40\nnow: $30\nuntil: \n```'],
+  ['swot', 'Marketing: strengths, weaknesses and more', '```swot\nStrengths:\n- |\nWeaknesses:\n- \nOpportunities:\n- \nThreats:\n- \n```'],
 ];
 const LINES = [
   ['heading', 'A new scene', '## |'],
@@ -213,9 +223,14 @@ export function suggest(text, caret) {
     return result(m[1], drawings(m[1].toLowerCase()), { eat: colon, pick: /\s$/.test(m[1]) ? -1 : 0 });
   }
   if (/^dialogue?$/.test(block)) {
-    if ((m = /^[^:：()（）]+[(（]([a-z]*)$/i.exec(before))) {
+    if ((m = /^\s*([^:：()（）]+)[(（](?:[^:：()（）]*[,၊]\s*)?([a-z][a-z ]*|)$/i.exec(before))) {
       const rest = /^[)）]?\s*[:：]?\s?/.exec(after)[0].length;
-      return result(m[1], rank(Object.keys(FEELINGS).map((label) => ({ label, note: 'Feeling', insert: `${label}): ` })), m[1].toLowerCase()), { eat: rest });
+      const q = m[2].toLowerCase();
+      // "Aung" is the boy from an earlier line.
+      const [{ cast, said }] = dialogueVisual([...speakers(above), m[1]].map((head) => `${head}: x`), [], (text) => text);
+      const acts = DOERS.includes(cast[said.at(-1)?.who]?.kind)
+        ? [...WRITTEN.map(([label, d]) => ({ label, note: MOTION_USE[d], also: q && (d.startsWith(q) || short(label).startsWith(short(q))) })), { label: 'standing', note: 'Stops the action' }] : [];
+      return result(m[2], rank([...Object.keys(FEELINGS).map((label) => ({ label, note: 'Feeling' })), ...acts], q).map((i) => ({ ...i, insert: `${i.label}): ` })), { eat: rest });
     }
     if ((m = /^\s*([^:：()（）]*)$/.exec(before)) && !after.trim()) {
       const q = m[1].toLowerCase();

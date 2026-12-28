@@ -33,7 +33,7 @@ const SNIPPETS = {
   motion: '```motion\nperson: User\ncomputer: Browser\nserver: Server\ndatabase: Database\n```',
   action: '```motion\ngirl using phone: Su\nboy watching youtube: Aung\n```',
   group: '@group\n\nThis is said first.\n\n- First point\n- Second point\n\nThen this is said.\n\n```motion\ngirl typing: Su\n```\n\n```js\nlet a = 1;\n```\n\n@end',
-  dialogue: '```dialogue\nboy Aung: Hi! What is an API?\nteacher Su (thinking): It lets two apps talk to each other.\nboy (happy): Now I understand!\n```',
+  dialogue: '```dialogue\nboy Aung (using phone): Hi! What is an API?\nteacher Su (thinking): It lets two apps talk to each other.\nboy (happy): Now I understand!\n```',
   array: '```array\n[5] [2] 9 1 : compare 5 and 2\n[2] [5] 9 1 : swap\n2 5 [9] [1] : compare 9 and 1\n2 5 [1] [9] : swap\n```',
   table: '| Stack | Queue |\n|---|---|\n| LIFO | FIFO |\n| push / pop | enqueue / dequeue |',
   quote: '> One idea worth remembering',
@@ -507,7 +507,7 @@ let ahead = null;
 function comingEntry(e) {
   const { type } = e.scene.visual;
   const next = rec.cues.length;
-  if (next >= rec.steps || !(['bullets', 'motion', 'table', 'flow', 'sequence', 'stats', 'chart', 'timeline', 'compare'].includes(type) || (type === 'dialogue' && !next))) return null;
+  if (next >= rec.steps || !(['bullets', 'motion', 'table', 'flow', 'sequence', 'stats', 'chart', 'timeline', 'compare', 'process', 'cycle', 'lanes', 'kanban', 'checklist', 'funnel', 'features', 'pricing', 'swot'].includes(type) || (type === 'dialogue' && !next))) return null;
   return { ...e, coming: true, cues: e.cues.map((c, i) => (i < next || (type === 'dialogue' && i) ? c : -2)) };
 }
 function drawComing(e, t) {

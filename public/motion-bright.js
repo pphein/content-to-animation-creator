@@ -105,10 +105,13 @@ export function animal(ctx, t, c, act, o) {
 }
 export const nose = (ctx, y, color = INK, r = 6) => oval(ctx, 0, y, r * 1.25, r * 0.85, color);
 
+// In a dialogue, `who` also has the mood and whether they talk now. Without a
+// mood of their own they keep the one of the action.
+export const speaking = (options, who) => (who?.talking === undefined ? {} : { mood: who.mood ?? options.mood, talking: who.talking || options.talking || false });
 // Head and shoulders in bright colors. `who` is an entry of WHO, or nothing.
 export function human(ctx, t, c, options, who) {
   const { hair = options.hair, grey } = who ?? {};
-  character(ctx, t, c, { skin: c.skin, hairColor: grey ? c.grey : c.hair, edge: c.sky, ...options, hair, shirt: who ? c.clothes[who.shirt] : options.shirt, head: (k) => {
+  character(ctx, t, c, { skin: c.skin, hairColor: grey ? c.grey : c.hair, edge: c.sky, ...options, ...speaking(options, who), hair, shirt: who ? c.clothes[who.shirt] : options.shirt, head: (k) => {
     if (who?.glasses) spectacles(ctx);
     options.head?.(k);
   } });

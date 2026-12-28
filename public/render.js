@@ -351,7 +351,7 @@ function room(v) {
   if (v.type === 'motion' || v.type === 'array' || v.type === 'picture') return 3;
   if (v.type === 'dialogue') return wide ? 3 : 4;
   if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
-  if (v.type in DRAW_BUSINESS) return v.items?.length > 3 && !wide ? 4 : 3;
+  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || v.type === 'pricing' || v.type === 'cycle') && !wide ? 4 : 3;
   if (wide) return 3; // a narrow column is hard to read
   if (v.type === 'code') return v.lines.length > 4 ? 3 : 2;
   if (v.type === 'bullets') return v.items.length > 3 ? 3 : 2;
@@ -780,7 +780,15 @@ const DRAW = {
       const x = X + slot * (i + 0.5);
       layer(ctx, p, () => {
         const big = size * (1 + 0.06 * grow);
-        drawSpeaker(ctx, s, x, headY + size - big / 2 + 40 * (1 - p), big, t + i * 0.9, c, c.family, act);
+        const y = headY + size - big / 2 + 40 * (1 - p);
+        // One action turns into the next one when its line starts.
+        const deeds = (v.deeds ?? []).filter((d) => d.who === i).map((d) => ({ ...d, at: d.step < 0 ? -1 : e.cues[d.step] })).filter((d) => d.at <= t);
+        const doing = deeds.at(-1);
+        const change = doing ? since(t, doing.at, 0.35) : 1;
+        const draw = (d) => drawSpeaker(ctx, s, x, y, big, d?.deed ? t - Math.max(0, d.at) : t + i * 0.9, c, c.family,
+          d?.deed ? { ...act, deed: d.deed, mood: last && last.feeling !== 'calm' ? act.mood : undefined } : act);
+        if (change < 1) layer(ctx, 1 - change, () => draw(deeds.at(-2)));
+        layer(ctx, change, () => draw(doing));
         drawText(ctx, names[i], x - slot / 2, headY + size + 20, { color: mine ? c.accent : c.text, align: 'center', maxWidth: slot });
       });
     });

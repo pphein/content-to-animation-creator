@@ -329,13 +329,19 @@ const TECH = {
   },
 };
 
-// Someone who says a line in a dialogue. `act` is { mood, talking }.
+// Someone who says a line in a dialogue. `act` is { mood, talking, deed }. With a
+// deed, such as typing, they do it in the same clothes. `mood` is then only set for
+// a feeling that was written.
 const SHIRTS = ['blue', 'purple', 'green', 'red', 'pink', 'gray'];
 const HAIR = { man: ['short', 'parted', 'curly', 'spiky'], woman: ['bob', 'long', 'bun', 'pigtails'] };
 export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) {
   at(ctx, x, y, size / 200, () => {
     const color = c.tones[SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length]];
-    if (HAIR[kind]) character(ctx, t, c, { act, shirt: color, hair: HAIR[kind][twin % 4] });
+    if (act.deed) {
+      const who = HAIR[kind] ? { hair: HAIR[kind][twin % 4] } : WHO[kind];
+      const shirt = HAIR[kind] || twin ? SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length] : who.shirt;
+      DRAWINGS[act.deed](ctx, Math.max(0, t), c, family, { ...who, shirt, mood: act.mood, talking: act.talking });
+    } else if (HAIR[kind]) character(ctx, t, c, { act, shirt: color, hair: HAIR[kind][twin % 4] });
     // A second boy or cat gets another color.
     else DRAWINGS[kind](ctx, t, c, family, twin ? { ...act, shirt: color } : act);
   });

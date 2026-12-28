@@ -1,8 +1,10 @@
-// Blocks for business content: numbers, charts, timelines, comparisons, customer
-// quotes and calls to action. This file reads them, render-business.js draws them.
+// Blocks for business content: numbers, charts, customer quotes, workflows,
+// prices and more. This file reads them. render-business.js, render-workflow.js and
+// render-marketing.js draw them.
 import { plain } from './markup.js';
 
-export const BUSINESS = ['stats', 'chart', 'timeline', 'compare', 'testimonial', 'cta'];
+export const BUSINESS = ['stats', 'chart', 'timeline', 'compare', 'testimonial', 'cta',
+  'process', 'cycle', 'lanes', 'kanban', 'checklist', 'funnel', 'features', 'pricing', 'offer', 'swot'];
 export const CHART_KINDS = { bar: 'Lines across, good for long names', column: 'Standing columns, good for months', line: 'A line over time', pie: 'Parts of a whole' };
 
 const digits = (s) => s.replace(/[\u1040-\u1049]/g, (d) => d.charCodeAt(0) - 0x1040);
@@ -33,6 +35,69 @@ export function businessVisual(type, lines, info, clean) {
     return [{ type, ...visual, warnings }];
   };
 
+  // The value can be left out: "Order: We call you" or "Order". Numbers and
+  // dashes in front are not needed.
+  const loose = () => rows.map((row) => {
+    const text = row.replace(/^(?:[-*+•]|\d{1,2}[.)])\s+/, '');
+    const m = PAIR.exec(text);
+    return m?.[1] ? { label: clean(m[1]), value: clean(m[2]) } : { label: clean(text.replace(/([^:\s][^:]*)[:：]$/, '$1')), value: '' };
+  });
+  // Names, each with a list below it.
+  const lists = (example, head = (row) => ({ name: clean(row.replace(/([^:\s][^:]*)[:：]$/, '$1')) })) => {
+    const sides = [];
+    for (const row of rows) {
+      const item = /^[-*+•](?:\s+(.*))?$/.exec(row);
+      if (!item) sides.push({ ...head(row), items: [] });
+      else if (!item[1]) continue; // still being written
+      else if (sides.length) sides.at(-1).items.push(clean(item[1]));
+      else warnings.push(`Write a name such as ${example} above the first list.`);
+    }
+    return sides;
+  };
+
+  if (type === 'process' || type === 'cycle' || type === 'features') {
+    const items = loose();
+    many(items.length, 6, type === 'features' ? 'features' : 'steps');
+    if (type === 'cycle' && items.length && items.length < 3) warnings.push('A cycle needs at least 3 steps.');
+    return done({ items }, !items.length);
+  }
+  if (type === 'checklist') {
+    // "[ ] text" is not done yet.
+    const items = rows.map((row) => {
+      const [, mark, text] = /^(?:[-*+•]\s+)?(?:\[([ xX✓]?)\]\s*)?(.*)$/.exec(row);
+      return { label: clean(text), done: mark === undefined || !!mark.trim() };
+    }).filter((i) => i.label);
+    many(items.length, 8, 'points');
+    return done({ items }, !items.length);
+  }
+  if (type === 'lanes') {
+    const items = pairs('Sales: Take the order');
+    // ":user: Sales" and "Sales" are the same team. The first one is shown.
+    for (const item of items) item.label = items.find((other) => plain(other.label).toLowerCase() === plain(item.label).toLowerCase()).label;
+    many(new Set(items.map((i) => i.label)).size, 4, 'teams');
+    many(items.length, 7, 'steps');
+    return done({ items }, !items.length);
+  }
+  if (type === 'funnel') {
+    const items = loose();
+    many(items.length, 6, 'stages');
+    return done({ items }, !items.length);
+  }
+  if (type === 'kanban' || type === 'swot') {
+    const sides = lists(type === 'swot' ? 'Strengths:' : 'To do:');
+    if (type === 'swot' && sides.length && sides.length !== 4) warnings.push('SWOT needs four names, such as Strengths:, Weaknesses:, Opportunities: and Threats:, each with a list below it.');
+    if (type === 'kanban') many(sides.length, 4, 'columns');
+    many(Math.max(0, ...sides.map((s) => s.items.length)), 5, 'points in one list');
+    return done({ sides: sides.slice(0, 4) }, !sides.length);
+  }
+  if (type === 'pricing') {
+    const sides = lists('Basic: $10', (row) => { const m = PAIR.exec(row); return m?.[1] ? { name: clean(m[1]), price: clean(m[2]) } : { name: clean(row.replace(/([^:\s][^:]*)[:：]$/, '$1')), price: '' }; });
+    for (const s of sides) if (!s.price) warnings.push(`The plan "${plain(s.name)}" needs a price, such as ${plain(s.name)}: $10`);
+    if (sides.length > 3) warnings.push('At most 3 plans fit in a scene. The others are left out.');
+    many(Math.max(0, ...sides.map((s) => s.items.length)), 6, 'points in one plan');
+    return done({ sides: sides.slice(0, 3) }, !sides.length);
+  }
+
   if (type === 'stats') {
     const items = pairs('Customers: 12,500');
     many(items.length, 6, 'numbers');
@@ -57,21 +122,14 @@ export function businessVisual(type, lines, info, clean) {
     return done({ kind, items }, !items.length);
   }
   if (type === 'compare') {
-    const sides = [];
-    for (const row of rows) {
-      const item = /^[-*+•](?:\s+(.*))?$/.exec(row);
-      if (!item) sides.push({ name: clean(row.replace(/([^:\s][^:]*)[:：]$/, '$1')), items: [] });
-      else if (!item[1]) continue; // still being written
-      else if (sides.length) sides.at(-1).items.push(clean(item[1]));
-      else warnings.push('Write a name such as Before: above the first list.');
-    }
+    const sides = lists('Before:');
     if (sides.length && sides.length !== 2) warnings.push('A comparison needs two names, such as Before: and After:, each with a list below it.');
     many(Math.max(0, ...sides.map((s) => s.items.length)), 5, 'points on one side');
     return done({ sides: sides.slice(0, 2) }, !sides.length);
   }
 
   // The others have one value for each name. A line without a name is the main text.
-  const names = type === 'cta' ? ['title', 'button', 'link', 'note'] : ['quote', 'name', 'role', 'stars'];
+  const names = type === 'cta' ? ['title', 'button', 'link', 'note'] : type === 'offer' ? ['title', 'was', 'now', 'code', 'until', 'note'] : ['quote', 'name', 'role', 'stars'];
   const found = {};
   for (const row of rows) {
     const m = /^([a-z]+)\s*[:：]\s*(.+)$/i.exec(row);
@@ -84,15 +142,16 @@ export function businessVisual(type, lines, info, clean) {
     if (n >= 1 && n <= 5) found.stars = Math.round(n * 2) / 2;
     else { delete found.stars; warnings.push('Stars go from 1 to 5, such as stars: 5'); }
   }
-  if (rows.length && !found[names[0]] && !found.button) warnings.push(`Write ${names[0]}: and the text.`);
+  if (rows.length && !found[names[0]] && !found.button && !found.now) warnings.push(`Write ${names[0]}: and the text.`);
   return done(found, !rows.length);
 }
 
 // The steps of a block, and what is read when no script says it.
-export const businessSteps = (v) => ({ stats: v.items, chart: v.items, timeline: v.items, compare: v.sides }[v.type]?.length ?? 0);
+export const businessSteps = (v) => (BUSINESS.includes(v.type) ? (v.items ?? v.sides ?? []).length : 0);
 export function businessTexts(v) {
-  if (v.type === 'compare') return v.sides.map((s) => [s.name, ...s.items].join('၊ '));
+  if (v.sides) return v.sides.map((s) => [s.name, s.price, ...s.items].filter(Boolean).join('၊ '));
   if (v.type === 'testimonial') return [v.quote].filter(Boolean);
   if (v.type === 'cta') return [v.title, v.button, v.note].filter(Boolean);
-  return v.items.map((i) => `${i.label}၊ ${i.value}`);
+  if (v.type === 'offer') return [v.title, v.now, v.until, v.note].filter(Boolean);
+  return v.items.map((i) => (i.value ? `${i.label}၊ ${i.value}` : i.label));
 }

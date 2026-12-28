@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.OffscreenCanvas ??= class { getContext() { return { font: '', measureText: (s) => ({ width: s.length * 10 }) }; } };
-const { numberIn } = await import('../public/business.js');
+const { BUSINESS, numberIn } = await import('../public/business.js');
 const { parse } = await import('../public/parser.js');
 const { counting } = await import('../public/render-business.js');
+const { kept, percentOff } = await import('../public/render-marketing.js');
 const { spokenParts } = await import('../public/speech.js');
 const { suggest } = await import('../public/suggest.js');
 const { entry } = await import('../public/timeline.js');
@@ -55,7 +56,7 @@ test('steps, voice and an empty block', () => {
   assert.deepEqual(spokenParts({ ...stats, narration: 'Hello.' }).map((p) => p.text), ['Hello.']);
   assert.equal(entry(block('compare', 'A:\n- x\nB:\n- y'), null).cues.length, 2);
   assert.ok(spokenParts({ ...block('testimonial', 'quote: Good'), narration: 'Hi.' }).some((p) => p.text === 'Good')); // like a quote
-  for (const type of ['stats', 'chart', 'timeline', 'compare', 'testimonial', 'cta']) assert.equal(block(type, '').warnings.length, 1, type);
+  for (const type of BUSINESS) assert.equal(block(type, '').warnings.length, 1, type);
   const group = parse('## A\n@group\n```stats\nA: 1\nB: 2\n```\n```cta\ntitle: Go\n```\n@end')[0];
   assert.equal(entry(group, null).cues.length, 3);
 });
@@ -63,4 +64,32 @@ test('steps, voice and an empty block', () => {
 test('chart kinds are suggested', () => {
   const text = '```chart c';
   assert.deepEqual(suggest(text, text.length).items.map((i) => i.label), ['column']);
+});
+
+test('workflow blocks', () => {
+  assert.deepEqual(block('process', '1. :truck: Order: We call\n2. Pack\n- Send:').visual.items, [{ label: ':truck: Order', value: 'We call' }, { label: 'Pack', value: '' }, { label: 'Send', value: '' }]);
+  assert.match(block('cycle', 'A\nB').warnings[0], /at least 3/);
+  assert.deepEqual(block('checklist', '- [x] a\n- [ ] b\nc').visual.items, [{ label: 'a', done: true }, { label: 'b', done: false }, { label: 'c', done: true }]);
+  assert.match(block('lanes', 'Sales').warnings[0], /Take the order/);
+  assert.equal(new Set(block('lanes', ':user: Sales: a\nStore: b\nSales: c').visual.items.map((i) => i.label)).size, 2);
+  assert.deepEqual(block('kanban', 'To do:\n- x\nDone:\n- y\n- z').visual.sides.map((s) => [s.name, s.items.length]), [['To do', 1], ['Done', 2]]);
+  assert.deepEqual(spokenParts(block('process', 'Order: We call\nPack')).slice(1).map((p) => [p.text, p.step]), [['Order၊ We call', 0], ['Pack', 1]]);
+});
+
+test('marketing blocks', () => {
+  assert.deepEqual([kept('10,000', '2,500'), kept('1000', '5'), kept('10', '20'), kept('', '5')], ['25%', '0.5%', '', '']);
+  assert.deepEqual([percentOff('40,000 Ks', '30,000 Ks'), percentOff('$10', '$10'), percentOff('$10', 'Free'), percentOff(undefined, '$5')], [25, 0, 0, 0]);
+  const plans = block('pricing', 'Basic: $10\n- a\n:star: Pro: $25\n- b');
+  assert.deepEqual([plans.visual.sides, plans.warnings], [[{ name: 'Basic', price: '$10', items: ['a'] }, { name: ':star: Pro', price: '$25', items: ['b'] }], []]);
+  assert.match(block('pricing', 'Basic:\n- a').warnings[0], /needs a price/);
+  assert.match(block('swot', 'Strengths:\n- a').warnings[0], /four names/);
+  const offer = block('offer', 'title: Sale\nwas: $40\nnow: $30\nuntil: Friday');
+  assert.deepEqual([offer.visual.was, offer.visual.now, offer.warnings], ['$40', '$30', []]);
+  assert.deepEqual(spokenParts(offer).slice(1).map((p) => p.text), ['Sale', '$30', 'Friday']);
+  assert.equal(entry(block('funnel', 'A: 10\nB: 5'), null).cues.length, 2);
+});
+
+test('a pause after a block with lists comes after all of them', () => {
+  const [s] = parse('## A\n@group\n- x\n\n```compare\nA:\n- x\nB:\n- y\n```\n@wait 3\n@end');
+  assert.deepEqual(s.visual.parts[1].waits, { 2: 3 });
 });

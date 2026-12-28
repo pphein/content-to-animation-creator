@@ -58,7 +58,7 @@ To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes
 
 Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording. With **Sound → Auto sync** on, scenes that already have an auto voice get a new one about two seconds after you change the script, the voice or the pronunciation. Your own recordings are never replaced.
 
-**Business content.** For company pages there are six more blocks. **Business** above the script shows an example of each one.
+**Business content.** For company pages there are sixteen more blocks. **Business** above the script shows an example of each one.
 
 | Block | Shows |
 |---|---|
@@ -68,8 +68,18 @@ Editing the script keeps your recordings. A scene is marked when its script no l
 | `compare` | Two sides with lists, such as `:x: Before:` and `:check: After:` |
 | `testimonial` | A customer's words with `quote:`, `name:`, `role:` and `stars:` |
 | `cta` | A call to action with `title:`, `button:`, `link:` and `note:` |
+| `process` | A workflow: steps with arrows, such as `Pack: We pack it` |
+| `cycle` | Steps that repeat |
+| `lanes` | Which team does what, in the order of the work: `Sales: Take the order` |
+| `kanban` | A board with 2 to 4 lists, such as `To do:`, `Doing:` and `Done:` |
+| `checklist` | Points that get a tick. `[ ]` is not done yet |
+| `funnel` | Stages from visitors to customers, with the percent that went on |
+| `features` | Benefits on cards with icons: `:bolt: Fast: Ready in 5 minutes` |
+| `pricing` | Up to 3 plans with prices and lists. `:star:` marks the one you recommend |
+| `offer` | An old and a new price with `title:`, `was:`, `now:`, `code:`, `until:` and `note:` |
+| `swot` | Strengths, weaknesses, opportunities and threats |
 
-**Design → Brand name** shows your company or page name on every scene. **New video → Business and marketing** has six scripts to start from. Their numbers, names and quotes are only examples, so write your own over them.
+**Design → Brand name** shows your company or page name on every scene. **New video → Business and marketing** has eight scripts to start from. Their numbers, names and quotes are only examples, so write your own over them.
 
 **Your own pictures.** Click **Picture** above the script to add photos, screenshots or product pictures (JPG, PNG, WebP or SVG), or drop or paste them into the script. A `picture` block shows them by name, with a caption after the colon:
 
@@ -105,7 +115,7 @@ Click **New video**, open **Raw content or data**, and paste notes, an article, 
 
 - A ```` ```motion ```` block shows moving drawings, one per line, such as `server: API`. Arrows connect them: `server: API -> database: Data`, with `-->` for a dashed arrow and `<->` for both ways. There are drawings for technology, computer science, software engineering, security, DevOps/SRE, content creation, social media, storytelling, characters, people at work, feelings and toddlers, and for other fields: business, health, science, industry, farming and food, travel, shops, homes, nature, public life, sport and Myanmar culture. **Format guide → Motion** has them all, with a search.
 - Actions such as `typing`, `using phone`, `watching facebook`, `watching youtube`, `gaming`, `cooking` and `football` can have a person in front: `girl using phone: Su`. The **Action** button inserts an example, and **Format guide → Actions** shows them all and lets you choose the person. They are in `public/motion-actions.js`, and the people are `WHO` in `public/motion-bright.js`.
-- A ```` ```dialogue ```` block makes characters talk: `boy Aung (happy): Hello!`. Each has a speech bubble and their own auto voice. **Format guide → Dialogue** lists the characters and feelings.
+- A ```` ```dialogue ```` block makes characters talk: `boy Aung (happy): Hello!`. Each has a speech bubble and their own auto voice. **Format guide → Dialogue** lists the characters and feelings. Characters can also do something while they talk: `man Ko Ko (happy, using phone): Hi`. The action goes on until that character gets another one, `(standing)` stops it, and `man Ko Ko (typing):` without words at the top starts it with the scene. This works for the people who can do actions in a `motion` block.
 - `:database:` draws an icon, in any text, list item or diagram box.
 - `<javascript>` is shown exactly like that, as code, and the voice reads only the word. Pasted HTML, such as `<b>` or `<h1>Title</h1>`, is still removed. Put it in backticks to show it.
 - `{green:text}` colors words, `==text==` highlights them.

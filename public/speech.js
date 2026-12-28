@@ -90,7 +90,7 @@ function shownParts(v, all) {
   if (v.type === 'quote') return [{ text: plain(v.text) }];
   if (v.type === 'testimonial') return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (!all) return [];
-  if (v.type === 'cta') return businessTexts(v).map((text) => ({ text: plain(text) }));
+  if (v.type === 'cta' || v.type === 'offer') return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (BUSINESS.includes(v.type)) return steps(businessTexts(v));
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
   if (v.type === 'motion') return steps(v.items.map((m) => m.label));

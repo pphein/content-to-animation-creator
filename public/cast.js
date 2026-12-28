@@ -1,7 +1,7 @@
 // Who speaks in ```dialogue blocks: their drawing, name and voice. The same
 // character keeps the same look and voice in every scene of a script.
 import { plain } from './markup.js';
-import { MOTION_GROUPS, motionFor } from './motion.js';
+import { DOERS, MOTION_GROUPS, motionFor } from './motion.js';
 
 // Drawings that can speak: [woman's voice, pitch in Hz, speed in %].
 const F = true;
@@ -35,6 +35,22 @@ const feelingFor = (word) => {
   const other = motionFor(name);
   return MOTION_GROUPS.Feelings.includes(other) ? other : undefined;
 };
+
+// What someone does while they talk, as in "using phone". Null ends it.
+const STOP = /^(stop|stops|stopped|standing|stand|nothing|none)$/i;
+const deedFor = (words) => (STOP.test(words) ? null : motionFor(`man ${words}`)?.split(' ')[1]);
+// Reads "(happy, using phone)": a feeling, an action, or both.
+function manner(text = '') {
+  const out = { wrong: [] };
+  for (const part of text.split(/[,;၊+&]|\s+and\s+/).map((w) => w.trim()).filter(Boolean)) {
+    const feeling = feelingFor(part);
+    if (feeling) { out.feeling = feeling; continue; }
+    const deed = deedFor(part);
+    if (deed === undefined) out.wrong.push(part);
+    else out.deed = deed;
+  }
+  return out;
+}
 
 const PEOPLE = { man: 'man', woman: 'woman', lady: 'woman', person: 'man', guy: 'man', gentleman: 'man' };
 const kindFor = (word) => {
@@ -70,27 +86,33 @@ function find(cast, head) {
 
 const LINE = /^(?:[-*•]\s+)?([^:：]+?)\s*(?:[(（]([^)）]*)[)）])?\s*[:：]\s*(.*)$/;
 
-// Each line is "character name (feeling): words". Without words the character
-// is there but silent. `clean` tidies the words.
+// Each line is "character name (feeling, action): words". Without words the
+// character is there but silent. `clean` tidies the words. An action goes on until
+// that character gets another one. `deeds` says from which line: { who, deed, step },
+// where step -1 is from the start.
 export function dialogueVisual(lines, cast, clean) {
   const warnings = [];
   const here = [];
   const said = [];
+  const deeds = [];
   for (const line of lines.map((l) => l.trim()).filter(Boolean)) {
     const m = line.match(LINE);
     const head = m && plain(m[1]).trim();
     if (!head) { warnings.push(`Write each line as "boy Aung: words". This one has no speaker: "${line.slice(0, 40)}"`); continue; }
     const speaker = find(cast, head);
     const who = here.includes(speaker) ? here.indexOf(speaker) : here.push(speaker) - 1;
-    const feeling = m[2]?.trim() ? feelingFor(m[2]) : 'calm';
-    if (!feeling) warnings.push(`No feeling is called "${m[2]}". Choose from: ${Object.keys(FEELINGS).join(', ')}.`);
+    const { feeling = 'calm', deed, wrong } = manner(m[2]);
+    for (const word of wrong) warnings.push(`No feeling or action is called "${word}". Feelings: ${Object.keys(FEELINGS).join(', ')}. For actions, see Actions in the format guide.`);
     const text = clean(m[3]);
+    if (deed && !DOERS.includes(speaker.kind)) warnings.push(`A ${speaker.kind} cannot do actions in a dialogue yet. These can: ${DOERS.join(', ')}.`);
+    else if (deed !== undefined) deeds.push({ who, deed, step: text || said.length ? said.length : -1 });
     if (!text) continue;
     if (text.length > 160) warnings.push(`This line is long for a speech bubble. Split it in two: "${text.slice(0, 30)}…"`);
-    said.push({ who, text, feeling: feeling ?? 'calm' });
+    said.push({ who, text, feeling });
   }
   if (!said.length && !warnings.length) warnings.push('Write who speaks and what they say, such as "boy Aung: Hello!".');
   if (here.length > 4) warnings.push('More than 4 characters in one dialogue will look small.');
   if (said.length > 8) warnings.push('More than 8 lines in one scene feels slow. Start a new scene.');
-  return [{ type: 'dialogue', cast: here.map((s) => ({ ...s })), said, warnings }];
+  for (const d of deeds) d.step = Math.min(d.step, said.length - 1); // written after the last words
+  return [{ type: 'dialogue', cast: here.map((s) => ({ ...s })), said, ...(deeds.length && { deeds }), warnings }];
 }

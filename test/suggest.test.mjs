@@ -103,3 +103,16 @@ test('drawings are suggested after an arrow', () => {
   assert.ok(labels(motion('server -> |')).length > 10);
   assert.deepEqual(labels(motion('server: a|')), []);
 });
+
+test('feelings and actions are suggested in a dialogue', () => {
+  const at = (text) => suggest(text, text.length)?.items.map((i) => i.label) ?? [];
+  const D = '```dialogue\nman Ko Ko: hi\ncat Tom: hi\n';
+  assert.equal(at(`${D}Ko Ko (hap`)[0], 'happy');
+  assert.equal(at(`${D}Ko Ko (using p`)[0], 'using phone');
+  assert.equal(at(`${D}Ko Ko (happy, typ`)[0], 'typing');
+  assert.ok(at(`${D}Ko Ko (`).includes('happy'));
+  assert.deepEqual(at(`${D}Tom (typ`), []);
+  const text = `${D}Ko Ko (happy, drin`;
+  const r = suggest(text, text.length);
+  assert.equal(text.slice(0, r.from) + r.items[0].insert, `${D}Ko Ko (happy, drinking): `);
+});

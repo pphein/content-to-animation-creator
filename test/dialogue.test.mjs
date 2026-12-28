@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEELINGS, SPEAKERS } from '../public/cast.js';
-import { instructions } from '../public/guide.js';
-import { MOTION_GROUPS } from '../public/motion.js';
+import { SAY_ACTION, instructions } from '../public/guide.js';
+import { DEEDS, MOTION_GROUPS } from '../public/motion.js';
 import { alignTakes, parse } from '../public/parser.js';
 import { castVoice, sourceOf, spokenParts } from '../public/speech.js';
 import { TEMPLATES } from '../public/templates.js';
@@ -15,6 +15,27 @@ test('a line has a character, a name, a feeling and words', () => {
   assert.deepEqual(s.warnings, []);
   assert.deepEqual(s.visual.cast.map((p) => [p.kind, p.name]), [['boy', 'Aung'], ['girl', 'Su'], ['cat', 'Tom']]);
   assert.deepEqual(s.visual.said, [{ who: 0, text: 'It is 10:30!', feeling: 'surprised' }, { who: 1, text: 'Hi', feeling: 'calm' }, { who: 0, text: 'ok', feeling: 'calm' }]);
+});
+
+test('characters can do something while they talk', () => {
+  const [s] = talk('man Ko (typing):\nwoman May (happy, using phone): Hello\nKo: hi\nKo (surprised, drinking coffee): oh\nMay (standing): bye');
+  assert.deepEqual(s.warnings, []);
+  assert.deepEqual(s.visual.deeds, [{ who: 0, deed: 'typing', step: -1 }, { who: 1, deed: 'texting', step: 0 }, { who: 0, deed: 'drinking', step: 2 }, { who: 1, deed: null, step: 3 }]);
+  assert.deepEqual(s.visual.said.map((l) => l.feeling), ['happy', 'calm', 'surprised', 'calm']);
+  assert.equal(talk('boy A: hi')[0].visual.deeds, undefined);
+  assert.equal(talk('boy A: hi\nboy A (typing):')[0].visual.deeds[0].step, 0);
+  assert.equal(talk('boy A (typing on laptop and laughing): hi')[0].visual.deeds[0].deed, 'typing');
+  // The voice is the same, so it does not have to be made again.
+  assert.equal(sourceOf(talk('boy A (typing): hi')[0], [], 'my-MM-NilarNeural'), sourceOf(talk('boy A: hi')[0], [], 'my-MM-NilarNeural'));
+});
+
+test('every action works in a dialogue, and others are explained', () => {
+  for (const deed of DEEDS) {
+    const [s] = talk(`girl Su (${SAY_ACTION[deed] ?? deed}): hi`);
+    assert.deepEqual([s.visual.deeds?.[0].deed, s.warnings], [deed, []], deed);
+  }
+  assert.match(talk('cat Tom (typing): hi')[0].warnings[0], /cat cannot do actions/);
+  assert.match(talk('boy A (happy, xyzzy): hi')[0].warnings[0], /"xyzzy"/);
 });
 
 test('characters are the same person in later scenes', () => {

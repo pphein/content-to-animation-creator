@@ -191,7 +191,7 @@ export function character(ctx, t, c, options = {}) {
 
 // A whole body for walking, running and dancing. The hips are at x, y. Angles
 // are [upper, lower] for each limb: 0 hangs down, positive points right.
-export function body(ctx, x, y, scale, t, c, { shirt = c.accent, legs, arms, lean = 0, mood, hair = 'short', hairColor, over }) {
+export function body(ctx, x, y, scale, t, c, { shirt = c.accent, legs, arms, lean = 0, mood, talking, hair = 'short', hairColor, over }) {
   const k = tints(c);
   const limb = (from, [a, b], length, width, color, end) => {
     const mid = [from[0] + Math.sin(a) * length, from[1] + Math.cos(a) * length];
@@ -211,7 +211,7 @@ export function body(ctx, x, y, scale, t, c, { shirt = c.accent, legs, arms, lea
       hairBack(ctx, hair, hairColor ?? k.hair);
       dot(ctx, 0, 0, 35, k.skin);
       hairFront(ctx, hair, hairColor ?? k.hair);
-      face(ctx, t, { ...c, ink: k.ink }, mood);
+      face(ctx, t, { ...c, ink: k.ink }, mood, talking);
     });
     limb(up(38), arms[0], 19, 9, c.text, hand);
     over?.(up);

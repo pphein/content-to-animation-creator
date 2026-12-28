@@ -1,6 +1,6 @@
 // Things people do. `who` is an entry of WHO in motion-bright.js, so the same
 // drawing works for "girl typing" and "grandpa typing". Same rules as motion.js.
-import { INK, WHITE, cheeks, human, oval, puff, star, withBright } from './motion-bright.js';
+import { INK, WHITE, cheeks, human, oval, puff, speaking, star, withBright } from './motion-bright.js';
 import { TAU, at, box, clamp, dot, during, faded, line, mixPoint, ring, shape, smooth, wave, words } from './motion-parts.js';
 import { body, bubble, curve, drop, heart, stride } from './motion-figure.js';
 import { notes } from './motion-people.js';
@@ -12,7 +12,7 @@ const BEZEL = '#4A4458';
 
 // A whole person from the side.
 export const figure = (ctx, x, y, scale, t, c, who, o) => body(ctx, x, y, scale, t, { ...c, text: c.front, tones: { ...c.tones, orange: c.skin } },
-  { hair: 'short', shirt: c.tones.blue, ...o, ...(who && { hair: who.hair, shirt: c.clothes?.[who.shirt] ?? c.tones[who.shirt] }), hairColor: who?.grey ? c.grey : c.hair });
+  { hair: 'short', shirt: c.tones.blue, ...o, ...(who && { hair: who.hair, shirt: c.clothes?.[who.shirt] ?? c.tones[who.shirt], ...speaking(o, who) }), hairColor: who?.grey ? c.grey : c.hair });
 
 // Angles for a leg of two parts of 25 from the hip to a foot at (x, y).
 export function reach(x, y) {

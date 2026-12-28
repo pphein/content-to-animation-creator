@@ -1,23 +1,13 @@
 // Draws the blocks of business.js. Like all of render.js, these depend only on
 // the time, so preview and export match. `area` is the room for the block.
+import { COLORS, card, ease, latest, parted, put, since } from './business-parts.js';
 import { contrast } from './look.js';
 import { runs } from './markup.js';
 import { INK, WHITE, star } from './motion-bright.js';
 import { TAU, box, clamp, dot, faded, line, smooth } from './motion-parts.js';
+import { DRAW_MARKETING } from './render-marketing.js';
+import { DRAW_WORKFLOW } from './render-workflow.js';
 import { drawIcon, drawText, fit, layout, measure, baseFont } from './text.js';
-
-const ease = (p) => 1 - Math.pow(1 - clamp(p), 3);
-const since = (t, at, len = 0.5) => ease((t - at) / len);
-const latest = (e, t) => e.cues.findLastIndex((q) => t >= q);
-const COLORS = ['blue', 'green', 'orange', 'pink', 'purple', 'yellow', 'red', 'gray'];
-
-// ":users: Customers" as ['users', 'Customers'].
-function parted(text) {
-  const [first, more] = runs(text);
-  return more && first.style === 'icon' ? [first.text, text.slice(text.indexOf(':', 1) + 1).trim()] : [null, text];
-}
-const put = (ctx, l, x, y, w, c, align = 'left', color = c.text) => drawText(ctx, l, x, y, { color, bold: c.accent, chip: c.panel, c, align, maxWidth: w });
-const card = (ctx, x, y, w, h, c) => box(ctx, x, y, w, h, 26 * c.radius, c.panel);
 
 // A number on its way from 0. Text with several numbers, such as "24/7", stays.
 const NUMBER = /[\d\u1040-\u1049][\d\u1040-\u1049,]*(?:\.[\d\u1040-\u1049]+)?/g;
@@ -34,6 +24,9 @@ export function counting(text, p) {
 }
 
 export const DRAW_BUSINESS = {
+  ...DRAW_WORKFLOW,
+  ...DRAW_MARKETING,
+
   stats(ctx, v, area, t, e, c) {
     const n = v.items.length;
     if (!n) return;

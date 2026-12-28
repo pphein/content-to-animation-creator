@@ -70,6 +70,21 @@ const BUSINESS_USES = [
   { title: 'Call to action', note: 'The last scene: title, button, link and note. All but one can be left out.', text: '```cta\ntitle: အခမဲ့ **စမ်းကြည့်ပါ**\nbutton: Sign up\nlink: example.com\nnote: ၁၄ ရက် အခမဲ့\n```' },
 ];
 
+const WORKFLOW_USES = [
+  { title: 'Steps in order', note: 'process shows steps with arrows. One per line: name, colon, a few words. The words and an icon can be left out.', text: '## အော်ဒါ တင်ပုံ\n\n```process\n:shopping-cart: Order: App ကနေ မှာပါ\n:package: Pack: ထုပ်ပိုးပေးပါမယ်\n:truck: Deliver: ၂ ရက်အတွင်း ပို့ပါမယ်\n```' },
+  { title: 'Steps that repeat', note: 'cycle goes back to the first step. Best with 3 to 6 steps.', text: '## အမြဲ တိုးတက်နေဖို့\n\n```cycle\nPlan: စီစဉ်\nDo: လုပ်ဆောင်\nCheck: စစ်ဆေး\nImprove: ပြင်ဆင်\n```' },
+  { title: 'Which team does what', note: 'lanes: write the team, a colon and the task, in the order of the work. The same team can come back later. Up to 4 teams.', text: '## အော်ဒါ တစ်ခုရဲ့ ခရီး\n\n```lanes\nSales: အော်ဒါ လက်ခံ\nFinance: ငွေ စစ်ဆေး\nWarehouse: ထုပ်ပိုး\nSales: Customer ကို အကြောင်းကြား\n```' },
+  { title: 'A task board', note: 'kanban: 2 to 4 names with a colon, each with a list.', text: '## ဒီအပတ် အလုပ်များ\n\n```kanban\nTo do:\n- Video ရိုက်\n- Poster\nDoing:\n- Script ရေး\nDone:\n- Research\n- Logo\n```' },
+  { title: 'A checklist', note: 'Each point gets a tick. Write [ ] before a point that is not done yet.', text: '## Launch မတိုင်ခင်\n\n```checklist\n- [x] Website စစ်ပြီး\n- [x] Payment စမ်းပြီး\n- [ ] Post တင်ရန်\n```' },
+];
+const MARKETING_USES = [
+  { title: 'Marketing funnel', note: 'funnel gets smaller at each stage. With numbers it also shows how many percent went on. The numbers can be left out.', text: '## Customer ဘယ်လို ရလာလဲ\n\n```funnel\nမြင်သူ: 10,000\nစိတ်ဝင်စားသူ: 2,500\nမေးမြန်းသူ: 800\nဝယ်သူ: 200\n```' },
+  { title: 'Features and benefits', note: 'features shows a card for each one, with its icon.', text: '## ဘာကြောင့် ရွေးသင့်လဲ\n\n```features\n:bolt: မြန်ဆန်: ၅ မိနစ်နဲ့ ပြီး\n:shield: လုံခြုံ: Data ကို ကာကွယ်\n:heart: လွယ်ကူ: သင်စရာ မလို\n```' },
+  { title: 'Plans and prices', note: 'pricing: the name and price of each plan, with a list below. Put :star: before the plan that you recommend. Up to 3 plans.', text: '## ဈေးနှုန်းများ\n\n```pricing\nBasic: $10\n- User 1\n- Email support\n:star: Pro: $25\n- User 10\n- 24/7 support\n- Reports\n```' },
+  { title: 'Special offer', note: 'offer: title, was, now, code, until and note. The old price is crossed out and the discount is worked out for you.', text: '## အထူးလျှော့စျေး\n\n```offer\ntitle: ပွဲတော် **အထူးစျေး**\nwas: 40,000 Ks\nnow: 30,000 Ks\ncode: SAVE25\nuntil: ဒီလကုန်အထိ\n```' },
+  { title: 'SWOT', note: 'swot: four names with a colon, each with a short list.', text: '## SWOT\n\n```swot\nStrengths:\n- အဖွဲ့ ကောင်း\nWeaknesses:\n- Budget နည်း\nOpportunities:\n- Online ဈေးကွက်\nThreats:\n- ပြိုင်ဘက် များ\n```' },
+];
+
 const DIAGRAMS = [
   { title: 'Flow', note: 'A -> B: label. Each arrow is one step, and arrows can go back.', text: '```flow\n:browser: Client -> :api: API: request\nAPI -> :cache: Cache: get\nAPI -> :database: DB: query\nAPI -> Client: response\n```' },
   { title: 'Sequence', note: 'Messages in order. Use --> for a dashed reply.', text: '```sequence\nClient -> Server: SYN\nServer --> Client: SYN-ACK\nClient -> Server: ACK\n```' },
@@ -114,6 +129,8 @@ const DIALOGUE_USES = [
   { title: 'Animals talk to toddlers', note: 'Use short words, one idea in each line, and say important words again.', text: '```dialogue\nbunny ယုန်လေး (happy): ဘောလုံးလေး! ဘောလုံးလေး!\nbear ဝက်ဝံလေး: အတူတူ ကစားမယ်နော်\n```' },
   { title: 'Two people talk', note: 'Each line is: character, name, colon, words. After the first time, the name or the character alone is enough.', text: '```dialogue\nboy မောင်မောင်: ဆရာမ၊ API ဆိုတာ ဘာလဲ?\nteacher ဆရာမ: App နှစ်ခု စကားပြောတဲ့ နည်းပါ\nboy: အော်၊ နားလည်ပြီ!\n```' },
   { title: 'Feelings', note: 'Put a feeling in ( ) before the colon. It changes the face.', text: '```dialogue\ndeveloper ကိုကို (scared): Production ကျသွားပြီ!\nboss မန်နေဂျာ (angry): ဘယ်သူ deploy လုပ်တာလဲ?\n```' },
+  { title: 'Do something while talking', note: 'Write an action in ( ), alone or after a feeling. It goes on until that character gets another action. (standing) stops it.', text: '```dialogue\nwoman Mya May (happy, using phone): ဖုန်းအသစ် ကြည့်ပါဦး!\nman Ko Ko (drinking coffee): လှလိုက်တာ\nwoman Mya May (standing): နင်လည်း ဝယ်မလား?\n```' },
+  { title: 'Already busy when the scene starts', note: 'A line without words sets the action of a character. At the top it is there from the start.', text: '```dialogue\nman Ko Ko (typing):\nman Soe Thu: ဘာလုပ်နေတာလဲ?\nman Ko Ko: Code ရေးနေတာ\nman Ko Ko (surprised, calling): ဟာ! Server ကျသွားပြီ\n```' },
   { title: 'A narrator and a silent character', note: 'A paragraph is read by the narrator first. A character without words is only in the picture.', text: '## အိမ်မှာ\n\nညနေစောင်းမှာ မြမြ အိမ်ပြန်ရောက်လာတယ်။\n\n```dialogue\ncat ဖိုးဝ:\ngirl မြမြ (happy): ဖိုးဝရေ၊ ပြန်လာပြီ!\n```' },
 ];
 
@@ -233,7 +250,7 @@ const TITLES = {
   flyingdrone: 'Flying a drone',
   football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -433,6 +450,7 @@ export function buildGuide(actions) {
       el('p', {}, 'Characters talk in a ', el('code', { textContent: '```dialogue' }), ' block. Each one has a speech bubble and their own auto voice, and keeps the same look and voice in the whole video.'),
       el('p', {}, 'Characters: ', el('code', { textContent: Object.keys(SPEAKERS).join(', ') }), '. A name without a character becomes a man or a woman.'),
       el('p', {}, 'Feelings: ', el('code', { textContent: Object.keys(FEELINGS).join(', ') }), '.'),
+      el('p', {}, 'Actions: everything in ', el('b', { textContent: 'Actions' }), ', such as ', el('code', { textContent: 'typing, using phone, drinking, reading' }), '. These characters can do them: ', el('code', { textContent: DOERS.join(', ') }), '.'),
       el('p', { textContent: 'Best with 2 or 3 characters and up to 6 lines in one scene.' }),
       examples(DIALOGUE_USES, moving),
     ],
@@ -444,6 +462,8 @@ export function buildGuide(actions) {
     Business: () => [
       el('p', { textContent: 'Blocks for company pages: results, plans, offers and customers. They appear step by step, like lists. Without a script, the auto voice reads them.' }),
       examples(BUSINESS_USES, moving),
+      el('h3', { textContent: 'Workflow' }), examples(WORKFLOW_USES, moving),
+      el('h3', { textContent: 'Marketing' }), examples(MARKETING_USES, moving),
       el('p', {}, 'To show your company or page name on every scene, write it in Design → Brand name. Moving drawings for business are in ', el('b', { textContent: 'Motion' }), ', and ready scripts are in New video.'),
     ],
   };

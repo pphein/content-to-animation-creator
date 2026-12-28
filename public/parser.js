@@ -451,7 +451,7 @@ function toVisuals(b, cast) {
 }
 
 // How many steps a block has, for the ones that can have a pause. It is at least one.
-const stepCountOf = (v) => Math.max(1, (v.type === 'flow' || v.type === 'sequence' ? v.edges : v.items ?? v.said ?? v.groups ?? v.rows ?? v.states ?? v.steps ?? []).length);
+const stepCountOf = (v) => Math.max(1, (v.type === 'flow' || v.type === 'sequence' ? v.edges : v.items ?? v.said ?? v.groups ?? v.rows ?? v.sides ?? v.states ?? v.steps ?? []).length);
 
 // Takes the @wait lines out of a block and remembers before which step they are.
 function withWaits(lines, make) {

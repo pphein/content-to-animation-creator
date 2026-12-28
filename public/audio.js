@@ -2,7 +2,8 @@
 import { LEAD } from './timeline.js';
 import { getClip } from './store.js';
 import { changeTone, toneOf } from './tone.js';
-import { RATE, STEP, effectSounds, musicLevels, rms, track } from './sound.js';
+import { findBeat } from './beat.js';
+import { RATE, STEP, beatOf, effectSounds, musicLevels, rms, track } from './sound.js';
 
 let ctx;
 const context = () => (ctx ??= new AudioContext({ sampleRate: RATE }));
@@ -48,6 +49,15 @@ export async function loadAll(project, entries, { effects, music, clip }) {
     music === 'file' ? clip && load(project, clip)
       : music !== 'none' && track(music).then((b) => buffers.set(music, b)),
   ]);
+}
+
+// The beat of the chosen music, or null when it has none that is clear.
+const beats = new Map();
+export async function musicBeat(project, { music, clip }) {
+  if (music !== 'file') return beatOf(music);
+  if (!clip) return null;
+  if (!beats.has(clip)) beats.set(clip, findBeat(await load(project, clip)));
+  return beats.get(clip);
 }
 
 let fx;

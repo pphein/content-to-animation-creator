@@ -125,6 +125,8 @@ export function parse(text) {
         if (shown || (group?.open && group.view)) visual.view = true;
         if (group?.open) {
           if (font) visual.font = font;
+          // In a group the question is a step too, so the pause comes one step later.
+          if (visual.waits && ASKS.includes(visual.type)) visual.waits = Object.fromEntries(Object.entries(visual.waits).map(([k, s]) => [+k + 1, s]));
           if (wait) { addWait(visual, 0); if (wait.said) visual.waitSaid = true; wait = null; }
           cur.warnings.push(...(visual.warnings ?? []));
           delete visual.warnings;
@@ -453,7 +455,8 @@ function toVisuals(b, cast) {
 }
 
 // How many steps a block has, for the ones that can have a pause. It is at least one.
-const stepCountOf = (v) => Math.max(1, (v.type === 'flow' || v.type === 'sequence' ? v.edges : v.items ?? v.said ?? v.groups ?? v.rows ?? v.sides ?? v.states ?? v.steps ?? []).length + (v.type === 'quiz' && v.right !== undefined ? 1 : 0));
+const ASKS = ['spin', 'blank'];
+const stepCountOf = (v) => (ASKS.includes(v.type) ? 1 : 0) + Math.max(1, (v.type === 'flow' || v.type === 'sequence' ? v.edges : v.items ?? v.said ?? v.groups ?? v.rows ?? v.sides ?? v.states ?? v.steps ?? []).length + (v.type === 'quiz' && v.right !== undefined ? 1 : 0));
 
 // Takes the @wait lines out of a block and remembers before which step they are.
 function withWaits(lines, make) {

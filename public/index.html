@@ -73,6 +73,7 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
 
   <section id="stage">
     <div id="shapes" role="group" aria-label="Video shape"></div>
+    <div id="openings" role="group" aria-label="Opening of the video" hidden></div>
     <canvas id="canvas" width="1080" height="1920"></canvas>
     <div class="transport">
       <button id="play">Play</button>
@@ -129,6 +130,8 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <label for="season">Season effect</label><span class="pick"><select id="season"></select><button id="season-colors" hidden>Use its colors</button></span>
         <label for="captions">Captions</label><select id="captions"></select>
         <label for="loop">Loop ending</label><span class="check"><input id="loop" type="checkbox" aria-describedby="loop-note"><small id="loop-note">The end goes back to the first picture, so the video repeats smoothly</small></span>
+        <label for="series-label">Series</label><span class="pick series"><input id="series-label" type="text" maxlength="16" placeholder="Day" aria-label="Word before the number" autocomplete="off"><input id="series-n" type="number" min="1" max="9999" placeholder="No." aria-label="Number of this part"><span>of</span><input id="series-of" type="number" min="1" max="9999" placeholder="–" aria-label="Number of all parts"></span>
+        <span id="series-hint" hidden></span><button id="series-next" title="A new video with the same script, look, sound and pictures" hidden>Make next part</button>
         <label for="safe">Preview guide</label><select id="safe" title="Only in the preview, not in the exported video"><option value="">None</option><option value="buttons">Buttons of the apps (portrait)</option><option value="grid">Instagram profile grid, 3:4</option></select>
         <label for="brand">Brand name</label><input id="brand" type="text" maxlength="40" placeholder="Shown on every scene" autocomplete="off">
         <label for="logo-pick">Logo</label><span class="pick"><button id="logo-pick">Choose picture</button><button id="logo-drop">Remove</button></span>
@@ -147,6 +150,7 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <label for="pitch">Pitch</label><select id="pitch"></select>
         <label for="sync">Auto sync</label><span class="check"><input id="sync" type="checkbox" aria-describedby="sync-note"><small id="sync-note">Update auto voices when the script changes</small></span>
         <label for="music">Music</label><select id="music"></select>
+        <label for="beat">Change on the beat</label><span class="check"><input id="beat" type="checkbox" aria-describedby="beat-note"><small id="beat-note"></small></span>
         <label for="volume">Music volume</label><input id="volume" type="range" min="0" max="100" step="5">
         <label for="effects">Sound effects</label><input id="effects" type="checkbox">
       </div>
@@ -189,6 +193,7 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
   <p id="export-note"></p>
   <progress id="progress" max="1" value="0"></progress>
   <video id="result" controls playsinline hidden></video>
+  <ul id="export-files" hidden></ul>
   <div class="row">
     <button id="export-cancel">Cancel</button>
     <button id="export-again" hidden>Export again</button>

@@ -1,6 +1,7 @@
 // Suggestions while typing in the script: blocks, drawings, actions, characters,
 // feelings, icons, colors and settings.
 import { BUSINESS, CHART_KINDS } from './business.js';
+import { CHAT_STYLES } from './chat-styles.js';
 import { PICTURE_MODES, pictureNames } from './pictures.js';
 import { FEELINGS, SPEAKERS, dialogueVisual } from './cast.js';
 import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, FONT_USE, SEASON_USE, TRANSITION_USE, THEME_USE } from './guide.js';
@@ -43,11 +44,16 @@ const BLOCKS = [
   ['poll', 'Trends: ask people to choose in the comments', '```poll\nquestion: |Tea or coffee?\n- Tea\n- Coffee\nnote: \n```'],
   ['quiz', 'Trends: a question, a timer and the answer', '```quiz\nquestion: |Is it true?\n- [x] Yes\n- No\ntime: 3\nanswer: \n```'],
   ['comment', 'Trends: answer a comment', '```comment\nname: \ntext: |How much is it?\nreply: \n```'],
-  ['chat', 'Trends: messages on a phone', '```chat\nCustomer: |Hello\nMe: Hi!\n```'],
+  ['chat', 'Trends: messages on a phone. Add an app, such as chat viber', '```chat |\nCustomer: Hello\nMe: Hi!\n```', true],
+  ...Object.entries(CHAT_STYLES).map(([id, { name }]) => [`chat ${id}`, `A chat like ${name}`, `\`\`\`chat ${id}\ntitle: |Customer\ntime: 9:41\nCustomer: Hello\nMe: Hi!\n\`\`\``]),
   ['follow', 'Trends: ask people to like, share and follow', '```follow\ntitle: |\nname: \nbutton: Follow\n```'],
   ['recap', 'Instagram: one page for each month', '```recap\ntitle: |My year\nJanuary: The start\nJune: The best day\n```'],
   ['ask', 'Instagram: a question sticker and your answer', '```ask\nquestion: |How did you start?\nanswer: With a phone\n```'],
   ['slider', 'Instagram: a slider sticker', '```slider\nquestion: |How much do you like it?\nicon: heart\nvalue: 80\n```'],
+  ['challenge', 'Own trend: rules and a hashtag', '```challenge\ntitle: |7 days challenge\n- First rule\n- Second rule\ntag: #MyChallenge\n```'],
+  ['blank', 'Own trend: a sentence to finish', '```blank\ntext: |My best day is ____\nanswer: \n```'],
+  ['spin', 'Own trend: a wheel that stops at one choice', '```spin\nquestion: |What do we eat?\nwait: 2\n- [x] Noodles\n- Rice\n- Salad\n```'],
+  ['tier', 'Own trend: from the best to the worst', '```tier\nS: |Tea\nA: Coffee, Juice\nB: Water\n```'],
   ['top', 'Trends: count down to number 1', '```top\n3. |Third\n2. Second\n1. Best\n```'],
   ['swot', 'Marketing: strengths, weaknesses and more', '```swot\nStrengths:\n- |\nWeaknesses:\n- \nOpportunities:\n- \nThreats:\n- \n```'],
 ];
@@ -200,6 +206,11 @@ export function suggest(text, caret) {
     if (fenced) {
       const rest = before.slice(fenced.length);
       if (lang?.toLowerCase() === 'chart' && (m = /^\s+([a-z]*)$/i.exec(rest)) && !after.trim()) return result(m[1], rank(Object.entries(CHART_KINDS).map(([label, note]) => ({ label, note, insert: label })), m[1].toLowerCase()));
+      if (lang?.toLowerCase() === 'chat' && (m = /^\s+(?:[a-z]+\s+)?([a-z]*)$/i.exec(rest)) && !after.trim()) {
+        const chosen = /^\s+[a-z]+\s/i.test(rest);
+        const all = chosen ? [{ label: 'dark', note: 'White text on black, as at night', insert: 'dark' }] : Object.entries(CHAT_STYLES).map(([label, { use }]) => ({ label, note: use, insert: label }));
+        return result(m[1], rank(all, m[1].toLowerCase()));
+      }
       if (lang?.toLowerCase() === 'picture' && (m = /^\s+([a-z]*)$/i.exec(rest)) && !after.trim()) return result(m[1], rank(Object.entries(PICTURE_MODES).map(([label, note]) => ({ label, note, insert: label })), m[1].toLowerCase()));
       if (!lang || PICTURES.test(lang.toLowerCase())) return null;
       if ((m = /(?:^|[\s}])size\s*\{(\d*)$/i.exec(rest))) {

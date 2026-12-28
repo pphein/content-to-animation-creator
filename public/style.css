@@ -77,6 +77,14 @@ section { min-height: 0; min-width: 0; }
 #post { width: min(620px, 94vw); }
 #post-text { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; margin: 10px 0; font: inherit; line-height: 1.6; resize: vertical; }
 #post-apps button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
+#openings { display: flex; flex: none; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+#openings[hidden] { display: none; }
+#openings button { min-height: 30px; padding: 2px 11px; font-size: 13px; }
+#openings button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.series { align-items: center; }
+.series input { width: 100%; min-width: 0; }
+.series input[type=number] { padding-right: 4px; }
+#export-files { margin: 10px 0; padding-left: 20px; line-height: 1.9; }
 #shapes { display: flex; flex: none; }
 #shapes button { min-height: 32px; padding: 3px 12px; font-size: 13px; }
 #shapes button:first-child { border-radius: 8px 0 0 8px; }

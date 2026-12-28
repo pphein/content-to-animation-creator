@@ -4,6 +4,7 @@ import { COLORS, card, edge, inkOn, latest, parted, put, sameSize, since } from 
 import { TAU, at, box, clamp, cross, dot, faded, line, ring, smooth, tick, wave } from './motion-parts.js';
 import { FOLLOW_ICONS, numberIn } from './business.js';
 import { heart } from './motion-figure.js';
+import { drawChat } from './render-chat.js';
 import { baseFont, drawIcon, fit, layout } from './text.js';
 
 const LETTERS = 'ABCDEF';
@@ -216,6 +217,7 @@ export const DRAW_TREND = {
   },
 
   chat(ctx, v, area, t, e, c) {
+    if (v.app) { drawChat(ctx, v, area, t, e, c); return; }
     if (!v.items.length) return;
     const w = Math.min(area.w, 1000);
     const x = area.x + (area.w - w) / 2;

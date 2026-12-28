@@ -76,7 +76,12 @@ function paused(v, script, own, first) {
     const step = +k < partSteps(v) ? first + +k : undefined; // undefined: after the last one
     const at = step !== undefined && parts.find((p) => p.step === step);
     if (at) at.wait = wait;
-    else silent.push({ text: '', wait, silent: true, ...(step !== undefined && { step }) });
+    else {
+      // In front of the words of a later step, if there are any.
+      const later = step === undefined ? -1 : parts.findIndex((p) => p.step > step);
+      const part = { text: '', wait, silent: true, ...(step !== undefined && { step }) };
+      if (later < 0) silent.push(part); else parts.splice(later, 0, part);
+    }
   }
   return [...parts, ...silent];
 }
@@ -91,7 +96,7 @@ function shownParts(v, all) {
   if (v.type === 'testimonial') return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (!all) return [];
   if (AT_ONCE.includes(v.type)) return businessTexts(v).map((text) => ({ text: plain(text) }));
-  if (BUSINESS.includes(v.type)) return [...(v.question ? [{ text: plain(v.question) }] : []), ...steps(businessTexts(v)), ...(v.type === 'poll' && v.note ? [{ text: plain(v.note) }] : [])];
+  if (BUSINESS.includes(v.type)) return [...(v.question ? [{ text: plain(v.question) }] : []), ...(v.type === 'challenge' && v.title ? [{ text: plain(v.title) }] : []), ...steps(businessTexts(v)), ...((v.type === 'poll' || v.type === 'blank' || v.type === 'challenge') && v.note ? [{ text: plain(v.note) }] : [])];
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
   if (v.type === 'motion') return steps(v.items.map((m) => m.label));
   if (v.type === 'picture') return steps(v.items.map((i) => i.label), -1).map((p) => ({ ...p, least: 2 })); // seconds, also without a caption

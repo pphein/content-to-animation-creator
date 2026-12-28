@@ -18,8 +18,11 @@ const BURMESE = 'U+1000-109F, U+A9E0-A9FE, U+AA60-AA7F, U+200C-200D, U+25CC';
 
 export const familyOf = (name) => (Object.hasOwn(FONTS, name ?? '') ? FONTS[name].family : null);
 
+// The font that comes with a style, when no other font is chosen.
+export const styleFont = (style) => (style === 'handwritten' ? 'handwriting' : null);
+
 // The names of all fonts in a video: its own, of scenes, and of blocks.
-export const fontsIn = (look, scenes) => [...new Set([look?.font, ...scenes.flatMap((s) => [s.font, s.visual.font, ...(s.visual.parts ?? []).map((p) => p.font)])])].filter(familyOf);
+export const fontsIn = (look, scenes) => [...new Set([look?.font, styleFont(look?.style), ...scenes.flatMap((s) => [s.font, styleFont(s.look?.style), s.visual.font, ...(s.visual.parts ?? []).map((p) => p.font)])])].filter(familyOf);
 
 const loading = new Map(); // file: Promise
 let ready = 0;

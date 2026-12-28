@@ -2,8 +2,11 @@
 import { MOTION_TEMPLATES } from './templates-motion.js';
 import { BUSINESS_TEMPLATES } from './templates-business.js';
 import { SEASON_TEMPLATES } from './templates-season.js';
+import { CHAT_TEMPLATES } from './templates-chat.js';
 import { TREND_TEMPLATES } from './templates-trend.js';
 import { INSTAGRAM_TEMPLATES } from './templates-instagram.js';
+import { START_TEMPLATES } from './templates-start.js';
+import { HAND_TEMPLATES } from './templates-hand.js';
 import { FIELD_TEMPLATES } from './templates-fields.js';
 import { TODDLER_TEMPLATES } from './templates-toddler.js';
 
@@ -11,7 +14,10 @@ export const TEMPLATES = [
   { name: 'Blank', group: 'Start here', about: 'Start empty and paste your own content.', look: {}, text: '' },
   ...TODDLER_TEMPLATES,
   ...TREND_TEMPLATES,
+  ...CHAT_TEMPLATES,
   ...INSTAGRAM_TEMPLATES,
+  ...START_TEMPLATES,
+  ...HAND_TEMPLATES,
   ...BUSINESS_TEMPLATES,
   ...SEASON_TEMPLATES,
   ...FIELD_TEMPLATES,

@@ -58,7 +58,7 @@ To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes
 
 Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording. With **Sound → Auto sync** on, scenes that already have an auto voice get a new one about two seconds after you change the script, the voice or the pronunciation. Your own recordings are never replaced.
 
-**Business content.** For company pages there are twenty-nine more blocks. **Business** above the script shows an example of each one.
+**Business content.** For company pages there are thirty-three more blocks. **Business** above the script shows an example of each one.
 
 | Block | Shows |
 |---|---|
@@ -82,11 +82,15 @@ Editing the script keeps your recordings. A scene is marked when its script no l
 | `poll` | `question:`, 2 to 4 answers with `-` and a `note:`. With numbers (`- Coffee: 62`) it shows the result |
 | `quiz` | `question:` and answers, with `[x]` before the right one. A timer (`time:`) runs before the answer is shown, and `answer:` explains it |
 | `comment` | A comment and your answer: `name:`, `text:`, `reply:` and `likes:` |
-| `chat` | Messages on a phone: `Customer: Hello`, and `Me:` on the right. `title:` is the name at the top |
+| `chat` | Messages on a phone: `Customer: Hello`, and `Me:` on the right. `title:` is the name at the top. `chat messenger`, `viber`, `whatsapp`, `telegram`, `instagram`, `sms` and `imessage` look like that app, also with `dark` after it. With an app you can add `time: 9:41 AM`, `status: Online`, and ` \| :heart:` after a message. The styles are in `public/chat-styles.js` |
 | `follow` | Like, share and follow for the end: `title:`, `name:`, `button:`, `note:` and `icons:` (like, comment, share, send, save) |
 | `recap` | A page for each month or day: `January: The start`. Add ` \| shop` at the end of a line for your photo with the name shop. To fill all lines, click inside the recap, then **Picture → Put photos in the recap** |
 | `ask` | A question sticker: `title:`, `question:` and `answer:` |
 | `slider` | A slider sticker: `question:`, `icon:`, `value:` from 0 to 100 and `note:` |
+| `challenge` | Rules with `-`, `title:`, `tag:` for the hashtag and `note:` |
+| `blank` | A sentence to finish: `text: My best day is ____`, and `answer:` if you want to show it |
+| `spin` | A wheel with 2 to 8 choices. It stops at `- [x]`. `wait: 3` counts down 3 seconds before it turns (0.5 to 15) |
+| `tier` | `S: Tea, Coffee`, one line for each level |
 | `top` | A countdown to number 1. The best one is last, or number the lines |
 | `announce` | News, such as an opening or a holiday: `title:`, `tag:`, `text:`, `date:`, `time:`, `place:` and `note:` |
 | `event` | An invitation: `title:`, `date:`, `time:`, `place:`, `host:`, `price:` and `note:`. A date such as `17 April` is a calendar page |
@@ -160,6 +164,8 @@ Click **New video**, open **Raw content or data**, and paste notes, an article, 
 
 ## Write scripts with an AI chat
 
+Point at a card in the **Format guide** to see its example play inside the card. With the keyboard, use Tab.
+
 In **Format guide**, click **Copy for AI** and paste the text into any AI chat with your topic at the end. Paste the answer into a new video. The instructions are built from the guide's own data in `public/instructions.js`.
 
 ## Design
@@ -170,9 +176,9 @@ In **Format guide**, click **Copy for AI** and paste the text into any AI chat w
 
 **Design → Season effect** shows small moving things behind the whole video: sales (9.9, 10.10, 11.11, 12.12, Black Friday, Cyber Monday …), world events (New Year, Valentine's Day, Easter, Eid, Diwali, Halloween, Christmas …), Myanmar festivals and days (one for every month from Thingyan to Tabaung, national days and state days) and weather. **Guide → Themes** shows all of them with their dates. **Use its colors** changes to a matching theme. `@season thingyan` under a heading does it for one scene, and `@season none` leaves it out there. The effects are in `public/season.js` and `public/season-events.js`, where a new event is one more recipe. **New video → Seasons and sales** has scripts to start from.
 
-**For social media.** Above the preview, choose Portrait 9:16, Landscape 16:9, Square 1:1 or Feed 4:5. In **Design**, **Captions → Word by word** lights up each word while it is read. With an auto voice, the time of every sentence is exact and the words inside it are shared out by length. **Loop ending** goes back to the first picture at the end. **Preview guide** shows about where phone apps put their buttons, or what the Instagram profile grid cuts off (3:4). It is never in the exported video. **Swipe post** at the top makes a JPG picture of each scene for an Instagram or Facebook carousel, without voice and captions. **Post text** makes a text with a few hashtags from your script, for TikTok, Instagram or Facebook.
+**For social media.** Above the preview, choose Portrait 9:16, Landscape 16:9, Square 1:1 or Feed 4:5. In **Design**, **Captions → Word by word** lights up each word while it is read. With an auto voice, the time of every sentence is exact and the words inside it are shared out by length. **Loop ending** goes back to the first picture at the end. **Preview guide** shows about where phone apps put their buttons, or what the Instagram profile grid cuts off (3:4). It is never in the exported video. **Swipe post** at the top makes a JPG picture of each scene for an Instagram or Facebook carousel, without voice and captions. **Series** in Design shows a number such as Day 1/30, and **Make next part** starts the next video with the same script, look and pictures. **Several openings:** write `or:` between the openings of a `hook` block, then choose one above the preview, or **Export all openings** for one MP4 each. **Sound → Change on the beat** moves the scene changes to the beat of the music. Your own music needs a steady beat. **Post text** makes a text with a few hashtags from your script, for TikTok, Instagram or Facebook.
 
-The **Design** tab has color themes, a custom background color, background patterns and four styles (Clean, Bold, Soft, Terminal). To add a theme, add one line to `THEME_SEEDS` in `public/look.js`. To add a starter template, add an entry to `public/templates.js`, or to `public/templates-motion.js` if it uses moving drawings, or to `public/templates-toddler.js` if it is for small children.
+The **Design** tab has color themes, a custom background color, background patterns and five styles (Clean, Bold, Soft, Terminal, Handwritten). **Handwritten** writes titles, lists and quotes with a pencil while people watch, and uses the handwriting font when Font is Automatic. It goes well with the **Notebook** pattern, or with the Chalkboard theme. **New video → Handwriting** has five templates. To add a theme, add one line to `THEME_SEEDS` in `public/look.js`. To add a starter template, add an entry to `public/templates.js`, or to `public/templates-motion.js` if it uses moving drawings, or to `public/templates-toddler.js` if it is for small children.
 
 ## Sound
 

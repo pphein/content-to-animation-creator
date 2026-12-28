@@ -2,12 +2,13 @@ import { SCENE_TIME, parse, plain, alignTakes, rangeOf, settingEdit, visualsOf }
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
 import { FONTS, fontsIn, loadFonts } from './fonts.js';
 import { SEASON_GROUPS } from './season-events.js';
+import { openingsOf, useOpening } from './business.js';
 import { slidePictures, zip } from './slides.js';
 import { POST_APPS, postText } from './post.js';
 import { SEASONS } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { codeTime, drawFrame, partStarts } from './render.js';
-import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, CAPTIONS, brandOf, CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
+import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, CAPTIONS, brandOf, CODE_SIZE, DEFAULT_LOOK, seriesText, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
 import { buildGuide, instructions } from './guide.js';
 import { TEMPLATES } from './templates.js';
 // NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
@@ -65,7 +66,10 @@ function setProject(p) {
   p.sound = { ...DEFAULTS, ...p.sound };
   if (p.sound.voice === 'en-US-AndrewMultilingualNeural') p.sound.voice = 'en-US-AndrewNeural'; // replaced: it often stalled
   if (!isVoice(p.sound.voice)) p.sound.voice = DEFAULTS.voice;
-  scenes = parse(p.text);
+  p.opening ??= 0;
+  scenes = readScenes(p.text);
+  beat = null;
+  updateBeat();
   $('text').value = p.text;
   finder.update();
   $('name').value = p.name;
@@ -89,11 +93,15 @@ function setProject(p) {
   syncSoon();
 }
 
+// The scenes of a script, with the chosen opening when it has several.
+const readScenes = (text) => useOpening(parse(text), project.opening);
+let beat = null; // of the music, when scenes change on it
+
 const blank = (name, text = '', look = {}) => ({ id: crypto.randomUUID(), name, look: { ...DEFAULT_LOOK, ...look }, text, takes: [], orphans: [], sound: { ...DEFAULTS } });
 
 function edit(text) {
   const before = scenes.map((scene, i) => ({ scene: slim(scene), take: project.takes[i] }));
-  scenes = parse(text);
+  scenes = readScenes(text);
   Object.assign(project, { text }, alignTakes(before, scenes, project.orphans));
   pause();
   refresh();
@@ -254,9 +262,10 @@ const current = () => (rec ? rec.index : timeline.entries.length ? sceneAt(timel
 let shown = -2;
 
 function refresh() {
-  timeline = buildTimeline(scenes, project.takes);
+  timeline = buildTimeline(scenes, project.takes, beat);
   timeline.loop = project.look.loop; // for the music
   needFonts();
+  showOpenings();
   showSplits();
   time = Math.min(time, Math.max(0, timeline.total - 0.01));
   $('seek').max = timeline.total || 1;
@@ -358,7 +367,8 @@ function controls() {
   $('play').disabled = $('export').disabled = $('seek').disabled = !e || !!rec || busy;
   for (const id of ['text', 'projects', 'new', 'delete-open', 'name', 'voice-name', 'voice-listen', 'rate', 'pitch', 'music', 'volume', 'effects', 'sync', 'music-pick', 'drop', 'words-open', 'help', 'business', 'pictures-open', 'logo-pick', 'logo-drop', 'icons-open']) $(id).disabled = !!rec || busy;
   finder.lock();
-  $('shapes').inert = $('scenes').inert = !!rec || busy;
+  $('beat').disabled = !!rec || busy || project.sound.music === 'none' || (project.sound.music === 'file' && !project.sound.clip);
+  $('shapes').inert = $('scenes').inert = $('openings').inert = $('series-next').inert = !!rec || busy;
 }
 
 // ---- playback ----
@@ -416,7 +426,7 @@ function showTime(e) {
   $('scene-time-reset').hidden = !chosen;
   $('scene-time-reset').disabled = busy;
   $('scene-time-note').textContent = !chosen ? 'Automatic. Write a number to change it.'
-    : e.dur > chosen + 0.05 ? `The voice needs ${seconds(e.dur)} seconds, so the scene lasts that long.` : '';
+    : e.dur > chosen + 0.05 && beat && !e.take ? 'It ends on the next beat of the music.' : e.dur > chosen + 0.05 ? `The voice needs ${seconds(e.dur)} seconds, so the scene lasts that long.` : '';
 }
 
 // Writes @time in the script, so that it can be undone and stays with its scene.
@@ -767,6 +777,9 @@ function showLook() {
   $('canvas').classList.toggle('wide', w / h > 0.7);
   $('captions').value = look.captions;
   $('loop').checked = !!look.loop;
+  const { series } = look;
+  for (const [id, value] of [['series-label', series?.label], ['series-n', series?.n], ['series-of', series?.of]]) if (document.activeElement !== $(id)) $(id).value = value ?? '';
+  $('series-next').hidden = $('series-hint').hidden = !(series?.n >= 1) || series.n >= (series.of || Infinity);
 
   for (const b of $('shapes').children) b.setAttribute('aria-pressed', b.value === shape);
   for (const b of $('themes').children) b.setAttribute('aria-pressed', !look.background && b.value === look.theme);
@@ -1092,10 +1105,12 @@ function templateCard(template) {
     const e = entry(at[template.show ?? 0], null);
     const still = () => drawFrame(view, e, template.at ? e.dur * template.at : e.dur - 0.6, template.look);
     still();
+    // Drawn again when its font is there.
+    loadFonts(fontsIn(template.look, at)).then((more) => { if ((more || template.look.style === 'handwritten') && !playing) still(); }, () => {});
     // The scene plays while someone points at the card or moves to it with Tab.
     let playing = 0;
     const play = () => {
-      if (playing || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (playing) return; // also with less motion on the computer: the person asks for it
       const start = performance.now();
       const tick = (now) => {
         drawFrame(view, e, (Math.max(0, now - start) / 1000) % e.dur, template.look);
@@ -1351,6 +1366,8 @@ function showSound() {
   $('volume').value = s.volume;
   $('effects').checked = s.effects;
   $('sync').checked = s.sync;
+  $('beat').checked = s.beat;
+  $('beat').disabled = s.music === 'none' || (s.music === 'file' && !s.clip);
   $('music-file').hidden = s.music !== 'file';
   $('music-file').firstElementChild.textContent = s.clipName || 'No file chosen.';
 }
@@ -1377,8 +1394,165 @@ function setSound(change) {
   Object.assign(project.sound, change);
   showSound();
   save();
+  updateBeat();
   audio.loadAll(project.id, [], project.sound).catch((e) => notify(e.message));
   syncSoon();
+}
+
+// Finds the beat of the music when scenes should change on it.
+async function updateBeat() {
+  const p = project;
+  const key = () => JSON.stringify([p.sound.beat, p.sound.music, p.sound.clip]);
+  const asked = key();
+  const usual = 'Scenes change with the music. With a voice, a scene can last a moment longer';
+  let found = null;
+  let note = p.sound.music === 'none' ? 'Choose music first' : usual;
+  if (p.sound.beat) {
+    try {
+      found = await audio.musicBeat(p.id, p.sound);
+      if (found) note = `${usual}. ${Math.round(60 / found.period)} beats a minute`;
+      else if (p.sound.music === 'file' && p.sound.clip) note = 'No steady beat was found in this music, so nothing changes';
+    } catch (e) { note = e.message; }
+  }
+  if (project !== p || key() !== asked) return;
+  $('beat-note').textContent = note;
+  if (JSON.stringify(found) === JSON.stringify(beat)) return;
+  const i = current();
+  beat = found;
+  if (rec) return; // the next change uses it
+  pause();
+  refresh();
+  if (timeline.entries[i]) seek(timeline.entries[i].start);
+}
+
+// ---- several openings ----
+
+function showOpenings() {
+  const found = openingsOf(scenes);
+  $('openings').hidden = !found;
+  if (!found) return;
+  const button = (textContent, onclick, pressed) => {
+    const b = Object.assign(document.createElement('button'), { textContent, onclick });
+    if (pressed !== undefined) b.setAttribute('aria-pressed', pressed);
+    return b;
+  };
+  const now = Math.min(project.opening, found.count - 1);
+  $('openings').replaceChildren('Opening',
+    ...Array.from({ length: found.count }, (_, k) => button(String(k + 1), () => { if (chooseOpening(k)) seek(timeline.entries[found.index].start + timeline.entries[found.index].dur - 0.5); }, k === now)),
+    button('Export all openings', exportOpenings));
+}
+
+// Each opening has its own voice, which waits in `openTakes` while another is shown.
+function chooseOpening(k) {
+  const found = openingsOf(scenes);
+  if (!found || rec || busy) return false;
+  pause();
+  const { index } = found;
+  const was = Math.min(project.opening, found.count - 1);
+  if (k !== was) {
+    project.openTakes = { ...project.openTakes, [was]: project.takes[index] ?? null };
+    project.takes[index] = project.openTakes[k] ?? null;
+    project.opening = k;
+    scenes = readScenes(project.text);
+    save();
+  }
+  refresh();
+  return true;
+}
+
+// One MP4 for each opening. With an auto voice in one, the others get one too.
+async function exportOpenings() {
+  const found = openingsOf(scenes);
+  if (!found || rec || busy || abort) return;
+  pause();
+  clearExport();
+  const { index, count } = found;
+  const was = Math.min(project.opening, count - 1);
+  const auto = project.takes[index]?.auto || Object.entries(project.openTakes ?? {}).some(([k, take]) => +k < count && +k !== was && take?.auto);
+  const job = abort = new AbortController();
+  $('export-title').textContent = 'Exporting all openings';
+  $('export-note').textContent = 'Keep this tab open. Your browser may ask if it can download several files.';
+  $('progress').hidden = false;
+  $('progress').value = 0;
+  $('result').hidden = true;
+  exportButtons();
+  $('export-cancel').textContent = 'Cancel';
+  if (!$('exporter').open) $('exporter').showModal();
+  let problem = '';
+  try {
+    for (let k = 0; k < count; k++) {
+      chooseOpening(k);
+      $('export-title').textContent = `Exporting opening ${k + 1} of ${count}`;
+      const take = project.takes[index];
+      if (auto && (!take || outdated(scenes[index], take))) {
+        const made = await autoTake(scenes[index], { ...project.sound });
+        job.signal.throwIfAborted();
+        if (made) { project.takes[index] = made; refresh(); save(); }
+      }
+      await updateBeat();
+      await audio.loadAll(project.id, timeline.entries, project.sound);
+      await loadFonts(fontsIn(project.look, scenes));
+      const lost = await loadPictures(project);
+      if (lost.length) throw new Error(`Missing picture: ${lost.join(', ')}. Add it again, then export.`);
+      job.signal.throwIfAborted();
+      const { file, video } = await exportVideo({
+        timeline, sound: project.sound, look: project.look, name: `${project.name} opening ${k + 1}`, signal: job.signal,
+        onProgress: (p) => { $('progress').value = (k + p) / count; },
+      });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(video), download: file, textContent: `Opening ${k + 1}: ${file}` });
+      const li = document.createElement('li');
+      li.append(a);
+      $('export-files').append(li);
+      $('export-files').hidden = false;
+      a.click();
+    }
+  } catch (e) { problem = e.name === 'AbortError' ? 'stopped' : e.message; }
+  abort = null;
+  chooseOpening(was);
+  if (problem === 'stopped' && !$('export-files').children.length) { $('exporter').close(); return; }
+  $('export-title').textContent = !problem ? `${count} videos ready` : problem === 'stopped' ? 'Export stopped' : 'Export failed';
+  $('export-note').classList.toggle('bad', !!problem && problem !== 'stopped');
+  $('export-note').textContent = problem && problem !== 'stopped' ? problem : 'The files are in your browser’s downloads. If one is missing, click its name before you close this window. Post them on different days and compare how long people watch.';
+  $('progress').hidden = true;
+  $('export-cancel').textContent = 'Close';
+  exportButtons('export-post');
+}
+
+// ---- series ----
+
+function setSeries() {
+  const number = (id) => { const n = Math.floor(+$(id).value); return n >= 1 ? Math.min(9999, n) : null; };
+  const n = number('series-n');
+  const label = $('series-label').value.trim();
+  setLook({ series: n || label ? { label, n, of: number('series-of') } : null });
+}
+
+// Copies this video as the next part. Voices are left out, as the script will change.
+async function nextPart() {
+  if (rec || busy) return;
+  pause();
+  busy = true;
+  controls();
+  let made = null;
+  try {
+    await flush();
+    const from = project;
+    const { series } = from.look;
+    const copy = JSON.parse(JSON.stringify({ look: from.look, sound: from.sound, images: from.images, text: from.text }));
+    const old = ` ${seriesText({ ...series, of: null })}`;
+    copy.look.series.n = series.n + 1;
+    const p = { ...blank('', copy.text), ...copy, name: `${from.name.endsWith(old) ? from.name.slice(0, -old.length) : from.name} ${seriesText({ ...copy.look.series, of: null })}` };
+    const clips = new Set([...Object.values(copy.images).map((i) => i.clip), copy.look.logo?.clip, copy.sound.clip].filter(Boolean));
+    for (const clip of clips) await store.putClip(p.id, clip, new Blob([await store.getClip(from.id, clip)]));
+    await store.putProject(p.id, JSON.stringify(p));
+    made = p.id;
+  } catch (e) { notify(`The next part was not made. ${e.message}`); }
+  busy = false;
+  controls();
+  if (!made) return;
+  await openProject(made);
+  await listProjects();
+  notify(`${seriesText(project.look.series)} is ready. Now change the script.`);
 }
 
 // ---- export ----
@@ -1390,8 +1564,8 @@ const DRAWN = 2; // raise it when the app draws videos differently
 
 // Changes when the exported video would look or sound different.
 async function fingerprint() {
-  const { text, look: { brand, logo, brandPlace, brandStyle, brandAlpha, transition, font, season, captions, loop, ...look }, images, takes, sound: { sync, tone, ...sound } } = project;
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound, ...(brand || logo || Object.keys(images).length ? [brand, logo, images, brandPlace, brandStyle, brandAlpha] : []), ...(transition !== 'rise' ? [{ transition }] : []), ...(font !== 'auto' ? [{ font }] : []), ...(season !== 'none' ? [{ season }] : []), ...(captions !== 'normal' ? [{ captions }] : []), ...(loop ? [{ loop }] : [])])));
+  const { text, look: { brand, logo, brandPlace, brandStyle, brandAlpha, transition, font, season, captions, loop, series, ...look }, images, takes, sound: { sync, tone, beat: onBeat, ...sound }, opening } = project;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound, ...(brand || logo || Object.keys(images).length ? [brand, logo, images, brandPlace, brandStyle, brandAlpha] : []), ...(transition !== 'rise' ? [{ transition }] : []), ...(font !== 'auto' ? [{ font }] : []), ...(season !== 'none' ? [{ season }] : []), ...(captions !== 'normal' ? [{ captions }] : []), ...(loop ? [{ loop }] : []), ...(series?.n ? [{ series }] : []), ...(onBeat ? [{ onBeat }] : []), ...(opening ? [{ opening }] : [])])));
   return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
 const exportButtons = (...shown) => { for (const id of ['export-again', 'export-remove', 'export-save', 'export-cover', 'export-post', 'download']) $(id).hidden = !shown.includes(id); };
@@ -1462,6 +1636,9 @@ function clearExport() {
   $('export-note').classList.remove('bad');
   const url = $('result').src;
   ready = null;
+  for (const a of $('export-files').querySelectorAll('a')) URL.revokeObjectURL(a.href);
+  $('export-files').replaceChildren();
+  $('export-files').hidden = true;
   if (!url) return;
   $('result').pause();
   $('result').removeAttribute('src');
@@ -1486,6 +1663,7 @@ async function runExport() {
   try {
     const shape = shapeOf(project.look);
     const print = await fingerprint();
+    await updateBeat();
     await audio.loadAll(project.id, timeline.entries, project.sound);
     await loadFonts(fontsIn(project.look, scenes));
     const lost = await loadPictures(project);
@@ -1547,6 +1725,8 @@ $('transition').onchange = (e) => { setLook({ transition: e.target.value }); sho
 $('font').onchange = (e) => setLook({ font: e.target.value });
 $('captions').onchange = (e) => setLook({ captions: e.target.value });
 $('loop').onchange = (e) => { pause(); setLook({ loop: e.target.checked }); if (e.target.checked && timeline.total) seek(Math.max(0, timeline.total - 0.3)); };
+for (const id of ['series-label', 'series-n', 'series-of']) $(id).oninput = setSeries;
+$('series-next').onclick = nextPart;
 $('safe').onchange = (e) => { safe = e.target.value; draw(); };
 
 // ---- pictures for a swipe post ----
@@ -1657,6 +1837,7 @@ $('voice-listen').onclick = hearVoice;
 $('rate').onchange = (e) => setSound({ rate: e.target.value });
 $('music').onchange = (e) => setSound({ music: e.target.value });
 $('volume').onchange = (e) => setSound({ volume: +e.target.value });
+$('beat').onchange = (e) => setSound({ beat: e.target.checked });
 $('sync').onchange = (e) => setSound({ sync: e.target.checked });
 $('effects').onchange = (e) => setSound({ effects: e.target.checked });
 $('music-pick').onclick = () => $('music-input').click();

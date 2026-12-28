@@ -4,6 +4,7 @@ import { AT_ONCE } from './business.js';
 import { talkChunks, captionChunks, partSteps, stepsOf, waitsOf } from './render.js';
 import { spokenParts } from './speech.js';
 import { wordsOf } from './text.js';
+import { nearBeat, nextBeat } from './beat.js';
 
 export const LEAD = 0.25; // silence before the voice starts
 const TAIL = 0.5;
@@ -23,7 +24,7 @@ export function estimate(scene) {
   const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
     : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : AT_ONCE.includes(v.type) ? (v.type === 'cta' || v.type === 'offer' ? 4.5 : 5.5) : v.type === 'picture' ? Math.max(1.6, v.items.length) * 2.5 : 0), 0);
   if (scene.visual.type === 'hook') return Math.max(2.4, speech, stepCount(scene) * 1.1 + 1); // a hook is quick
-  return Math.max(3, speech, reading, stepCount(scene) * 1.6 + (scene.visual.type === 'poll' ? 2.4 : 1.2));
+  return Math.max(3, speech, reading, stepCount(scene) * 1.6 + (['poll', 'challenge', 'blank'].includes(scene.visual.type) ? 2.6 : 1.2));
 }
 
 // Start time of each chunk. Automatic voices supply exact sentence times
@@ -93,7 +94,7 @@ export function entry(scene, take, start = 0) {
   const n = stepCount(scene);
   let cues = (take?.cues ?? []).slice(0, n);
   // The question is read before its answers, and a comment before its reply.
-  if (['group', 'poll', 'quiz', 'comment', 'chat', 'ask'].includes(scene.visual.type) || waits.length) {
+  if (['group', 'poll', 'quiz', 'comment', 'chat', 'ask', 'blank', 'spin', 'challenge'].includes(scene.visual.type) || waits.length) {
     cues = spread(cues.length ? cues : groupTimes(scene, voice), n, voice);
   } else if (!cues.length && scene.visual.type === 'talk') {
     cues = weightTimes(talkChunks(scene), voice, take?.marks).slice(1);
@@ -136,10 +137,25 @@ export function entry(scene, take, start = 0) {
   };
 }
 
-export function buildTimeline(scenes, takes) {
+// Lets a scene end on a beat of the music, a moment later than before. Without a
+// voice its steps are on beats too. With one they stay with the words.
+function onBeat(e, beat) {
+  e.dur = nextBeat(beat, e.start + e.dur - 0.05) - e.start;
+  if (e.take) return;
+  let last = 0;
+  e.cues = e.cues.map((at) => {
+    const moved = nearBeat(beat, e.start + at) - e.start;
+    last = at > 0.4 && moved > last + 0.2 && moved < e.dur - 0.4 ? moved : Math.max(at, last);
+    return last;
+  });
+}
+
+// `beat` is the beat of the music (see beat.js), or nothing.
+export function buildTimeline(scenes, takes, beat) {
   let start = 0;
   const entries = scenes.map((s, i) => {
     const e = entry(s, takes[i], start);
+    if (beat) onBeat(e, beat);
     start += e.dur;
     return e;
   });

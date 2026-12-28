@@ -2,7 +2,7 @@
 // { theme, background, pattern, style }; resolveLook turns it into a palette.
 // `codeSize` is the font size of code in pixels, or null to choose it by the code.
 import { MONO, SANS } from './text.js';
-import { familyOf } from './fonts.js';
+import { familyOf, styleFont } from './fonts.js';
 
 const THEME_SEEDS = {
   blueprint: ['Blueprint', '#173A9E', '#FFD43B', '#FF9A6B'],
@@ -24,7 +24,7 @@ const THEME_SEEDS = {
 export const THEMES = Object.fromEntries(Object.entries(THEME_SEEDS).map(([id, [name, bg, accent, hot]]) => [id, { name, bg, accent, hot }]));
 
 export const PATTERNS = {
-  grid: 'Grid', dots: 'Dots', lines: 'Lines', diagonal: 'Diagonal', circuit: 'Circuit', binary: 'Binary', gradient: 'Gradient', plain: 'Plain',
+  grid: 'Grid', dots: 'Dots', lines: 'Lines', diagonal: 'Diagonal', circuit: 'Circuit', binary: 'Binary', gradient: 'Gradient', plain: 'Plain', notebook: 'Notebook',
 };
 
 export const STYLES = {
@@ -32,6 +32,8 @@ export const STYLES = {
   bold: { name: 'Bold', radius: 0, stroke: 2.2, heading: 'block', family: SANS },
   soft: { name: 'Soft', radius: 2.2, stroke: 0, heading: 'bar', family: SANS },
   terminal: { name: 'Terminal', radius: 0.25, stroke: 1, heading: 'prompt', family: MONO },
+  // `pen`: titles, lists and quotes are written while people watch.
+  handwritten: { name: 'Handwritten', radius: 0.7, stroke: 1.6, heading: 'hand', pen: true, family: familyOf(styleFont('handwritten')) },
 };
 
 // Portrait for Shorts, Reels and TikTok, landscape for YouTube and presentations.
@@ -43,7 +45,9 @@ export const SHAPES = {
 };
 export const shapeOf = (look) => (Object.hasOwn(SHAPES, look?.shape ?? '') ? look.shape : 'portrait');
 
-export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto', season: 'none', captions: 'normal', loop: false };
+export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto', season: 'none', captions: 'normal', loop: false, series: null };
+// "Day 3/30" for a series: { label, n, of }. `of` can be left out.
+export const seriesText = (series) => (series?.n >= 1 ? `${series.label || 'Part'} ${series.n}${series.of ? `/${series.of}` : ''}` : '');
 export const CAPTIONS = { normal: 'Normal', words: 'Word by word' };
 // Where the logo and brand name are, and how they look. `alpha` is how strong a
 // watermark is in percent, unless `look.brandAlpha` says something else.
@@ -178,6 +182,21 @@ function paint(ctx, c, W, H) {
     case 'lines':
       for (let y = 90; y < H; y += 90) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
       break;
+    case 'notebook': {
+      ctx.strokeStyle = c.faint(0.11);
+      for (let y = 90; y < H; y += 90) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      ctx.stroke();
+      const x = W > H ? 84 : W === H ? 46 : 54; // the texts start after it
+      ctx.beginPath();
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = c.hot;
+      ctx.lineWidth = 3;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      return;
+    }
     case 'diagonal':
       ctx.lineWidth = 26;
       ctx.strokeStyle = c.faint(0.035);

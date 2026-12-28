@@ -1,16 +1,16 @@
 // Draws one frame of a scene. Pure function of time, so preview and export match.
 import { runs } from './markup.js';
-import { brandOf, SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
+import { brandOf, seriesText, SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
 import { drawMotion, drawSpeaker } from './motion.js';
 import { businessSteps } from './business.js';
-import { familyOf } from './fonts.js';
+import { familyOf, styleFont } from './fonts.js';
 import { bitmapOf } from './pictures.js';
 import { drawSeason, seasonOf } from './season.js';
 import { TRANSITIONS, blend, transitionOf } from './transitions.js';
 import { drawFull, drawPicture } from './render-picture.js';
 import { DRAW_BUSINESS } from './render-business.js';
 import { FEELINGS } from './cast.js';
-import { layout, fit, drawIcon, drawSpoken, drawText, chunk, measure, splitGraphemes, baseFont, setFont, MONO } from './text.js';
+import { layout, fit, drawIcon, drawSpoken, drawText, drawWritten, writingTime, chunk, measure, splitGraphemes, baseFont, setFont, MONO } from './text.js';
 
 // Phone apps cover the top, the bottom and part of the right edge of a Short,
 // so everything in a portrait video stays inside these bounds.
@@ -64,8 +64,9 @@ export function stepsOf(v) {
     default: return businessSteps(v);
   }
 }
-// The first state of an array and the first picture are there from the start.
-export const startsShown = (v) => v.type === 'array' || v.type === 'picture';
+// These are there from the start, before their first step: the first state of an array,
+// the first picture, and the question of a wheel or an empty place.
+export const startsShown = (v) => ['array', 'picture', 'spin', 'blank'].includes(v.type);
 export const partSteps = (v) => (startsShown(v) ? stepsOf(v) + 1 : Math.max(1, stepsOf(v)));
 // The pauses of a scene as [step, seconds]. A step that does not exist is after the last one.
 export function waitsOf(v) {
@@ -131,7 +132,7 @@ function drawMoment(ctx, e, t, look, branded) {
   if (e?.opening) { e = opened(e); t += AHEAD; }
   const font = e?.scene.font ?? look?.font;
   const c = resolveLook({ ...look, ...e?.scene.look, font }); // a scene may have its own look
-  setFont(familyOf(font));
+  setFont(familyOf(font) ?? familyOf(styleFont(e?.scene.look?.style ?? look?.style)));
   setShape(look, e);
   codeSize = look?.codeSize;
   spoken = look?.captions === 'words';
@@ -181,7 +182,23 @@ function drawScene(ctx, e, t, c, out) {
 function drawBrand(ctx, look, c, full) {
   const { style, side, align, fills, alpha } = brandOf(look);
   const low = side === 'bottom';
-  const mark = brandMark(look, c, wide ? (low ? 34 : 48) : 76, wide ? (low ? 26 : 30) : 38, style === 'solid' ? c.dim : c.text);
+  // The number in a series is at the top, on the other side of the brand.
+  const text = seriesText(look?.series);
+  let taken = 0;
+  if (text) {
+    const { family } = resolveLook(look);
+    const l = layout(text, { size: wide ? 28 : 34, weight: 700, maxWidth: CW * 0.5, family });
+    const line = { ...l, lines: l.lines.slice(0, 1) };
+    const [w, h] = [l.lines[0].width + 40, (wide ? 28 : 34) * 1.62];
+    const x = side === 'top' && !fills && align === 'right' ? X : X + CW - w;
+    const y = (wide ? 38 : TOP - 50) - h / 2;
+    ctx.fillStyle = c.accent;
+    round(ctx, x, y, w, h, (h / 2) * Math.min(1, c.radius));
+    ctx.fill();
+    drawText(ctx, line, x + 20, y + (h - l.lineHeight) / 2, { color: c.onAccent });
+    if (side === 'top' && !fills) taken = (w + 24) * (align === 'center' ? 2 : 1);
+  }
+  const mark = brandMark(look, c, wide ? (low ? 34 : 48) : 76, wide ? (low ? 26 : 30) : 38, style === 'solid' ? c.dim : c.text, Math.min(CW * 0.8, CW - taken));
   if (!mark) return;
   layer(ctx, alpha / 100, () => {
     if (style !== 'solid') Object.assign(ctx, { shadowColor: c.bg, shadowBlur: 3, shadowOffsetX: 2, shadowOffsetY: 2 }); // a sharp edge, seen on a photo of any color
@@ -215,7 +232,7 @@ function drawBrand(ctx, look, c, full) {
 }
 
 // The logo with the name beside it, or null. `tall` is the height of the logo.
-function brandMark(look, c, tall, size, color) {
+function brandMark(look, c, tall, size, color, room) {
   const logo = look?.logo && bitmapOf(look.logo.clip);
   const name = look?.brand;
   const { family } = resolveLook(look); // the same in every scene
@@ -223,7 +240,7 @@ function brandMark(look, c, tall, size, color) {
   const k = logo ? Math.min(tall / logo.height, (name ? 220 : 380) / logo.width) : 0;
   const [w, h] = logo ? [logo.width * k, logo.height * k] : [0, 0];
   const left = logo && name ? w + 18 : w;
-  const l = name && fit(name, { max: size, min: 20, weight: 700, maxWidth: CW * 0.8 - left, maxLines: 1, family });
+  const l = name && fit(name, { max: size, min: 20, weight: 700, maxWidth: room - left, maxLines: 1, family });
   const line = l && { ...l, lines: l.lines.slice(0, 1) };
   return {
     w: left + (line ? line.lines[0].width : 0),
@@ -236,12 +253,32 @@ function brandMark(look, c, tall, size, color) {
   };
 }
 
+// A line drawn by hand, from the left. `p` goes from 0 to 1.
+function handLine(ctx, x, y, w, p, color) {
+  if (p <= 0) return;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 7;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let q = 0; q <= w * p; q += 6) {
+    const at = y + Math.sin(q * 0.021) * 4 + Math.sin(q * 0.057 + 1) * 2.4 - (q / w) * 8;
+    if (q) ctx.lineTo(x + q, at); else ctx.moveTo(x, at);
+  }
+  ctx.stroke();
+}
+
 // Draws the scene heading in the chosen style and returns the height it used.
 function drawHeading(ctx, text, t, c) {
   const p = since(t, 0);
   const pad = c.heading === 'block' ? 28 : 0;
   const mark = c.heading === 'prompt' ? 62 : 0;
-  const l = fit(text, { max: 66, min: 40, weight: 700, maxWidth: CW - pad * 2 - mark, maxLines: 3, family: c.family });
+  const l = fit(text, { max: c.pen ? 82 : 66, min: 40, weight: 700, maxWidth: CW - pad * 2 - mark, maxLines: 3, family: c.family });
+  if (c.pen) {
+    const time = writingTime(l) * 0.7;
+    drawWritten(ctx, l, X, TOP, { color: c.text, bold: c.accent, chip: c.panel, c }, t / time);
+    handLine(ctx, X, TOP + l.height + 14, Math.min(CW, l.width + 30), smooth((t - time) / 0.35), c.accent);
+    return l.height + 74;
+  }
   layer(ctx, p, () => {
     const y = TOP + 26 * (1 - p);
     if (pad) {
@@ -370,7 +407,7 @@ function room(v) {
   if (v.type === 'motion' || v.type === 'array' || v.type === 'picture') return 3;
   if (v.type === 'dialogue') return wide ? 3 : 4;
   if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
-  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product', 'poll', 'quiz', 'comment', 'chat', 'follow', 'recap', 'ask', 'slider'].includes(v.type)) && !wide ? 4 : 3;
+  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product', 'poll', 'quiz', 'comment', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier'].includes(v.type)) && !wide ? 4 : 3;
   if (wide) return 3; // a narrow column is hard to read
   if (v.type === 'code') return v.lines.length > 4 ? 3 : 2;
   if (v.type === 'bullets') return v.items.length > 3 ? 3 : 2;
@@ -433,6 +470,12 @@ const DRAW = {
   title(ctx, v, box, t, e, c) {
     const l = fit(e.scene.heading, { max: 124, min: 60, weight: 700, maxWidth: CW, maxHeight: box.h * 0.8, family: c.family });
     const y = box.y + (box.h - l.height) / 2;
+    if (c.pen) {
+      const time = Math.min(writingTime(l) + 0.4, e.dur * 0.6); // the first scene starts with a part of it
+      drawWritten(ctx, l, X, y, { color: c.text, bold: c.accent, chip: c.panel, c }, t / time);
+      handLine(ctx, X, y + l.height + 36, Math.min(CW, l.lines.at(-1).width + 40), smooth((t - time) / 0.4), c.accent);
+      return;
+    }
     l.lines.forEach((line, i) => {
       const p = since(t, 0.05 + i * 0.12, 0.6);
       layer(ctx, p, () => drawText(ctx, { ...l, lines: [line] }, X, y + i * l.lineHeight + 60 * (1 - p), { color: c.text, bold: c.accent, chip: c.panel, c }));
@@ -457,6 +500,11 @@ const DRAW = {
     const o = { color: c.text, bold: c.accent, chip: c.panel, c };
     const y = box.y + (box.h - l.height) / 2 + 40 * (1 - p);
     const pace = spoken && !e.cover && e.pace?.[Math.min(i, chunks.length - 1)];
+    if (c.pen && !pace) {
+      const time = Math.min(writingTime(l), ((e.cues[i] ?? e.dur - 0.4) - at) * 0.8);
+      drawWritten(ctx, l, X, box.y + (box.h - l.height) / 2, o, (t - at) / Math.max(0.2, time));
+      return;
+    }
     // The voice starts a moment after the scene.
     layer(ctx, p, () => (pace ? drawSpoken(ctx, l, X, y, o, pace, t - (i ? at : 0.25 + (e.ahead ?? 0))) : drawText(ctx, l, X, y, o)));
   },
@@ -464,6 +512,14 @@ const DRAW = {
   quote(ctx, v, box, t, e, c) {
     const l = fit(v.text, { max: 84, min: 42, weight: 600, maxWidth: CW - 60, maxHeight: box.h - 40 });
     const y = box.y + (box.h - l.height) / 2;
+    if (c.pen) {
+      const o = { color: c.text, bold: c.accent, chip: c.panel, c, align: 'center', maxWidth: CW };
+      const time = Math.min(writingTime(l) + 0.3, e.dur * 0.6);
+      drawWritten(ctx, l, X, y, o, (t - 0.1) / time);
+      const w = Math.min(CW, l.width * 0.7);
+      handLine(ctx, X + (CW - w) / 2, y + l.height + 34, w, smooth((t - 0.1 - time) / 0.4), c.accent);
+      return;
+    }
     ctx.fillStyle = c.accent;
     ctx.fillRect(X, y, 12, l.height * since(t, 0, 0.6));
     l.lines.forEach((line, i) => {
@@ -499,11 +555,15 @@ const DRAW = {
           ctx.fillText(String(v.from + i), x, mid + l.size * 0.34);
         } else if (icons[i]) {
           drawIcon(ctx, icons[i], x - 4, mid - l.size * 0.55, l.size * 1.1, c.accent);
+        } else if (c.pen) {
+          handLine(ctx, x, mid + 6, 40, p, c.accent);
         } else {
           ctx.fillStyle = c.accent;
           ctx.fillRect(x, mid - 13, 26, 26);
         }
-        drawText(ctx, l, x + indent, y, { color: c.text, bold: c.accent, chip: c.panel, c });
+        const o = { color: c.text, bold: c.accent, chip: c.panel, c };
+        const time = Math.min(writingTime(l), ((e.cues[i + 1] ?? e.dur) - e.cues[i]) * 0.8);
+        drawWritten(ctx, l, x + indent, y, o, c.pen ? (t - e.cues[i]) / Math.max(0.2, time) : 1);
       });
       y += l.height + gap;
     });

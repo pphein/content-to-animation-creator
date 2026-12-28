@@ -31,6 +31,19 @@ export function measure(text, font) {
 
 export const splitGraphemes = (s) => [...graphemes.segment(s)].map((g) => g.segment);
 
+// Where a word that is too long for a line can be broken: between letters, and
+// in Burmese only between syllables. A syllable starts with a consonant that has
+// no asat and no letter stacked on it.
+const SYLLABLE = /^[\u1000-\u102a\u103f-\u1049\u104e](?!\u1037?\u103a|\u103a|\u1039)/;
+export function breakable(word) {
+  const out = [];
+  for (const g of splitGraphemes(word)) {
+    if (out.length && /^[\u1000-\u109f]/.test(g) && (!SYLLABLE.test(g) || out.at(-1).endsWith('\u1039')) && /[\u1000-\u109f]$/.test(out.at(-1))) out[out.length - 1] += g;
+    else out.push(g);
+  }
+  return out;
+}
+
 export const fontFor = (style, size, weight, family = base) =>
   style === 'code' ? `400 ${Math.round(size * 0.9)}px ${MONO}` : `${style === 'bold' || style === 'mark' || COLORS.includes(style) ? 700 : weight} ${size}px ${family}`;
 
@@ -99,7 +112,7 @@ export function layout(text, { size, weight = 400, maxWidth, family = base }) {
     }
     if (t.w > maxWidth && t.style !== 'icon' && [...t.text].length > 1) {
       let part = '';
-      for (const g of splitGraphemes(t.text)) {
+      for (const g of breakable(t.text)) {
         if (part && measure(part + g, fontFor(t.style, size, weight, family)) > maxWidth) {
           line.push({ text: part, style: t.style, w: 0 });
           push();
@@ -213,6 +226,35 @@ export function drawSpoken(ctx, l, x, y, o, pace, t) {
   inside(read, calm);
   inside(word, { ...o, color: o.bold });
 }
+
+// Text that is written by a pen. `p` goes from 0 (nothing) to 1 (all of it).
+export function drawWritten(ctx, l, x, y, o, p) {
+  if (p >= 1) { drawText(ctx, l, x, y, o); return; }
+  let left = Math.max(0, p) * l.lines.reduce((sum, line) => sum + line.width, 0);
+  for (const [i, line] of l.lines.entries()) {
+    if (left <= 0) return;
+    const from = o.align === 'center' ? x + (o.maxWidth - line.width) / 2 : x;
+    const top = y + i * l.lineHeight;
+    const one = { ...l, lines: [line] };
+    const flat = { ...o, align: 'left' };
+    if (left >= line.width) drawText(ctx, one, from, top, flat);
+    else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(from - 20, top - l.lineHeight, left + 20, l.lineHeight * 3); // marks reach above and below the line
+      ctx.clip();
+      drawText(ctx, one, from, top, flat);
+      ctx.restore();
+      // The point of the pen moves up and down with the letters.
+      const size = Math.min(90, l.size * 1.15);
+      const tip = top + l.lineHeight * 0.62 + Math.sin(left * 0.16) * l.size * 0.16;
+      drawIcon(ctx, 'pencil', from + left - size * 0.16, tip - size * 0.84, size, o.bold ?? o.color);
+    }
+    left -= line.width;
+  }
+}
+// How long it takes to write a text by hand, in seconds.
+export const writingTime = (l) => Math.min(2.6, Math.max(0.5, l.lines.reduce((sum, line) => sum + line.width, 0) / l.size / 9));
 
 const outlines = new Map();
 export function drawIcon(ctx, name, x, y, size, color) {

@@ -4,6 +4,7 @@ export const MUSIC = { none: 'None', calm: 'Calm', focus: 'Focus (soft beat)', u
 export const DEFAULTS = {
   voice: 'my-MM-NilarNeural', rate: '+0%', pitch: '+0Hz', music: 'calm', volume: 50, clip: null, clipName: '', effects: true,
   tone: null, // { color, pitch } for new recordings, see tone.js
+  beat: false, // scenes change on the beat of the music
   sync: false, // make automatic voices again when their script changes
 };
 
@@ -124,6 +125,9 @@ export const rms = (buffer) => {
   for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
   return Math.sqrt(sum / d.length);
 };
+
+// The beat of the music that is made here. See beat.js.
+export const beatOf = (name) => (TRACKS[name] ? { period: 60 / TRACKS[name].bpm, phase: 0, loop: (32 * 60) / TRACKS[name].bpm } : null);
 
 const tracks = new Map();
 export function track(name) {

@@ -1,6 +1,6 @@
 // The format guide: live examples that can be inserted into the script.
 import { parse } from './parser.js';
-import { entry } from './timeline.js';
+import { buildTimeline, entry, sceneAt } from './timeline.js';
 import { drawFrame } from './render.js';
 import { FONTS, loadFonts } from './fonts.js';
 import { EVENTS, SEASON_GROUPS } from './season-events.js';
@@ -96,9 +96,19 @@ const TREND_USES = [
   { title: 'A poll', note: 'poll: a question and 2 to 4 answers with -. People choose in the comments. With numbers, such as - Coffee: 62, it shows the result.', text: '```poll\nquestion: မနက်ဆို ဘာသောက်လဲ?\n- ကော်ဖီ\n- လက်ဖက်ရည်\nnote: Comment မှာ A လား B လား ရေးပါ\n```' },
   { title: 'A quiz', note: 'quiz: put [x] before the right answer. A timer runs, then the answer is shown. time: is 1 to 15 seconds, and the voice is quiet during it. answer: explains it.', text: '```quiz\nquestion: မြန်မာနိုင်ငံရဲ့ မြို့တော်က?\n- ရန်ကုန်\n- [x] နေပြည်တော်\n- မန္တလေး\ntime: 3\nanswer: ၂၀၀၆ ခုနှစ်ကတည်းကပါ\n```' },
   { title: 'Answer a comment', note: 'comment: name, text, reply and likes. Only text is needed. Use a real comment, and ask before you show the name of a person.', text: '```comment\nname: Customer\ntext: နယ်ကို ပို့ပေးလား?\nreply: **ပို့ပေးပါတယ်!** ၃ ရက်အတွင်း ရောက်မယ်\n```' },
-  { title: 'A chat', note: 'chat: each line is a name, a colon and the message. Me: is on the right. The other person types for a moment first. title: is the name at the top. For an example only: do not show it as a real chat.', text: '```chat\ntitle: Online Shop\nCustomer: အိတ်လေး ရှိသေးလား?\nMe: ရှိပါသေးတယ်\nCustomer: ဘယ်လောက်လဲ?\nMe: 30,000 Ks ပါ။ **ပို့ခ အခမဲ့**\n```' },
+  { title: 'A chat like Messenger', note: 'Write the app after chat: messenger, viber, whatsapp, telegram, instagram, sms or imessage. Add dark for the dark one. time: is the time of the first message, status: the small text under the name. A message that ends with | :heart: gets a heart.', text: '```chat messenger\ntitle: Customer\ntime: 9:41 AM\nCustomer: ဒီအိတ်လေး ရှိသေးလား?\nMe: ရှိပါသေးတယ်\nCustomer: ယူမယ်! | :heart:\nMe: ကျေးဇူးပါ\n```' },
+  { title: 'A chat like Viber', note: 'chat viber, whatsapp and telegram show the time and ticks in the messages. The ticks change when a message is seen.', text: '```chat viber\ntitle: Online Shop\ntime: 10:15\nMe: ဘယ်တော့ ရမလဲ?\nShop: မနက်ဖြန် ရောက်ပါမယ်\nMe: ကျေးဇူးပါ\n```' },
+  { title: 'A chat', note: 'chat: each line is a name, a colon and the message. Me: is on the right. The other person types for a moment first. title: is the name at the top. Without an app, it has the colors of the video. For an example only: do not show it as a real chat.', text: '```chat\ntitle: Online Shop\nCustomer: အိတ်လေး ရှိသေးလား?\nMe: ရှိပါသေးတယ်\nCustomer: ဘယ်လောက်လဲ?\nMe: 30,000 Ks ပါ။ **ပို့ခ အခမဲ့**\n```' },
   { title: 'Like, share and follow', note: 'follow: title, name, button and note. The button is pressed by itself. Good as the last scene.', text: '```follow\ntitle: နောက်ထပ် **ကြည့်ချင်လား?**\nname: My Page\nbutton: Follow\n```' },
   { title: 'Top 5', note: 'top counts down. Write the best one last, or number the lines. A few words can come after a colon.', text: '## ရောင်းအား အကောင်းဆုံး\n\n```top\n5. ထီး\n4. ဦးထုပ်\n3. ဖိနပ်\n2. အိတ်\n1. အင်္ကျီ: အရောင် ၁၀ မျိုး\n```' },
+];
+
+const START_USES = [
+  { title: 'A challenge', note: 'challenge: title, 2 to 5 rules with -, tag for your hashtag, and note. Keep the rules so simple that anyone can copy them, and safe.', text: '```challenge\ntitle: **၇ ရက်** စာဖတ် Challenge\n- တစ်နေ့ ၁၀ မျက်နှာ ဖတ်\n- ဓာတ်ပုံ ရိုက်\n- သူငယ်ချင်း ၃ ယောက် tag\ntag: #ChitSarPhat7\n```' },
+  { title: 'Several openings for one video', note: 'Write or: between the openings of a hook. Buttons above the preview change the opening, and Export all openings makes one MP4 for each. Post them on different days and see which one people watch longer.', text: '```hook\nရပ်လိုက်ပါ!\n**ဒါကို ကြည့်**\nor:\nဘယ်သူမှ\n**မပြောပြဘူး**\nor:\n၁၀ စက္ကန့်ပဲ\n**စောင့်ကြည့်**\n```' },
+  { title: 'Fill in the blank', note: 'blank: text with ____ for the empty place. With answer: it is filled after a moment. Without it, people fill it in the comments. note: is below.', text: '```blank\ntext: ငါ့ဖုန်းထဲမှာ ____ အများဆုံး ရှိတယ်\nanswer: ကြောင်ပုံ\n```' },
+  { title: 'Spin the wheel', note: 'spin: a question and 2 to 8 choices. The wheel stops at the one with [x]. wait: 3 lets people guess for 3 seconds before it turns (0.5 to 15). The result is decided before, so do not use it to choose the winner of a real prize.', text: '```spin\nquestion: ဘာစားမလဲ?\nwait: 3\n- မုန့်ဟင်းခါး\n- [x] ရှမ်းခေါက်ဆွဲ\n- ထမင်းကြော်\n- ဒံပေါက်\n```' },
+  { title: 'A tier list', note: 'tier: one line for each level, with names and commas. The names fly in one by one, in the order that you write.', text: '```tier\nS: မုန့်ဟင်းခါး\nA: ရှမ်းခေါက်ဆွဲ, အီကြာကွေး\nB: ထမင်းကြော်\nC: ပေါင်မုန့်\n```' },
 ];
 
 const INSTAGRAM_USES = [
@@ -274,7 +284,7 @@ const TITLES = {
   flyingdrone: 'Flying a drone',
   football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -289,9 +299,11 @@ export const THEME_USE = {
 export const PATTERN_USE = {
   grid: 'Design and diagrams', dots: 'Neutral, fits anything', lines: 'Notes and lists', diagonal: 'Titles and questions',
   circuit: 'Hardware and systems', binary: 'Security and data', gradient: 'Simple and modern', plain: 'Code, most readable',
+  notebook: 'Paper with lines. With the handwritten style',
 };
 export const STYLE_USE = {
   clean: 'Everyday default', bold: 'Titles that must stand out', soft: 'Friendly, for beginners', terminal: 'Code and command line',
+  handwritten: 'Written by a pen. Notes, letters, lessons',
 };
 export const FONT_USE = {
   sans: 'Clear and neutral, for everything', serif: 'Classic, like a book. News, quotes, history', rounded: 'Soft and friendly. Children, food, health', narrow: 'Tall and strong. Big titles, sport, sales',
@@ -331,45 +343,72 @@ function preview(text, look, tall = false) {
   return canvas;
 }
 
-// Plays a scene for as long as it is on the page.
-function moving(text, look) {
-  const canvas = preview(text, look);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return canvas;
+// Plays an example in the picture of its card, again and again, while someone points at
+// the card or moves to it with Tab. Then the picture is still again. It also plays when
+// the computer asks for less motion, because nothing moves until someone asks for it.
+function playable(card, text, look) {
+  const canvas = card.querySelector('canvas');
   const view = canvas.getContext('2d');
-  const e = { ...entry(parse(text).at(-1), null), dur: Infinity };
-  let start = null;
-  let shown = false;
-  const tick = (now) => {
-    if (canvas.isConnected) shown = true;
-    else if (shown) return; // another section was opened
-    start ??= now;
-    const { top, bottom } = canvas.getBoundingClientRect();
-    if (canvas.isConnected && bottom > 0 && top < innerHeight) drawFrame(view, e, (now - start) / 1000, { ...look, shape: 'portrait' });
-    requestAnimationFrame(tick);
+  const own = { ...look, shape: 'portrait' };
+  let timeline = null;
+  let frame = 0;
+  const show = (t) => {
+    const e = timeline.entries[sceneAt(timeline, t)];
+    drawFrame(view, e, t - e.start, own);
   };
-  requestAnimationFrame(tick);
-  return canvas;
+  const stop = () => {
+    if (!frame) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    if (canvas.isConnected) show(timeline.total - 0.6);
+  };
+  const play = () => {
+    if (frame) return;
+    timeline ??= buildTimeline(parse(text), []);
+    // Without a voice, nobody waits for the heading to be read. A pause to think stays.
+    const [first] = timeline.entries;
+    first.opening = false; // a video starts with a part of its title, a card with nothing
+    const from = first.scene.visual.waits ? 0 : Math.max(0, (first.cues[0] ?? 0) - 0.3);
+    const start = performance.now();
+    const tick = (now) => {
+      if (!canvas.isConnected) { frame = 0; return; } // another section was opened
+      show(from + (Math.max(0, now - start) / 1000) % (timeline.total - from));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  card.addEventListener('pointerenter', play);
+  card.addEventListener('pointerleave', stop);
+  card.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) play(); });
+  card.addEventListener('focusout', stop);
+  return card;
 }
 
 // `actions` is { insert(text, inline), copy(text), use(change), look() }.
 export function buildGuide(actions) {
-  const examples = (list, show = preview) => el('div', { className: 'examples' }, ...list.map((x) => el('article', {},
-    show(x.text, { ...actions.look(), style: DEFAULT_LOOK.style }),
-    el('div', {}, el('h3', { textContent: x.title }), el('p', { textContent: x.note }), el('pre', { textContent: x.text }),
-      el('div', { className: 'row' }, el('button', { textContent: 'Insert', onclick: () => actions.insert(x.text) }),
-        el('button', { textContent: 'Copy', onclick: () => actions.copy(x.text, 'Example copied.') }))))));
+  const examples = (list) => el('div', { className: 'examples' }, ...list.map((x) => {
+    const look = { ...actions.look(), style: DEFAULT_LOOK.style, loop: false };
+    return playable(el('article', {}, preview(x.text, look),
+      el('div', {}, el('h3', { textContent: x.title }), el('p', { textContent: x.note }), el('pre', { textContent: x.text }),
+        el('div', { className: 'row' }, el('button', { textContent: 'Insert', onclick: () => actions.insert(x.text) }),
+          el('button', { textContent: 'Copy', onclick: () => actions.copy(x.text, 'Example copied.') })))), x.text, look);
+  }));
 
   const uses = (title, names, purpose, key) => el('section', {}, el('h3', { textContent: title }),
-    el('div', { className: 'uses' }, ...Object.entries(names).map(([id, item]) => el('div', { className: 'use' },
-      preview(key === 'font' ? '# **Aa** မြန်မာ API' : '# **Aa** :rocket: API', { ...DEFAULT_LOOK, [key]: id }),
-      el('div', {}, el('strong', { textContent: item.name ?? item }), el('span', { textContent: purpose[id] }), el('code', { textContent: `@${key} ${id}` }),
-        el('div', { className: 'row' },
-          el('button', { textContent: 'Whole video', onclick: () => actions.use(key === 'theme' ? { theme: id, background: null } : { [key]: id }) }),
-          el('button', { textContent: 'One scene', onclick: () => actions.insert(`@${key} ${id}`) })))))));
+    el('div', { className: 'uses' }, ...Object.entries(names).map(([id, item]) => {
+      const text = key === 'font' ? '# **Aa** မြန်မာ API' : '# **Aa** :rocket: API';
+      const look = { ...DEFAULT_LOOK, [key]: id };
+      // A transition needs a scene in another color before it.
+      const played = key === 'transition' ? `${text}\n@theme tangerine\n@time 2\n\n${text}\n@time 3` : text;
+      return playable(el('div', { className: 'use' }, preview(text, look),
+        el('div', {}, el('strong', { textContent: item.name ?? item }), el('span', { textContent: purpose[id] }), el('code', { textContent: `@${key} ${id}` }),
+          el('div', { className: 'row' },
+            el('button', { textContent: 'Whole video', onclick: () => actions.use(key === 'theme' ? { theme: id, background: null } : { [key]: id }) }),
+            el('button', { textContent: 'One scene', onclick: () => actions.insert(`@${key} ${id}`) })))), played, look);
+    })));
 
   // Drawn again when the fonts are there.
-  const fonts = () => {
-    const cards = () => uses('Fonts', FONTS, FONT_USE, 'font');
+  const withFonts = (cards) => {
     const first = cards();
     loadFonts(Object.keys(FONTS)).then((more) => { if (more) first.replaceWith(cards()); }, () => {});
     return first;
@@ -431,14 +470,14 @@ export function buildGuide(actions) {
     Colors: colors,
     Themes: () => [
       el('p', { textContent: '“Whole video” changes the design now. “One scene” inserts a line such as @theme ocean. Put that line under a scene’s heading.' }),
-      uses('Color themes', THEMES, THEME_USE, 'theme'), uses('Patterns', PATTERNS, PATTERN_USE, 'pattern'), uses('Styles', STYLES, STYLE_USE, 'style'), fonts(), uses('Transitions between scenes', TRANSITIONS, TRANSITION_USE, 'transition'), ...Object.entries(SEASON_GROUPS).map(([group, label]) => uses(`Season effects: ${label}`, Object.fromEntries(Object.entries(SEASONS).filter(([, s]) => s.group === group)), SEASON_USE, 'season')),
+      uses('Color themes', THEMES, THEME_USE, 'theme'), uses('Patterns', PATTERNS, PATTERN_USE, 'pattern'), withFonts(() => uses('Styles', STYLES, STYLE_USE, 'style')), withFonts(() => uses('Fonts', FONTS, FONT_USE, 'font')), uses('Transitions between scenes', TRANSITIONS, TRANSITION_USE, 'transition'), ...Object.entries(SEASON_GROUPS).map(([group, label]) => uses(`Season effects: ${label}`, Object.fromEntries(Object.entries(SEASONS).filter(([, s]) => s.group === group)), SEASON_USE, 'season')),
       el('p', {}, 'Any background color for one scene: ', el('code', { textContent: '@background #0E4430' })),
     ],
     Code: code,
     Motion: () => {
       const none = el('p', { textContent: 'No moving drawing with that name.', hidden: true });
       const groups = Object.entries(MOTION_GROUPS).map(([group, names]) => {
-        const cards = examples(names.map((name) => ({ title: TITLES[name] ?? name[0].toUpperCase() + name.slice(1), note: `${MOTION_USE[name]}.`, text: `\`\`\`motion\n${name}\n\`\`\`` })), moving);
+        const cards = examples(names.map((name) => ({ title: TITLES[name] ?? name[0].toUpperCase() + name.slice(1), note: `${MOTION_USE[name]}.`, text: `\`\`\`motion\n${name}\n\`\`\`` })));
         [...cards.children].forEach((card, i) => { card.dataset.find = `${names[i]} ${TITLES[names[i]] ?? ''} ${MOTION_USE[names[i]]} ${group}`.toLowerCase(); });
         return el('section', {}, el('h3', { textContent: group }), cards);
       });
@@ -457,7 +496,7 @@ export function buildGuide(actions) {
       return [
       el('p', {}, 'Moving drawings go in a ', el('code', { textContent: '```motion' }), ' block, one per line. They keep moving for the whole scene and use your theme’s colors.'),
       search, none, ...groups,
-      el('h3', { textContent: 'Ways to use them' }), examples(MOTION_USES, moving),
+      el('h3', { textContent: 'Ways to use them' }), examples(MOTION_USES),
       ];
     },
     Actions: () => {
@@ -467,13 +506,13 @@ export function buildGuide(actions) {
       const show = () => grid.replaceChildren(examples(DEEDS.map((name) => ({
         title: TITLES[name] ?? name[0].toUpperCase() + name.slice(1), note: `${MOTION_USE[name]}.`,
         text: `\`\`\`motion\n${[who.value, SAY_ACTION[name] ?? name].filter(Boolean).join(' ')}\n\`\`\``,
-      })), moving));
+      }))));
       who.onchange = show;
       show();
       return [
         el('p', {}, 'Actions go in a ', el('code', { textContent: '```motion' }), ' block. Put a person before the action: ', el('code', { textContent: 'girl typing: Su' }), '.'),
         el('p', {}, el('label', { htmlFor: 'action-who', textContent: 'Who does it: ' }), who),
-        grid, el('h3', { textContent: 'Ways to use them' }), examples(ACTION_USES, moving),
+        grid, el('h3', { textContent: 'Ways to use them' }), examples(ACTION_USES),
       ];
     },
     Dialogue: () => [
@@ -482,20 +521,21 @@ export function buildGuide(actions) {
       el('p', {}, 'Feelings: ', el('code', { textContent: Object.keys(FEELINGS).join(', ') }), '.'),
       el('p', {}, 'Actions: everything in ', el('b', { textContent: 'Actions' }), ', such as ', el('code', { textContent: 'typing, using phone, drinking, reading' }), '. These characters can do them: ', el('code', { textContent: DOERS.join(', ') }), '.'),
       el('p', { textContent: 'Best with 2 or 3 characters and up to 6 lines in one scene.' }),
-      examples(DIALOGUE_USES, moving),
+      examples(DIALOGUE_USES),
     ],
     Diagrams: () => [examples(DIAGRAMS)],
     Pictures: () => [
       el('p', { textContent: 'Show your own photos, screenshots and products. They stay with your video. A gray card means that no picture has that name yet. A logo for every scene is in Design → Logo, with its position and a watermark style.' }),
-      examples(PICTURE_USES, moving),
+      examples(PICTURE_USES),
     ],
     Business: () => [
       el('p', { textContent: 'Blocks for company pages: results, plans, offers and customers. They appear step by step, like lists. Without a script, the auto voice reads them.' }),
-      examples(BUSINESS_USES, moving),
-      el('h3', { textContent: 'Workflow' }), examples(WORKFLOW_USES, moving),
-      el('h3', { textContent: 'TikTok and Facebook trends' }), examples(TREND_USES, moving),
-      el('h3', { textContent: 'Instagram trends' }), el('p', { textContent: 'For a post that people swipe through, press Swipe post at the top. It makes one picture for each scene.' }), examples(INSTAGRAM_USES, moving),
-      el('h3', { textContent: 'Marketing' }), examples(MARKETING_USES, moving),
+      examples(BUSINESS_USES),
+      el('h3', { textContent: 'Workflow' }), examples(WORKFLOW_USES),
+      el('h3', { textContent: 'TikTok and Facebook trends' }), examples(TREND_USES),
+      el('h3', { textContent: 'Instagram trends' }), el('p', { textContent: 'For a post that people swipe through, press Swipe post at the top. It makes one picture for each scene.' }), examples(INSTAGRAM_USES),
+      el('h3', { textContent: 'Start your own trend' }), el('p', { textContent: 'For a series, such as Day 1/30, use Design → Series. Sound → Change on the beat lets the scenes change with the music.' }), examples(START_USES),
+      el('h3', { textContent: 'Marketing' }), examples(MARKETING_USES),
       el('p', {}, 'To show your company or page name on every scene, write it in Design → Brand name. Moving drawings for business are in ', el('b', { textContent: 'Motion' }), ', and ready scripts are in New video.'),
     ],
   };

@@ -8,6 +8,7 @@ import { TAU, box, clamp, dot, faded, line, smooth } from './motion-parts.js';
 import { DRAW_MARKETING } from './render-marketing.js';
 import { DRAW_PROMO } from './render-promo.js';
 import { DRAW_TREND } from './render-trend.js';
+import { DRAW_START } from './render-start.js';
 import { DRAW_INSTAGRAM } from './render-instagram.js';
 import { DRAW_WORKFLOW } from './render-workflow.js';
 import { drawIcon, drawText, fit, layout, measure, baseFont } from './text.js';
@@ -32,6 +33,7 @@ export const DRAW_BUSINESS = {
   ...DRAW_PROMO,
   ...DRAW_TREND,
   ...DRAW_INSTAGRAM,
+  ...DRAW_START,
 
   stats(ctx, v, area, t, e, c) {
     const n = v.items.length;

@@ -12,7 +12,7 @@ export function slidesOf({ entries }) {
     const still = { ...e, opening: false, cover: true, captions: [], before: undefined, loop: undefined };
     const v = e.scene.visual;
     const end = { entry: still, t: e.dur - 0.5 };
-    if (v.type === 'quiz' && v.right !== undefined) {
+    if (['quiz', 'spin', 'blank'].includes(v.type) && v.waits && e.cues.length) {
       // The question first. The answer is on the next picture.
       return [{ entry: still, t: e.cues.at(-1) - 0.05 }, { entry: { ...still, cover: false }, t: end.t }];
     }

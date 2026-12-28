@@ -11,14 +11,16 @@ function said(v) {
   if (v.type === 'hook') return v.items.map((i) => text(i.label)).join(' ');
   if (v.type === 'poll' || v.type === 'quiz') return text(v.question);
   if (v.type === 'comment' || v.type === 'ask') return text(v.items[0]?.label);
-  if (v.type === 'recap') return text(v.title);
+  if (v.type === 'recap' || v.type === 'challenge') return text(v.title);
+  if (v.type === 'blank') return text(v.question).replace('…', '____');
+  if (v.type === 'spin') return text(v.question);
   if (v.type === 'quote') return text(v.text);
   if (v.type === 'product') return [text(v.name), text(v.now)].filter(Boolean).join(' – ');
   if (v.type === 'offer') return [text(v.title), [text(v.was), text(v.now)].filter(Boolean).join(' → '), text(v.until)].filter(Boolean).join(' – ');
   if (v.type === 'event' || v.type === 'announce') return [v.title, v.date, v.time, v.place].map(text).filter(Boolean).join(' – ');
   return '';
 }
-const asks = (v) => (v.type === 'cta' ? [v.title, v.link] : v.type === 'follow' ? [v.title] : v.type === 'slider' ? [v.question, v.note] : v.type === 'poll' ? [v.note] : []).map(text).filter(Boolean).join(' ');
+const asks = (v) => (v.type === 'cta' ? [v.title, v.link] : v.type === 'follow' ? [v.title] : v.type === 'slider' ? [v.question, v.note] : v.type === 'poll' || v.type === 'blank' || v.type === 'challenge' ? [v.note] : []).map(text).filter(Boolean).join(' ');
 const tag = (name) => `#${name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '')}`;
 
 function tags(scenes, look) {
@@ -26,6 +28,7 @@ function tags(scenes, look) {
   const seasons = [seasonOf(look), ...scenes.map((s) => seasonOf(look, s))].filter((s) => s !== 'none');
   const has = (...types) => all.some((v) => types.includes(v.type));
   return [
+    ...all.flatMap((v) => (v.type === 'challenge' && v.tag ? [v.tag] : [])),
     ...seasons.map((s) => SEASONS[s].name.split(/[,(]/)[0]),
     look.brand,
     has('offer') && 'Promotion', has('product') && 'OnlineShop', has('quiz') && 'Quiz', has('code') && 'Coding',

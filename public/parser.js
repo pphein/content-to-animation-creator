@@ -3,7 +3,10 @@
 
 import { masked, plain, unknownIcons } from './markup.js';
 import { CODE_SIZE, PATTERNS, STYLES, THEMES } from './look.js';
+import { FONTS } from './fonts.js';
+import { TRANSITIONS } from './transitions.js';
 import { BUSINESS, businessVisual } from './business.js';
+import { pictureVisual } from './pictures.js';
 import { motionFor } from './motion.js';
 import { dialogueVisual } from './cast.js';
 
@@ -14,10 +17,21 @@ const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const LIST = /^\s*(?:[-*+•]|\d+[.)])\s+(.*)$/;
 const ORDERED = /^\s*\d+[.)]\s+/;
 const FENCE = /^\s*(```+|~~~+)\s*([^\s{]*)(.*)$/;
-const DIRECTIVE = /^\s*@(theme|background|pattern|style)\s+(\S+)\s*$/i;
+const DIRECTIVE = /^\s*@(theme|background|pattern|style|transition|font)\s+(\S+)\s*$/i;
 // "@time 8" sets how long one scene lasts, in seconds.
 const TIME = /^\s*@time\s+(\d\S*(?:\s+s(?:ec(?:ond)?s?)?)?|\S+)\s*$/i;
 export const SCENE_TIME = { min: 2, max: 300 };
+// "@wait 2" is a pause before the next thing appears: a block in a group, or a
+// line in a motion or flow block. Blocks keep it as `waits`: { step: seconds }.
+// Also "@wait3", "@wait: 3", "@wait(3)", and as an item of a list or quote.
+const WAIT = /^\s*(?:(?:[-*+•>]|\d+[.)])\s*)*@wait(?![a-z])\s*[:=(]?\s*(.*?)\s*\)?\s*$/i;
+const WAIT_INSIDE = /\s*@wait(?![a-z])\s*[:=(]?\s*[\d.]*\s*(?:s|secs?|seconds?)?(?![a-z\d])\)?/gi;
+export const WAIT_TIME = { min: 0.5, max: 30 };
+function waitIn(text = '') {
+  const seconds = /^\d+(\.\d+)?\s*(s|secs?|seconds?)?$/i.test(text) ? Math.round(parseFloat(text) * 10) / 10 : 0;
+  return seconds >= WAIT_TIME.min && seconds <= WAIT_TIME.max ? { seconds }
+    : { text: `"@wait ${text}" is not used. Write ${WAIT_TIME.min} to ${WAIT_TIME.max} seconds, such as @wait 2.` };
+}
 // @group … @end shows several blocks in one scene. @view: a block that is not read aloud.
 const GROUP = /^\s*@(group|end|view)(?:\s+(view))?\s*$/i;
 const MAX_BULLETS = 6;
@@ -28,19 +42,31 @@ export function parse(text) {
   const cast = []; // everyone who has spoken so far
   let cur = null;
   let view = false; // the next block is only shown
+  let ahead = []; // settings that were written right above the next block
+  let font; // of the next block in a group
+  let wait = null; // before the next block in a group
+  const addWait = (visual, step) => { visual.waits = { ...visual.waits, [step]: (visual.waits?.[step] ?? 0) + wait.seconds }; };
 
   const flush = () => {
+    font = undefined;
+    const last = cur?.group?.parts.at(-1)?.visual;
+    if (wait && last) addWait(last, stepCountOf(last)); // after the last block: it stays longer
+    wait = null;
     if (cur) scenes.push(...finish(together(cur)));
     cur = null;
     view = false;
   };
   let line = 0;
   const open = (heading = '', level = 0, look = {}) => {
-    let times = [];
+    let settings = [];
     // Settings written just before a heading belong to that heading.
-    if (cur && !cur.heading && !cur.visual && !cur.paras.length) { look = { ...cur.look, ...look }; if (!cur.group) times = cur.times; }
+    if (cur && !cur.heading && !cur.visual && !cur.paras.length) { look = { ...cur.look, ...look }; if (!cur.group) settings = cur.settings; }
     flush();
-    cur = { heading, level, visual: null, paras: [], warnings: [], look, times, line, paraLines: [] };
+    cur = { heading, level, visual: null, paras: [], warnings: [], look, settings, line: ahead[0]?.line ?? line, paraLines: [] };
+  };
+  const take = () => {
+    cur.settings.push(...ahead.map((s) => ({ ...s, para: Math.max(0, cur.paras.length - 1) })));
+    ahead = [];
   };
 
   const dropped = [];
@@ -52,19 +78,31 @@ export function parse(text) {
       if (!cur) open();
       if (block.look) cur.look = { ...cur.look, ...block.look };
       else cur.warnings.push(block.text);
-    } else if (block.type === 'time') {
-      if (!cur) open();
-      // Each paragraph can be a scene: the time is for the one above it, or the first.
-      if (block.seconds) cur.times.push({ seconds: block.seconds, line, para: Math.max(0, cur.paras.length - 1) });
+    } else if (block.type === 'setting') {
+      if (!cur && !block.ahead) open();
+      if (block.key === 'font' && cur?.group?.open) font = block.value;
+      else if (block.ahead && !cur?.group?.open) ahead.push({ key: block.key, value: block.value, line });
+      // Each paragraph can be a scene: the setting is for the one above it, or the first.
+      else if (block.key) cur.settings.push({ key: block.key, value: block.value, line, para: Math.max(0, cur.paras.length - 1) });
       else cur.warnings.push(block.text);
     } else if (block.type === 'group') {
       if (!cur) open();
       if (cur.visual || cur.group) open(cur.heading, cur.level, cur.look);
       cur.group = { parts: [], lines: [], view: block.view, open: true, line };
+      take();
     } else if (block.type === 'end') {
       if (!cur) open();
       if (cur.group?.open) cur.group.open = false;
       else cur.warnings.push('@end has no @group before it.');
+    } else if (block.type === 'wait') {
+      if (!cur) open();
+      if (!block.seconds) cur.warnings.push(block.text);
+      else if (!cur.group?.open) cur.warnings.push('@wait works between @group and @end, or inside a motion or flow block.');
+      else {
+        // After a paragraph, that is spoken first. Then comes the pause, then the block.
+        const said = cur.paras.length > cur.group.parts.reduce((n, part) => n + part.paras, 0);
+        wait = { seconds: (wait?.seconds ?? 0) + block.seconds, said };
+      }
     } else if (block.type === 'view') {
       if (!cur) open();
       view = true;
@@ -72,7 +110,8 @@ export function parse(text) {
       if (!cur) open();
       if (cur.group && !cur.group.open) open(cur.heading, Math.max(2, cur.level), cur.look); // after @end
       cur.paras.push(block.text);
-      cur.paraLines.push(line);
+      cur.paraLines.push(ahead[0]?.line ?? line);
+      take();
     } else if (block.type === 'warning') {
       if (!cur) open();
       cur.warnings.push(block.text);
@@ -84,6 +123,8 @@ export function parse(text) {
         const { group } = cur;
         if (shown || (group?.open && group.view)) visual.view = true;
         if (group?.open) {
+          if (font) visual.font = font;
+          if (wait) { addWait(visual, 0); if (wait.said) visual.waitSaid = true; wait = null; }
           cur.warnings.push(...(visual.warnings ?? []));
           delete visual.warnings;
           // The paragraphs since the last block are spoken when this one appears.
@@ -94,11 +135,13 @@ export function parse(text) {
           continue;
         }
         if (cur.visual || group) open(cur.heading, cur.level, cur.look);
+        take();
         cur.visual = visual;
         cur.pictureLine = line;
         cur.warnings.push(...(visual.warnings ?? []));
         delete visual.warnings;
       }
+      font = undefined;
     }
     if (dropped.length) {
       const tags = [...new Set(dropped.splice(0))].slice(0, 3).join(' ');
@@ -117,7 +160,7 @@ function together(section) {
   const { parts, lines, line } = group;
   if (!parts.length) return { ...section, warnings: [...section.warnings, 'This @group is empty. Put lists, code or drawings between @group and @end.'] };
   const visuals = parts.map((part) => part.visual);
-  if (visuals.length === 1) {
+  if (visuals.length === 1 && !visuals[0].waits) { // a pause needs to know which words come before it
     const [{ say, ...visual }] = visuals;
     return { ...section, visual, pictureLine: lines[0] };
   }
@@ -143,37 +186,43 @@ export function rangeOf(scenes, i, text) {
 function finish(section) {
   const { look } = section;
   return split(section).map((s, i, all) => {
-    const times = section.times.filter((t) => all.length === 1 || t.para === i);
-    const time = times.length && { time: times.at(-1).seconds, timeLines: times.map((t) => t.line) };
+    const own = {}; // time, timeLines, and the same for transition and font
+    for (const { key, value, line, para } of section.settings) {
+      if (all.length > 1 && para !== i) continue;
+      own[key] = value;
+      (own[`${key}Lines`] ??= []).push(line);
+    }
     const unknown = unknownIcons(JSON.stringify([s.heading, s.narration, ...visualsOf(s).filter((v) => v.type !== 'code')]));
     const warnings = [...s.warnings, ...unknown.map((name) => `No icon is called ":${name}:". See Icons in the format guide.`)];
-    return { ...s, warnings, line: i ? section.paraLines[i] : section.line, pictureLine: section.pictureLine, ...(section.partLines && { partLines: section.partLines }), ...(Object.keys(look).length && { look }), ...time };
+    return { ...s, warnings, line: i ? section.paraLines[i] : section.line, pictureLine: section.pictureLine, ...(section.partLines && { partLines: section.partLines }), ...(Object.keys(look).length && { look }), ...own };
   });
 }
 
-// The change in `text` that makes scene `i` last `seconds`, or null for as long as
-// it needs: { from, to, insert }. Null when these lines belong to several scenes.
-export function timeEdit(text, i, seconds) {
+// The change in `text` that gives scene `i` its own `key`: "time", "transition" or "font",
+// or takes it away when `value` is null: { from, to, insert }. Null when these
+// lines belong to several scenes.
+export function settingEdit(text, i, key, value) {
   const scenes = parse(text);
-  const { line, timeLines = [] } = scenes[i];
+  const { line, [`${key}Lines`]: own = [] } = scenes[i];
   const lines = text.split('\n');
   const start = (k) => lines.slice(0, k).reduce((n, l) => n + l.length + 1, 0);
   let edit;
-  if (timeLines.length) {
+  if (own.length) {
     // One line is changed. To remove several, everything between them is written again.
-    const [first, last] = [timeLines[0], timeLines.at(-1)];
-    const kept = lines.slice(first, last + 1).filter((_, k) => !timeLines.includes(first + k));
-    if (seconds) kept.push(`@time ${seconds}`);
+    const [first, last] = [own[0], own.at(-1)];
+    const kept = lines.slice(first, last + 1).filter((_, k) => !own.includes(first + k));
+    if (value) kept.push(`@${key} ${value}`);
     const insert = kept.join('\n');
     const to = start(last) + lines[last].length;
     // Without a line there, its line break goes too.
     edit = insert ? { from: start(first), to, insert } : first ? { from: start(first) - 1, to, insert } : { from: 0, to: Math.min(text.length, to + 1), insert };
-  } else if (seconds) {
+  } else if (value) {
     const at = HEADING.test(lines[line]) || RULE.test(lines[line]) ? start(line) + lines[line].length : rangeOf(scenes, i, text)[1];
-    edit = { from: at, to: at, insert: `\n@time ${seconds}` };
+    edit = { from: at, to: at, insert: `\n@${key} ${value}` };
   } else return null;
   const after = parse(text.slice(0, edit.from) + edit.insert + text.slice(edit.to));
-  const right = after.length === scenes.length && after.every((s, k) => s.raw === scenes[k].raw && s.time === (k === i ? seconds ?? undefined : scenes[k].time));
+  const right = after.length === scenes.length && after.every((s, k) => s.raw === scenes[k].raw
+    && ['time', 'transition', 'font'].every((name) => s[name] === (k === i && name === key ? value ?? undefined : scenes[k][name])));
   return right ? edit : null;
 }
 
@@ -201,7 +250,7 @@ function unwrap(text) {
 }
 
 // These blocks never contain a heading, so a heading means the end is missing.
-const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|${BUSINESS.join('|')})$`, 'i');
+const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|picture|${BUSINESS.join('|')})$`, 'i');
 
 // Where the block that opens at `from` ends: { end, next, closed }.
 function fenceEnd(lines, from, fence, lang) {
@@ -229,7 +278,7 @@ function* read(lines, dropped, at) {
   const ended = closing(lines.join('\n'));
   const tidy = (s) => clean(s, dropped, ended);
   let i = 0;
-  const starts = (l) => HEADING.test(l) || RULE.test(l) || LIST.test(l) || FENCE.test(l) || DIRECTIVE.test(l) || TIME.test(l) || GROUP.test(l) || /^\s*>/.test(l) || isRow(l);
+  const starts = (l) => HEADING.test(l) || RULE.test(l) || LIST.test(l) || FENCE.test(l) || DIRECTIVE.test(l) || TIME.test(l) || WAIT.test(l) || GROUP.test(l) || /^\s*>/.test(l) || isRow(l);
 
   while (i < lines.length) {
     const line = lines[i];
@@ -254,12 +303,16 @@ function* read(lines, dropped, at) {
       yield { type: m[1].toLowerCase(), view: !!m[2] };
       i++;
     } else if ((m = line.match(DIRECTIVE))) {
-      yield directive(m[1].toLowerCase(), m[2].toLowerCase());
+      const setting = directive(m[1].toLowerCase(), m[2].toLowerCase());
+      yield setting.key ? { ...setting, ahead: aheadOf(lines, i) } : setting;
       i++;
     } else if ((m = line.match(TIME))) {
       const seconds = /^\d+(\.\d+)?\s*(s|secs?|seconds?)?$/i.test(m[1]) ? Math.round(parseFloat(m[1]) * 10) / 10 : 0;
-      yield seconds >= SCENE_TIME.min && seconds <= SCENE_TIME.max ? { type: 'time', seconds }
-        : { type: 'time', text: `"${m[1]}" is not a scene time. Use ${SCENE_TIME.min} to ${SCENE_TIME.max} seconds, such as @time 8.` };
+      yield seconds >= SCENE_TIME.min && seconds <= SCENE_TIME.max ? { type: 'setting', key: 'time', value: seconds }
+        : { type: 'setting', text: `"${m[1]}" is not a scene time. Use ${SCENE_TIME.min} to ${SCENE_TIME.max} seconds, such as @time 8.` };
+      i++;
+    } else if ((m = line.match(WAIT))) {
+      yield { type: 'wait', ...waitIn(m[1]) };
       i++;
     } else if ((m = line.match(HEADING))) {
       yield { type: 'heading', level: m[1].length, text: tidy(m[2]) };
@@ -270,7 +323,7 @@ function* read(lines, dropped, at) {
     } else if (LIST.test(line)) {
       const items = [];
       const ordered = ORDERED.test(line);
-      while (i < lines.length && lines[i].trim()) {
+      while (i < lines.length && lines[i].trim() && !WAIT.test(lines[i])) {
         const item = lines[i].match(LIST);
         if (item) items.push(tidy(item[1]));
         else if (/^\s/.test(lines[i])) items[items.length - 1] += ' ' + tidy(lines[i]);
@@ -282,7 +335,7 @@ function* read(lines, dropped, at) {
       yield { type: 'list', items, ordered };
     } else if (/^\s*>/.test(line)) {
       const body = [];
-      while (i < lines.length && /^\s*>/.test(lines[i])) body.push(tidy(lines[i++].replace(/^\s*>\s?/, '')));
+      while (i < lines.length && /^\s*>/.test(lines[i]) && !WAIT.test(lines[i])) body.push(tidy(lines[i++].replace(/^\s*>\s?/, '')));
       yield { type: 'quote', text: body.join(' ').trim() };
     } else if (isRow(line)) {
       const rows = [];
@@ -294,16 +347,35 @@ function* read(lines, dropped, at) {
     } else {
       const body = [];
       do body.push(lines[i++].trim()); while (i < lines.length && lines[i].trim() && !starts(lines[i]));
-      const raw = body.join(' ');
-      if (/!\[[^\]]*\]\([^)]*\)/.test(raw)) yield { type: 'warning', text: 'Images are not supported and were skipped.' };
+      let raw = body.join(' ');
+      if (raw.replace(/`[^`]*`/g, '').search(WAIT_INSIDE) >= 0) { // never read aloud
+        yield { type: 'warning', text: 'Put @wait on its own line. Inside a sentence it is not used.' };
+        raw = raw.split(/(`[^`]*`)/).map((t, k) => (k % 2 ? t : t.replace(WAIT_INSIDE, ''))).join('').trim();
+      }
+      if (/!\[[^\]]*\]\([^)]*\)/.test(raw)) yield { type: 'warning', text: 'Pictures from a link are not supported. Add your own with the Picture button.' };
       const t = tidy(raw.replace(/!\[[^\]]*\]\([^)]*\)/g, ''));
       if (t) yield { type: 'para', text: t };
     }
   }
 }
 
+// Whether a setting is for the block below it: right above that, after an empty line.
+function aheadOf(lines, i) {
+  const setting = (l) => l !== undefined && (DIRECTIVE.test(l) || TIME.test(l) || /^\s*@view\s*$/i.test(l));
+  let [from, to] = [i, i];
+  while (setting(lines[from - 1])) from--;
+  while (setting(lines[to + 1])) to++;
+  const next = lines[to + 1];
+  return !lines[from - 1]?.trim() && !!next?.trim() && !HEADING.test(next) && !RULE.test(next) && !/^\s*@end\s*$/i.test(next);
+}
+
 // "@theme ocean" and friends change the look of one scene.
 function directive(name, value) {
+  const own = { transition: TRANSITIONS, font: FONTS }[name]; // like @time, these are for one scene
+  if (own) {
+    if (Object.hasOwn(own, value)) return { type: 'setting', key: name, value };
+    return { type: 'setting', text: `Unknown ${name} "${value}". Choose from: ${Object.keys(own).join(', ')}.` };
+  }
   if (name === 'background') {
     if (/^#[0-9a-f]{6}$/.test(value)) return { type: 'look', look: { background: value } };
     return { type: 'look', text: `"${value}" is not a color. Use six digits, such as #0E4430.` };
@@ -369,12 +441,38 @@ function toVisuals(b, cast) {
     else if (/^(graph|flowchart)\b/.test(kind)) lang = 'flow';
     if (lang !== 'mermaid') { mermaid = true; lines = lines.slice(first + 1); }
   }
-  if (lang === 'flow' || lang === 'sequence') return diagram(lang, lines, mermaid);
+  if (lang === 'flow' || lang === 'sequence') return withWaits(lines, (l) => diagram(lang, l, mermaid));
   if (lang === 'array') return arrayVisual(lines);
-  if (lang === 'motion') return motionVisual(lines);
+  if (lang === 'motion') return withWaits(lines, motionVisual);
   if (lang === 'dialogue' || lang === 'dialog') return dialogueVisual(lines, cast, clean);
+  if (lang === 'picture') return pictureVisual(lines, b.info, clean);
   if (BUSINESS.includes(lang)) return businessVisual(lang, lines, b.info, clean);
   return codeVisual(lang, lines, b.info);
+}
+
+// How many steps a block has, for the ones that can have a pause. It is at least one.
+const stepCountOf = (v) => Math.max(1, (v.type === 'flow' || v.type === 'sequence' ? v.edges : v.items ?? v.said ?? v.groups ?? v.rows ?? v.states ?? v.steps ?? []).length);
+
+// Takes the @wait lines out of a block and remembers before which step they are.
+function withWaits(lines, make) {
+  const kept = [];
+  const waits = {};
+  const warnings = [];
+  for (const line of lines) {
+    const m = line.match(WAIT);
+    if (!m) { kept.push(line); continue; }
+    const { seconds, text } = waitIn(m[1]);
+    if (!seconds) { warnings.push(text); continue; }
+    const [before] = make(kept);
+    const step = before?.edges?.length ?? before?.items?.length ?? 0;
+    waits[step] = (waits[step] ?? 0) + seconds;
+  }
+  const visuals = make(kept);
+  if (visuals.length) {
+    visuals[0].warnings.push(...warnings);
+    if (Object.keys(waits).length) visuals[0].waits = waits;
+  }
+  return visuals;
 }
 
 const ARROW = /\s*(-->>|->>|-->|==>|->|→)\s*/;

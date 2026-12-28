@@ -6,6 +6,7 @@ import { DEFAULTS, MUSIC } from './sound.js';
 import { VOICES, sourceOf, synthesize } from './speech.js';
 import { TEMPLATES } from './templates.js';
 import { clearTextCache } from './text.js';
+import { fontsIn, loadFonts } from './fonts.js';
 import { buildTimeline } from './timeline.js';
 import { check, makeVideo } from './encode.js';
 import { isCode, savedCode, useCode } from './code.js';
@@ -82,6 +83,7 @@ async function make() {
     $('progress').value = 0;
     const timeline = buildTimeline(scenes, voices);
     await audio.loadAll('', timeline.entries, sound);
+    await loadFonts(fontsIn(look, scenes));
     const from = performance.now();
     const name = (scenes[0].heading || 'video').replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'video';
     const video = await makeVideo({

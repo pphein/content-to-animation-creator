@@ -7,6 +7,16 @@ import { COLORS, markup, runs } from './markup.js';
 export const SANS = '"Plex Sans", "Noto My", sans-serif';
 export const MONO = '"Plex Mono", "Noto My", monospace';
 
+// The font of texts that do not ask for one. render.js sets it for each scene and
+// block, and gets the one before back.
+let base = SANS;
+export const baseFont = () => base;
+export function setFont(family) {
+  const before = base;
+  base = family ?? SANS;
+  return before;
+}
+
 const words = new Intl.Segmenter('my', { granularity: 'word' });
 const graphemes = new Intl.Segmenter('my', { granularity: 'grapheme' });
 const measurer = (globalThis.OffscreenCanvas ? new OffscreenCanvas(8, 8) : null)?.getContext('2d');
@@ -21,7 +31,7 @@ export function measure(text, font) {
 
 export const splitGraphemes = (s) => [...graphemes.segment(s)].map((g) => g.segment);
 
-export const fontFor = (style, size, weight, family = SANS) =>
+export const fontFor = (style, size, weight, family = base) =>
   style === 'code' ? `400 ${Math.round(size * 0.9)}px ${MONO}` : `${style === 'bold' || style === 'mark' || COLORS.includes(style) ? 700 : weight} ${size}px ${family}`;
 
 const CLOSING = /^[။၊,.!?;:)\]}”’%…]+$/;
@@ -45,7 +55,7 @@ function tokens(text) {
   return out;
 }
 
-export function layout(text, { size, weight = 400, maxWidth, family = SANS }) {
+export function layout(text, { size, weight = 400, maxWidth, family = base }) {
   const key = `${family}|${size}|${weight}|${maxWidth}|${text}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -168,16 +178,17 @@ export function drawIcon(ctx, name, x, y, size, color) {
 
 export const sentences = (text) => text.split(/(?<=။)\s*|(?<=[.!?])\s+/).filter((s) => s.trim());
 
-// Splits speech into screen-sized pieces, preferring sentence ends.
+// Splits speech into screen-sized pieces, preferring sentence ends. Always measured
+// in the usual font, so the pieces and their times do not change with the font.
 export function chunk(text, { size, weight, maxWidth, maxLines }) {
   const out = [];
   for (const s of sentences(text)) {
     const prev = out.at(-1);
-    if (prev && [...prev].length < 24 && layout(`${prev} ${s}`, { size, weight, maxWidth }).lines.length <= maxLines) {
+    if (prev && [...prev].length < 24 && layout(`${prev} ${s}`, { size, weight, maxWidth, family: SANS }).lines.length <= maxLines) {
       out[out.length - 1] = `${prev} ${s}`;
       continue;
     }
-    const { lines } = layout(s, { size, weight, maxWidth });
+    const { lines } = layout(s, { size, weight, maxWidth, family: SANS });
     const parts = Math.ceil(lines.length / maxLines);
     const per = Math.ceil(lines.length / parts);
     for (let i = 0; i < lines.length; i += per) {

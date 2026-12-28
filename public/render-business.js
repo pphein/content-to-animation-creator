@@ -4,7 +4,7 @@ import { contrast } from './look.js';
 import { runs } from './markup.js';
 import { INK, WHITE, star } from './motion-bright.js';
 import { TAU, box, clamp, dot, faded, line, smooth } from './motion-parts.js';
-import { drawIcon, drawText, fit, layout, measure, SANS } from './text.js';
+import { drawIcon, drawText, fit, layout, measure, baseFont } from './text.js';
 
 const ease = (p) => 1 - Math.pow(1 - clamp(p), 3);
 const since = (t, at, len = 0.5) => ease((t - at) / len);
@@ -60,7 +60,7 @@ export const DRAW_BUSINESS = {
         const markup = runs(q.value).length > 1 || runs(q.value)[0]?.style;
         if (markup) put(ctx, value, x, y0, w, c, 'center', c.accent);
         else {
-          ctx.font = `700 ${size}px ${SANS}`;
+          ctx.font = `700 ${size}px ${baseFont()}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'alphabetic';
           ctx.fillStyle = c.accent;
@@ -361,8 +361,8 @@ const CHARTS = {
     const now = latest(e, t);
     if (now >= 0) {
       const text = `${Math.round((items[now].n / sum) * 100)}%`;
-      const size = Math.min(92, (r * 0.95 * 100) / measure(text, `700 100px ${SANS}`));
-      ctx.font = `700 ${size}px ${SANS}`;
+      const size = Math.min(92, (r * 0.95 * 100) / measure(text, `700 100px ${baseFont()}`));
+      ctx.font = `700 ${size}px ${baseFont()}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = c.text;

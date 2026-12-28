@@ -1,14 +1,15 @@
 // Suggestions while typing in the script: blocks, drawings, actions, characters,
 // feelings, icons, colors and settings.
 import { BUSINESS, CHART_KINDS } from './business.js';
+import { PICTURE_MODES, pictureNames } from './pictures.js';
 import { FEELINGS, SPEAKERS } from './cast.js';
-import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, THEME_USE } from './guide.js';
+import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, FONT_USE, TRANSITION_USE, THEME_USE } from './guide.js';
 import { ICONS } from './icons.js';
 import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
 import { DEEDS, DOERS, MOTIONS, motionFor } from './motion.js';
 
-const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|${BUSINESS.join('|')})$`);
+const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|picture|${BUSINESS.join('|')})$`);
 const FENCE = /^\s*(`{3,}|~{3,})\s*([^\s{]*)/;
 
 // `|` is where the cursor goes. `more` opens the next suggestions.
@@ -19,6 +20,7 @@ const BLOCKS = [
   ['flow', 'Boxes and arrows', '```flow\n|Client -> Server: request\n```'],
   ['sequence', 'Messages in order', '```sequence\n|Client -> Server: SYN\n```'],
   ['array', 'Cells that move', '```array\n|[5] [2] 9 : compare\n```'],
+  ['picture', 'Your own photo or screenshot', '```picture\n|\n```', true],
   ['stats', 'Big numbers that count up', '```stats\n|Customers: 12,500\nGrowth: +38%\n```'],
   ['chart', 'A bar, column, line or pie chart', '```chart |\nJanuary: 120\nFebruary: 180\n```', true],
   ['timeline', 'Dates and plans', '```timeline\n|January: Start\nMarch: Launch\n```'],
@@ -38,11 +40,12 @@ const LINES = [
 ];
 const SETTINGS = [
   ['theme', 'Colors of this scene', '@theme |', true], ['background', 'Any color for this scene', '@background #0E4430'],
-  ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true],
-  ['time', 'How long this scene lasts, in seconds', '@time |', true],
+  ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true], ['transition', 'How this scene comes in', '@transition |', true], ['font', 'Font of this scene, or of the next block in a group', '@font |', true],
+  ['time', 'How long this scene lasts, in seconds', '@time |', true], ['wait', 'A pause before the next block in a group, in seconds', '@wait |', true],
   ['group', 'Several blocks in one scene', '@group\n\n- |\n\n@end'], ['end', 'The end of a group', '@end'], ['view', 'The next block is shown, not read aloud', '@view\n|'],
 ];
 
+const WAITS = { 1: 'A short pause, in seconds', 2: 'Time to look', 3: 'Time to read', 5: 'Time to think or answer' };
 const TIMES = { 3: 'Very short', 5: 'Short', 8: 'Normal', 10: 'Normal', 15: 'Long', 20: 'Long', 30: 'Very long', 60: 'One minute' };
 
 // What can follow the language of a code block.
@@ -163,8 +166,8 @@ export function suggest(text, caret) {
       const r = result(m[1], rank(SETTINGS.map(([label, note, insert, more]) => ({ label, note, insert, more })), m[2].toLowerCase()));
       return r && { ...r, pick: 0 };
     }
-    if ((m = /^\s*@(theme|pattern|style)\s+([a-z]*)$/i.exec(before)) && !after.trim()) {
-      const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE }[m[1].toLowerCase()];
+    if ((m = /^\s*@(theme|pattern|style|transition|font)\s+([a-z]*)$/i.exec(before)) && !after.trim()) {
+      const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE, transition: TRANSITION_USE, font: FONT_USE }[m[1].toLowerCase()];
       return result(m[2], rank(Object.entries(uses).map(([label, note]) => ({ label, note, insert: label })), m[2].toLowerCase()));
     }
     if ((m = /^\s*@time\s+(\d*)$/i.exec(before)) && !after.trim()) {
@@ -174,6 +177,7 @@ export function suggest(text, caret) {
     if (fenced) {
       const rest = before.slice(fenced.length);
       if (lang?.toLowerCase() === 'chart' && (m = /^\s+([a-z]*)$/i.exec(rest)) && !after.trim()) return result(m[1], rank(Object.entries(CHART_KINDS).map(([label, note]) => ({ label, note, insert: label })), m[1].toLowerCase()));
+      if (lang?.toLowerCase() === 'picture' && (m = /^\s+([a-z]*)$/i.exec(rest)) && !after.trim()) return result(m[1], rank(Object.entries(PICTURE_MODES).map(([label, note]) => ({ label, note, insert: label })), m[1].toLowerCase()));
       if (!lang || PICTURES.test(lang.toLowerCase())) return null;
       if ((m = /(?:^|[\s}])size\s*\{(\d*)$/i.exec(rest))) {
         const q = m[1];
@@ -191,6 +195,17 @@ export function suggest(text, caret) {
     }
   } else if (!PICTURES.test(block)) return null; // code
 
+  // A pause works between blocks, and inside the ones that are drawn step by step.
+  if ((m = /^\s*@wait\s+(\d*)$/i.exec(before)) && !after.trim()) {
+    return result(m[1], Object.entries(WAITS).filter(([n]) => n.startsWith(m[1])).map(([label, note]) => ({ label, note, insert: label })), { pick: -1 });
+  }
+  if (/^(motion|flow|sequence)$/.test(block) && (m = /^\s*(@([a-z]*))$/i.exec(before)) && !after.trim() && 'wait'.startsWith(m[2].toLowerCase())) {
+    return result(m[1], [{ label: 'wait', note: 'A pause before the next line, in seconds', insert: '@wait |', more: true }]);
+  }
+
+  if (block === 'picture' && (m = /^\s*([a-z0-9-]*)$/i.exec(before)) && !after.trim()) {
+    return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: `${label}: ` })), m[1].toLowerCase()));
+  }
   // After an arrow comes another drawing: "server: API -> ".
   if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before.replace(/^.*(?:>|→|↔)\s*/, '')))) {
     const colon = /^\s*:\s?/.exec(after)?.[0].length ?? 0;

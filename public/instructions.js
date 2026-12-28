@@ -38,7 +38,7 @@ ON users (email);
 
 const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
 
-export function aiInstructions({ examples, colors, themes, patterns, styles, languages, motions, doers, deeds, speakers, feelings }) {
+export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, fonts, languages, motions, doers, deeds, speakers, feelings }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
   return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
@@ -48,7 +48,7 @@ export function aiInstructions({ examples, colors, themes, patterns, styles, lan
 - Each heading starts a new scene. \`---\` starts a scene without a heading.
 - Normal paragraphs are the VOICE. They are read aloud and shown as captions. Never put stage directions, notes or labels such as "Narrator:" in them.
 - Lists, tables, quotes, code and diagrams are the PICTURE. Each scene shows one picture.
-- For longer content that belongs together, \`@group\` … \`@end\` (each on its own line) shows 2 to 4 pictures in one scene. Inside it, write a voice paragraph before each picture. \`@view\` on the line above a list or quote shows it without reading it aloud.
+- For longer content that belongs together, \`@group\` … \`@end\` (each on its own line) shows 2 to 4 pictures in one scene. Inside it, write a voice paragraph before each picture. \`@view\` on the line above a list or quote shows it without reading it aloud. \`@wait 2\` on its own line is a pause of 2 seconds (0.5 to 30) before the next picture in a group appears, or before the next line inside a \`motion\` or \`flow\` block. Use it only when viewers need time to think or look.
 - In a scene, write in this order: heading, optional @ settings, voice paragraph, picture.
 - List items and quotes are shown AND read aloud after the paragraph, so do not repeat them in it. A scene with a quote needs no paragraph.
 
@@ -62,7 +62,7 @@ export function aiInstructions({ examples, colors, themes, patterns, styles, lan
 6. Code: at most 12 lines, each under 34 characters. It must be correct.
 7. Flow diagrams: at most 6 boxes. Sequence diagrams: at most 4 participants and 6 messages. Names and labels: 1 to 3 words.
 8. Arrays: at most 8 cells and 6 states. Values cannot contain spaces. Motion drawings: 1 to 4 in a scene. Dialogues: 2 or 3 characters and at most 6 lines in a scene, each line under 80 characters.
-9. Use only the motion drawing, icon, color, theme, pattern and style names listed below. Do not use emoji, images, links, footnotes or HTML formatting. To show a tag in normal text, put it in backticks, such as \`<h1>\`.
+9. Use only the motion drawing, icon, color, theme, pattern, style, transition and font names listed below. Use a \`picture\` block only with names of pictures that I give you. Do not use emoji, image links, other links, footnotes or HTML formatting. To show a tag in normal text, put it in backticks, such as \`<h1>\`.
 10. Do not put one kind of markup inside another, such as bold inside a color. Side by side is fine, such as an icon and then a colored word.
 11. Use icons, colors and @ settings only where they help. One or two per scene is enough.
 
@@ -127,6 +127,12 @@ ${list(patterns)}
 
 \`@style name\`
 ${list(styles)}
+
+\`@transition name\` is how this scene comes in after the one before it
+${list(transitions)}
+
+\`@font name\` is the font of this scene. Inside a group, on the line above a block, it is for that block only
+${list(fonts)}
 
 \`@background #0E4430\` sets any color, as six hex digits.
 

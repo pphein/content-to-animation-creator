@@ -35,6 +35,7 @@
       <button data-snippet="quote">Quote</button>
       <button data-snippet="group" title="Several blocks in one scene">Group</button>
       <button id="business" title="Numbers, charts, timelines, comparisons, customer quotes, calls to action">Business</button>
+      <button id="pictures-open" title="Your own photos and screenshots">Picture</button>
       <button id="icons-open">Icon</button>
       <button id="find-open" title="Ctrl+F">Find</button>
       <button id="help">Format guide</button>
@@ -56,6 +57,7 @@
     <p id="source" hidden>Summary of <a target="_blank" rel="noopener noreferrer"></a></p>
     <div class="editor">
     <div id="scene-mark" aria-hidden="true" hidden></div>
+    <div id="splits" aria-hidden="true"><div></div></div>
     <div id="marks" aria-hidden="true"></div>
     <div id="ruler" aria-hidden="true"></div>
     <textarea id="text" spellcheck="false" aria-label="Video script" aria-autocomplete="list" aria-controls="suggest" placeholder="Paste your content here, or type / for suggestions.
@@ -120,7 +122,14 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
         <label for="background">Background color</label><span class="pick"><input id="background" type="color"><button id="background-reset">Use theme color</button></span>
         <label for="pattern">Pattern</label><select id="pattern"></select>
         <label for="style">Style</label><select id="style"></select>
+        <label for="font">Font</label><select id="font"></select>
+        <label for="transition">Scene transition</label><span class="pick"><select id="transition"></select><button id="transition-play">Preview</button></span>
         <label for="brand">Brand name</label><input id="brand" type="text" maxlength="40" placeholder="Shown on every scene" autocomplete="off">
+        <label for="logo-pick">Logo</label><span class="pick"><button id="logo-pick">Choose picture</button><button id="logo-drop">Remove</button></span>
+        <label for="brand-place">Brand position</label><select id="brand-place"></select>
+        <label for="brand-style">Brand style</label><select id="brand-style"></select>
+        <label for="brand-alpha">Watermark strength</label><span class="pick"><input id="brand-alpha" type="range"><output id="brand-alpha-now" for="brand-alpha"></output></span>
+        <p id="brand-note" class="note">Write a brand name or choose a logo first. Then you can set its position, style and strength.</p>
         <label for="code-size">Code font size</label><span class="pick"><input id="code-size" type="range" step="2"><output id="code-size-now" for="code-size"></output><button id="code-size-reset" title="Choose the size automatically">Auto</button></span>
       </div>
       <p class="note">Text and accent colors adjust to your background so they stay readable. For one code block only, write its size after the language: <code>```js size{60}</code></p>
@@ -223,6 +232,19 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 
+<dialog id="pictures" aria-labelledby="pictures-title">
+  <h2 id="pictures-title">Pictures</h2>
+  <p>Add photos, screenshots or product pictures to this video. You can also drop or paste them into the script. Use only pictures that you are allowed to use.</p>
+  <div id="picture-list"></div>
+  <p id="pictures-note" role="status"></p>
+  <div class="row">
+    <button id="pictures-close">Close</button>
+    <button id="picture-carousel" hidden>Insert all as carousel</button>
+    <button id="picture-add" class="primary">Add pictures</button>
+  </div>
+  <input id="picture-file" type="file" accept="image/*" multiple hidden>
+  <input id="logo-file" type="file" accept="image/*" hidden>
+</dialog>
 <dialog id="words">
   <h2>Pronunciation</h2>
   <p>Write how a word should sound. Only the auto voice changes. Captions keep the original word. The list is shared by all your videos.</p>

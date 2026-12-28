@@ -1,7 +1,9 @@
-import { SCENE_TIME, parse, plain, alignTakes, rangeOf, timeEdit, visualsOf } from './parser.js';
+import { SCENE_TIME, parse, plain, alignTakes, rangeOf, settingEdit, visualsOf } from './parser.js';
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
+import { FONTS, fontsIn, loadFonts } from './fonts.js';
+import { TRANSITIONS } from './transitions.js';
 import { codeTime, drawFrame, partStarts } from './render.js';
-import { CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
+import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, brandOf, CODE_SIZE, DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
 import { buildGuide, instructions } from './guide.js';
 import { TEMPLATES } from './templates.js';
 // NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
@@ -10,7 +12,7 @@ import { clearTextCache } from './text.js';
 import * as audio from './audio.js';
 import { DEFAULTS, MUSIC } from './sound.js';
 import { COLORS as VOICE_COLORS, TONE, toneOf } from './tone.js';
-import { PITCHES, RATES, VOICES, isVoice, readsBurmese, sourceOf, speak, spokenParts, synthesize } from './speech.js';
+import { hasWords, PITCHES, RATES, VOICES, isVoice, readsBurmese, sourceOf, speak, spokenParts, synthesize } from './speech.js';
 import { respell } from './words.js';
 import { GROUPS, spell, unlisted } from './abbreviations.js';
 import { coverOf, exportVideo } from './export.js';
@@ -18,6 +20,7 @@ import { createSuggester } from './suggest.js';
 import * as store from './store.js';
 import { showHelp } from './help.js';
 import { createFinder } from './find.js';
+import { bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('canvas').getContext('2d', { alpha: false });
@@ -41,6 +44,7 @@ let scenes = [];
 let timeline = { entries: [], total: 0 };
 let time = 0;
 let clock = null; // set while playing
+let showing = 0; // the number of the last preview of a transition
 let rec = null; // set while recording
 let busy = false; // microphone starting or a clip being stored
 let hearing = false; // a recording is played by itself
@@ -67,9 +71,16 @@ function setProject(p) {
   p.look = { ...DEFAULT_LOOK, ...(p.theme && { theme: p.theme }), ...p.look };
   delete p.theme;
   time = 0;
+  p.images ??= {};
+  usePictures(p.images);
   showLook();
   showSound();
   refresh();
+  loadPictures(p).then((lost) => {
+    if (project !== p) return;
+    draw();
+    if (lost.length) notify(`Missing picture: ${lost.join(', ')}. Add it again.`);
+  });
   audio.loadAll(p.id, timeline.entries, p.sound).catch((e) => notify(e.message));
   syncSoon();
 }
@@ -142,7 +153,44 @@ function markScene(i, scroll) {
   Object.assign($('scene-mark').style, { top: `${top - 5}px`, height: `${box.height + 10}px` });
   moveMark();
 }
-const moveMark = () => { $('scene-mark').style.transform = `translateY(${-$('text').scrollTop}px)`; };
+const moveMark = () => { $('scene-mark').style.transform = $('splits').firstElementChild.style.transform = `translateY(${-$('text').scrollTop}px)`; };
+
+// Draws a line in the script where each new scene starts, with its number. The
+// lines are behind the text box, so the text itself does not change.
+function showSplits() {
+  const area = $('text');
+  const ruler = $('ruler');
+  const text = area.value;
+  ruler.style.width = `${area.clientWidth}px`;
+  ruler.textContent = text;
+  const lines = text.split('\n');
+  const starts = [];
+  lines.reduce((at, l, i) => { starts[i] = at; return at + l.length + 1; }, 0);
+  const row = parseFloat(getComputedStyle(ruler).lineHeight);
+  const zero = ruler.getBoundingClientRect().top;
+  const splits = [];
+  // The parts of a long list are several scenes on the same lines.
+  const together = (a, b) => a.line === b.line || (a.pictureLine !== undefined && a.pictureLine === b.pictureLine);
+  scenes.forEach((scene, i) => {
+    const { line } = scene;
+    if (!i || !lines[line] || together(scene, scenes[i - 1])) return;
+    let last = i;
+    while (scenes[last + 1] && together(scenes[last], scenes[last + 1])) last++;
+    const r = new Range();
+    r.setStart(ruler.firstChild, starts[line]);
+    r.setEnd(ruler.firstChild, starts[line] + 1);
+    const box = r.getClientRects()[0];
+    if (!box) return;
+    // In the middle of the empty line above, where there is room for the number.
+    const empty = !lines[line - 1].trim();
+    const div = document.createElement('div');
+    div.style.top = `${(box.top + box.bottom) / 2 - zero - (empty ? row : row / 2)}px`;
+    if (empty) div.append(Object.assign(document.createElement('span'), { textContent: last > i ? `Scenes ${i + 1}–${last + 1}` : `Scene ${i + 1}` }));
+    splits.push(div);
+  });
+  $('splits').firstElementChild.replaceChildren(...splits);
+  moveMark();
+}
 
 const slim = ({ raw, narration, heading, visual }) => ({ raw, narration, heading, visual: { type: visual.type } });
 
@@ -203,6 +251,8 @@ let shown = -2;
 
 function refresh() {
   timeline = buildTimeline(scenes, project.takes);
+  needFonts();
+  showSplits();
   time = Math.min(time, Math.max(0, timeline.total - 0.01));
   $('seek').max = timeline.total || 1;
   $('scenes').replaceChildren(...timeline.entries.map((e, i) => {
@@ -228,7 +278,8 @@ function draw() {
   const i = current();
   const e = rec ? liveEntry() : timeline.entries[i];
   const t = rec ? rec.elapsed() + LEAD : e ? time - e.start : 0;
-  drawFrame(ctx, e, t, project.look);
+  // A scene that was chosen in the list is shown, not the one that leaves.
+  drawFrame(ctx, e && !clock && t < 0.05 ? { ...e, before: undefined } : e, t, project.look);
   if (rec) drawComing(e, t);
   $('seek').value = time;
   $('clock').textContent = `${mmss(time)} / ${mmss(timeline.total)}`;
@@ -250,7 +301,7 @@ function showScene(i) {
   $('prompter').classList.toggle('empty', !e?.scene.narration && !said.length);
   const n = e ? stepCount(e.scene) : 0;
   $('hint').textContent = n ? `While recording, press Space to show each step (${n}). Steps to come are faint.` : '';
-  $('warnings').replaceChildren(...(e?.scene.warnings ?? []).map((w) => Object.assign(document.createElement('li'), { textContent: w })));
+  $('warnings').replaceChildren(...[...(e?.scene.warnings ?? []), ...(e ? lostPictures(e.scene) : [])].map((w) => Object.assign(document.createElement('li'), { textContent: w })));
   controls();
 }
 
@@ -271,7 +322,7 @@ function controls() {
   showTime(e);
   $('play').textContent = clock ? 'Pause' : 'Play';
   $('play').disabled = $('export').disabled = $('seek').disabled = !e || !!rec || busy;
-  for (const id of ['text', 'projects', 'new', 'delete-open', 'name', 'voice-name', 'voice-listen', 'rate', 'pitch', 'music', 'volume', 'effects', 'sync', 'music-pick', 'drop', 'words-open', 'help', 'business', 'icons-open']) $(id).disabled = !!rec || busy;
+  for (const id of ['text', 'projects', 'new', 'delete-open', 'name', 'voice-name', 'voice-listen', 'rate', 'pitch', 'music', 'volume', 'effects', 'sync', 'music-pick', 'drop', 'words-open', 'help', 'business', 'pictures-open', 'logo-pick', 'logo-drop', 'icons-open']) $(id).disabled = !!rec || busy;
   finder.lock();
   $('shapes').inert = $('scenes').inert = !!rec || busy;
 }
@@ -309,6 +360,7 @@ async function play() {
 }
 
 function pause() {
+  showing++; // ends the preview of a transition
   hush();
   if (!clock) return;
   clock = null;
@@ -344,13 +396,17 @@ function setTime(n) {
     $('scene-time-note').textContent = `Use ${SCENE_TIME.min} to ${SCENE_TIME.max} seconds.`;
     return;
   }
-  const area = $('text');
-  const change = timeEdit(area.value, i, n);
-  if (!change) {
+  if (!writeSetting(i, 'time', n)) {
     controls();
     $('scene-time-note').textContent = 'This scene shares its lines with another one. Give it its own heading or list to set its time.';
-    return;
   }
+}
+
+// Changes the @time line of a scene. False when it cannot have its own.
+function writeSetting(i, key, value) {
+  const area = $('text');
+  const change = settingEdit(area.value, i, key, value);
+  if (!change) return false;
   const into = time - timeline.entries[i].start;
   const from = document.activeElement;
   const { scrollTop, selectionStart, selectionEnd } = area;
@@ -362,6 +418,12 @@ function setTime(n) {
   if (from !== area) { area.blur(); from?.focus(); }
   const e = timeline.entries[i];
   seek(e.start + Math.min(into, e.dur - 0.05));
+  return true;
+}
+
+// Loads the fonts of this video that are not here yet, then draws with them.
+function needFonts() {
+  loadFonts(fontsIn(project.look, scenes)).then((more) => { if (more && !clock) draw(); }).catch((e) => notify(e.message));
 }
 
 // ---- voice color and tone ----
@@ -434,7 +496,7 @@ function liveEntry() {
   // Steps wait until the speaker asks for them.
   e.cues = e.cues.map((c, i) => (i < rec.cues.length ? c : Infinity));
   // Captions follow the usual speed of speaking. The recording sets the real times.
-  e.captions = entry(free, null).captions;
+  e.captions = entry(free, { duration: estimate(scene) }).captions;
   e.captionsEnd = scene.visual.type === 'dialogue' ? e.cues[0] : Infinity;
   return e;
 }
@@ -539,6 +601,15 @@ function outdated(scene, take) {
   return !!take?.auto && (take.voice !== voice || take.rate !== rate || (take.pitch ?? '+0Hz') !== pitch || isStale(scene, take));
 }
 
+// Takes away the old auto voice of a scene that has nothing left to read, so that
+// words from before are not heard. A recording is never taken away.
+function dropSilent(i) {
+  if (!project.takes[i]?.auto || hasWords(scenes[i], words, project.sound.voice)) return false;
+  project.takes[i] = null;
+  notify(`Scene ${i + 1} has nothing to read, so its old auto voice was removed.`);
+  return true;
+}
+
 // ---- auto sync ----
 
 // Makes automatic voices again a moment after a change, while the user goes on
@@ -568,7 +639,12 @@ async function syncVoices() {
       // Never change the sound during a recording, while it plays or in an export.
       while (project === p && (rec || busy || clock || abort)) await new Promise((r) => { setTimeout(r, 300); });
       if (project !== p) break;
-      if (!take) { silent.add(scene); notify(''); continue; }
+      if (!take) {
+        silent.add(scene);
+        const k = p.takes.indexOf(old);
+        if (k >= 0 && p.sound.sync && dropSilent(k)) { refresh(); save(); } else notify('');
+        continue;
+      }
       // The script or the voice may have changed again in the meantime.
       const at = p.takes.indexOf(old);
       if (!p.sound.sync) { notify(''); break; }
@@ -604,7 +680,7 @@ async function makeVoices(indexes) {
       if (take) {
         project.takes[i] = take;
         refresh();
-      }
+      } else if (dropSilent(i)) refresh();
       done++;
     } catch (e) { problem = e.message; break; }
   }
@@ -657,9 +733,23 @@ function showLook() {
   for (const b of $('themes').children) b.setAttribute('aria-pressed', !look.background && b.value === look.theme);
   $('pattern').value = look.pattern;
   $('style').value = look.style;
+  $('transition').value = look.transition;
+  $('font').value = look.font;
   $('background').value = resolveLook(look).bg.toLowerCase();
   $('background-reset').hidden = !look.background;
   if (document.activeElement !== $('brand')) $('brand').value = look.brand ?? '';
+  $('logo-pick').textContent = look.logo ? 'Change' : 'Choose picture';
+  $('logo-drop').hidden = !look.logo;
+  const mark = brandOf(look);
+  const branded = !!(look.brand || look.logo);
+  $('brand-place').value = mark.place;
+  $('brand-place').disabled = !branded || mark.fills;
+  $('brand-style').value = mark.style;
+  $('brand-style').disabled = !branded;
+  $('brand-alpha').value = mark.style === 'solid' ? BRAND_STYLES.watermark.alpha : mark.alpha;
+  $('brand-alpha').disabled = !branded;
+  $('brand-note').hidden = branded;
+  $('brand-alpha-now').textContent = mark.style === 'solid' ? 'Off' : `${mark.alpha}%`;
   $('code-size').value = look.codeSize ?? 48; // the middle of what is chosen automatically
   $('code-size-now').textContent = look.codeSize ? `${look.codeSize} px` : 'Automatic';
   $('code-size-reset').hidden = !look.codeSize;
@@ -674,10 +764,28 @@ function setCodeSize(codeSize) {
   if (e) seek(e.start + (e.scene.visual.type === 'code' ? codeTime(e, 0) : e.cues[partStarts(e.scene.visual)[e.scene.visual.parts.findIndex((v) => v.type === 'code')]] + 1));
 }
 
+// Plays the change into the scene that is shown, without sound.
+function showTransition() {
+  const mine = ++showing;
+  const e = timeline.entries[Math.max(1, current())];
+  if (!e) { notify('A transition needs two scenes.'); return; }
+  const start = performance.now();
+  const tick = (now) => {
+    if (mine !== showing || rec || busy || clock) return;
+    const t = (now - start) / 1000 - 0.6;
+    if (t > 1.6 || !timeline.entries.includes(e)) { draw(); return; }
+    if (t < 0) drawFrame(ctx, e.before, e.before.dur + t, project.look);
+    else drawFrame(ctx, e, t, project.look);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 function setLook(change) {
   Object.assign(project.look, change);
   showLook();
   draw();
+  needFonts();
   save();
 }
 
@@ -755,6 +863,90 @@ function insertBlock(text) {
   const before = area.value.slice(0, area.selectionStart);
   const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
   insertInline(`${lead}${text}\n\n`);
+}
+
+// ---- pictures ----
+
+const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : []));
+const lostPictures = (scene) => [...new Set(usedPictures(scene))].filter((name) => !Object.hasOwn(project.images, name))
+  .map((name) => `No picture is called "${name}". Add it with the Picture button.`);
+
+function openPictures() {
+  pause();
+  $('pictures-note').textContent = '';
+  showPictures();
+  $('pictures').showModal();
+}
+
+function showPictures() {
+  $('picture-carousel').hidden = Object.keys(project.images).length < 2;
+  const button = (textContent, onclick, more) => Object.assign(document.createElement('button'), { textContent, onclick, ...more });
+  $('picture-list').replaceChildren(...Object.entries(project.images).map(([name, { clip, w, h }]) => {
+    const figure = document.createElement('figure');
+    const small = Object.assign(document.createElement('canvas'), { width: Math.round((w / Math.max(w, h)) * 280) || 1, height: Math.round((h / Math.max(w, h)) * 280) || 1 });
+    const image = bitmapOf(clip);
+    if (image) small.getContext('2d').drawImage(image, 0, 0, small.width, small.height);
+    const at = scenes.findIndex((s) => usedPictures(s).includes(name));
+    const row = Object.assign(document.createElement('div'), { className: 'row' });
+    row.append(
+      button('Insert', () => { $('pictures').close(); insertPictures([name]); }, { ariaLabel: `Insert ${name}` }),
+      button('Remove', () => { delete project.images[name]; showPictures(); save(); }, { ariaLabel: `Remove ${name}`, disabled: at >= 0, title: at >= 0 ? `Used in scene ${at + 1}. Take it out of the script first.` : '' }),
+    );
+    figure.append(small, Object.assign(document.createElement('figcaption'), { textContent: name }), row);
+    return figure;
+  }));
+}
+
+// Inside a picture block only the names are added.
+function insertPictures(names, mode = '') {
+  const area = $('text');
+  const before = area.value.slice(0, area.selectionStart);
+  const open = [...before.matchAll(/^\s*```(\w*)/gm)];
+  if (!mode && open.length % 2 && open.at(-1)[1].toLowerCase() === 'picture') insertInline(`${/(^|\n)$/.test(before) ? '' : '\n'}${names.map((n) => `${n}: `).join('\n')}`);
+  else insertBlock(`\`\`\`picture${mode && ` ${mode}`}\n${names.map((n) => `${n}: `).join('\n')}\n\`\`\``);
+}
+
+// Stores files and resolves with their names. Problems are shown, the rest goes on.
+async function addPictures(files) {
+  const p = project;
+  const tell = (text) => { $('pictures-note').textContent = text; notify(text); };
+  const names = [];
+  const wrong = [];
+  tell('Adding…');
+  for (const file of files) {
+    try {
+      const picture = await storePicture(p.id, file);
+      const name = nameFor(file.name, Object.keys(p.images));
+      p.images[name] = picture;
+      names.push(name);
+    } catch (e) { wrong.push(e.message); }
+  }
+  if (project !== p) { // another video was opened meanwhile
+    if (names.length) await store.putProject(p.id, JSON.stringify(p));
+    return [];
+  }
+  if (names.length) save();
+  tell(wrong.join(' ') || `Added ${names.join(', ')}.`);
+  refresh();
+  return names;
+}
+
+async function pickLogo(file) {
+  const p = project;
+  notify('Adding…');
+  try {
+    const logo = await storePicture(p.id, file);
+    if (project === p) setLook({ logo });
+  } catch (e) { notify(e.message); }
+}
+
+// Pictures that are dropped or pasted into the script.
+const picturesIn = (data) => [...(data?.files ?? [])].filter((f) => f.type.startsWith('image/'));
+async function takePictures(e, files) {
+  e.preventDefault();
+  if (rec || busy || !files.length) return;
+  const names = await addPictures(files);
+  if (names.length && !rec && !busy) insertPictures(names);
 }
 
 // ---- delete videos ----
@@ -1145,8 +1337,8 @@ const DRAWN = 2; // raise it when the app draws videos differently
 
 // Changes when the exported video would look or sound different.
 async function fingerprint() {
-  const { text, look, takes, sound: { sync, tone, ...sound } } = project;
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound])));
+  const { text, look: { brand, logo, brandPlace, brandStyle, brandAlpha, transition, font, ...look }, images, takes, sound: { sync, tone, ...sound } } = project;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([DRAWN, text, look, takes, sound, ...(brand || logo || Object.keys(images).length ? [brand, logo, images, brandPlace, brandStyle, brandAlpha] : []), ...(transition !== 'rise' ? [{ transition }] : []), ...(font !== 'auto' ? [{ font }] : [])])));
   return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
 const exportButtons = (...shown) => { for (const id of ['export-again', 'export-remove', 'export-save', 'export-cover', 'download']) $(id).hidden = !shown.includes(id); };
@@ -1242,6 +1434,9 @@ async function runExport() {
     const shape = shapeOf(project.look);
     const print = await fingerprint();
     await audio.loadAll(project.id, timeline.entries, project.sound);
+    await loadFonts(fontsIn(project.look, scenes));
+    const lost = await loadPictures(project);
+    if (lost.length) throw new Error(`Missing picture: ${lost.join(', ')}. Add it again, then export.`);
     const { file, video } = await exportVideo({
       timeline, sound: project.sound, look: project.look, name: project.name, signal: abort.signal,
       onProgress: (p) => { $('progress').value = p; },
@@ -1275,7 +1470,7 @@ function typed(e) {
 }
 $('text').oninput = typed;
 $('text').addEventListener('scroll', moveMark);
-new ResizeObserver(() => { if (marked !== null) markScene(marked); }).observe($('text'));
+new ResizeObserver(() => { showSplits(); if (marked !== null) markScene(marked); }).observe($('text'));
 document.addEventListener('selectionchange', () => { if (project && !$('text').disabled) follow(false); });
 $('name').oninput = () => { project.name = $('name').value; save(); };
 $('projects').onchange = (e) => openProject(e.target.value);
@@ -1295,6 +1490,9 @@ $('deleter').oncancel = (e) => { if (deleting) e.preventDefault(); };
 // $('templates').onclose = () => work?.abort();
 // wireTabs($('from-tabs'), showSource);
 // showSource('from-link');
+$('transition').onchange = (e) => { setLook({ transition: e.target.value }); showTransition(); };
+$('font').onchange = (e) => setLook({ font: e.target.value });
+$('transition-play').onclick = () => showTransition();
 $('pattern').onchange = (e) => setLook({ pattern: e.target.value });
 $('style').onchange = (e) => setLook({ style: e.target.value });
 $('background').oninput = (e) => setLook({ background: e.target.value });
@@ -1361,8 +1559,32 @@ $('export-again').onclick = runExport;
 $('export-save').onclick = saveExport;
 $('export-cover').onclick = downloadCover;
 $('export-remove').onclick = removeExport;
+$('pictures-open').onclick = openPictures;
+$('pictures-close').onclick = () => $('pictures').close();
+$('picture-carousel').onclick = () => { $('pictures').close(); insertPictures(Object.keys(project.images), 'carousel'); };
+$('picture-add').onclick = () => $('picture-file').click();
+$('picture-file').onchange = async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (files.length) { await addPictures(files); showPictures(); }
+};
+$('logo-pick').onclick = () => $('logo-file').click();
+$('logo-file').onchange = (e) => { const [file] = e.target.files; e.target.value = ''; if (file) pickLogo(file); };
+$('logo-drop').onclick = () => setLook({ logo: null });
+$('script').addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); $('script').classList.add('dropping'); } });
+$('script').addEventListener('dragleave', (e) => { if (!$('script').contains(e.relatedTarget)) $('script').classList.remove('dropping'); });
+$('script').addEventListener('drop', (e) => { $('script').classList.remove('dropping'); if (e.dataTransfer.types.includes('Files')) takePictures(e, picturesIn(e.dataTransfer)); });
+// Text that is copied from Word also has a picture of itself: then the text is wanted.
+$('text').addEventListener('paste', (e) => { const files = picturesIn(e.clipboardData); if (files.length && !e.clipboardData.types.includes('text/plain')) takePictures(e, files); });
 $('help').onclick = () => openGuide();
 $('business').onclick = () => openGuide('Business');
+$('brand-place').append(...Object.entries(BRAND_PLACES).map(([id, name]) => new Option(name, id)));
+$('brand-style').append(...Object.entries(BRAND_STYLES).map(([id, { name }]) => new Option(name, id)));
+Object.assign($('brand-alpha'), BRAND_ALPHA);
+$('brand-place').onchange = () => setLook({ brandPlace: $('brand-place').value });
+$('brand-style').onchange = () => setLook({ brandStyle: $('brand-style').value, brandAlpha: null }); // each style has its own strength
+// Moving it asks for a watermark, so the normal style becomes one.
+$('brand-alpha').oninput = () => setLook({ brandAlpha: +$('brand-alpha').value, ...(brandOf(project.look).style === 'solid' && { brandStyle: 'watermark' }) });
 $('brand').oninput = () => setLook({ brand: $('brand').value.trim() });
 $('icons-open').onclick = () => openGuide('Icons');
 $('copy-ai').onclick = () => copyText(instructions(), 'Copied. Paste it into an AI chat and add your topic at the end.');
@@ -1401,7 +1623,7 @@ for (const [label, voices] of Object.entries(VOICES)) {
 }
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, item]) => [k, item.name]));
 // NOT IN V1: add ['video-length', names(LENGTHS)], ['raw-amount', names(AMOUNTS)], ['raw-language', names(LANGUAGES)] to this list.
-for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC]]) {
+for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC], ['transition', names(TRANSITIONS)], ['font', { auto: 'Automatic (from the style)', ...names(FONTS) }]]) {
   for (const [value, label] of Object.entries(options)) $(id).append(new Option(label, value));
 }
 const samples = ['400 20px "Plex Sans"', '600 20px "Plex Sans"', '700 20px "Plex Sans"', '400 20px "Plex Mono"', '600 20px "Plex Mono"'];

@@ -2,6 +2,8 @@
 import { parse } from './parser.js';
 import { entry } from './timeline.js';
 import { drawFrame } from './render.js';
+import { FONTS, loadFonts } from './fonts.js';
+import { TRANSITIONS } from './transitions.js';
 import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook } from './look.js';
 import { ICONS, ICON_GROUPS } from './icons.js';
 import { COLORS } from './markup.js';
@@ -34,6 +36,9 @@ const COLOR_USES = [
 const GROUPS = [
   { title: 'Several blocks in one scene', note: 'Everything between @group and @end stays in one scene. The blocks appear one after another.', text: '## Login လုပ်ပုံ\n\n@group\n\n```motion\ngirl typing: မြမြ\n```\n\n- Password ရိုက်\n- Server က စစ်\n\n```js\nif (ok) login();\n```\n\n@end' },
   { title: 'Say something for each block', note: 'A paragraph is spoken when the block below it appears.', text: '## Cache\n\n@group\n\nCache က data ကို ခဏ သိမ်းထားပါတယ်။\n\n```motion\ncache: Cache\n```\n\nCode နဲ့ ဒီလို ရေးပါတယ်။\n\n```js\ncache.set("user", su);\ncache.get("user");\n```\n\n@end' },
+  { title: 'Wait before a block', note: '@wait 2 is a pause of 2 seconds before the next block appears. Use 0.5 to 30 seconds. The auto voice is quiet during the pause.', text: '## အဖြေက ဘာလဲ\n\n@group\n> 2 + 3 × 4 = ?\n\n@wait 3\n- :check: 14 ပါ\n@end' },
+  { title: 'Wait inside motion or flow', note: 'Write @wait on its own line inside the block. The next line appears after the pause.', text: '## Server ဆီ သွားပုံ\n\n@group\n```motion\nlaptop: Browser\n@wait 2\nserver: Server\n```\n\n```flow\nBrowser -> Server: request\n@wait 2\nServer -> Browser: response\n```\n@end' },
+  { title: 'A font for one block', note: 'Write @font above a block in a group, and only that block changes. Under a heading it changes the whole scene.', text: '## စကားပုံ\n\n@group\n@font handwriting\n> Practice makes **perfect**.\n\n- နေ့တိုင်း လေ့ကျင့်ပါ\n- အမှားကနေ သင်ယူပါ\n@end' },
   { title: 'Only show, do not read', note: 'The auto voice reads lists, quotes and dialogues. Write @view above one to only show it, or @group view for the whole group.', text: '## Git\n\n@group\n\nCommand သုံးခုကို မှတ်ထားပါ။\n\n@view\n- git add\n- git commit\n- git push\n\n```motion\nboy typing: Aung\n```\n\n@end' },
 ];
 
@@ -43,6 +48,14 @@ const CODE = [
   { title: 'Font size', note: 'size{…} sets the font size of one block, from 24 to 96. For the whole video, use Design → Code font size.', text: '```js size{72}\nlet a = 1;\na += 1;\n```' },
   { title: 'Before and after', note: 'In a diff block, lines that start with - are red and + are green.', text: '```diff\n- var count = 0;\n+ let count = 0;\n  count += 1;\n```' },
   { title: 'Terminal commands', note: 'Use sh for commands. Text after # is a comment.', text: '```sh\n# Branch အသစ် ဖန်တီး\ngit switch -c login\ngit push -u origin login\n```' },
+];
+
+const PICTURE_USES = [
+  { title: 'Your own picture', note: 'Add it with the Picture button, or drop or paste it into the script. Write its name, and a caption after the colon if you like. It zooms in slowly.', text: '## ဆိုင်အသစ်\n\n```picture\nshop: ဆိုင်ခွဲအသစ် ဖွင့်ပါပြီ\n```' },
+  { title: 'Several pictures', note: 'One name per line. They follow each other, one step each.', text: '```picture\nbefore: အရင်က\nafter: အခု\n```' },
+  { title: 'Carousel', note: 'Write carousel after picture. The pictures slide past like a carousel post, one step each, with the next one showing at the side. Good for products, menus and steps.', text: '## ထုတ်ကုန်အသစ်များ\n\n```picture carousel\nbag: လက်ကိုင်အိတ်\nshoes: ဖိနပ်\nwatch: နာရီ\n```' },
+  { title: 'A screenshot', note: 'Write still after picture, so that it does not zoom and all of its edges are seen.', text: '```picture still\napp-screen: App အသစ်\n```' },
+  { title: 'The whole screen', note: 'Write full after picture. The picture fills the screen, behind the heading and captions, so its edges can be cut off.', text: '## ပင်လယ်ကမ်းခြေ\n\n```picture full\nbeach\n```' },
 ];
 
 const BUSINESS_USES = [
@@ -220,7 +233,7 @@ const TITLES = {
   flyingdrone: 'Flying a drone',
   football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...BUSINESS_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -239,10 +252,18 @@ export const PATTERN_USE = {
 export const STYLE_USE = {
   clean: 'Everyday default', bold: 'Titles that must stand out', soft: 'Friendly, for beginners', terminal: 'Code and command line',
 };
+export const FONT_USE = {
+  sans: 'Clear and neutral, for everything', serif: 'Classic, like a book. News, quotes, history', rounded: 'Soft and friendly. Children, food, health', narrow: 'Tall and strong. Big titles, sport, sales',
+  handwriting: 'Personal, like a note. Stories, recipes. Best for short texts', mono: 'Every letter is as wide. Code, technical topics',
+};
+export const TRANSITION_USE = {
+  rise: 'The usual one. Moves up and fades', none: 'Straight to the next scene', fade: 'Calm, for stories and photos', slide: 'Next step, lists and tours', up: 'Like scrolling a feed',
+  cover: 'The new scene slides over the old one', wipe: 'A colored line passes. Before and after', circle: 'Opens from the middle. A reveal', blinds: 'Stripes open. News and sport', zoom: 'Goes into the scene. Energy', flash: 'A white flash. Photos, fast videos',
+};
 export const LANGUAGES = 'js ts python java go rust c cpp csharp php kotlin swift ruby sql sh yaml dockerfile diff';
 
 export const instructions = () => aiInstructions({
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, languages: LANGUAGES, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, fonts: FONT_USE, languages: LANGUAGES, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
 const el = (tag, props = {}, ...children) => {
@@ -293,11 +314,19 @@ export function buildGuide(actions) {
 
   const uses = (title, names, purpose, key) => el('section', {}, el('h3', { textContent: title }),
     el('div', { className: 'uses' }, ...Object.entries(names).map(([id, item]) => el('div', { className: 'use' },
-      preview('# **Aa** :rocket: API', { ...DEFAULT_LOOK, [key]: id }),
+      preview(key === 'font' ? '# **Aa** မြန်မာ API' : '# **Aa** :rocket: API', { ...DEFAULT_LOOK, [key]: id }),
       el('div', {}, el('strong', { textContent: item.name ?? item }), el('span', { textContent: purpose[id] }), el('code', { textContent: `@${key} ${id}` }),
         el('div', { className: 'row' },
           el('button', { textContent: 'Whole video', onclick: () => actions.use(key === 'theme' ? { theme: id, background: null } : { [key]: id }) }),
           el('button', { textContent: 'One scene', onclick: () => actions.insert(`@${key} ${id}`) })))))));
+
+  // Drawn again when the fonts are there.
+  const fonts = () => {
+    const cards = () => uses('Fonts', FONTS, FONT_USE, 'font');
+    const first = cards();
+    loadFonts(Object.keys(FONTS)).then((more) => { if (more) first.replaceWith(cards()); }, () => {});
+    return first;
+  };
 
   const icons = () => {
     const none = el('p', { textContent: 'No icon with that name.', hidden: true });
@@ -355,7 +384,7 @@ export function buildGuide(actions) {
     Colors: colors,
     Themes: () => [
       el('p', { textContent: '“Whole video” changes the design now. “One scene” inserts a line such as @theme ocean. Put that line under a scene’s heading.' }),
-      uses('Color themes', THEMES, THEME_USE, 'theme'), uses('Patterns', PATTERNS, PATTERN_USE, 'pattern'), uses('Styles', STYLES, STYLE_USE, 'style'),
+      uses('Color themes', THEMES, THEME_USE, 'theme'), uses('Patterns', PATTERNS, PATTERN_USE, 'pattern'), uses('Styles', STYLES, STYLE_USE, 'style'), fonts(), uses('Transitions between scenes', TRANSITIONS, TRANSITION_USE, 'transition'),
       el('p', {}, 'Any background color for one scene: ', el('code', { textContent: '@background #0E4430' })),
     ],
     Code: code,
@@ -408,6 +437,10 @@ export function buildGuide(actions) {
       examples(DIALOGUE_USES, moving),
     ],
     Diagrams: () => [examples(DIAGRAMS)],
+    Pictures: () => [
+      el('p', { textContent: 'Show your own photos, screenshots and products. They stay with your video. A gray card means that no picture has that name yet. A logo for every scene is in Design → Logo, with its position and a watermark style.' }),
+      examples(PICTURE_USES, moving),
+    ],
     Business: () => [
       el('p', { textContent: 'Blocks for company pages: results, plans, offers and customers. They appear step by step, like lists. Without a script, the auto voice reads them.' }),
       examples(BUSINESS_USES, moving),

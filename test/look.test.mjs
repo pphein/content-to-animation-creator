@@ -45,3 +45,14 @@ test('people have natural skin and hair on every theme', () => {
   }
   assert.ok(seen.skin.size <= 2 && seen.hair.size <= 2, [...seen.skin, ...seen.hair].join());
 });
+
+test('a brand has a position, a style and a strength that are always valid', async () => {
+  const { BRAND_PLACES, BRAND_STYLES, brandOf } = await import('../public/look.js');
+  assert.deepEqual(brandOf({}), { style: 'solid', place: 'top-left', side: 'top', align: 'left', fills: false, alpha: 100 });
+  for (const brandPlace of Object.keys(BRAND_PLACES)) assert.equal(brandOf({ brandPlace }).place, brandPlace);
+  for (const brandStyle of Object.keys(BRAND_STYLES)) assert.equal(brandOf({ brandStyle }).style, brandStyle);
+  assert.equal(brandOf({ brandStyle: 'watermark' }).alpha, 45);
+  assert.equal(brandOf({ brandStyle: 'watermark', brandAlpha: 500 }).alpha, 80);
+  assert.equal(brandOf({ brandStyle: 'solid', brandAlpha: 20 }).alpha, 100);
+  assert.equal(brandOf({ brandStyle: 'constructor', brandPlace: 'toString' }).place, 'top-left');
+});

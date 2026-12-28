@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.OffscreenCanvas ??= class { getContext() { return { font: '', measureText: (s) => ({ width: s.length * 10 }) }; } };
-const { parse, timeEdit } = await import('../public/parser.js');
+const { parse, settingEdit } = await import('../public/parser.js');
 const { buildTimeline, entry } = await import('../public/timeline.js');
 const { TEMPLATES } = await import('../public/templates.js');
 const { suggest } = await import('../public/suggest.js');
 
 const times = (text) => parse(text).map((s) => s.time);
-const apply = (text, i, n) => { const e = timeEdit(text, i, n); return e && text.slice(0, e.from) + e.insert + text.slice(e.to); };
+const apply = (text, i, n) => { const e = settingEdit(text, i, 'time', n); return e && text.slice(0, e.from) + e.insert + text.slice(e.to); };
 
 test('@time belongs to one scene', () => {
   assert.deepEqual(times('## A\n@time 8\nhello\n\n## B\nx'), [8, undefined]);

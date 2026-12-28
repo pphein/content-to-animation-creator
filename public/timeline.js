@@ -1,6 +1,6 @@
 // Decides when every scene starts and when each step inside it appears.
 import { plain, visualsOf } from './parser.js';
-import { talkChunks, captionChunks, partSteps, stepsOf } from './render.js';
+import { talkChunks, captionChunks, partSteps, stepsOf, waitsOf } from './render.js';
 import { spokenParts } from './speech.js';
 
 export const LEAD = 0.25; // silence before the voice starts
@@ -19,7 +19,7 @@ export function estimate(scene) {
   const speech = burmese / 15 + (text.length - burmese) / 14;
   if (said) return Math.max(3, speech + said.length * 0.9);
   const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
-    : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : v.type === 'cta' ? 4.5 : 0), 0);
+    : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : v.type === 'cta' ? 4.5 : v.type === 'picture' ? Math.max(1.6, v.items.length) * 2.5 : 0), 0);
   return Math.max(3, speech, reading, stepCount(scene) * 1.6 + 1.2);
 }
 
@@ -58,8 +58,8 @@ function spread(known, n, voice) {
 
 // Without a voice that knows better, a group moves on by the length of its texts.
 function groupTimes(scene, voice) {
-  const said = spokenParts(scene).map((p) => ({ step: p.step, size: plain(p.text).length + 3 }));
-  const all = said.reduce((sum, p) => sum + p.size, 0);
+  const said = spokenParts(scene).map((p) => ({ step: p.step, size: p.silent ? 0 : plain(p.text).length + 3 }));
+  const all = said.reduce((sum, p) => sum + p.size, 0) || 1;
   const known = [];
   let at = 0;
   for (const { step, size } of said) {
@@ -72,10 +72,13 @@ function groupTimes(scene, voice) {
 // `scene.time` is the length someone chose with @time. A voice is never cut off:
 // the scene waits after it, or lasts longer than the chosen time.
 export function entry(scene, take, start = 0) {
-  const voice = take?.duration ?? (scene.time ? scene.time - LEAD - TAIL : estimate(scene));
+  // The auto voice has the pauses of @wait in it. In a recording the speaker decides.
+  const waits = take && !take.auto ? [] : waitsOf(scene.visual);
+  const pause = take ? 0 : waits.reduce((sum, [, s]) => sum + s, 0);
+  let voice = take?.duration ?? (scene.time ? Math.max(1, scene.time - LEAD - TAIL - pause) : estimate(scene));
   const n = stepCount(scene);
   let cues = (take?.cues ?? []).slice(0, n);
-  if (scene.visual.type === 'group') {
+  if (scene.visual.type === 'group' || waits.length) {
     cues = spread(cues.length ? cues : groupTimes(scene, voice), n, voice);
   } else if (!cues.length && scene.visual.type === 'talk') {
     cues = weightTimes(talkChunks(scene), voice, take?.marks).slice(1);
@@ -84,6 +87,9 @@ export function entry(scene, take, start = 0) {
     const size = [scene.narration, ...scene.visual.said.map((s) => s.text)].map((s, i) => plain(s).length + (i ? 13 : 0));
     const all = size.reduce((a, b) => a + b, 0);
     cues = size.map((_, i) => (size.slice(0, i).reduce((a, b) => a + b, 0) / all) * voice).slice(1);
+  } else if (!cues.length && scene.visual.type === 'picture') {
+    // The first picture is a step without a cue, and is shown as long as the others.
+    cues = Array.from({ length: n }, (_, i) => (voice * (i + 1)) / (n + 1));
   } else if (cues.length < n) {
     // Steps not marked while recording are spread over the time that is left.
     const marked = cues.length > 0;
@@ -93,7 +99,15 @@ export function entry(scene, take, start = 0) {
     for (let i = 0; i < missing; i++) cues.push(from + gap * (marked ? i + 1 : i));
   }
   const captions = scene.visual.type === 'talk' ? [] : captionChunks(scene);
-  const times = weightTimes(captions, voice, take?.marks);
+  let times = weightTimes(captions, voice, take?.marks);
+  if (pause) {
+    // Everything after a pause is later by that time, the captions too.
+    const before = cues;
+    const later = (is) => waits.reduce((sum, w) => sum + (is(w[0]) ? w[1] : 0), 0);
+    cues = before.map((at, k) => at + later((step) => step <= k));
+    times = times.map((at) => at + later((step) => step < n && at >= before[step] - 0.3));
+    voice = Math.max(voice + pause, cues.at(-1) + 1);
+  }
   return {
     scene, take, start, voice,
     dur: Math.max(LEAD + voice + TAIL, scene.time ?? 0),
@@ -110,6 +124,8 @@ export function buildTimeline(scenes, takes) {
     start += e.dur;
     return e;
   });
+  // Neighbours, for the transitions between them.
+  entries.forEach((e, i) => { e.before = entries[i - 1]; e.after = entries[i + 1]; });
   // The first frame is what people see before they press play, so it is not empty.
   if (entries.length) entries[0].opening = true;
   return { entries, total: start };

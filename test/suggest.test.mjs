@@ -27,7 +27,7 @@ test('blocks are suggested at the start of a line and get their end', () => {
 
 test('every block from the / menu can be parsed', () => {
   for (const { label, insert } of at('/|').items) {
-    const text = insert.startsWith('| ') ? insert : insert.replace('|', { motion: 'server', action: 'typing', dialogue: 'boy: hi', code: 'a', settings: 'theme ocean' }[label] ?? '');
+    const text = insert.startsWith('| ') ? insert : insert.replace('|', { motion: 'server', action: 'typing', dialogue: 'boy: hi', picture: 'shop', code: 'a', settings: 'theme ocean' }[label] ?? '');
     assert.deepEqual(parse(`## A\n\n${text}`).flatMap((s) => s.warnings), [], label);
   }
 });

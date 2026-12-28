@@ -50,6 +50,8 @@ The tutorial opens by itself when you have no videos yet. Click **Watch me** in 
 4. Choose **Portrait 9:16** or **Landscape 16:9** above the preview. You can change it at any time: the script, voices and timing stay the same. A new video starts with the shape you used last.
 5. Click **Export MP4**. The video downloads to your device when it is ready. The first scene is its thumbnail, and **Thumbnail** downloads that picture as a JPG, for example for YouTube. **Save** in the same window also keeps it in the app, one portrait and one landscape for each video. After that, **Export MP4** opens the saved one at once to watch or download, and tells you if you changed the video since. **Export again** makes a new one.
 
+**Lines between scenes.** The script shows a dashed line with the scene number where each new scene starts. It is only a guide and not a part of your text.
+
 **Suggestions** open while you type: `/` at the start of a line lists every block, `:` finds icons, `{` colors, and `@` settings. After the language of a code block, a space lists `size`, steps, `good` and `bad`, and `size{` lists font sizes. In a `motion` or `dialogue` block they list drawings, actions, characters and feelings. Choose with **↑ ↓**, insert with **Enter** or **Tab**, close with **Esc**. The rules are in `public/suggest.js`.
 
 To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes to the replace box). Each match is highlighted and its scene is shown. **Ctrl+Z** in the script undoes a replacement.
@@ -68,6 +70,14 @@ Editing the script keeps your recordings. A scene is marked when its script no l
 | `cta` | A call to action with `title:`, `button:`, `link:` and `note:` |
 
 **Design → Brand name** shows your company or page name on every scene. **New video → Business and marketing** has six scripts to start from. Their numbers, names and quotes are only examples, so write your own over them.
+
+**Your own pictures.** Click **Picture** above the script to add photos, screenshots or product pictures (JPG, PNG, WebP or SVG), or drop or paste them into the script. A `picture` block shows them by name, with a caption after the colon:
+
+    ```picture
+    shop: Our new shop
+    ```
+
+Several names follow each other, one step each. `picture carousel` slides from one to the next, with the neighbours at the sides and dots below. **Picture → Insert all as carousel** writes it for you. `picture still` does not zoom, for screenshots. `picture full` fills the whole screen behind the heading. **Design → Logo** shows a logo on every scene, beside the brand name. **Brand position** puts them at the top or bottom, left, center or right, or in the center of the screen. **Brand style** can make them a watermark: small in that position, large in the middle, or repeated over the whole video, with a strength you choose. Pictures are stored with the video, at most 2160 pixels long, and without the place a phone may have written into them.
 
 **Scene time.** A scene lasts as long as its voice, or as long as its text needs. To choose the time yourself, click the scene and write the seconds (2 to 300) in **Scene time** under **Voice**. This adds a line such as `@time 8` to the script, which you can also write yourself: under a heading, or below the paragraph or block. Without a voice, the steps are spread over that time. With a voice, the scene waits after it. A voice is never cut off, so a time that is too short has no effect. **Automatic** removes the line.
 
@@ -100,10 +110,11 @@ Click **New video**, open **Raw content or data**, and paste notes, an article, 
 - `<javascript>` is shown exactly like that, as code, and the voice reads only the word. Pasted HTML, such as `<b>` or `<h1>Title</h1>`, is still removed. Put it in backticks to show it.
 - `{green:text}` colors words, `==text==` highlights them.
 - `@group` … `@end` shows several blocks (motion, lists, code, tables and so on) in one scene, one after another. A paragraph is spoken when the block below it appears. `@view` above a block, or `@group view`, shows it without reading it aloud.
+- `@wait 2` in a group is a pause of 2 seconds (0.5 to 30) before the next block appears. Inside a `motion`, `flow` or `sequence` block it is a pause before the next line. The scene gets longer by that time, and the auto voice is quiet during it. In your own recording you decide when each step appears, so `@wait` is not used there.
 - Code is as large as its lines allow. When it is too long for the screen, it scrolls up during the scene, or to each step when you mark lines, such as ```` ```js {1-3,8-12} ````.
 - The font size of code is chosen for you. Set your own for the whole video under **Design → Code font size**, or for one block with `size{60}` after the language (24 to 96).
 - `good{3}` and `bad{1-2}` after a code language mark right and wrong lines. `diff` blocks do it from `+` and `-`.
-- `@theme ocean`, `@background #0E4430`, `@pattern dots` and `@style bold` under a heading change one scene.
+- `@theme ocean`, `@background #0E4430`, `@pattern dots` and `@style bold` under a heading change one scene. `@transition slide` changes how one scene comes in, instead of the transition of the video. `@font serif` does the same for the font. In a group, `@font` above a block changes only that block.
 
 ## Stories for toddlers
 
@@ -129,6 +140,10 @@ Click **New video**, open **Raw content or data**, and paste notes, an article, 
 In **Format guide**, click **Copy for AI** and paste the text into any AI chat with your topic at the end. Paste the answer into a new video. The instructions are built from the guide's own data in `public/instructions.js`.
 
 ## Design
+
+**Design → Font** has sans, serif, rounded, narrow, handwriting and code fonts, each with a matching Burmese font. **Automatic** follows the style. Code blocks always use the code font. A font is loaded only when a video uses it. Burmese has no handwriting or narrow font here, so it uses a rounded or the usual one.
+
+**Design → Scene transition** chooses how scenes change: rise (the usual one), none, fade, slide, up, cover, wipe, circle, blinds, zoom or flash. Scenes keep their length, and the logo stays in its place.
 
 The **Design** tab has color themes, a custom background color, background patterns and four styles (Clean, Bold, Soft, Terminal). To add a theme, add one line to `THEME_SEEDS` in `public/look.js`. To add a starter template, add an entry to `public/templates.js`, or to `public/templates-motion.js` if it uses moving drawings, or to `public/templates-toddler.js` if it is for small children.
 

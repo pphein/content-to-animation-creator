@@ -2,7 +2,7 @@
 // so the exact time of every sentence and every list item is known.
 import { BUSINESS, businessTexts } from './business.js';
 import { plain } from './parser.js';
-import { partSteps } from './render.js';
+import { partSteps, startsShown } from './render.js';
 import { sentences } from './text.js';
 import { respell } from './words.js';
 import { ABBREVIATIONS } from './abbreviations.js';
@@ -49,7 +49,7 @@ export function castVoice({ female, pitch, rate }, sound) {
 export function spokenParts({ heading, visual: v, narration }) {
   const say = (text) => sentences(plain(text)).map((t) => ({ text: t, script: true }));
   const title = !narration && heading && v.type !== 'dialogue' ? [{ text: plain(heading) }] : [];
-  if (v.type !== 'group') return [...(narration ? say(narration) : title), ...shownParts(v, !narration)];
+  if (v.type !== 'group') return [...(narration ? [] : title), ...paused(v, narration ? say(narration) : [], shownParts(v, !narration), 0)];
   const parts = title;
   let first = 0; // the first step of the block
   for (const part of v.parts) {
@@ -57,12 +57,28 @@ export function spokenParts({ heading, visual: v, narration }) {
     // The block appears when its script starts. A dialogue waits for its first line.
     if (script.length && part.type !== 'dialogue') script[0].step = first;
     // An array has one step more in a group: its first line.
-    const own = shownParts(part, !narration).map((p) => ({ ...p, step: p.step >= -1 ? p.step + first + (part.type === 'array' ? 1 : 0) : first }));
-    parts.push(...script, ...own);
+    const own = shownParts(part, !narration).map((p) => ({ ...p, step: p.step >= -1 ? p.step + first + (startsShown(part) ? 1 : 0) : first }));
+    parts.push(...paused(part, script, own, first));
     first += partSteps(part);
   }
   if (v.rest) parts.push(...say(v.rest));
   return parts;
+}
+
+// Puts the pauses of a block (@wait) before the words of their step: `wait` seconds.
+// A step without words gets a part of its own, which is silent.
+function paused(v, script, own, first) {
+  if (!v.waits) return [...script, ...own];
+  if (v.waitSaid && script.length) delete script[0].step; // the block appears after these words
+  const parts = [...script, ...own];
+  const silent = [];
+  for (const [k, wait] of Object.entries(v.waits)) {
+    const step = +k < partSteps(v) ? first + +k : undefined; // undefined: after the last one
+    const at = step !== undefined && parts.find((p) => p.step === step);
+    if (at) at.wait = wait;
+    else silent.push({ text: '', wait, silent: true, ...(step !== undefined && { step }) });
+  }
+  return [...parts, ...silent];
 }
 
 // What is read of a picture. `all`: there is no script, so read what can be read.
@@ -78,6 +94,7 @@ function shownParts(v, all) {
   if (BUSINESS.includes(v.type)) return steps(businessTexts(v));
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
   if (v.type === 'motion') return steps(v.items.map((m) => m.label));
+  if (v.type === 'picture') return steps(v.items.map((i) => i.label), -1).map((p) => ({ ...p, least: 2 })); // seconds, also without a caption
   if (v.type === 'array') return steps(v.states.map((s) => s.note), -1);
   if (v.type === 'flow' || v.type === 'sequence') {
     const name = new Map(v.nodes.map((n) => [n.id, n.label]));
@@ -97,11 +114,15 @@ export function pronounce(text, words, voice) {
   return respell(named, words, burmese, voice.startsWith('my-') ? ABBREVIATIONS : []);
 }
 
+// Whether there is anything to read in a scene.
+export const hasWords = (scene, words, voice) => spokenParts(scene).some((p) => /[\p{L}\p{N}]/u.test(pronounce(p.text, words, voice)));
+
 // The exact words sent to the voice. A clip is out of date when this changes.
 export const sourceOf = (scene, words, voice) => spokenParts(scene).map((p) => {
-  if (!p.speaker) return pronounce(p.text, words, voice);
+  const pause = p.wait ? `[wait ${p.wait}] ` : '';
+  if (!p.speaker) return pause + pronounce(p.text, words, voice);
   const own = castVoice(p.speaker, { voice });
-  return `${own.voice} ${own.pitch} ${own.rate}: ${pronounce(p.text, words, own.voice)}`;
+  return `${pause}${own.voice} ${own.pitch} ${own.rate}: ${pronounce(p.text, words, own.voice)}`;
 }).join('\n');
 
 // A text is a string, or { text, voice, rate, pitch } for another voice.
@@ -131,6 +152,8 @@ export async function synthesize(scene, sound, words, decode) {
   let speechEnd = null;
   let sampleRate = 48000;
   for (const part of parts) {
+    at += part.wait ?? 0;
+    const from = at;
     if (part.step >= 0) cues[part.step] ??= at;
     if (part.script) marks.push([chars, at]);
     if (part.sound >= 0) {
@@ -145,10 +168,14 @@ export async function synthesize(scene, sound, words, decode) {
         at += GAP;
       }
     } else if (part.script) chars += count(part.text);
+    if (part.least) at = Math.max(at, from + part.least);
   }
   if (!pieces.length) return null;
   const last = pieces.at(-1);
-  const samples = new Float32Array(Math.ceil(last.at * sampleRate) + last.data.length + 1);
+  const end = parts.at(-1);
+  if (end.silent && end.step !== undefined) at += 1.2; // time to see what appeared last
+  const quiet = end.least || end.silent ? Math.ceil(at * sampleRate) : 0; // the last picture is seen long enough
+  const samples = new Float32Array(Math.max(quiet, Math.ceil(last.at * sampleRate) + last.data.length + 1));
   for (const p of pieces) samples.set(p.data, Math.round(p.at * sampleRate));
   return { samples, sampleRate, cues, marks, speechEnd };
 }

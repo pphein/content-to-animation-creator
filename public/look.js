@@ -2,6 +2,7 @@
 // { theme, background, pattern, style }; resolveLook turns it into a palette.
 // `codeSize` is the font size of code in pixels, or null to choose it by the code.
 import { MONO, SANS } from './text.js';
+import { familyOf } from './fonts.js';
 
 const THEME_SEEDS = {
   blueprint: ['Blueprint', '#173A9E', '#FFD43B', '#FF9A6B'],
@@ -40,7 +41,30 @@ export const SHAPES = {
 };
 export const shapeOf = (look) => (Object.hasOwn(SHAPES, look?.shape ?? '') ? look.shape : 'portrait');
 
-export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '' };
+export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto' };
+// Where the logo and brand name are, and how they look. `alpha` is how strong a
+// watermark is in percent, unless `look.brandAlpha` says something else.
+export const BRAND_PLACES = {
+  'top-left': 'Top left', 'top-center': 'Top center', 'top-right': 'Top right',
+  'middle-center': 'Center',
+  'bottom-left': 'Bottom left', 'bottom-center': 'Bottom center', 'bottom-right': 'Bottom right',
+};
+export const BRAND_STYLES = {
+  solid: { name: 'Normal' },
+  watermark: { name: 'Watermark', alpha: 45 },
+  large: { name: 'Large watermark in the middle', alpha: 14, fills: true },
+  repeated: { name: 'Repeated watermark', alpha: 12, fills: true },
+};
+export const BRAND_ALPHA = { min: 5, max: 80 };
+export function brandOf(look) {
+  const style = Object.hasOwn(BRAND_STYLES, look?.brandStyle ?? '') ? look.brandStyle : 'solid';
+  const place = Object.hasOwn(BRAND_PLACES, look?.brandPlace ?? '') ? look.brandPlace : 'top-left';
+  const { alpha, fills = false } = BRAND_STYLES[style];
+  const { min, max } = BRAND_ALPHA;
+  const [side, align] = place.split('-');
+  return { style, place, side, align, fills, alpha: alpha ? Math.min(max, Math.max(min, Number(look?.brandAlpha) || alpha)) : 100 };
+}
+
 export const CODE_SIZE = { min: 24, max: 96 };
 
 // ---- color ----
@@ -81,8 +105,8 @@ const TONES = {
 
 const cache = new Map();
 export function resolveLook(look) {
-  const { theme, background, pattern, style } = { ...DEFAULT_LOOK, ...look };
-  const key = [theme, background, pattern, style].join('|');
+  const { theme, background, pattern, style, font } = { ...DEFAULT_LOOK, ...look };
+  const key = [theme, background, pattern, style, font].join('|');
   if (cache.has(key)) return cache.get(key);
   const seed = THEMES[theme] ?? THEMES.blueprint;
   const bg = /^#[0-9a-f]{6}$/i.test(background ?? '') ? background : seed.bg;
@@ -106,6 +130,7 @@ export function resolveLook(look) {
     // Named colors, shifted until they are readable on this background.
     tones: Object.fromEntries(Object.entries(TONES).map(([name, [d, l]]) => [name, tone(d, l)])),
     ...(STYLES[style] ?? STYLES.clean),
+    ...(familyOf(font) && { family: familyOf(font) }), // otherwise the one of the style
   };
   if (cache.size > 200) cache.clear();
   cache.set(key, result);
@@ -114,16 +139,18 @@ export function resolveLook(look) {
 
 // ---- background ----
 
-let painted = { key: '', canvas: null };
+let painted = []; // the last two: a transition shows two scenes at once
 
 export function drawBackground(ctx, c, W, H) {
   const key = `${c.key}|${W}`;
-  if (painted.key !== key) {
+  let found = painted.find((p) => p.key === key);
+  if (!found) {
     const canvas = new OffscreenCanvas(W, H);
     paint(canvas.getContext('2d', { alpha: false }), c, W, H);
-    painted = { key, canvas };
+    found = { key, canvas };
+    painted = [found, ...painted].slice(0, 2);
   }
-  ctx.drawImage(painted.canvas, 0, 0);
+  ctx.drawImage(found.canvas, 0, 0);
 }
 
 function paint(ctx, c, W, H) {

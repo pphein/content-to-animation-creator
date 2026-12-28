@@ -1,11 +1,15 @@
 // Draws one frame of a scene. Pure function of time, so preview and export match.
 import { runs } from './markup.js';
-import { SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
+import { brandOf, SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
 import { drawMotion, drawSpeaker } from './motion.js';
 import { businessSteps } from './business.js';
+import { familyOf } from './fonts.js';
+import { bitmapOf } from './pictures.js';
+import { TRANSITIONS, blend, transitionOf } from './transitions.js';
+import { drawFull, drawPicture } from './render-picture.js';
 import { DRAW_BUSINESS } from './render-business.js';
 import { FEELINGS } from './cast.js';
-import { layout, fit, drawIcon, drawText, chunk, measure, splitGraphemes, MONO, SANS } from './text.js';
+import { layout, fit, drawIcon, drawText, chunk, measure, splitGraphemes, baseFont, setFont, MONO } from './text.js';
 
 // Phone apps cover the top, the bottom and part of the right edge of a Short,
 // so everything in a portrait video stays inside these bounds.
@@ -51,11 +55,22 @@ export function stepsOf(v) {
     case 'flow': case 'sequence': return v.edges.length;
     case 'table': return v.rows.length;
     case 'array': return v.states.length - 1;
+    case 'picture': return Math.max(0, v.items.length - 1);
     case 'group': return v.parts.reduce((sum, part) => sum + partSteps(part), 0);
     default: return businessSteps(v);
   }
 }
-export const partSteps = (v) => (v.type === 'array' ? v.states.length : Math.max(1, stepsOf(v)));
+// The first state of an array and the first picture are there from the start.
+export const startsShown = (v) => v.type === 'array' || v.type === 'picture';
+export const partSteps = (v) => (startsShown(v) ? stepsOf(v) + 1 : Math.max(1, stepsOf(v)));
+// The pauses of a scene as [step, seconds]. A step that does not exist is after the last one.
+export function waitsOf(v) {
+  if (v.type !== 'group') return Object.entries(v.waits ?? {}).map(([k, s]) => [+k, s]);
+  const all = new Map();
+  const starts = partStarts(v);
+  v.parts.forEach((part, i) => waitsOf(part).forEach(([k, s]) => all.set(starts[i] + k, (all.get(starts[i] + k) ?? 0) + s)));
+  return [...all].sort((a, b) => a[0] - b[0]);
+}
 // The first step of each part.
 export const partStarts = (v) => v.parts.map((_, i) => v.parts.slice(0, i).reduce((sum, part) => sum + partSteps(part), 0));
 
@@ -73,17 +88,61 @@ export function drawCover(ctx, e, look) {
 }
 
 export function drawFrame(ctx, e, t, look) {
+  ctx.globalAlpha = 1;
+  const into = e?.before && transitionOf(look, e.scene);
+  const time = into ? TRANSITIONS[into].time : 0;
+  const { style, side } = brandOf(look);
+  // The brand does not move with the scenes, unless it is behind them.
+  const still = style !== 'solid' || side !== 'middle';
+  if (!(t < time)) { drawMoment(ctx, e, t, look, true); return; }
+  const c = resolveLook({ ...look, ...e.scene.look });
+  const { w, h } = SHAPES[shapeOf(look)];
+  const [a, b] = [e.before, e].map((one, i) => {
+    if (sheets[i]?.width !== w || sheets[i].height !== h) sheets[i] = new OffscreenCanvas(w, h);
+    const to = sheets[i].getContext('2d', { alpha: false });
+    drawMoment(to, one, i ? t : one.dur, look, !still);
+    return sheets[i];
+  });
+  blend(ctx, into, a, b, Math.max(0, t) / time, W, H, c);
+  if (still) drawBrand(ctx, look, c, isFull(e) || isFull(e.before));
+}
+const sheets = []; // the two scenes of a transition
+const isFull = (e) => e?.scene.visual.type === 'picture' && e.scene.visual.mode === 'full';
+
+// One scene at one moment. `branded`: with the logo and name.
+function drawMoment(ctx, e, t, look, branded) {
+  // Only the usual transition moves a scene away at its end, and so does the last scene.
+  const leaves = !e?.after || transitionOf(look, e.after.scene) === 'rise';
   if (e?.opening) { e = opened(e); t += AHEAD; }
-  const c = resolveLook({ ...look, ...e?.scene.look }); // a scene may have its own look
+  const font = e?.scene.font ?? look?.font;
+  const c = resolveLook({ ...look, ...e?.scene.look, font }); // a scene may have its own look
+  setFont(familyOf(font));
   setShape(look, e);
   codeSize = look?.codeSize;
   ctx.globalAlpha = 1;
   drawBackground(ctx, c, W, H);
-  if (look?.brand) drawBrand(ctx, look.brand, c);
-  if (!e) return;
+  const out = e && leaves ? smooth((t - (e.dur - 0.28)) / 0.28) : 0;
+  const full = isFull(e);
+  const { style, side } = brandOf(look);
+  const onTop = style === 'solid' && side === 'top' && !!(look?.brand || look?.logo);
+  if (full) layer(ctx, 1 - out, () => drawFull(ctx, e.scene.visual, t, e, c, W, H, !!e.scene.heading || onTop));
+  if (branded && style === 'solid') drawBrand(ctx, look, c, full);
+  if (e) drawScene(ctx, e, t, c, out);
+  if (branded && style !== 'solid') drawBrand(ctx, look, c, full);
+  setFont(null);
+}
 
+// Draws one block, in its own font if it has one.
+function drawVisual(ctx, v, box, t, e, c) {
+  const family = familyOf(v.font);
+  if (!family) { DRAW[v.type](ctx, v, box, t, e, c); return; }
+  const before = setFont(family);
+  DRAW[v.type](ctx, v, box, t, e, { ...c, family });
+  setFont(before);
+}
+
+function drawScene(ctx, e, t, c, out) {
   const { heading, visual } = e.scene;
-  const out = smooth((t - (e.dur - 0.28)) / 0.28);
   ctx.save();
   ctx.translate(0, -70 * out);
   layer(ctx, 1 - out, () => {
@@ -92,18 +151,72 @@ export function drawFrame(ctx, e, t, look) {
       top += drawHeading(ctx, heading, t, c);
     }
     const box = { x: X, y: top, w: CW, h: BOTTOM - top };
-    DRAW[visual.type](ctx, visual, box, t, e, c);
+    drawVisual(ctx, visual, box, t, e, c);
     drawCaption(ctx, e, t, c);
   });
   ctx.restore();
 }
 
-// The name of a company or a page, above every scene. It stays during changes.
-function drawBrand(ctx, text, c) {
-  const size = wide ? 30 : 38;
-  const l = fit(text, { max: size, min: 20, weight: 700, maxWidth: CW * 0.8, maxLines: 1, family: c.family });
-  const line = { ...l, lines: l.lines.slice(0, 1) };
-  drawText(ctx, line, X, wide ? 18 : TOP - 74, { color: c.dim, bold: c.accent, c });
+// The logo and the name of a company or a page. They stay during changes. The
+// normal style is in the free space above or below the scene, or behind the
+// scene in the center, so that texts stay readable. A watermark is
+// drawn over the scene, so it is also seen on pictures.
+function drawBrand(ctx, look, c, full) {
+  const { style, side, align, fills, alpha } = brandOf(look);
+  const low = side === 'bottom';
+  const mark = brandMark(look, c, wide ? (low ? 34 : 48) : 76, wide ? (low ? 26 : 30) : 38, style === 'solid' ? c.dim : c.text);
+  if (!mark) return;
+  layer(ctx, alpha / 100, () => {
+    if (style !== 'solid') Object.assign(ctx, { shadowColor: c.bg, shadowBlur: 3, shadowOffsetX: 2, shadowOffsetY: 2 }); // a sharp edge, seen on a photo of any color
+    if (!fills) {
+      const middle = side === 'middle' ? H / 2 : low ? (wide ? 1057 : CAPTION.y + CAPTION.h + 52) : wide ? 38 : TOP - 50;
+      const x = X + (CW - mark.w) * { left: 0, center: 0.5, right: 1 }[align];
+      if (side !== 'top' && full && style === 'solid') { // the picture is not shaded there
+        ctx.fillStyle = c.panel;
+        round(ctx, x - 16, middle - mark.h / 2 - 6, mark.w + 32, mark.h + 12, 12 * c.radius);
+        ctx.fill();
+      }
+      mark.draw(ctx, x, middle);
+      return;
+    }
+    ctx.translate(W / 2, H / 2);
+    if (style === 'large') {
+      const k = Math.min((W * 0.72) / mark.w, (H * 0.34) / mark.h);
+      ctx.scale(k, k);
+      mark.draw(ctx, -mark.w / 2, 0);
+      return;
+    }
+    ctx.rotate(-0.4);
+    const [dx, dy] = [mark.w + 150, 230];
+    const far = Math.hypot(W, H) / 2;
+    const rows = Math.ceil(far / dy);
+    const columns = Math.ceil(far / dx) + 1;
+    for (let r = -rows; r <= rows; r++) {
+      for (let q = -columns; q <= columns; q++) mark.draw(ctx, (q + (r % 2 ? 0.5 : 0)) * dx - mark.w / 2, r * dy);
+    }
+  });
+}
+
+// The logo with the name beside it, or null. `tall` is the height of the logo.
+function brandMark(look, c, tall, size, color) {
+  const logo = look?.logo && bitmapOf(look.logo.clip);
+  const name = look?.brand;
+  const { family } = resolveLook(look); // the same in every scene
+  if (!logo && !name) return null;
+  const k = logo ? Math.min(tall / logo.height, (name ? 220 : 380) / logo.width) : 0;
+  const [w, h] = logo ? [logo.width * k, logo.height * k] : [0, 0];
+  const left = logo && name ? w + 18 : w;
+  const l = name && fit(name, { max: size, min: 20, weight: 700, maxWidth: CW * 0.8 - left, maxLines: 1, family });
+  const line = l && { ...l, lines: l.lines.slice(0, 1) };
+  return {
+    w: left + (line ? line.lines[0].width : 0),
+    h: Math.max(h, line ? l.lineHeight : 0),
+    draw(to, x, middle) {
+      to.imageSmoothingQuality = 'high';
+      if (logo) to.drawImage(logo, x, middle - h / 2, w, h);
+      if (line) drawText(to, line, x + left, middle - l.lineHeight / 2, { color, bold: c.accent, c });
+    },
+  };
 }
 
 // Draws the scene heading in the chosen style and returns the height it used.
@@ -158,7 +271,7 @@ function layer(ctx, alpha, fn) {
 function drawCaption(ctx, e, t, c) {
   const cap = e.captions.findLast((k) => t >= k.at);
   if (!cap || t > e.captionsEnd) return;
-  const l = layout(cap.text, { ...CAP, maxWidth: CW - 60 });
+  const l = fit(cap.text, { ...CAP, max: CAP.size, min: 30, maxWidth: CW - 60 });
   const w = l.width + 60;
   const h = l.height + 28;
   const y = CAPTION.y + (CAPTION.h - h) / 2;
@@ -235,7 +348,7 @@ export function codeTime(e, n) {
 
 // The room a part of a group gets: 6 is the whole screen.
 function room(v) {
-  if (v.type === 'motion' || v.type === 'array') return 3;
+  if (v.type === 'motion' || v.type === 'array' || v.type === 'picture') return 3;
   if (v.type === 'dialogue') return wide ? 3 : 4;
   if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
   if (v.type in DRAW_BUSINESS) return v.items?.length > 3 && !wide ? 4 : 3;
@@ -248,6 +361,7 @@ function room(v) {
 
 const DRAW = {
   ...DRAW_BUSINESS,
+  picture: drawPicture,
   // Several pictures in one scene, below each other, or side by side in
   // landscape. They appear in turn. When there is no more room, the first ones
   // move out of the way.
@@ -290,8 +404,8 @@ const DRAW = {
       const next = Number.isFinite(start[i + 1]) ? start[i + 1] : e.dur;
       const until = pans || next - start[i] > 3 ? next : e.dur;
       const cues = e.cues.slice(first[i], first[i] + partSteps(part)).map((q) => q - start[i]);
-      const own = { ...e, scene: { ...e.scene, visual: part }, cues: part.type === 'array' ? cues.slice(1) : cues.slice(0, stepsOf(part)), dur: until - start[i], ahead: start[i] <= 0.3 ? e.ahead : 0 };
-      layer(ctx, clamp((seen / size) * 1.4), () => DRAW[part.type](ctx, part, area, t - start[i], own, c));
+      const own = { ...e, scene: { ...e.scene, visual: part }, cues: startsShown(part) ? cues.slice(1) : cues.slice(0, stepsOf(part)), dur: until - start[i], part: true, ahead: start[i] <= 0.3 ? e.ahead : 0 };
+      layer(ctx, clamp((seen / size) * 1.4), () => drawVisual(ctx, part, area, t - start[i], own, c));
     });
     ctx.restore();
     ({ X, CW, wide } = whole);
@@ -319,7 +433,7 @@ const DRAW = {
     if (!chunks.length) return;
     const i = active(e, t) + 1;
     const at = i ? e.cues[i - 1] : 0;
-    const l = layout(chunks[Math.min(i, chunks.length - 1)], { ...TALK, maxWidth: CW });
+    const l = fit(chunks[Math.min(i, chunks.length - 1)], { max: TALK.size, min: 44, weight: TALK.weight, maxWidth: CW, maxHeight: box.h });
     const p = since(t, at, 0.4);
     layer(ctx, p, () => drawText(ctx, l, X, box.y + (box.h - l.height) / 2 + 40 * (1 - p), { color: c.text, bold: c.accent, chip: c.panel, c }));
   },
@@ -356,7 +470,7 @@ const DRAW = {
         const mid = y + l.lineHeight / 2;
         const x = X - 40 * (1 - p);
         if (v.ordered) {
-          ctx.font = `700 ${l.size}px ${SANS}`;
+          ctx.font = `700 ${l.size}px ${baseFont()}`;
           ctx.fillStyle = c.accent;
           ctx.textAlign = 'left';
           ctx.fillText(String(v.from + i), x, mid + l.size * 0.34);
@@ -803,7 +917,7 @@ function nodeBox(ctx, label, b, scale, on, c) {
   ctx.fill();
   outline(ctx, on ? c.accent : c.line, c);
   // The boxes of a long landscape flow are narrow. Smaller text keeps words whole.
-  const longest = wide ? Math.max(...label.split(/\s+/).map((s) => measure(s, `600 100px ${SANS}`))) : 0;
+  const longest = wide ? Math.max(...label.split(/\s+/).map((s) => measure(s, `600 100px ${baseFont()}`))) : 0;
   const max = longest ? clamp(Math.floor(((b.w - 34) / longest) * 100), 22, 44) : 44;
   const l = fit(label, { max, min: 22, weight: 600, maxWidth: b.w - 28, maxHeight: b.h - 8 });
   const color = on ? c.onAccent : c.text;

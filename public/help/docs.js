@@ -1,4 +1,30 @@
-// Search and copy on the documentation page.
+// Search and copy on the documentation page, in English and Burmese.
+const burmese = document.documentElement.lang === 'my';
+const SAY = burmese
+  ? { found: (n) => `အပိုင်း ${n} ခုမှာ တွေ့ပါတယ်`, none: 'ရှာမတွေ့ပါ။ တခြားစကားလုံးနဲ့ စမ်းကြည့်ပါ။', copied: 'ကူးပြီးပြီ', denied: 'ခွင့်မပြုပါ', close: 'ပိတ်ရန်', failed: 'မဖွင့်နိုင်ပါ', copy: 'Copy' }
+  : { found: (n) => `Found in ${n} ${n === 1 ? 'section' : 'sections'}`, none: 'Nothing found. Try another word.', copied: 'Copied', denied: 'Not allowed', close: 'Close editor', failed: 'Could not open', copy: 'Copy' };
+
+// In the app the page is in a window that has its own title and Close button.
+const inApp = parent !== window;
+document.documentElement.classList.toggle('in-app', inApp);
+if (inApp) addEventListener('scroll', () => { if (frameElement.offsetHeight) window.readTo = scrollY; });
+
+// The button in the app opens the language that was chosen last. Both languages have the
+// same ids, so the other one opens at the same section.
+const languages = [...document.querySelectorAll('.languages a')];
+const stored = () => { try { return localStorage.getItem('docs-language'); } catch { return null; } };
+const chosen = languages.find((a) => a.lang === stored());
+if (chosen && chosen.lang !== document.documentElement.lang) location.replace(chosen.href + location.hash);
+for (const a of languages) {
+  a.onclick = (e) => {
+    try { localStorage.setItem('docs-language', a.lang); } catch { /* it is only not remembered */ }
+    const seen = [...document.querySelectorAll('main h2')].findLast((h) => h.offsetParent && h.getBoundingClientRect().top < innerHeight / 2);
+    a.hash = scrollY > 200 && seen ? seen.id : '';
+    // Then the Back button of the browser does not go through the languages.
+    if (inApp) { e.preventDefault(); location.replace(a.href); }
+  };
+}
+
 const find = document.getElementById('find');
 const sections = [...document.querySelectorAll('main section')];
 const links = [...document.querySelectorAll('#contents li')];
@@ -7,7 +33,7 @@ const links = [...document.querySelectorAll('#contents li')];
 const pieces = sections.map((section) => {
   const out = [];
   for (const n of [...section.children].slice(1)) {
-    if (n.className === 'example' && out.length) out.at(-1).push(n); else out.push([n]);
+    if (n.classList.contains('example') && out.length) out.at(-1).push(n); else out.push([n]);
   }
   return out;
 });
@@ -28,7 +54,7 @@ function filter(q) {
     section.hidden = links[i].hidden = !any;
     if (any) count++;
   });
-  document.getElementById('found').textContent = !q ? '' : count ? `Found in ${count} ${count === 1 ? 'section' : 'sections'}` : 'Nothing found. Try another word.';
+  document.getElementById('found').textContent = !q ? '' : count ? SAY.found(count) : SAY.none;
 }
 
 // ---- / and @ in the search box ----
@@ -93,7 +119,7 @@ find.oninput = () => {
   const q = find.value.trim().toLowerCase();
   const word = q.slice(1);
   // Names that start with it, then words in a name, then words in a note.
-  const score = ({ name, note }) => (name.startsWith(q) ? 0 : name[0] !== q[0] ? 9 : name.slice(1).split(' ').some((w) => w.startsWith(word)) ? 1 : word.length > 2 && note.toLowerCase().split(/[^a-z]+/).some((w) => w.startsWith(word)) ? 2 : 9);
+  const score = ({ name, note }) => (name.startsWith(q) ? 0 : name[0] !== q[0] ? 9 : name.slice(1).split(' ').some((w) => w.startsWith(word)) ? 1 : word.length > 2 && (burmese ? note.toLowerCase().includes(word) : note.toLowerCase().split(/[^a-z]+/).some((w) => w.startsWith(word))) ? 2 : 9);
   shown = /^[/@]/.test(q) ? shortcuts.filter((s) => score(s) < 9).sort((a, b) => score(a) - score(b)) : [];
   if (!shown.length) { close(); filter(q); return; }
   filter('');
@@ -122,20 +148,43 @@ find.onkeydown = (e) => {
 for (const button of document.querySelectorAll('.signs button')) {
   button.onclick = () => { find.value = button.dataset.sign; find.focus(); find.oninput(); };
 }
+if (inApp) addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) parent.postMessage('close-documentation', location.origin); });
 // The keys work anywhere on the page: the sign is typed in the search box.
 addEventListener('keydown', (e) => {
-  if (!/^[/@]$/.test(e.key) || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  if (!/^[/@]$/.test(e.key) || e.ctrlKey || e.metaKey || e.target.matches('input, textarea')) return;
   e.preventDefault();
   find.value = e.key;
   find.focus();
   find.oninput();
 });
 
+// "Edit & Preview" is in its own file, which is loaded with the first click.
+let trying = null;
+const tryOut = () => (trying ??= import('./docs-try.js').catch((e) => { trying = null; throw e; }));
+
 document.querySelector('main').onclick = async ({ target }) => {
-  if (!target.matches('.example button')) return;
-  try {
-    await navigator.clipboard.writeText(target.nextElementSibling.textContent);
-    target.textContent = 'Copied';
-  } catch { target.textContent = 'Not allowed'; }
-  setTimeout(() => { target.textContent = 'Copy'; }, 1500);
+  const example = target.closest('.tools')?.parentElement;
+  if (!example) return;
+  if (target.matches('.copy')) {
+    try {
+      await navigator.clipboard.writeText(trying ? (await trying).textOf(example) : example.querySelector('pre').textContent);
+      target.textContent = SAY.copied;
+    } catch { target.textContent = SAY.denied; }
+    setTimeout(() => { target.textContent = SAY.copy; }, 1500);
+  }
+  if (target.matches('.open')) {
+    const name = target.dataset.name ??= target.textContent;
+    target.disabled = true;
+    try {
+      (await tryOut()).toggle(example, (open) => {
+        target.textContent = open ? SAY.close : name;
+        target.setAttribute('aria-expanded', open);
+        example.classList.toggle('trying', open);
+      });
+    } catch {
+      target.textContent = SAY.failed;
+      setTimeout(() => { target.textContent = name; }, 2500);
+    }
+    target.disabled = false;
+  }
 };

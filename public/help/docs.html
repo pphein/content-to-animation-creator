@@ -10,7 +10,9 @@
 </head>
 <body>
 <nav aria-label="Contents">
+<a class="home" href="/">← Back to the app</a>
 <h1>Documentation</h1>
+<p class="languages"><a href="docs.html" lang="en" hreflang="en" aria-current="page">English</a><a href="docs.my.html" lang="my" hreflang="my">မြန်မာ</a></p>
 <input id="find" type="search" placeholder="Search, or type / or @" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="signs" aria-autocomplete="list" aria-label="Search in the documentation">
 <div class="signs"><button type="button" data-sign="/">/ Blocks</button><button type="button" data-sign="@">@ Settings</button></div>
 <ul id="signs" role="listbox" aria-label="Shortcuts" hidden></ul>
@@ -42,9 +44,10 @@
 </nav>
 <main>
 <p>Everything that a script can have, with an example of each. In the app, <strong>Format guide</strong> shows the same examples moving, with a button to insert them.</p>
+<p><strong>Edit &amp; Preview</strong> on an example opens it in an editor with its video. Change it as you like: your script stays the same. <strong>Copy</strong> takes what you wrote.</p>
 <section>
 <h2 id="doc-make-a-video">Make a video</h2>
-<ol><li><strong>Start a new video.</strong> Click New video. Pick a template for a sale, a festival, a trend, a chat or a lesson, or start from Blank.</li><li><strong>Write your script.</strong> Edit the text on the left. The preview follows your cursor. In a chat, write viber, whatsapp, telegram, instagram, sms or imessage to change how it looks.</li><li><strong>Add your photos.</strong> Click Picture and add your photos. Insert sends one in the chat, or puts it in a scene of its own. Insert all puts them together in the style you choose, such as a grid or a gallery.</li><li><strong>Look in Format guide.</strong> It has a ready example of every block: groups, code, moving drawings, animal sounds, actions, dialogues, picture grids and galleries, chats, quizzes, a wheel, trends, offers and more. Point at an example to see it move. Insert puts it into your text.</li><li><strong>Type / for suggestions.</strong> Type / at the start of a line to add any block without opening the guide. Keep typing to search, such as /quiz. Documentation at the top explains everything, with examples to copy.</li><li><strong>Choose a design.</strong> The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.</li><li><strong>Add a voice.</strong> In the Sound tab, click Auto voice for all scenes. Or select a scene and press R to record yourself. Music is in the same tab.</li><li><strong>Check it.</strong> Click Play or press Space. Click a scene in the list to jump to it and to its text.</li><li><strong>Export the video.</strong> Choose portrait, landscape, square or feed above the preview. Then click Export MP4 and keep the tab open. The video downloads when it is ready.</li><li><strong>Post it.</strong> Post text writes words and hashtags for your post. Swipe post makes one picture of each scene.</li></ol>
+<ol><li><strong>Start a new video.</strong> Click New video. Pick a template for a sale, a festival, a trend, a chat or a lesson, or start from Blank.</li><li><strong>Write your script.</strong> Edit the text on the left. The preview follows your cursor. In a chat, write viber, whatsapp, telegram, instagram, sms or imessage to change how it looks.</li><li><strong>Add your photos.</strong> Click Picture and add your photos. Insert sends one in the chat, or puts it in a scene of its own. Insert all puts them together in the style you choose, such as a grid or a gallery.</li><li><strong>Look in Format guide.</strong> It has a ready example of every block: groups, code, moving drawings, animal sounds, actions, dialogues, picture grids and galleries, chats, quizzes, a wheel, trends, offers and more. Point at an example to see it move. Insert puts it into your text.</li><li><strong>Type / or @ for suggestions.</strong> Type / at the start of a line to add any block without opening the guide. Type @ to change one scene, such as @theme for its colors or @time for its length. Keep typing to search, such as /quiz or @th. The / and @ buttons above the script do the same. Documentation at the top explains everything, with examples to copy.</li><li><strong>Choose a design.</strong> The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.</li><li><strong>Add a voice.</strong> In the Sound tab, click Auto voice for all scenes. Or select a scene and press R to record yourself. Music is in the same tab.</li><li><strong>Check it.</strong> Click Play or press Space. Click a scene in the list to jump to it and to its text.</li><li><strong>Export the video.</strong> Choose portrait, landscape, square or feed above the preview. Then click Export MP4 and keep the tab open. The video downloads when it is ready.</li><li><strong>Post it.</strong> Post text writes words and hashtags for your post. Swipe post makes one picture of each scene.</li></ol>
 <p>Click <strong>Watch me</strong> in the app to see these steps in a short video.</p>
 </section>
 <section>
@@ -77,32 +80,32 @@
 <h2 id="doc-basics">Basics</h2>
 <p>Paragraphs are what you say. Everything else is what people see.</p>
 <p><strong>Opening scene.</strong> One # makes a large title.</p>
-<div class="example"><button type="button">Copy</button><pre># **Cache** ဆိုတာ ဘာလဲ?</pre></div>
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre># **Cache** ဆိုတာ ဘာလဲ?</pre></div>
 <p><strong>Heading and script.</strong> ## starts a new scene. Paragraphs are what you say, and become captions.</p>
-<div class="example"><button type="button">Copy</button><pre>## Server
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Server
 
 Server က request ကို လက်ခံပါတယ်။
 
 &gt; Request တိုင်းမှာ **response** ရှိတယ်</pre></div>
 <p><strong>List.</strong> Items appear one at a time. Use 1. 2. 3. for numbers.</p>
-<div class="example"><button type="button">Copy</button><pre>## Tips
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Tips
 
 - Code ကို ဖတ်ပါ
 - `git status` ကြည့်ပါ
 - Test ရေးပါ</pre></div>
 <p><strong>Table.</strong> Rows appear one at a time. Use 2 or 3 columns.</p>
-<div class="example"><button type="button">Copy</button><pre>| Stack | Queue |
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>| Stack | Queue |
 |---|---|
 | LIFO | FIFO |
 | push / pop | enqueue / dequeue |</pre></div>
 <p><strong>Scene time.</strong> @time sets how many seconds one scene lasts, from 2 to 300. Write it under the heading, or below the paragraph or block. A longer voice is never cut off.</p>
-<div class="example"><button type="button">Copy</button><pre>## ခဏ စဉ်းစားကြည့်ပါ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ခဏ စဉ်းစားကြည့်ပါ
 @time 8
 
 - API ဆိုတာ ဘာလဲ?
 - ဘယ်မှာ သုံးလဲ?</pre></div>
 <p><strong>Big statement.</strong> --- starts a scene without a heading.</p>
-<div class="example"><button type="button">Copy</button><pre>---
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>---
 
 &gt; တစ်ခါ ရေး၊ **အမြဲ သုံး**</pre></div>
 </section>
@@ -114,7 +117,7 @@ Server က request ကို လက်ခံပါတယ်။
 <section>
 <h2 id="doc-several-blocks-in-one-scene">Several blocks in one scene</h2>
 <p><strong>Several blocks in one scene.</strong> Everything between @group and @end stays in one scene. The blocks appear one after another.</p>
-<div class="example"><button type="button">Copy</button><pre>## Login လုပ်ပုံ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Login လုပ်ပုံ
 
 @group
 
@@ -131,7 +134,7 @@ if (ok) login();
 
 @end</pre></div>
 <p><strong>Say something for each block.</strong> A paragraph is spoken when the block below it appears.</p>
-<div class="example"><button type="button">Copy</button><pre>## Cache
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Cache
 
 @group
 
@@ -150,7 +153,7 @@ cache.get(&quot;user&quot;);
 
 @end</pre></div>
 <p><strong>Wait before a block.</strong> @wait 2 is a pause of 2 seconds before the next block appears. Use 0.5 to 30 seconds. The auto voice is quiet during the pause.</p>
-<div class="example"><button type="button">Copy</button><pre>## အဖြေက ဘာလဲ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## အဖြေက ဘာလဲ
 
 @group
 &gt; 2 + 3 × 4 = ?
@@ -159,7 +162,7 @@ cache.get(&quot;user&quot;);
 - :check: 14 ပါ
 @end</pre></div>
 <p><strong>Wait inside motion or flow.</strong> Write @wait on its own line inside the block. The next line appears after the pause.</p>
-<div class="example"><button type="button">Copy</button><pre>## Server ဆီ သွားပုံ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Server ဆီ သွားပုံ
 
 @group
 ```motion
@@ -175,7 +178,7 @@ Server -&gt; Browser: response
 ```
 @end</pre></div>
 <p><strong>A font for one block.</strong> Write @font above a block in a group, and only that block changes. Under a heading it changes the whole scene.</p>
-<div class="example"><button type="button">Copy</button><pre>## စကားပုံ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## စကားပုံ
 
 @group
 @font handwriting
@@ -185,7 +188,7 @@ Server -&gt; Browser: response
 - အမှားကနေ သင်ယူပါ
 @end</pre></div>
 <p><strong>Only show, do not read.</strong> The auto voice reads lists, quotes and dialogues. Write @view above one to only show it, or @group view for the whole group.</p>
-<div class="example"><button type="button">Copy</button><pre>## Git
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Git
 
 @group
 
@@ -206,54 +209,54 @@ boy typing: Aung
 <h2 id="doc-icons-and-drawings-in-text">Icons and drawings in text</h2>
 <p>Write <code>:name:</code> anywhere in your text.</p>
 <p><strong>Icon as a bullet.</strong> Put the icon first in a list item.</p>
-<div class="example"><button type="button">Copy</button><pre>## Password
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Password
 
 - :check: ရှည်ရှည် ထားပါ
 - :shield: 2FA ဖွင့်ပါ
 - :x: နာမည် မသုံးပါနဲ့</pre></div>
 <p><strong>Icons in boxes.</strong> Write the icon once. After that the name alone means the same box.</p>
-<div class="example"><button type="button">Copy</button><pre>```flow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```flow
 :user: User -&gt; :server: Server: request
 Server -&gt; :database: Database: query
 ```</pre></div>
 <p><strong>Icons in text.</strong> Works in titles, quotes, tables and notes too. The voice skips icons.</p>
-<div class="example"><button type="button">Copy</button><pre># :rocket: **Deploy** လုပ်မယ်</pre></div>
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre># :rocket: **Deploy** လုပ်မယ်</pre></div>
 <p><strong>Letters and numbers.</strong> A letter, a number from 0 to 20, or 30, 40 and so on to 100, in English or Burmese. The words “letter” and “number” can be left out before a colon.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 letter A: Apple
 letter က: ကကြီး
 number 7: Seven
 ၃: သုံး
 ```</pre></div>
 <p><strong>Alphabet with pictures.</strong> A letter beside something that starts with it.</p>
-<div class="example"><button type="button">Copy</button><pre>```flow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```flow
 :letter-b: B -&gt; :banana: Banana
 :letter-c: C -&gt; :camel: Camel
 ```</pre></div>
 <p><strong>In a flow or sequence.</strong> Write :name: before the name of a box. When an icon has the same name, add -pic: :cat: is the icon and :cat-pic: is the drawing.</p>
-<div class="example"><button type="button">Copy</button><pre>```flow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```flow
 :egg-pic: Egg -&gt; :dinosaur: Dinosaur: hatched
 Dinosaur -&gt; :bird: Bird: became
 ```</pre></div>
 <p><strong>In a motion block.</strong> One drawing on each line, without colons around the name.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 dinosaur: ဒိုင်နိုဆော
 whale: ဝေလငါး
 bee: ပျား
 ```</pre></div>
 <p><strong>An animal with its sound.</strong> Animals are silent. Write (sound) after one, and it is heard when it appears.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 snake: မြွေ
 cow: နွား (sound)
 ```</pre></div>
 <p><strong>Sounds in a list or text.</strong> Write (sound) right after the icon, or after an emoji such as 🐍.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဘယ်သူ့ အသံလဲ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဘယ်သူ့ အသံလဲ
 
 - :duck:(sound) ဘဲ
 - 🐸(sound) ဖား
 - :snake: မြွေ</pre></div>
 <p><strong>In a flashcard.</strong> Any of these names shows its picture.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 flashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်းကျား, bee = ပျား
 ```</pre></div>
 <details>
@@ -299,30 +302,30 @@ flashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်း
 <section>
 <h2 id="doc-colors">Colors</h2>
 <p><strong>Colored words.</strong> Write {color:words}. Good for right and wrong, or before and after.</p>
-<div class="example"><button type="button">Copy</button><pre>&gt; {red:နှေးတဲ့} query ကို {green:မြန်အောင်} လုပ်မယ်</pre></div>
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>&gt; {red:နှေးတဲ့} query ကို {green:မြန်အောင်} လုပ်မယ်</pre></div>
 <p><strong>Highlight and bold.</strong> ==words== fills the background. **words** uses the accent color.</p>
-<div class="example"><button type="button">Copy</button><pre>&gt; ==Index== က **database** ကို မြန်စေတယ်</pre></div>
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>&gt; ==Index== က **database** ကို မြန်စေတယ်</pre></div>
 <p><strong>Colors in tables.</strong> Use the same color for the same meaning everywhere.</p>
-<div class="example"><button type="button">Copy</button><pre>| O(1) | O(n²) |
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>| O(1) | O(n²) |
 |---|---|
 | {green:မြန်} | {red:နှေး} |
 | :check: Hash map | :x: Nested loop |</pre></div>
 <p><strong>Words in &lt; &gt;.</strong> A word such as &lt;javascript&gt; is shown exactly like that, as code. The voice reads only the word. In bold, a highlight or a color it takes that style.</p>
-<div class="example"><button type="button">Copy</button><pre>&gt; Script ရေးဖို့ &lt;javascript&gt; ကို သုံးပါတယ်</pre></div>
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>&gt; Script ရေးဖို့ &lt;javascript&gt; ကို သုံးပါတယ်</pre></div>
 <div class="table"><table><thead><tr><th>Color</th><th>Good for</th></tr></thead><tbody><tr><td><code>red</code></td><td>Errors, danger, slow</td></tr><tr><td><code>orange</code></td><td>Warnings, limits</td></tr><tr><td><code>yellow</code></td><td>Key words, attention</td></tr><tr><td><code>green</code></td><td>Correct, fast, safe</td></tr><tr><td><code>blue</code></td><td>Information, links</td></tr><tr><td><code>purple</code></td><td>Special terms</td></tr><tr><td><code>pink</code></td><td>Second group</td></tr><tr><td><code>gray</code></td><td>Less important, old</td></tr></tbody></table></div>
 </section>
 <section>
 <h2 id="doc-code">Code</h2>
 <p>Write the language after the three backticks: <code>js</code>, <code>jsx</code>, <code>ts</code>, <code>tsx</code>, <code>vue</code>, <code>html</code>, <code>css</code>, <code>python</code>, <code>java</code>, <code>go</code>, <code>rust</code>, <code>c</code>, <code>cpp</code>, <code>csharp</code>, <code>php</code>, <code>blade</code>, <code>kotlin</code>, <code>swift</code>, <code>ruby</code>, <code>sql</code>, <code>sh</code>, <code>yaml</code>, <code>dockerfile</code>, <code>hcl</code>, <code>nginx</code>, <code>ini</code>, <code>diff</code>. Others work too.</p>
 <p><strong>Step through lines.</strong> {1,3-4} highlights line 1, then lines 3 to 4. Press Space for each step while recording.</p>
-<div class="example"><button type="button">Copy</button><pre>```js {1,2-3}
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```js {1,2-3}
 function add(a, b) {
   const sum = a + b;
   return sum;
 }
 ```</pre></div>
 <p><strong>Right and wrong lines.</strong> good{…} marks lines green, bad{…} marks them red.</p>
-<div class="example"><button type="button">Copy</button><pre>```python bad{2} good{4}
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```python bad{2} good{4}
 # မှား
 if user == None:
 # မှန်
@@ -330,18 +333,18 @@ if user is None:
     return
 ```</pre></div>
 <p><strong>Font size.</strong> size{…} sets the font size of one block, from 24 to 96. For the whole video, use Design → Code font size.</p>
-<div class="example"><button type="button">Copy</button><pre>```js size{72}
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```js size{72}
 let a = 1;
 a += 1;
 ```</pre></div>
 <p><strong>Before and after.</strong> In a diff block, lines that start with - are red and + are green.</p>
-<div class="example"><button type="button">Copy</button><pre>```diff
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```diff
 - var count = 0;
 + let count = 0;
   count += 1;
 ```</pre></div>
 <p><strong>Terminal commands.</strong> Use sh for commands. Text after # is a comment.</p>
-<div class="example"><button type="button">Copy</button><pre>```sh
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```sh
 # Branch အသစ် ဖန်တီး
 git switch -c login
 git push -u origin login
@@ -351,28 +354,28 @@ git push -u origin login
 <h2 id="doc-moving-drawings">Moving drawings</h2>
 <p>They go in a <code>motion</code> block, one on each line, as <code>name: label</code>.</p>
 <p><strong>Your own values.</strong> Many drawings take a value after the colon. = and a text adds a label. The Customize button of each drawing shows what it takes.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 calculator: 7 - 4 = Cost
 api: POST /users 201
 battery: 80%
 chart: Jan 12, Feb 18, Mar 30
 ```</pre></div>
 <p><strong>Several requests.</strong> All HTTP methods and statuses work. The color follows the status. Commas are between requests.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 api: GET 200, POST 201, DELETE 404, PUT 500
 ```</pre></div>
 <p><strong>Your own words in a drawing.</strong> Words in &quot; &quot; replace the ones inside the drawing, in the same order. Leave a place empty to keep its word.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 pipeline &quot;Lint, Test, Release&quot;: CI/CD
 ```</pre></div>
 <p><strong>A color and a speed.</strong> In ( ) at the end: a color name or #2f7fd6, and slow, fast or 0.3x to 3x.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 server: Production (green)
 database: Backup (#e0218a, slow)
 girl typing: Su (purple, 1.5x)
 ```</pre></div>
 <p><strong>One moving drawing.</strong> A single drawing fills the scene. The text after : is its label, and you can leave it out.</p>
-<div class="example"><button type="button">Copy</button><pre>## Server ဆိုတာ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Server ဆိုတာ
 
 Server က အမြဲ အလုပ်လုပ်နေပါတယ်။
 
@@ -380,33 +383,33 @@ Server က အမြဲ အလုပ်လုပ်နေပါတယ်။
 server: Web server
 ```</pre></div>
 <p><strong>Steps of a workflow.</strong> Put the steps in order. Labels can be Burmese or English.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 idea: Idea ရှာ
 script: Script ရေး
 camera: ရိုက်ကူး
 editing: တည်းဖြတ်
 ```</pre></div>
 <p><strong>Several drawings.</strong> One per line, up to 6. Each line is one step, so they appear one at a time.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 person: User
 computer: Browser
 server: API
 database: Data
 ```</pre></div>
 <p><strong>Arrows between drawings.</strong> -&gt; shows the direction, --&gt; is dashed and &lt;-&gt; goes both ways. Write the same drawing on another line to connect it again.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 person: User -&gt; server: API
 server &lt;-&gt; database: Data
 ```</pre></div>
 <p><strong>A cast of characters.</strong> Introduce who is in the story. Give each one a name.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 boy: မောင်မောင်
 girl: မြမြ
 teacher: ဆရာမ
 cat: ဖိုးဝ
 ```</pre></div>
 <p><strong>A story in feelings.</strong> The same story, one feeling per step. Use conversation, argument or friends when characters meet.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 confused: နားမလည်ဘူး
 thinking: စဉ်းစားမယ်
 happy: သိသွားပြီ
@@ -509,40 +512,40 @@ happy: သိသွားပြီ
 <h2 id="doc-actions">Actions</h2>
 <p>Someone does something. Put a person or an animal in front: <code>girl typing: Su</code>. Every one of these can do every action: <code>man</code>, <code>woman</code>, <code>boy</code>, <code>girl</code>, <code>mother</code>, <code>father</code>, <code>grandma</code>, <code>grandpa</code>, <code>student</code>, <code>teacher</code>, <code>developer</code>, <code>boss</code>, <code>devopsengineer</code>, <code>sreengineer</code>, <code>platformengineer</code>, <code>sysadmin</code>, <code>baby</code>, <code>doctor</code>, <code>chef</code>, <code>farmer</code>, <code>police</code>, <code>hacker</code>, <code>hero</code>, <code>villain</code>, <code>king</code>, <code>queen</code>, <code>robot</code>, <code>ghost</code>, <code>cat</code>, <code>dog</code>, <code>nurse</code>, <code>firefighter</code>, <code>builder</code>, <code>scientist</code>, <code>astronaut</code>, <code>artist</code>, <code>singer</code>, <code>shopkeeper</code>, <code>monk</code>, <code>princess</code>, <code>fairy</code>, <code>wizard</code>, <code>pirate</code>, <code>clown</code>, <code>alien</code>, <code>judge</code>, <code>lawyer</code>, <code>pilot</code>, <code>reporter</code>, <code>dentist</code>, <code>mechanic</code>, <code>waiter</code>, <code>soldier</code>, <code>driver</code>, <code>courier</code>, <code>athlete</code>, <code>coach</code>, <code>tailor</code>, <code>barber</code>, <code>photographer</code>, <code>detective</code>, <code>electrician</code>, <code>plumber</code>, <code>gardener</code>, <code>fisherman</code>, <code>accountant</code>, <code>operator</code>, <code>patient</code>, <code>tourist</code>, <code>sailor</code>, <code>boxer</code>, <code>miner</code>, <code>dancer</code>, <code>bride</code>, <code>groom</code>, <code>bunny</code>, <code>bear</code>, <code>duck</code>, <code>elephant</code>, <code>lion</code>, <code>monkey</code>, <code>pig</code>, <code>cow</code>, <code>frog</code>, <code>owl</code>, <code>tiger</code>, <code>panda</code>, <code>fox</code>, <code>mouse</code>, <code>sheep</code>, <code>horse</code>, <code>chicken</code>, <code>penguin</code>, <code>turtle</code>, <code>giraffe</code>, <code>crocodile</code>, <code>squirrel</code>.</p>
 <p><strong>Animals and other characters.</strong> Every character can do every action: animals, police, a king, a robot and more.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 bear watching youtube: Toddy
 cat using phone: Mimi
 police drinking coffee: ဦးဘ
 robot cooking: Robo
 ```</pre></div>
 <p><strong>Face, hair and hats.</strong> In brackets after the label. Faces: happy, sad, angry, surprised and more. Hair: short, long, curly or spiky hair, bob, bun, pigtails, bald. Also glasses, cap, hat, crown, helmet or headset.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 girl using phone: Su (happy, curly hair, glasses)
 boy typing: Aung (serious, cap, red)
 bear reading: Toddy (crown, slow)
 ```</pre></div>
 <p><strong>Action and device.</strong> Write the device after the action: laptop, computer, tablet, phone or tv. It works with typing, watching, reading, studying, playing game and video call.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 boy typing on computer: မောင်မောင်
 girl watching phone: မြမြ
 father watching tv: ဖေဖေ
 grandma video call on tablet: ဘွားဘွား
 ```</pre></div>
 <p><strong>Play something.</strong> Music and sport: playing guitar, piano, drums, violin, flute, football, volleyball, basketball, tennis or chess.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 boy playing football: ဘောလုံး
 girl playing guitar: ဂစ်တာ
 student playing piano: စန္ဒရား
 ```</pre></div>
 <p><strong>Say who does it.</strong> Write a person, then the action. The text after : is the label, such as a name.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 girl using phone: မြမြ
 boy gaming: မောင်မောင်
 grandpa watching youtube: ဘိုးဘိုး
 mother cooking: မေမေ
 ```</pre></div>
 <p><strong>One action in a scene.</strong> A single action fills the scene. Good for a story with a voice.</p>
-<div class="example"><button type="button">Copy</button><pre>## ညနေခင်း
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ညနေခင်း
 
 မြမြ Facebook ကြည့်နေပါတယ်။
 
@@ -550,7 +553,7 @@ mother cooking: မေမေ
 girl watching facebook
 ```</pre></div>
 <p><strong>A day in steps.</strong> The same person, one action per step.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 man walking: မနက်
 man typing: နေ့လယ်
 man football: ညနေ
@@ -565,36 +568,36 @@ man reading: ည
 <h2 id="doc-dialogue">Dialogue</h2>
 <p>Characters talk in a <code>dialogue</code> block, as <code>character Name (feeling, action): words</code>.</p>
 <p><strong>Animals talk to toddlers.</strong> Use short words, one idea in each line, and say important words again.</p>
-<div class="example"><button type="button">Copy</button><pre>```dialogue
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```dialogue
 bunny ယုန်လေး (happy): ဘောလုံးလေး! ဘောလုံးလေး!
 bear ဝက်ဝံလေး: အတူတူ ကစားမယ်နော်
 ```</pre></div>
 <p><strong>Two people talk.</strong> Each line is: character, name, colon, words. After the first time, the name or the character alone is enough.</p>
-<div class="example"><button type="button">Copy</button><pre>```dialogue
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```dialogue
 boy မောင်မောင်: ဆရာမ၊ API ဆိုတာ ဘာလဲ?
 teacher ဆရာမ: App နှစ်ခု စကားပြောတဲ့ နည်းပါ
 boy: အော်၊ နားလည်ပြီ!
 ```</pre></div>
 <p><strong>Feelings.</strong> Put a feeling in ( ) before the colon. It changes the face.</p>
-<div class="example"><button type="button">Copy</button><pre>```dialogue
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```dialogue
 developer ကိုကို (scared): Production ကျသွားပြီ!
 boss မန်နေဂျာ (angry): ဘယ်သူ deploy လုပ်တာလဲ?
 ```</pre></div>
 <p><strong>Do something while talking.</strong> Write an action in ( ), alone or after a feeling. It goes on until that character gets another action. (standing) stops it.</p>
-<div class="example"><button type="button">Copy</button><pre>```dialogue
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```dialogue
 woman Mya May (happy, using phone): ဖုန်းအသစ် ကြည့်ပါဦး!
 man Ko Ko (drinking coffee): လှလိုက်တာ
 woman Mya May (standing): နင်လည်း ဝယ်မလား?
 ```</pre></div>
 <p><strong>Already busy when the scene starts.</strong> A line without words sets the action of a character. At the top it is there from the start.</p>
-<div class="example"><button type="button">Copy</button><pre>```dialogue
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```dialogue
 man Ko Ko (typing):
 man Soe Thu: ဘာလုပ်နေတာလဲ?
 man Ko Ko: Code ရေးနေတာ
 man Ko Ko (surprised, calling): ဟာ! Server ကျသွားပြီ
 ```</pre></div>
 <p><strong>A narrator and a silent character.</strong> A paragraph is read by the narrator first. A character without words is only in the picture.</p>
-<div class="example"><button type="button">Copy</button><pre>## အိမ်မှာ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## အိမ်မှာ
 
 ညနေစောင်းမှာ မြမြ အိမ်ပြန်ရောက်လာတယ်။
 
@@ -608,40 +611,40 @@ girl မြမြ (happy): ဖိုးဝရေ၊ ပြန်လာပြီ!
 <section>
 <h2 id="doc-diagrams">Diagrams</h2>
 <p><strong>Flow.</strong> A -&gt; B: label. Each arrow is one step, and arrows can go back.</p>
-<div class="example"><button type="button">Copy</button><pre>```flow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```flow
 :browser: Client -&gt; :api: API: request
 API -&gt; :cache: Cache: get
 API -&gt; :database: DB: query
 API -&gt; Client: response
 ```</pre></div>
 <p><strong>Sequence.</strong> Messages in order. Use --&gt; for a dashed reply.</p>
-<div class="example"><button type="button">Copy</button><pre>```sequence
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```sequence
 Client -&gt; Server: SYN
 Server --&gt; Client: SYN-ACK
 Client -&gt; Server: ACK
 ```</pre></div>
 <p><strong>Colors of boxes and arrows.</strong> A color in ( ) after a box name colors the box, and after the words of an arrow it colors the arrow. Use red, orange, yellow, green, blue, purple, pink, gray, or your own such as #2f7fd6.</p>
-<div class="example"><button type="button">Copy</button><pre>```flow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```flow
 Client (blue) -&gt; Server (purple): request (blue)
 Server -&gt; Database (green): query (green)
 Server -&gt; Client: response (orange)
 ```</pre></div>
 <p><strong>An arrow without words.</strong> Write the color inside the arrow: -(red)-&gt; or dashed -(red)--&gt;. This also works between moving drawings in a motion block.</p>
-<div class="example"><button type="button">Copy</button><pre>```flow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```flow
 :users: Users (pink) -(red)-&gt; :user: Engineer (blue)
 ```</pre></div>
 <p><strong>One color for all.</strong> boxes{ } and arrows{ } after flow or sequence color everything that has no color of its own.</p>
-<div class="example"><button type="button">Copy</button><pre>```flow boxes{blue} arrows{orange}
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```flow boxes{blue} arrows{orange}
 Client -&gt; Server: request
 Server -&gt; Database (red): query
 ```</pre></div>
 <p><strong>Array.</strong> One line per state. [ ] highlights a cell, and moved values slide.</p>
-<div class="example"><button type="button">Copy</button><pre>```array
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```array
 [5] [2] 9 : :search: compare
 [2] [5] 9 : :sync: swap
 ```</pre></div>
 <p><strong>Mermaid.</strong> Simple flowcharts and sequence diagrams can be pasted as they are.</p>
-<div class="example"><button type="button">Copy</button><pre>```mermaid
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```mermaid
 graph TD
   A[Login] --&gt;|ok| B[Home]
   A --&gt;|error| C[Retry]
@@ -653,25 +656,25 @@ graph TD
 <div class="table"><table><thead><tr><th>Style</th><th>What it does</th></tr></thead><tbody><tr><td>(none)</td><td>One after the other, with a slow zoom</td></tr><tr><td><code>carousel</code></td><td>Slides from one picture to the next</td></tr><tr><td><code>still</code></td><td>No slow zoom, for screenshots</td></tr><tr><td><code>full</code></td><td>Fills the whole screen, behind the heading</td></tr><tr><td><code>polaroid</code></td><td>Photos with a white frame fall on a pile</td></tr><tr><td><code>grid</code></td><td>All pictures in rows, the same size</td></tr><tr><td><code>gallery</code></td><td>One large picture, with small ones below</td></tr><tr><td><code>mosaic</code></td><td>The first picture large, the others around it</td></tr><tr><td><code>circle</code></td><td>Round photos with names, for people</td></tr><tr><td><code>list</code></td><td>A photo and its text in each row</td></tr><tr><td><code>compare</code></td><td>Before and after, side by side</td></tr><tr><td><code>zoom-in</code></td><td>Moves closer, to the middle</td></tr><tr><td><code>zoom-out</code></td><td>Starts close, then shows everything</td></tr><tr><td><code>pan</code></td><td>Moves slowly from left to right</td></tr><tr><td><code>phone</code></td><td>A screenshot in a phone</td></tr><tr><td><code>browser</code></td><td>A screenshot in a browser window</td></tr></tbody></table></div>
 <p>With more than 9 pictures in <code>grid</code> or <code>circle</code>, or more than 5 in <code>mosaic</code> or <code>list</code>, the video scrolls to the next ones by itself. In <code>gallery</code> the small pictures slide sideways when there are more than 7. For more time, write <code>@time 30</code> under the block.</p>
 <p><strong>Your own picture.</strong> Add it with the Picture button, or drop or paste it into the script. Write its name, and a caption after the colon if you like. It zooms in slowly.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဆိုင်အသစ်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဆိုင်အသစ်
 
 ```picture
 shop: ဆိုင်ခွဲအသစ် ဖွင့်ပါပြီ
 ```</pre></div>
 <p><strong>Several pictures.</strong> One name per line. They follow each other, one step each.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture
 before: အရင်က
 after: အခု
 ```</pre></div>
 <p><strong>The whole screen.</strong> Write full after picture. The picture fills the screen, behind the heading and captions, so its edges can be cut off.</p>
-<div class="example"><button type="button">Copy</button><pre>## ပင်လယ်ကမ်းခြေ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ပင်လယ်ကမ်းခြေ
 
 ```picture full
 beach
 ```</pre></div>
 <h3 id="doc-several-pictures-together">Several pictures together</h3>
 <p><strong>Grid.</strong> Write grid after picture. The pictures come one by one and stay, all the same size. Best with 4, 6 or 9.</p>
-<div class="example"><button type="button">Copy</button><pre>## ထုတ်ကုန်များ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ထုတ်ကုန်များ
 
 ```picture grid
 bag: အိတ်
@@ -680,7 +683,7 @@ watch: နာရီ
 hat: ဦးထုပ်
 ```</pre></div>
 <p><strong>Gallery.</strong> One large picture, with all of them small below. The frame moves to the one that is shown.</p>
-<div class="example"><button type="button">Copy</button><pre>## ခရီးသွား ဓာတ်ပုံများ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ခရီးသွား ဓာတ်ပုံများ
 
 ```picture gallery
 beach: ပင်လယ်
@@ -689,13 +692,13 @@ city: မြို့
 sunrise: နေထွက်ချိန်
 ```</pre></div>
 <p><strong>Mosaic.</strong> The first picture is large and the others share the rest. Good for a place or an event, with 3 to 5 pictures.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture mosaic
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture mosaic
 beach: ခရီးစဉ်
 city
 forest
 ```</pre></div>
 <p><strong>Many pictures.</strong> When there are more than 9 in a grid or in circles, or more than 5 in a mosaic or a list, the video scrolls down to the next ones by itself, so all of them are seen. A bar at the side shows how far it is.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဓာတ်ပုံ အားလုံး
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဓာတ်ပုံ အားလုံး
 
 ```picture mosaic
 beach: ပင်လယ်
@@ -710,7 +713,7 @@ hat
 watch
 ```</pre></div>
 <p><strong>Carousel.</strong> The pictures slide past like a carousel post, one step each, with the next one showing at the side. Good for products, menus and steps.</p>
-<div class="example"><button type="button">Copy</button><pre>## ထုတ်ကုန်အသစ်များ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ထုတ်ကုန်အသစ်များ
 
 ```picture carousel
 bag: လက်ကိုင်အိတ်
@@ -718,7 +721,7 @@ shoes: ဖိနပ်
 watch: နာရီ
 ```</pre></div>
 <p><strong>List with photos.</strong> A photo and its text in each row. Good for a menu, a price list or steps.</p>
-<div class="example"><button type="button">Copy</button><pre>## မီနူး
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## မီနူး
 
 ```picture list
 coffee: **ကော်ဖီ** 3,000 ကျပ်
@@ -726,7 +729,7 @@ burger: **ဘာဂါ** 6,500 ကျပ်
 cake: **ကိတ်** 4,000 ကျပ်
 ```</pre></div>
 <p><strong>People in circles.</strong> Round photos with names below, for a team, speakers or customers.</p>
-<div class="example"><button type="button">Copy</button><pre>## ကျွန်တော်တို့ အဖွဲ့
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ကျွန်တော်တို့ အဖွဲ့
 
 ```picture circle
 su: Su, Designer
@@ -735,44 +738,44 @@ mya: Mya, Writer
 ko: Ko Ko, Manager
 ```</pre></div>
 <p><strong>Before and after.</strong> Two pictures in the same place. The line goes across, then stops in the middle. Use two photos of the same size.</p>
-<div class="example"><button type="button">Copy</button><pre>## ပြုပြင်ပြီး
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ပြုပြင်ပြီး
 
 ```picture compare
 before: အရင်က
 after: အခု
 ```</pre></div>
 <p><strong>Polaroid.</strong> Photos in white frames fall on a pile, one step each. Text after the colon is written on the frame.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture polaroid
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture polaroid
 beach: မနက်ခင်း
 city: သူငယ်ချင်းများ
 forest: ခရီး
 ```</pre></div>
 <h3 id="doc-camera-moves">Camera moves</h3>
 <p><strong>Zoom in.</strong> Moves closer, to the middle of the picture. Put what matters in the middle of the photo.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture zoom-in
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture zoom-in
 shop: အထဲ ဝင်ကြည့်ရအောင်
 ```</pre></div>
 <p><strong>Zoom out.</strong> Starts close, then shows everything. Good for a surprise.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture zoom-out
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture zoom-out
 city: မြို့တစ်မြို့လုံး
 ```</pre></div>
 <p><strong>Pan.</strong> Moves slowly from left to right. Best with a wide photo, such as a view.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture pan
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture pan
 beach: ပင်လယ်ကမ်းခြေ
 ```</pre></div>
 <h3 id="doc-screenshots">Screenshots</h3>
 <p><strong>A screenshot.</strong> Write still after picture, so that it does not zoom and all of its edges are seen.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture still
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture still
 web-screen: Dashboard အသစ်
 ```</pre></div>
 <p><strong>In a phone.</strong> A screenshot of an app inside a phone. A long one starts at its top.</p>
-<div class="example"><button type="button">Copy</button><pre>## App အသစ်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## App အသစ်
 
 ```picture phone
 app-screen: ဖုန်းနဲ့ မှာလို့ရပြီ
 ```</pre></div>
 <p><strong>In a browser.</strong> A screenshot of a website inside a browser window.</p>
-<div class="example"><button type="button">Copy</button><pre>## Website အသစ်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Website အသစ်
 
 ```picture browser
 web-screen: Dashboard အသစ်
@@ -782,7 +785,7 @@ web-screen: Dashboard အသစ်
 <h2 id="doc-business-and-trends">Business and trends</h2>
 <h3 id="doc-business">Business</h3>
 <p><strong>Big numbers.</strong> stats counts up to each number. One per line: name, colon, value. An icon can come first.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဒီနှစ် ရလဒ်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဒီနှစ် ရလဒ်
 
 ```stats
 :users: Customers: 12,500+
@@ -790,7 +793,7 @@ web-screen: Dashboard အသစ်
 :star: Rating: 4.8
 ```</pre></div>
 <p><strong>Bar chart.</strong> chart draws your numbers. Values such as 1.2M, 85% or $900 work.</p>
-<div class="example"><button type="button">Copy</button><pre>## ရောင်းအား
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ရောင်းအား
 
 ```chart
 Yangon: 420
@@ -799,34 +802,34 @@ Naypyidaw: 180
 Taunggyi: 95
 ```</pre></div>
 <p><strong>Column chart.</strong> Write column after chart. Good for months. Numbers below zero go down.</p>
-<div class="example"><button type="button">Copy</button><pre>```chart column
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```chart column
 Jan: 120
 Feb: 180
 Mar: 150
 Apr: 260
 ```</pre></div>
 <p><strong>Line chart.</strong> chart line shows a change over time.</p>
-<div class="example"><button type="button">Copy</button><pre>```chart line
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```chart line
 2022: 1.2M
 2023: 1.9M
 2024: 2.4M
 2025: 3.8M
 ```</pre></div>
 <p><strong>Pie chart.</strong> chart pie shows parts of a whole, with their share in percent.</p>
-<div class="example"><button type="button">Copy</button><pre>```chart pie
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```chart pie
 Facebook: 55
 TikTok: 30
 YouTube: 15
 ```</pre></div>
 <p><strong>Timeline.</strong> Dates, a plan, a roadmap or the history of a company.</p>
-<div class="example"><button type="button">Copy</button><pre>```timeline
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```timeline
 Q1: သုတေသန
 Q2: Beta စမ်းသပ်
 Q3: Launch
 Q4: မြို့ ၁၀ မြို့
 ```</pre></div>
 <p><strong>Before and after.</strong> Two names with a colon, each with a list. Put :x: or :check: before a name to mark its whole side. Also for us and others, or do and do not.</p>
-<div class="example"><button type="button">Copy</button><pre>```compare
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```compare
 :x: Before:
 - စာရွက်နဲ့ မှတ်
 - ရက်ပေါင်းများစွာ စောင့်
@@ -835,14 +838,14 @@ Q4: မြို့ ၁၀ မြို့
 - ၅ မိနစ်ပဲ ကြာ
 ```</pre></div>
 <p><strong>Customer quote.</strong> quote, name, role and stars (1 to 5). The auto voice reads the quote. Use real words from real customers.</p>
-<div class="example"><button type="button">Copy</button><pre>```testimonial
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```testimonial
 quote: ဝန်ဆောင်မှု **မြန်ပြီး** အဆင်ပြေပါတယ်
 name: ဖောက်သည် အမည်
 role: ရာထူး၊ ကုမ္ပဏီ
 stars: 5
 ```</pre></div>
 <p><strong>Call to action.</strong> The last scene: title, button, link and note. All but one can be left out.</p>
-<div class="example"><button type="button">Copy</button><pre>```cta
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```cta
 title: အခမဲ့ **စမ်းကြည့်ပါ**
 button: Sign up
 link: example.com
@@ -850,7 +853,7 @@ note: ၁၄ ရက် အခမဲ့
 ```</pre></div>
 <h3 id="doc-workflow">Workflow</h3>
 <p><strong>Steps in order.</strong> process shows steps with arrows. One per line: name, colon, a few words. The words and an icon can be left out.</p>
-<div class="example"><button type="button">Copy</button><pre>## အော်ဒါ တင်ပုံ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## အော်ဒါ တင်ပုံ
 
 ```process
 :shopping-cart: Order: App ကနေ မှာပါ
@@ -858,7 +861,7 @@ note: ၁၄ ရက် အခမဲ့
 :truck: Deliver: ၂ ရက်အတွင်း ပို့ပါမယ်
 ```</pre></div>
 <p><strong>Steps that repeat.</strong> cycle goes back to the first step. Best with 3 to 6 steps.</p>
-<div class="example"><button type="button">Copy</button><pre>## အမြဲ တိုးတက်နေဖို့
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## အမြဲ တိုးတက်နေဖို့
 
 ```cycle
 Plan: စီစဉ်
@@ -867,7 +870,7 @@ Check: စစ်ဆေး
 Improve: ပြင်ဆင်
 ```</pre></div>
 <p><strong>Which team does what.</strong> lanes: write the team, a colon and the task, in the order of the work. The same team can come back later. Up to 4 teams.</p>
-<div class="example"><button type="button">Copy</button><pre>## အော်ဒါ တစ်ခုရဲ့ ခရီး
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## အော်ဒါ တစ်ခုရဲ့ ခရီး
 
 ```lanes
 Sales: အော်ဒါ လက်ခံ
@@ -876,7 +879,7 @@ Warehouse: ထုပ်ပိုး
 Sales: Customer ကို အကြောင်းကြား
 ```</pre></div>
 <p><strong>A task board.</strong> kanban: 2 to 4 names with a colon, each with a list.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဒီအပတ် အလုပ်များ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဒီအပတ် အလုပ်များ
 
 ```kanban
 To do:
@@ -889,7 +892,7 @@ Done:
 - Logo
 ```</pre></div>
 <p><strong>A checklist.</strong> Each point gets a tick. Write [ ] before a point that is not done yet.</p>
-<div class="example"><button type="button">Copy</button><pre>## Launch မတိုင်ခင်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Launch မတိုင်ခင်
 
 ```checklist
 - [x] Website စစ်ပြီး
@@ -898,7 +901,7 @@ Done:
 ```</pre></div>
 <h3 id="doc-marketing">Marketing</h3>
 <p><strong>Marketing funnel.</strong> funnel gets smaller at each stage. With numbers it also shows how many percent went on. The numbers can be left out.</p>
-<div class="example"><button type="button">Copy</button><pre>## Customer ဘယ်လို ရလာလဲ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Customer ဘယ်လို ရလာလဲ
 
 ```funnel
 မြင်သူ: 10,000
@@ -907,7 +910,7 @@ Done:
 ဝယ်သူ: 200
 ```</pre></div>
 <p><strong>Features and benefits.</strong> features shows a card for each one, with its icon.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဘာကြောင့် ရွေးသင့်လဲ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဘာကြောင့် ရွေးသင့်လဲ
 
 ```features
 :bolt: မြန်ဆန်: ၅ မိနစ်နဲ့ ပြီး
@@ -915,7 +918,7 @@ Done:
 :heart: လွယ်ကူ: သင်စရာ မလို
 ```</pre></div>
 <p><strong>Plans and prices.</strong> pricing: the name and price of each plan, with a list below. Put :star: before the plan that you recommend. Up to 3 plans.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဈေးနှုန်းများ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဈေးနှုန်းများ
 
 ```pricing
 Basic: $10
@@ -927,7 +930,7 @@ Basic: $10
 - Reports
 ```</pre></div>
 <p><strong>Special offer.</strong> offer: title, was, now, code, until and note. The old price is crossed out and the discount is worked out for you.</p>
-<div class="example"><button type="button">Copy</button><pre>## အထူးလျှော့စျေး
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## အထူးလျှော့စျေး
 
 ```offer
 title: ပွဲတော် **အထူးစျေး**
@@ -937,7 +940,7 @@ code: SAVE25
 until: ဒီလကုန်အထိ
 ```</pre></div>
 <p><strong>An announcement.</strong> announce: title, tag, text, date, time, place and note. Only the title is needed.</p>
-<div class="example"><button type="button">Copy</button><pre>```announce
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```announce
 tag: Announcement
 title: ဆိုင်ခွဲသစ် **ဖွင့်ပါပြီ**
 text: ပထမဆုံးနေ့မှာ လက်ဆောင် ပေးမယ်
@@ -945,7 +948,7 @@ date: ၁၅ မတ်လ
 place: မန္တလေး
 ```</pre></div>
 <p><strong>An event.</strong> event: title, date, time, place, host, price and note. A date such as 17 April is shown as a calendar page.</p>
-<div class="example"><button type="button">Copy</button><pre>```event
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```event
 title: အခမဲ့ **Workshop**
 date: 17 April
 time: 2:00 PM
@@ -953,7 +956,7 @@ place: Yangon
 price: Free
 ```</pre></div>
 <p><strong>A product with your photo.</strong> product: photo, icon, width, height, name, text, now, was and badge, and a list of points. Add the photo with the Picture button and write its name, such as photo: laptop. For its size, write photo: laptop 600x400, or only width: 600 to keep the whole photo. Without a photo, an icon that fits the name is shown. Choose another one with icon: laptop. With an old and a new price, the discount is worked out for you.</p>
-<div class="example"><button type="button">Copy</button><pre>```product
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```product
 name: လက်လုပ် အိတ်
 text: ပေါ့ပါးပြီး ခိုင်ခံ့
 was: 40,000 Ks
@@ -962,7 +965,7 @@ now: 30,000 Ks
 - အိမ်အရောက် ပို့
 ```</pre></div>
 <p><strong>A season effect.</strong> @season shows small moving things behind one scene. For the whole video, use Design → Season effect.</p>
-<div class="example"><button type="button">Copy</button><pre>## သင်္ကြန် အထူးစျေး
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## သင်္ကြန် အထူးစျေး
 @season thingyan
 @theme ocean
 
@@ -972,7 +975,7 @@ was: 20,000 Ks
 now: 15,000 Ks
 ```</pre></div>
 <p><strong>SWOT.</strong> swot: four names with a colon, each with a short list.</p>
-<div class="example"><button type="button">Copy</button><pre>## SWOT
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## SWOT
 
 ```swot
 Strengths:
@@ -986,19 +989,19 @@ Threats:
 ```</pre></div>
 <h3 id="doc-tiktok-and-facebook">TikTok and Facebook</h3>
 <p><strong>A hook.</strong> hook: 1 to 3 very short lines. Each one jumps in. Use it as the first scene, because people decide in the first seconds.</p>
-<div class="example"><button type="button">Copy</button><pre>```hook
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```hook
 ရပ်လိုက်ပါ!
 ဒါကို **မသိသေးဘူး**လား
 ```</pre></div>
 <p><strong>A poll.</strong> poll: a question and 2 to 4 answers with -. People choose in the comments. With numbers, such as - Coffee: 62, it shows the result.</p>
-<div class="example"><button type="button">Copy</button><pre>```poll
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```poll
 question: မနက်ဆို ဘာသောက်လဲ?
 - ကော်ဖီ
 - လက်ဖက်ရည်
 note: Comment မှာ A လား B လား ရေးပါ
 ```</pre></div>
 <p><strong>A quiz.</strong> quiz: put [x] before the right answer. A timer runs, then the answer is shown. time: is 1 to 15 seconds, and the voice is quiet during it. answer: explains it.</p>
-<div class="example"><button type="button">Copy</button><pre>```quiz
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```quiz
 question: မြန်မာနိုင်ငံရဲ့ မြို့တော်က?
 - ရန်ကုန်
 - [x] နေပြည်တော်
@@ -1007,13 +1010,13 @@ time: 3
 answer: ၂၀၀၆ ခုနှစ်ကတည်းကပါ
 ```</pre></div>
 <p><strong>Answer a comment.</strong> comment: name, text, reply and likes. Only text is needed. Use a real comment, and ask before you show the name of a person.</p>
-<div class="example"><button type="button">Copy</button><pre>```comment
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```comment
 name: Customer
 text: နယ်ကို ပို့ပေးလား?
 reply: **ပို့ပေးပါတယ်!** ၃ ရက်အတွင်း ရောက်မယ်
 ```</pre></div>
 <p><strong>A chat like Messenger.</strong> Write the app after chat: messenger, viber, whatsapp, telegram, instagram, sms or imessage. Add dark for the dark one. time: is the time of the first message, status: the small text under the name. A message that ends with | :heart: gets a heart.</p>
-<div class="example"><button type="button">Copy</button><pre>```chat messenger
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```chat messenger
 title: Customer
 time: 9:41 AM
 Customer: ဒီအိတ်လေး ရှိသေးလား?
@@ -1022,7 +1025,7 @@ Customer: ယူမယ်! | :heart:
 Me: ကျေးဇူးပါ
 ```</pre></div>
 <p><strong>A photo in a chat.</strong> Write photo: and the name of a picture from the Picture button. Words after | are below the photo. Put the cursor in the chat first, and the Picture button sends the photo there. photo: :gift: shows an icon until you have a photo.</p>
-<div class="example"><button type="button">Copy</button><pre>```chat messenger
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```chat messenger
 title: Customer
 Customer: ဒီပုံထဲက ဟာ ရှိလား?
 Customer: photo: :gift:
@@ -1030,7 +1033,7 @@ Me: ရှိပါတယ်
 Me: photo: :shopping-cart: | အရောင်သစ်ပါ
 ```</pre></div>
 <p><strong>A chat like Viber.</strong> chat viber, whatsapp and telegram show the time and ticks in the messages. The ticks change when a message is seen.</p>
-<div class="example"><button type="button">Copy</button><pre>```chat viber
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```chat viber
 title: Online Shop
 time: 10:15
 Me: ဘယ်တော့ ရမလဲ?
@@ -1038,7 +1041,7 @@ Shop: မနက်ဖြန် ရောက်ပါမယ်
 Me: ကျေးဇူးပါ
 ```</pre></div>
 <p><strong>A chat.</strong> chat: each line is a name, a colon and the message. Me: is on the right. The other person types for a moment first. title: is the name at the top. Without an app, it has the colors of the video. For an example only: do not show it as a real chat.</p>
-<div class="example"><button type="button">Copy</button><pre>```chat
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```chat
 title: Online Shop
 Customer: အိတ်လေး ရှိသေးလား?
 Me: ရှိပါသေးတယ်
@@ -1046,13 +1049,13 @@ Customer: ဘယ်လောက်လဲ?
 Me: 30,000 Ks ပါ။ **ပို့ခ အခမဲ့**
 ```</pre></div>
 <p><strong>Like, share and follow.</strong> follow: title, name, button and note. The button is pressed by itself. Good as the last scene.</p>
-<div class="example"><button type="button">Copy</button><pre>```follow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```follow
 title: နောက်ထပ် **ကြည့်ချင်လား?**
 name: My Page
 button: Follow
 ```</pre></div>
 <p><strong>Top 5.</strong> top counts down. Write the best one last, or number the lines. A few words can come after a colon.</p>
-<div class="example"><button type="button">Copy</button><pre>## ရောင်းအား အကောင်းဆုံး
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ရောင်းအား အကောင်းဆုံး
 
 ```top
 5. ထီး
@@ -1063,32 +1066,32 @@ button: Follow
 ```</pre></div>
 <h3 id="doc-instagram">Instagram</h3>
 <p><strong>A year or month recap.</strong> recap: a title, then one line for each month or day. Each page falls on the pile. To add photos, click inside the recap, press Picture, add your photos, then press Put photos in the recap. You can also write | and the name of a photo at the end of a line, such as January: The start | shop. The words can be left out.</p>
-<div class="example"><button type="button">Copy</button><pre>```recap
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```recap
 title: ငါတို့ရဲ့ **တစ်နှစ်တာ**
 January: Page စဖွင့်
 June: အဖွဲ့ဝင် အသစ်
 December: ကျေးဇူးတင်ပါတယ်!
 ```</pre></div>
 <p><strong>A photo dump.</strong> picture polaroid: your photos in white frames fall on a pile, one step each. Text after the colon is written on the frame.</p>
-<div class="example"><button type="button">Copy</button><pre>```picture polaroid
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```picture polaroid
 photo1: မနက်ခင်း
 photo2: သူငယ်ချင်းများ
 photo3: ခရီး
 ```</pre></div>
 <p><strong>A question sticker.</strong> ask: title, question and answer. The question is typed, then your answer comes.</p>
-<div class="example"><button type="button">Copy</button><pre>```ask
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```ask
 title: ဘာမေးချင်လဲ?
 question: ဘယ်လို စခဲ့တာလဲ?
 answer: ဖုန်း **တစ်လုံးတည်းနဲ့ပါ**
 ```</pre></div>
 <p><strong>A slider sticker.</strong> slider: question, icon, value from 0 to 100, and note. In a video it only moves by itself, so ask people to answer in the comments.</p>
-<div class="example"><button type="button">Copy</button><pre>```slider
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```slider
 question: ဘယ်လောက် **ကြိုက်လဲ?**
 icon: flame
 value: 90
 ```</pre></div>
 <p><strong>Ask to save and send.</strong> icons: in a follow block chooses the small pictures: like, comment, share, send, save.</p>
-<div class="example"><button type="button">Copy</button><pre>```follow
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```follow
 title: နောက်မှ ကြည့်ဖို့ **Save ထားပါ**
 name: My Page
 button: Save
@@ -1096,7 +1099,7 @@ icons: like, send, save
 ```</pre></div>
 <h3 id="doc-start-your-own-trend">Start your own trend</h3>
 <p><strong>A challenge.</strong> challenge: title, 2 to 5 rules with -, tag for your hashtag, and note. Keep the rules so simple that anyone can copy them, and safe.</p>
-<div class="example"><button type="button">Copy</button><pre>```challenge
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```challenge
 title: **၇ ရက်** စာဖတ် Challenge
 - တစ်နေ့ ၁၀ မျက်နှာ ဖတ်
 - ဓာတ်ပုံ ရိုက်
@@ -1104,7 +1107,7 @@ title: **၇ ရက်** စာဖတ် Challenge
 tag: #ChitSarPhat7
 ```</pre></div>
 <p><strong>Several openings for one video.</strong> Write or: between the openings of a hook. Buttons above the preview change the opening, and Export all openings makes one MP4 for each. Post them on different days and see which one people watch longer.</p>
-<div class="example"><button type="button">Copy</button><pre>```hook
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```hook
 ရပ်လိုက်ပါ!
 **ဒါကို ကြည့်**
 or:
@@ -1115,12 +1118,12 @@ or:
 **စောင့်ကြည့်**
 ```</pre></div>
 <p><strong>Fill in the blank.</strong> blank: text with ____ for the empty place. With answer: it is filled after a moment. Without it, people fill it in the comments. note: is below.</p>
-<div class="example"><button type="button">Copy</button><pre>```blank
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```blank
 text: ငါ့ဖုန်းထဲမှာ ____ အများဆုံး ရှိတယ်
 answer: ကြောင်ပုံ
 ```</pre></div>
 <p><strong>Spin the wheel.</strong> spin: a question and 2 to 8 choices. The wheel stops at the one with [x]. wait: 3 lets people guess for 3 seconds before it turns (0.5 to 15). The result is decided before, so do not use it to choose the winner of a real prize.</p>
-<div class="example"><button type="button">Copy</button><pre>```spin
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```spin
 question: ဘာစားမလဲ?
 wait: 3
 - မုန့်ဟင်းခါး
@@ -1129,7 +1132,7 @@ wait: 3
 - ဒံပေါက်
 ```</pre></div>
 <p><strong>A tier list.</strong> tier: one line for each level, with names and commas. The names fly in one by one, in the order that you write.</p>
-<div class="example"><button type="button">Copy</button><pre>```tier
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```tier
 S: မုန့်ဟင်းခါး
 A: ရှမ်းခေါက်ဆွဲ, အီကြာကွေး
 B: ထမင်းကြော်
@@ -1143,14 +1146,14 @@ C: ပေါင်မုန့်
 <h3 id="doc-devops-sre-and-platform">DevOps, SRE and platform</h3>
 <div class="table"><table><thead><tr><th>Topic</th><th>Theme</th><th>Moving drawings</th><th>Scripts in New video</th></tr></thead><tbody><tr><td>DevOps basics</td><td><code>devops</code></td><td>devops, devopsengineer, devopsengineer deploying, automation</td><td>DevOps: what is it?</td></tr><tr><td>CI/CD</td><td><code>devops</code></td><td>pipeline, gitops, deploy, rollback</td><td>CI/CD: from push to production</td></tr><tr><td>Safe releases</td><td><code>devops</code></td><td>canary, bluegreen, rollback, gitops</td><td>Canary or blue-green?</td></tr><tr><td>Docker</td><td><code>docker</code></td><td>container, layers, virtualmachines, devopsengineer typing</td><td>Docker: image and container</td></tr><tr><td>Kubernetes</td><td><code>kubernetes</code></td><td>cluster, scaling, balancer, gitops</td><td>Kubernetes: it heals itself</td></tr><tr><td>Infrastructure as code</td><td><code>terraform</code></td><td>iac, automation, config, platformengineer typing</td><td>Infrastructure as code</td></tr><tr><td>Cloud</td><td><code>cloud</code></td><td>cloud, scaling, balancer, failover</td><td>Cloud: how a site stays up</td></tr><tr><td>Linux and system engineering</td><td><code>linux</code></td><td>boot, sysadmin, virtualmachines, sysadmin fixing server</td><td>Linux: when a server is slow</td></tr><tr><td>Networking</td><td><code>ocean</code></td><td>dns, network, firewall, sysadmin plugging cable</td><td>DNS: from a name to a number</td></tr><tr><td>Monitoring and observability</td><td><code>observability</code></td><td>monitoring, tracing, logs, sreengineer watching dashboard</td><td>Logs, metrics and traces</td></tr><tr><td>SRE: SLO and error budget</td><td><code>observability</code></td><td>slo, errorbudget, sreengineer, chaos</td><td>SRE: the error budget</td></tr><tr><td>Incidents and on call</td><td><code>incident</code></td><td>alert, sreengineer pager, sreengineer watching dashboard, rollback</td><td>Incident at 2 AM, Postmortem without blame</td></tr><tr><td>Platform engineering</td><td><code>platform</code></td><td>selfservice, platformengineer, platformengineer building platform, automation</td><td>Platform engineering: the golden path</td></tr><tr><td>DevSecOps and backups</td><td><code>black</code></td><td>vault, backups, shield, sysadmin watching dashboard</td><td>Backups: 3-2-1</td></tr></tbody></table></div>
 <p><strong>From the desk to production.</strong> Someone works, then the machines go on.</p>
-<div class="example"><button type="button">Copy</button><pre>## Code ကနေ Production အထိ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Code ကနေ Production အထိ
 
 ```motion
 developer typing: Code -&gt; pipeline: CI/CD
 pipeline: CI/CD -&gt; cluster: Kubernetes
 ```</pre></div>
 <p><strong>An alert wakes the on-call engineer.</strong> The flow of an incident.</p>
-<div class="example"><button type="button">Copy</button><pre>## Alert တက်လာရင်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Alert တက်လာရင်
 
 ```motion
 monitoring: Monitoring -&gt; alert: Alert
@@ -1158,21 +1161,21 @@ alert: Alert -&gt; sre answering pager: On call
 sre answering pager: On call -&gt; rollback: Rollback
 ```</pre></div>
 <p><strong>A release by hand.</strong> The engineer presses the button, and few users see it first.</p>
-<div class="example"><button type="button">Copy</button><pre>## Release ထုတ်မယ်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Release ထုတ်မယ်
 
 ```motion
 devops engineer deploying: Deploy -&gt; canary: 10% အရင်
 canary: 10% အရင် -&gt; sre watching dashboard: စောင့်ကြည့်
 ```</pre></div>
 <p><strong>The platform team helps developers.</strong> What one team builds, the other uses.</p>
-<div class="example"><button type="button">Copy</button><pre>## Platform ဘယ်လို ကူညီလဲ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Platform ဘယ်လို ကူညီလဲ
 
 ```motion
 platform engineer building platform: Platform -&gt; selfservice: Portal
 selfservice: Portal &lt;-&gt; developer typing: Developer
 ```</pre></div>
 <p><strong>A server is repaired.</strong> The system engineer goes to the server room.</p>
-<div class="example"><button type="button">Copy</button><pre>## Server ပျက်သွားရင်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Server ပျက်သွားရင်
 
 ```motion
 alert: Alert -&gt; sysadmin fixing server: ပြင်
@@ -1180,7 +1183,7 @@ sysadmin fixing server: ပြင် -&gt; sysadmin plugging cable: ကြို
 sysadmin plugging cable: ကြိုးတပ် -&gt; boot: ပြန်တက်
 ```</pre></div>
 <p><strong>A dialogue at work.</strong> Write the action in brackets, after the feeling.</p>
-<div class="example"><button type="button">Copy</button><pre>## Team ထဲမှာ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Team ထဲမှာ
 
 ```dialogue
 platform engineer အောင်အောင် (building platform): Template အသစ် ရပြီ
@@ -1188,7 +1191,7 @@ devops engineer ကိုကို (deploying): ချက်ချင်း စ�
 sysadmin ဦးမင်း (happy, fixing server): Server လည်း အဆင်သင့်ပဲ
 ```</pre></div>
 <p><strong>The team.</strong> Four characters. Each one also speaks in a dialogue.</p>
-<div class="example"><button type="button">Copy</button><pre>## Ops team ကို မိတ်ဆက်မယ်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## Ops team ကို မိတ်ဆက်မယ်
 
 ```motion
 devops engineer: DevOps
@@ -1199,7 +1202,7 @@ sysadmin: System
 <h3 id="doc-teaching-english">Teaching English</h3>
 <div class="table"><table><thead><tr><th>Topic</th><th>Theme</th><th>Moving drawings</th><th>Scripts in New video</th></tr></thead><tbody><tr><td>Alphabet and phonics</td><td><code>kids</code></td><td>blocks, pronunciation, spelling, teacher showing card</td><td>ABC for beginners</td></tr><tr><td>Vocabulary</td><td><code>vocabulary</code></td><td>vocabulary, flashcard, opposites, girl reading</td><td>Word of the day</td></tr><tr><td>Grammar basics</td><td><code>english</code></td><td>sentence, plural, correction, teacher presenting</td><td>How an English sentence is built</td></tr><tr><td>Tenses</td><td><code>english</code></td><td>tenses, clock, sunrise, student writing</td><td>Past, present and future</td></tr><tr><td>Articles and prepositions</td><td><code>paper</code></td><td>prepositions, correction, opposites, girl raising hand</td><td>In, on or at?</td></tr><tr><td>Pronunciation</td><td><code>speaking</code></td><td>pronunciation, stress, microphone, student repeating words</td><td>Ship or sheep?, Words that people say wrong</td></tr><tr><td>Everyday speaking</td><td><code>speaking</code></td><td>conversation, student repeating words, girl calling, friends</td><td>Greetings: listen and repeat, At a coffee shop</td></tr><tr><td>Idioms and phrasal verbs</td><td><code>tangerine</code></td><td>cake, rain, idea, conversation</td><td>Idiom: a piece of cake</td></tr><tr><td>Common mistakes</td><td><code>crimson</code></td><td>correction, confused, teacher whiteboard, boy raising hand</td><td>3 mistakes Burmese speakers make</td></tr><tr><td>Listening</td><td><code>night</code></td><td>headphones, girl listening, student repeating words, streak</td><td>Listening: what did they say?</td></tr><tr><td>Reading and writing</td><td><code>paper</code></td><td>student writing, girl reading, spelling, correction</td><td>Write a better paragraph</td></tr><tr><td>English for work</td><td><code>black</code></td><td>interview, email, meeting, handshake</td><td>Job interview: tell me about yourself</td></tr><tr><td>Travel English</td><td><code>sky</code></td><td>plane, suitcase, map, tourist</td><td>Travel: at the airport</td></tr><tr><td>Exams and study tips</td><td><code>exam</code></td><td>levels, streak, student studying on laptop, certificate</td><td>Learn English in 15 minutes a day</td></tr></tbody></table></div>
 <p><strong>A new word.</strong> word: the word, how it sounds, what it means and an example. An English voice reads the English and your voice reads the rest. note: is the example in Burmese. icon: is a small picture.</p>
-<div class="example"><button type="button">Copy</button><pre>```word
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```word
 word: Curious
 say: /ˈkjʊəriəs/
 type: adjective
@@ -1209,7 +1212,7 @@ note: သူမက အာကာသအကြောင်း သိချင်န
 icon: idea
 ```</pre></div>
 <p><strong>Listen and repeat.</strong> phrases: English, a colon, then Burmese, one on each line. repeat: is the silence after each phrase, so that people can say it. It goes from 1 to 10 seconds.</p>
-<div class="example"><button type="button">Copy</button><pre>## လိုက်ဆိုကြည့်ပါ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## လိုက်ဆိုကြည့်ပါ
 
 ```phrases
 How are you?: နေကောင်းလား?
@@ -1218,13 +1221,13 @@ See you tomorrow!: မနက်ဖြန် တွေ့မယ်!
 repeat: 2
 ```</pre></div>
 <p><strong>A mistake and the right way.</strong> mistake: the wrong sentence gets a line through it, then the right one comes, then why.</p>
-<div class="example"><button type="button">Copy</button><pre>```mistake
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```mistake
 wrong: I am agree.
 right: I **agree**.
 why: agree က verb ဖြစ်လို့ am မလိုပါဘူး
 ```</pre></div>
 <p><strong>A conversation with English voices.</strong> dialogue english: the lines in English are read by English voices. Without the word english, your Burmese voices read them.</p>
-<div class="example"><button type="button">Copy</button><pre>## ကော်ဖီဆိုင်မှာ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ကော်ဖီဆိုင်မှာ
 
 ```dialogue english
 waiter: Hi! What can I get you?
@@ -1233,38 +1236,38 @@ waiter (happy): Sure! Anything else?
 girl Su: No, thank you.
 ```</pre></div>
 <p><strong>Your own sentence.</strong> Put | between the parts, and the name of a part in ( ).</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 sentence: She (subject) | is reading (verb) | a book (object)
 ```</pre></div>
 <p><strong>A tense and a verb.</strong> All 12 tenses work, such as past simple, present continuous or future perfect.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 tenses: past simple, present perfect, future simple write
 ```</pre></div>
 <p><strong>Your own phonetics.</strong> Write the sounds between / /, then the word. The mouth follows each sound.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 pronunciation: /ʃɪp/ ship, /ʃiːp/ sheep
 ```</pre></div>
 <p><strong>Flashcards of things.</strong> Things with a picture turn around. = adds the meaning.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 flashcard: orange = လိမ္မော်သီး, cat = ကြောင်, umbrella = ထီး
 ```</pre></div>
 <p><strong>Correct your own sentence.</strong> The wrong sentence, | and the right one. The pen finds the difference.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 correction: He is teacher | He is a teacher
 ```</pre></div>
 <p><strong>A color and a speed.</strong> Any color name, and slow or fast, in ( ) at the end.</p>
-<div class="example"><button type="button">Copy</button><pre>```motion
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>```motion
 stress: com-PU-ter, PHO-to-graph (purple, slow)
 ```</pre></div>
 <p><strong>A lesson.</strong> The teacher shows, the student repeats.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဒီလို သင်ကြမယ်
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဒီလို သင်ကြမယ်
 
 ```motion
 teacher showing card: Look -&gt; student repeating words: Repeat
 student repeating words: Repeat -&gt; vocabulary: Remember
 ```</pre></div>
 <p><strong>From listening to speaking.</strong> The order in which a language is learned.</p>
-<div class="example"><button type="button">Copy</button><pre>## ဘာသာစကား လေ့လာပုံ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## ဘာသာစကား လေ့လာပုံ
 
 ```motion
 girl listening: Listen -&gt; girl repeating words: Speak
@@ -1272,14 +1275,14 @@ girl repeating words: Speak -&gt; girl reading: Read
 girl reading: Read -&gt; girl writing: Write
 ```</pre></div>
 <p><strong>A question in class.</strong> Someone asks, the teacher explains.</p>
-<div class="example"><button type="button">Copy</button><pre>## မေးရဲပါ
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## မေးရဲပါ
 
 ```motion
 boy raising hand: Question -&gt; teacher whiteboard: Explain
 teacher whiteboard: Explain -&gt; happy: I see!
 ```</pre></div>
 <p><strong>Every day a little.</strong> Practice becomes a new level.</p>
-<div class="example"><button type="button">Copy</button><pre>## နေ့တိုင်း နည်းနည်း
+<div class="example"><div class="tools"><button type="button" class="copy">Copy</button><button type="button" class="open" aria-expanded="false">Edit &amp; Preview</button></div><pre>## နေ့တိုင်း နည်းနည်း
 
 ```motion
 student studying on phone: 15 min -&gt; streak: Every day

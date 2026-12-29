@@ -1,4 +1,4 @@
-import { SCENE_TIME, parse, plain, alignTakes, rangeOf, settingEdit, visualsOf } from './parser.js';
+import { SCENE_TIME, parse, plain, alignTakes, rangeOf, settingEdit, usedPictures, visualsOf } from './parser.js';
 import { buildTimeline, entry, sceneAt, stepCount, estimate, LEAD } from './timeline.js';
 import { FONTS, fontsIn, loadFonts } from './fonts.js';
 import { SEASON_GROUPS } from './season-events.js';
@@ -931,7 +931,6 @@ function insertBlock(text) {
 
 // ---- pictures ----
 
-const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : v.type === 'product' && v.photo ? [v.photo] : v.type === 'recap' || v.type === 'chat' ? v.items.flatMap((i) => i.photo || []) : []));
 const lostPictures = (scene) => [...new Set(usedPictures(scene))].filter((name) => !Object.hasOwn(project.images, name))
   .map((name) => `No picture is called "${name}". Add it with the Picture button.`);
 
@@ -1874,6 +1873,24 @@ $('tone-reset').onclick = () => setTone(null);
 $('tone-all').onclick = toneForAll;
 $('drop').onclick = () => { pause(); project.takes[current()] = null; refresh(); save(); };
 $('watch-open').onclick = () => { pause(); showHelp($('watch')); };
+// It is loaded once, and opens again where someone stopped reading. A hidden page forgets
+// how far it was scrolled, so help/docs.js keeps that in `readTo`.
+const manual = $('manual').querySelector('iframe');
+$('docs-open').onclick = () => {
+  pause();
+  if (!manual.src) manual.src = '/help/docs.html';
+  $('manual').showModal();
+  // The page can scroll once it has its size again, which takes a moment.
+  const { readTo } = manual.contentWindow;
+  const back = (tries) => {
+    manual.contentWindow.scrollTo(0, readTo);
+    if (tries && Math.abs(manual.contentWindow.scrollY - readTo) > 2) requestAnimationFrame(() => back(tries - 1));
+  };
+  if (readTo) back(30);
+};
+$('manual-close').onclick = () => $('manual').close();
+// Esc inside the page of the documentation.
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'close-documentation') $('manual').close(); });
 $('watch-close').onclick = () => $('watch').close();
 $('watch').onclose = () => $('watch').querySelector('video').pause();
 $('export').onclick = openExport;

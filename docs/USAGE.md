@@ -2,6 +2,8 @@
 
 # How to use the app
 
+[မြန်မာဘာသာ](USAGE.my.md)
+
 Everything that a script can have, with an example of each. In the app, **Format guide** shows the same examples moving, with a button to insert them. How to install the app is in the [README](../README.md).
 
 - [Make a video](#make-a-video)
@@ -33,7 +35,7 @@ Everything that a script can have, with an example of each. In the app, **Format
 2. **Write your script.** Edit the text on the left. The preview follows your cursor. In a chat, write viber, whatsapp, telegram, instagram, sms or imessage to change how it looks.
 3. **Add your photos.** Click Picture and add your photos. Insert sends one in the chat, or puts it in a scene of its own. Insert all puts them together in the style you choose, such as a grid or a gallery.
 4. **Look in Format guide.** It has a ready example of every block: groups, code, moving drawings, animal sounds, actions, dialogues, picture grids and galleries, chats, quizzes, a wheel, trends, offers and more. Point at an example to see it move. Insert puts it into your text.
-5. **Type / for suggestions.** Type / at the start of a line to add any block without opening the guide. Keep typing to search, such as /quiz. Documentation at the top explains everything, with examples to copy.
+5. **Type / or @ for suggestions.** Type / at the start of a line to add any block without opening the guide. Type @ to change one scene, such as @theme for its colors or @time for its length. Keep typing to search, such as /quiz or @th. The / and @ buttons above the script do the same. Documentation at the top explains everything, with examples to copy.
 6. **Choose a design.** The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.
 7. **Add a voice.** In the Sound tab, click Auto voice for all scenes. Or select a scene and press R to record yourself. Music is in the same tab.
 8. **Check it.** Click Play or press Space. Click a scene in the list to jump to it and to its text.

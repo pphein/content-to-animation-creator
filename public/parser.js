@@ -179,6 +179,8 @@ function together(section) {
 
 // Every picture of a scene. A group has several.
 export const visualsOf = ({ visual }) => (visual.type === 'group' ? visual.parts : [visual]);
+// The names of the pictures in a scene.
+export const usedPictures = (scene) => visualsOf(scene).flatMap((v) => (v.type === 'picture' ? v.items.map((i) => i.name) : v.type === 'product' && v.photo ? [v.photo] : v.type === 'recap' || v.type === 'chat' ? v.items.flatMap((i) => i.photo || []) : []));
 
 // Where scene `i` is in `text`, as [from, to]. Parts of one long list share their lines.
 export function rangeOf(scenes, i, text) {

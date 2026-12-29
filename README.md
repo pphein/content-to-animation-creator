@@ -2,7 +2,7 @@
 
 Paste software and computer science content, add a voice, and export an MP4: portrait 1080x1920 for Shorts, Reels and TikTok, or landscape 1920x1080 for YouTube. Everything runs on your computer except the optional auto voice.
 
-**[How to use the app](docs/USAGE.md)** has everything that a script can have, with an example of each. In the app, click **Documentation**.
+**[How to use the app](docs/USAGE.md)** has everything that a script can have, with an example of each. It is also in [Burmese](docs/USAGE.my.md). In the app, click **Documentation**.
 
 ## Start
 
@@ -249,7 +249,7 @@ The **Design** tab has color themes, a custom background color, background patte
 - `public/help.js` holds the steps of the **Watch me** tutorial. After changing the interface or the steps, record it again with `node tools/watch-me.mjs` (about four minutes, needs internet). It does not touch your videos.
 - `server.mjs` saves projects and runs ffmpeg. It only accepts connections from this computer.
 
-- `docs/USAGE.md` and the page behind **Documentation**, `public/help/docs.html`, are made from the app itself. After adding a block, a drawing or an example, run `npm run docs`.
+- `docs/USAGE.md` and the page behind **Documentation**, `public/help/docs.html`, are made from the app itself, and so are the Burmese ones, `docs/USAGE.my.md` and `public/help/docs.my.html`. After adding a block, a drawing or an example, write its Burmese text in `tools/docs-my.mjs` and run `npm run docs`. It lists every text that has no Burmese one.
 - `tools/release.mjs` makes the ZIP to publish: `npm run release` writes it to `dist/`. It contains only the app, never your videos, exports or pronunciation list.
 
 Run `npm test` for the tests.

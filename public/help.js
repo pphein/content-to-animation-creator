@@ -44,7 +44,7 @@ export const STEPS = [
       ['ကြိုက်တာကို Insert နှိပ်ပါ။', 'Click Insert on the one you like.']],
   },
   {
-    id: 'suggest', title: 'Type / for suggestions', text: 'Type / at the start of a line to add any block without opening the guide. Keep typing to search, such as /quiz. Documentation at the top explains everything, with examples to copy.',
+    id: 'suggest', title: 'Type / or @ for suggestions', text: 'Type / at the start of a line to add any block without opening the guide. Type @ to change one scene, such as @theme for its colors or @time for its length. Keep typing to search, such as /quiz or @th. The / and @ buttons above the script do the same. Documentation at the top explains everything, with examples to copy.',
     say: [['စာကြောင်းအသစ်မှာ slash ရိုက်ရင်လည်း ထည့်လို့ရတာတွေ ပေါ်လာပါတယ်။', 'Or type a slash on a new line to see what you can add.'],
       ['အသုံးပြုပုံ အားလုံးကို Documentation မှာ ဖတ်နိုင်ပါတယ်။', 'Read how to use everything in Documentation.']],
   },

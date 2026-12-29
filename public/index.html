@@ -14,7 +14,7 @@
   <button id="new">New video</button>
   <button id="delete-open">Delete</button>
   <button id="watch-open">Watch me</button>
-  <a class="button" id="docs-open" href="/help/docs.html" target="_blank" rel="noopener" title="How to use everything, with examples. Opens in a new tab">Documentation</a>
+  <button id="docs-open" title="How to use everything, with examples, in English and Burmese">Documentation</button>
   <span id="saved" role="status"></span>
   <button id="swipe-open" title="A picture of each scene, for a post that people swipe through">Swipe post</button>
   <button id="post-open" title="A text and hashtags to post with your video">Post text</button>
@@ -178,6 +178,11 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
     <ol aria-label="Steps"></ol>
   </div>
   <div class="docs"></div>
+</dialog>
+
+<dialog id="manual" aria-labelledby="manual-title">
+  <div class="top"><h2 id="manual-title">Documentation</h2><button id="manual-close">Close</button></div>
+  <iframe title="Documentation"></iframe>
 </dialog>
 
 <dialog id="deleter" aria-labelledby="delete-title">

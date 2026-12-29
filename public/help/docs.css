@@ -1,5 +1,5 @@
 /* The documentation page. Fonts and colors are in ../style.css. */
-html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+html { scroll-padding-top: 16px; }
 body { height: auto; display: grid; grid-template: none / 250px minmax(0, 1fr); background: var(--sheet); }
 nav { position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: 20px 16px; background: var(--ground); border-right: 1px solid var(--line); }
 nav h1 { font-size: 19px; margin: 0 0 12px; }
@@ -8,6 +8,13 @@ nav ul { list-style: none; margin: 8px 0 0; padding: 0; }
 nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
 nav a:hover { background: var(--line); }
 #found { margin: 8px 0 0; min-height: 1.5em; font-size: 13px; color: var(--soft); }
+.home { display: block; margin: 0 0 12px; padding: 0; color: var(--blue); }
+nav a.home:hover { background: none; text-decoration: underline; }
+.in-app .home, .in-app nav h1 { display: none; }
+.languages { display: flex; gap: 6px; margin: 0 0 12px; }
+nav .languages a { flex: 1; padding: 4px 8px; text-align: center; border: 1px solid var(--line); background: var(--sheet); }
+nav .languages a[aria-current] { background: var(--blue); border-color: var(--blue); color: #fff; }
+:lang(my) { line-height: 1.85; }
 .signs { display: flex; gap: 6px; margin-top: 8px; }
 .signs button { flex: 1; min-height: 30px; padding: 3px 8px; font-size: 13px; }
 #signs li { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
@@ -25,9 +32,20 @@ main p { margin: 14px 0 8px; }
 main a { color: var(--blue); }
 main li { margin: 6px 0; }
 code { background: var(--ground); border-radius: 4px; padding: 1px 5px; }
-.example { position: relative; margin: 0 0 20px; }
-.example pre { margin: 0; padding: 12px 84px 12px 14px; background: var(--ground); border-radius: 8px; font: 13.5px/1.75 "Plex Mono", "Noto My", monospace; white-space: pre-wrap; }
-.example button { position: absolute; top: 8px; right: 8px; min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.example { position: relative; margin: 0 0 20px; background: var(--ground); border-radius: 8px; }
+.example pre { margin: 0; padding: 12px 220px 12px 14px; font: 13.5px/1.75 "Plex Mono", "Noto My", monospace; white-space: pre-wrap; }
+.tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.tools button { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.trying .tools { position: static; justify-content: flex-end; padding: 8px 8px 0; }
+.try { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 12px; padding: 8px; }
+.try .editor { min-height: 300px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+.try #text, .try #ruler { padding: 10px 12px; font-size: 14px; }
+.try .video { display: grid; gap: 8px; align-content: start; }
+.try canvas { width: 100%; border-radius: 6px; }
+.try input[type=range] { width: 100%; min-height: 0; padding: 0; }
+.try .row button { flex: 1; }
+.try .problems { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--red); }
+.try .problems:empty { display: none; }
 .table { overflow-x: auto; margin: 12px 0 20px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
@@ -39,4 +57,9 @@ summary { font-weight: 600; cursor: pointer; }
   #contents:not([hidden]) { display: flex; flex-wrap: wrap; gap: 2px; }
   #signs { max-height: 50vh; overflow-y: auto; }
   main { padding: 8px 16px 60px; }
+  .tools { position: static; justify-content: flex-end; padding: 8px 8px 0; }
+  .example pre { padding: 8px 14px 12px; }
+  .try { grid-template-columns: minmax(0, 1fr); }
+  .try .editor { min-height: 220px; }
+  .try .video { width: 236px; max-width: 100%; margin: 0 auto; }
 }

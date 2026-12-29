@@ -12,7 +12,9 @@ import { repaint, toneIn } from './look.js';
 import { STATUS } from './motion-values.js';
 import { WORDS } from './motion-words.js';
 import { useDrawings } from './motion-things.js';
-import { OBJECTS } from './motion-objects.js';
+import { OBJECTS, floating } from './motion-objects.js';
+import { FORMS, FRUITS, INSECTS, SEA, VEGETABLES, VEHICLES, WILD } from './motion-pictures.js';
+import { SIGN_GROUPS, isSign } from './motion-signs.js';
 import { pictures } from './markup.js';
 import { OPS } from './motion-ops.js';
 import { SECURITY, SOFTWARE } from './motion-software.js';
@@ -374,12 +376,24 @@ export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) 
   });
 }
 
+const some = (names) => Object.fromEntries(names.split(' ').map((name) => [name, OBJECTS[name]]));
+const PICTURES = {
+  'Wild and farm animals, birds': { ...some('goat zebra snake bird dinosaur dragon'), ...floating(WILD) },
+  'Insects and small animals': { ...some('bee ant ladybug snail'), ...floating(INSECTS) },
+  'Fish and sea animals': { ...some('whale shark octopus crab'), ...floating(SEA) },
+  'Fruits': { ...some('orange apple banana lemon grapes mango watermelon strawberry pineapple'), ...floating(FRUITS) },
+  'Vegetables': { ...some('tomato carrot mushroom'), ...floating(VEGETABLES) },
+  'Vehicles': VEHICLES,
+  'Shapes': FORMS,
+  ...SIGN_GROUPS,
+  'Food and things at home': some('egg cup umbrella pencil hat chair water milk bread burger cactus sofa lamp'),
+};
 const GROUPS = {
   'People and technology': TECH, 'Computer science': CS, 'Software engineering': SOFTWARE, 'Programming and frameworks': DEV, 'Security': SECURITY,
   'DevOps, SRE and systems': { ...OPS, ...INFRA }, 'English teaching': LESSON, 'Content creation': CREATOR,
   'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': { ...JOBS, ...CREW }, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS, ...CREW_DEEDS, ...LESSON_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
   'Animals for toddlers': { ...ANIMALS, ...MORE_ANIMALS }, 'Toddlers play and learn': PLAY,
-  'More pictures: animals, food and things': OBJECTS,
+  ...PICTURES,
   ...FIELDS,
 };
 const DRAWINGS = Object.assign({}, ...Object.values(GROUPS));
@@ -387,9 +401,12 @@ export const MOTIONS = Object.keys(DRAWINGS);
 useDrawings(Object.fromEntries(Object.entries(DRAWINGS).filter(([name]) => !Object.hasOwn(LESSON, name) && !Object.hasOwn(LESSON_DEEDS, name))));
 pictures.has = (name) => MOTIONS.includes(name.replace(/-/g, ''));
 pictures.draw = (ctx, name, x, y, size) => { if (pictures.c) drawMotion(ctx, name.replace(/-/g, ''), x, y, size, pictures.t, pictures.c, pictures.c.family); };
+// The groups that are pictures of things, for the list in the format guide.
+export const PICTURE_GROUPS = ['Animals for toddlers', ...Object.keys(PICTURES)];
 export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
 
 const OTHER_NAMES = {
+  octopuses: 'octopus', bike: 'bicycle', eggplants: 'eggplant', aubergine: 'eggplant', brinjal: 'eggplant', chilli: 'chili', chillies: 'chili', capsicum: 'bellpepper', greenbean: 'greenbeans', pea: 'peas', maize: 'corn', beet: 'beetroot', waterbuffalo: 'buffalo', racoon: 'raccoon', hippopotamus: 'hippo', rhinoceros: 'rhino', gecko: 'lizard', prawn: 'shrimp', prawns: 'shrimp', ray: 'stingray', nemo: 'clownfish', tuktuk: 'threewheeler', saikkar: 'trishaw', bullockcart: 'oxcart', horsecart: 'oxcart', cab: 'taxi', fireengine: 'firetruck', racingcar: 'racecar', digger: 'excavator', cementtruck: 'cementmixer', concretemixer: 'cementmixer', subway: 'metro', chopper: 'helicopter', spacerocket: 'spaceship', spaceshuttle: 'spaceship', cruise: 'ship', cruiseship: 'ship', rhombus: 'diamond', halfcircle: 'semicircle', crescentmoon: 'crescent', halfmoon: 'crescent', plussign: 'cross', trapezium: 'trapezoid',
   dino: 'dinosaur', trex: 'dinosaur', apples: 'apple', oranges: 'orange', bananas: 'banana', mangoes: 'mango', grape: 'grapes', eggs: 'egg', birds: 'bird', goats: 'goat', zebras: 'zebra', snakes: 'snake', bees: 'bee', ants: 'ant', ladybird: 'ladybug', whales: 'whale', sharks: 'shark', crabs: 'crab', dragons: 'dragon', hamburger: 'burger', toast: 'bread', couch: 'sofa', mug: 'cup', glassofwater: 'water',
   goroutine: 'goroutines', golang: 'goroutines', channels: 'channel', nodejs: 'eventloop', javascript: 'eventloop', callstack: 'eventloop', promises: 'promise', async: 'promise', asyncawait: 'promise',
   component: 'components', componenttree: 'components', react: 'components', reactjs: 'components', vdom: 'virtualdom', dom: 'virtualdom', reactivity: 'reactive', signals: 'reactive', signal: 'reactive', vue: 'reactive', vuejs: 'reactive',
@@ -410,7 +427,7 @@ const OTHER_NAMES = {
   ideas: 'idea', bulb: 'idea', lightbulb: 'idea', document: 'script', blog: 'script', schedule: 'calendar', plan: 'calendar',
   cameras: 'camera', filming: 'camera', recording: 'camera', mic: 'microphone', podcast: 'microphone', voice: 'microphone', headphone: 'headphones', audio: 'headphones',
   videos: 'video', player: 'video', edit: 'editing', editor: 'editing', timeline: 'editing', photos: 'photo', image: 'photo', images: 'photo', picture: 'photo', thumbnail: 'photo',
-  song: 'music', likes: 'like', heart: 'like', love: 'like', subscriber: 'subscribe', subscribers: 'subscribe', follow: 'subscribe', notification: 'bell', notifications: 'bell',
+  song: 'music', likes: 'like', love: 'like', subscriber: 'subscribe', subscribers: 'subscribe', follow: 'subscribe', notification: 'bell', notifications: 'bell',
   comment: 'comments', feedback: 'comments', shares: 'share', sharing: 'share', viral: 'share', charts: 'chart', analytics: 'chart', growth: 'chart', views: 'chart',
   queues: 'queue', fifo: 'queue', messagequeue: 'queue', kafka: 'queue', broker: 'queue', stacks: 'stack', lifo: 'stack', linkedlist: 'list',
   trees: 'tree', binarytree: 'tree', bst: 'tree', graphs: 'graph', shortestpath: 'graph', dijkstra: 'graph', sort: 'sorting', bubblesort: 'sorting',
@@ -441,7 +458,7 @@ const OTHER_NAMES = {
   sitereliabilityengineer: 'sreengineer', cloudengineer: 'devopsengineer', systemengineer: 'sysadmin', systemsengineer: 'sysadmin', systemadmin: 'sysadmin', systemadministrator: 'sysadmin', linuxadmin: 'sysadmin', networkengineer: 'sysadmin',
   answeringpager: 'pager', answeringalert: 'pager', answeringalerts: 'pager', wakingup: 'pager', beingoncall: 'pager', repairingserver: 'fixingserver', fixingservers: 'fixingserver', watchingdashboards: 'watchingdashboard', watchingmetrics: 'watchingdashboard', watchingmonitoring: 'watchingdashboard',
   deployingapp: 'deploying', deployingcode: 'deploying', releasing: 'deploying', releasingapp: 'deploying', pluggingcables: 'pluggingcable', connectingcable: 'pluggingcable', connectingserver: 'pluggingcable', buildingplatforms: 'buildingplatform',
-  trend: 'trending', trends: 'trending', hashtags: 'hashtag', tag: 'hashtag', newsfeed: 'feed', socialmedia: 'feed', 
+  trend: 'trending', trends: 'trending', hashtags: 'hashtag', tag: 'hashtag', newsfeed: 'feed', socialmedia: 'feed',
   reel: 'reels', shorts: 'reels', shortvideo: 'reels', tiktok: 'reels', story: 'stories', livestream: 'live', golive: 'live', streaming: 'live',
   creator: 'influencer', blogger: 'influencer', vlogger: 'influencer', selfie: 'influencer', dancing: 'dance', challenge: 'dance', memes: 'meme', vote: 'poll', voting: 'poll', survey: 'poll',
   reaction: 'reactions', emoji: 'reactions', emojis: 'reactions', follower: 'followers', audience: 'followers', retweet: 'repost', recommendation: 'recommend', foryou: 'recommend', fyp: 'recommend',
@@ -458,7 +475,7 @@ const OTHER_NAMES = {
   interviews: 'interview', agreement: 'handshake', deal: 'handshake', partnership: 'handshake', fans: 'crowd', whisper: 'secret', gossip: 'secret', couple: 'romance',
   rabbit: 'bunny', hare: 'bunny', teddy: 'bear', teddybear: 'bear', duckling: 'duck', elephants: 'elephant', monkeys: 'monkey', piglet: 'pig', calf: 'cow', animals: 'elephant',
   sunshine: 'sun', sunny: 'sun', rainy: 'rain', raining: 'rain', flowers: 'flower', garden: 'flower', stars: 'star', twinkle: 'star', fishes: 'fish', sea: 'fish',
-  toy: 'ball', toys: 'blocks', abc: 'blocks', alphabet: 'blocks', letters: 'blocks', cars: 'car', ship: 'boat', sailboat: 'boat', balloon: 'balloons',
+  toy: 'ball', toys: 'blocks', abc: 'blocks', alphabet: 'blocks', letters: 'blocks', cars: 'car', sailboat: 'boat', balloon: 'balloons',
   count: 'counting', numbers: 'counting', '123': 'counting', shape: 'shapes', color: 'colors', colour: 'colors', colours: 'colors', drawing: 'colors', crayons: 'colors',
   brushteeth: 'brushing', brushingteeth: 'brushing', toothbrush: 'brushing', washhands: 'handwash', washinghands: 'handwash', handwashing: 'handwash', bathtime: 'bath',
   eat: 'eating', food: 'eating', dinner: 'eating', hideandseek: 'peekaboo', clap: 'clapping', claphands: 'clapping', hugs: 'hug', cuddle: 'hug', cake: 'birthday', party: 'birthday',
@@ -466,7 +483,7 @@ const OTHER_NAMES = {
   call: 'calling', phonecall: 'calling', talkingonphone: 'calling', fb: 'facebook', watchingfacebook: 'facebook', usingfacebook: 'facebook', socialnetwork: 'facebook', yt: 'youtube', watchingyoutube: 'youtube', watchingvideo: 'youtube', watchingvideos: 'youtube',
   tv: 'television', watchingtv: 'television', watching: 'television', watchingtelevision: 'television', watchingmovie: 'television', game: 'gaming', games: 'gaming', playinggame: 'gaming', playinggames: 'gaming', videogame: 'gaming',
   read: 'reading', readingbook: 'reading', write: 'writing', studying: 'writing', study: 'writing', homework: 'writing', exam: 'writing', cook: 'cooking', kitchen: 'cooking', drink: 'drinking', tea: 'drinking', coffee: 'drinking', drinkingtea: 'drinking', drinkingcoffee: 'drinking',
-  shop: 'shopping', market: 'shopping', buying: 'shopping', cleaning: 'sweeping', sweep: 'sweeping', walk: 'walking', run: 'running', jogging: 'running', bicycle: 'cycling', bike: 'cycling', ridingbike: 'cycling', drive: 'driving', drivingcar: 'driving',
+  shop: 'shopping', market: 'shopping', buying: 'shopping', cleaning: 'sweeping', sweep: 'sweeping', walk: 'walking', run: 'running', jogging: 'running', ridingbike: 'cycling', drive: 'driving', drivingcar: 'driving',
   swim: 'swimming', jump: 'jumping', skipping: 'jumping', jumprope: 'jumping', workout: 'exercise', exercising: 'exercise', gym: 'exercise', soccer: 'football', playingfootball: 'football', playingball: 'football', play: 'playing', swing: 'playing', playground: 'playing',
   playingguitar: 'guitar', sing: 'singing', karaoke: 'singing',
   fireman: 'firefighter', worker: 'builder', carpenter: 'builder', construction: 'builder', spaceman: 'astronaut', painter: 'artist', seller: 'shopkeeper', vendor: 'shopkeeper', novice: 'monk', magician: 'wizard', angel: 'fairy', ufo: 'alien',
@@ -483,7 +500,7 @@ const OTHER_NAMES = {
   airplane: 'plane', aeroplane: 'plane', flight: 'plane', flying: 'plane', airport: 'plane', planes: 'plane', buses: 'bus', publictransport: 'bus', motorcycles: 'motorcycle', trucks: 'truck', lorry: 'truck', transport: 'truck', logistics: 'truck', shipping: 'truck', trafficlight: 'traffic', trafficlights: 'traffic', maps: 'map', gps: 'map', location: 'map', route: 'map', directions: 'map', luggage: 'suitcase', baggage: 'suitcase',
   shoppingcart: 'cart', ecommerce: 'cart', onlineshop: 'cart', onlineshopping: 'cart', checkout: 'cart', parcels: 'parcel', box: 'parcel', order: 'parcel', stores: 'store', business: 'store', smallbusiness: 'store', warehouse: 'forklift', inventory: 'forklift', sale: 'discount', pricetag: 'discount', price: 'discount', promotion: 'discount', gifts: 'gift', present: 'gift', presents: 'gift',
   home: 'house', houses: 'house', realestate: 'house', rent: 'house', cities: 'city', town: 'city', building: 'city', buildings: 'city', skyline: 'city', washingmachine: 'washer', laundry: 'washer', washingclothes: 'washer', lift: 'elevator', elevators: 'elevator',
-  recycling: 'recycle', environment: 'recycle', eco: 'recycle', thunder: 'storm', lightning: 'storm', thunderstorm: 'storm', weather: 'storm', winter: 'snow', snowman: 'snow', snowing: 'snow', forests: 'forest', woods: 'forest', jungle: 'forest', waves: 'ocean', beach: 'ocean', dolphin: 'ocean', sunset: 'sunrise', morning: 'sunrise', dawn: 'sunrise',
+  recycling: 'recycle', environment: 'recycle', eco: 'recycle', thunder: 'storm', lightning: 'storm', thunderstorm: 'storm', weather: 'storm', winter: 'snow', snowman: 'snow', snowing: 'snow', forests: 'forest', woods: 'forest', jungle: 'forest', waves: 'ocean', beach: 'ocean', sunset: 'sunrise', morning: 'sunrise', dawn: 'sunrise',
   court: 'gavel', verdict: 'gavel', auction: 'gavel', law: 'justice', legal: 'justice', scales: 'justice', fairness: 'justice', election: 'ballot', elections: 'ballot', ballotbox: 'ballot', tvnews: 'news', breakingnews: 'news', journalism: 'news', flags: 'flag', country: 'flag', nation: 'flag', announcement: 'megaphone', announce: 'megaphone', loudspeaker: 'megaphone', advertising: 'megaphone', ads: 'megaphone',
   winner: 'trophy', win: 'trophy', winning: 'trophy', champion: 'trophy', award: 'trophy', prize: 'trophy', medals: 'medal', firework: 'fireworks', newyear: 'fireworks', strategy: 'chess',
   temple: 'pagoda', shwedagon: 'pagoda', stupa: 'pagoda', lanterns: 'lantern', thadingyut: 'lantern', tazaungdaing: 'lantern', thingyan: 'waterfestival', songkran: 'waterfestival', festival: 'waterfestival', lotusflower: 'lotus',
@@ -492,12 +509,16 @@ const OTHER_NAMES = {
   presentation: 'presenting', speech: 'presenting', givingspeech: 'presenting', paint: 'painting', paintingwall: 'painting', plantingtree: 'planting', plantingtrees: 'planting', plantingrice: 'planting', dig: 'digging', catchingfish: 'fishing', meditate: 'meditating', meditation: 'meditating', pray: 'praying', prayer: 'praying', worship: 'praying',
   takingphoto: 'photographing', takingphotos: 'photographing', takingpicture: 'photographing', takingpictures: 'photographing', pay: 'paying', payment: 'paying', payments: 'paying', qrcode: 'paying', mobilepayment: 'paying', travel: 'traveling', travelling: 'traveling', trip: 'traveling', vacation: 'traveling', climb: 'climbing', mountain: 'climbing',
   playingbasketball: 'basketball', playingtennis: 'tennis', badminton: 'tennis', playingbadminton: 'tennis', stretching: 'yoga', doingyoga: 'yoga', skateboard: 'skating', skateboarding: 'skating', sew: 'sewing', sewingclothes: 'sewing', iron: 'ironing', ironingclothes: 'ironing', carry: 'carrying', carryingboxes: 'carrying', moving: 'carrying', wait: 'waiting', celebrate: 'celebrating', celebration: 'celebrating', cheering: 'celebrating', success: 'celebrating',
-  listen: 'listening', listeningtomusic: 'listening', listeningmusic: 'listening', donate: 'donating', donation: 'donating', charity: 'donating', giving: 'donating', weigh: 'weighing', weight: 'weighing', measuringweight: 'weighing', diet: 'weighing', hammer: 'hammering', woodwork: 'hammering', ridingmotorbike: 'motorbike', ridingmotorcycle: 'motorbike', scooter: 'motorbike',
+  listen: 'listening', listeningtomusic: 'listening', listeningmusic: 'listening', donate: 'donating', donation: 'donating', charity: 'donating', giving: 'donating', weigh: 'weighing', weight: 'weighing', measuringweight: 'weighing', diet: 'weighing', hammer: 'hammering', woodwork: 'hammering', ridingmotorbike: 'motorbike', ridingmotorcycle: 'motorbike',
   income: 'money', revenue: 'money', coins: 'money',
 };
+const PICTURED = new Set(Object.values(PICTURES).flatMap(Object.keys).filter((name) => !isSign(name)));
 const known = (word) => {
   const name = word.toLowerCase().replace(/[\s/-]/g, '');
-  return MOTIONS.includes(name) ? name : Object.hasOwn(OTHER_NAMES, name) ? OTHER_NAMES[name] : undefined;
+  if (MOTIONS.includes(name)) return name;
+  if (Object.hasOwn(OTHER_NAMES, name)) return OTHER_NAMES[name];
+  // "cherries" and "peaches"
+  return [name.replace(/ies$/, 'y'), name.replace(/es$/, ''), name.replace(/s$/, '')].find((n) => n !== name && PICTURED.has(n));
 };
 
 // Who can do what, as in "girl typing" or "grandpa watching youtube".

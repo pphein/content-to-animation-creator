@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOTION_USE, SAY_ACTION } from '../public/guide.js';
 import { instructions } from '../public/guide.js';
+import { isSign } from '../public/motion-signs.js';
 import { DEEDS, MOTIONS, MOTION_GROUPS, motionFor } from '../public/motion.js';
 import { parse } from '../public/parser.js';
 import { MOTION_TEMPLATES } from '../public/templates-motion.js';
@@ -40,7 +41,9 @@ test('similar words find a drawing', () => {
 });
 
 test('every group and drawing name is a plain word that a script can use', () => {
-  for (const name of MOTIONS) assert.deepEqual(block(`${name}: A`).visual.items, [{ name, label: 'A' }], name);
+  // "flashcard: A" is a card with the letter A.
+  for (const name of MOTIONS.filter((n) => n !== 'flashcard')) assert.deepEqual(block(`${name}: A`).visual.items, [{ name, label: 'A' }], name);
+  assert.deepEqual(block('flashcard: A').visual.items[0].own.list, [{ word: 'A', meaning: '' }]);
 });
 
 test('words for toddlers did not take over older ones', () => {
@@ -87,7 +90,8 @@ test('labels are read only when there is no script', () => {
 
 test('every drawing is explained in the guide and in the AI instructions', () => {
   assert.deepEqual(Object.keys(MOTION_USE).sort(), [...MOTIONS].sort());
-  for (const name of MOTIONS) assert.ok(instructions().includes(`- \`${name}\`: `), name);
+  for (const name of MOTIONS.filter((n) => !isSign(n))) assert.ok(instructions().includes(`- \`${name}\`: `), name);
+  assert.ok(instructions().includes('`letter A` to `letter Z`'));
 });
 
 test('motion templates give each drawing time to play', () => {

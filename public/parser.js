@@ -1,6 +1,9 @@
 // Turns pasted Markdown-like text into scenes.
 // Rule: paragraphs are the voice script; everything structured is drawn on screen.
 
+import { withSign } from './motion-signs.js';
+import { emojiName, markSounds, silent, soundOf } from './animal-sounds.js';
+import { ICONS } from './icons.js';
 import { COLORS, masked, plain, unknownIcons } from './markup.js';
 import { CODE_SIZE, PATTERNS, STYLES, THEMES } from './look.js';
 import { FONTS } from './fonts.js';
@@ -272,11 +275,27 @@ function fenceEnd(lines, from, fence, lang) {
   return { end: i, next: i, closed: false };
 }
 
+// Marks the animals that make a sound, but not in code. A motion block reads its own.
+function withSounds(lines) {
+  const picture = (name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : name);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const [, fence, lang] = lines[i].match(FENCE) ?? [];
+    if (!fence) { out.push(markSounds(lines[i], picture)); continue; }
+    const { next, closed } = fenceEnd(lines, i, fence, lang);
+    const skip = !closed && !lang ? i + 1 : next; // a fence without a partner is ignored
+    const marks = PICTURES.test(lang) && !/^motion$/i.test(lang);
+    out.push(...lines.slice(i, skip).map((l) => (marks ? markSounds(l, picture) : l)));
+    i = skip - 1;
+  }
+  return out;
+}
+
 // HTML tags that were removed from the text are added to `dropped`.
 function* blocks(text, dropped) {
   const { script, skipped } = unwrap(text.replace(/\r\n?/g, '\n').replace(/[\u200b\ufeff]/g, ''));
   const at = { line: 0 };
-  for (const block of read(script.split('\n'), dropped, at)) yield { ...block, line: at.line + skipped };
+  for (const block of read(withSounds(script.split('\n')), dropped, at)) yield { ...block, line: at.line + skipped };
 }
 
 // `at.line` is the line where the current block starts.
@@ -524,7 +543,7 @@ function diagram(type, lines, mermaid, info) {
       if (m) { labels.set(m[1], m[2]); return m[1]; }
     }
     // ":database: DB" and "DB" are the same box. Icons and colors are looks.
-    const id = plain(s) || s;
+    const id = plain(s) || s.replace(/^:([a-z0-9-]+):$/, (_, icon) => `:${silent(icon)}:`);
     if (!labels.has(id) || (labels.get(id) === id && s !== id)) labels.set(id, s);
     if (color) colors.set(id, color);
     return id;
@@ -601,7 +620,12 @@ function motionVisual(lines) {
   const items = [];
   const links = [];
   const warnings = [];
-  const read = (text) => {
+  const read = (said) => {
+    let text = withSign(emojiName(said)); // "letter က: ...", "7: ..." and "🐍: ..."
+    // "snake(sound): Cobra" is the same as "snake: Cobra (sound)".
+    const [asked, before] = /^(:?[a-z][a-z0-9 /-]*:?)\s*\(sound\)\s*/i.exec(text) ?? [];
+    const loud = !!asked && !!soundOf(motionFor(before.replace(/^:|:$/g, '').replace(/-pic$/i, '')) ?? '');
+    if (loud) text = `${/^:/.test(text.slice(asked.length)) ? before.replace(/:$/, '') : before} ${text.slice(asked.length)}`.trim();
     const own = lessonLine(text, motionFor, clean); // "flashcard: orange"
     if (own) {
       if (own.warn && !warnings.includes(own.warn)) warnings.push(own.warn);
@@ -611,9 +635,10 @@ function motionVisual(lines) {
     // label, and a color and speed. "(5s)" alone is a part of the label.
     const about = /^:?([a-z][a-z0-9 /-]*)/i.exec(text)?.[1].trim() ?? '';
     const one = motionFor(about) ?? anyoneFor(about)?.deed;
-    const set = settings(text, !!one && isPerson(one));
+    const set = settings(text, !!one && isPerson(one), !!one && !!soundOf(one));
     const { seconds, ...look } = set?.look ?? {};
     const chosen = Object.keys(look).length > 0;
+    if (loud) look.sound = true;
     const m = (chosen ? set.text : text).match(/^:?([a-z][a-z0-9 /-]*?)\s*(?:["“]([^"“”]*)["”]\s*)?(?::\s*(.*))?$/i);
     const unknown = m && !motionFor(m[1]) ? anyoneFor(m[1]) : null; // "Su using phone"
     const name = m && (motionFor(m[1]) ?? unknown?.deed);
@@ -659,6 +684,7 @@ function motionVisual(lines) {
       // The same drawing on another line is the same one, so arrows can branch and return.
       let at = items.findIndex((x, k) => k !== last && x.name === item.name && (!item.label || x.label === item.label) && (!item.own || JSON.stringify(x.own) === JSON.stringify(item.own)) && (!item.words || String(x.words) === String(item.words)) && (!item.values || JSON.stringify(x.values) === JSON.stringify(item.values)));
       if (at < 0) at = items.push(item) - 1;
+      else if (item.sound) items[at].sound = true;
       const { plain: arrow = '', color, said } = arrowOf(parts[i * 2 - 1] ?? '');
       if (said !== undefined && !color) warnings.push(`No color is called "${said}". ${COLOR_HELP}`);
       if (last >= 0) links.push({ from: last, to: at, ...(arrow.startsWith('--') && { dashed: true }), ...(/^[<↔]/.test(arrow) && { both: true }), ...(color && { color }) });

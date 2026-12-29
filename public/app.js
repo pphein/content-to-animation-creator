@@ -866,6 +866,7 @@ function openGuide(section = 'Basics') {
   guide = buildGuide({
     look: () => project.look,
     copy: copyText,
+    hear: (name) => audio.hearAnimal(name),
     start: (name) => { $('guide').close(); return startWith(TEMPLATES.find((t) => t.name === name)); },
     use: (change) => { setLook(change); $('guide').close(); showTab('tab-design'); },
     insert: (text, inline) => { $('guide').close(); inline ? insertInline(text) : insertBlock(text); },

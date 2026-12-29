@@ -5,10 +5,10 @@ import { INK } from './motion-bright.js';
 import { curve } from './motion-figure.js';
 import { TAU, at, box, dot, line, shape, wave } from './motion-parts.js';
 
-const oval = (ctx, x, y, rx, ry, color, turn = 0) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, turn, 0, TAU); ctx.fill(); };
-const path = (ctx, color, draw) => { ctx.fillStyle = color; ctx.beginPath(); draw(); ctx.closePath(); ctx.fill(); };
-const [LEAF, STEM, RED, SHINE] = ['#40B35A', '#8D5A34', '#E5484D', '#FFFFFF88'];
-const leaf = (ctx, x, y, s = 1, turn = -0.4) => oval(ctx, x, y, 24 * s, 11 * s, LEAF, turn);
+export const oval = (ctx, x, y, rx, ry, color, turn = 0) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, turn, 0, TAU); ctx.fill(); };
+export const path = (ctx, color, draw) => { ctx.fillStyle = color; ctx.beginPath(); draw(); ctx.closePath(); ctx.fill(); };
+export const [LEAF, STEM, RED, SHINE] = ['#40B35A', '#8D5A34', '#E5484D', '#FFFFFF88'];
+export const leaf = (ctx, x, y, s = 1, turn = -0.4) => oval(ctx, x, y, 24 * s, 11 * s, LEAF, turn);
 
 export const THINGS = {
   orange(ctx) { dot(ctx, 0, 12, 70, '#FF9A2E'); line(ctx, [[0, -54], [4, -76]], 9, STEM); leaf(ctx, 30, -70); oval(ctx, -32, -14, 12, 20, SHINE, 0.6); for (const [x, y] of [[20, 0], [36, 30], [2, 46], [-22, 40], [10, 22]]) dot(ctx, x, y, 3, '#E07A12'); },
@@ -152,7 +152,8 @@ export const THINGS = {
 };
 
 // What stands in for a word: "grape" shows the grapes.
-export const SAME = { dino: 'dinosaur', grape: 'grapes', rabbit: 'bunny', bicycle: 'cycling', bike: 'cycling', umbrellas: 'umbrella', pen: 'pencil', airplane: 'plane', mug: 'cup', glass: 'cup', melon: 'watermelon', child: 'boy', kid: 'boy', baby: 'peekaboo', box: 'package', person: 'man' };
+export const SAME = { dino: 'dinosaur', grape: 'grapes', rabbit: 'bunny', bike: 'bicycle', aubergine: 'eggplant', spaceshuttle: 'spaceship', tuktuk: 'threewheeler', rectangles: 'rectangle', umbrellas: 'umbrella', pen: 'pencil', airplane: 'plane', mug: 'cup', glass: 'cup', melon: 'watermelon', child: 'boy', kid: 'boy', baby: 'peekaboo', box: 'package', person: 'man' };
 
 // In a motion block they move up and down a little.
-export const OBJECTS = Object.fromEntries(Object.entries(THINGS).map(([name, draw]) => [name, (ctx, t) => at(ctx, 0, wave(t, 2.8) * 4, 0.94, () => draw(ctx, t))]));
+export const floating = (drawings) => Object.fromEntries(Object.entries(drawings).map(([name, draw]) => [name, (ctx, t) => at(ctx, 0, wave(t, 2.8) * 4, 0.94, () => draw(ctx, t))]));
+export const OBJECTS = floating(THINGS);

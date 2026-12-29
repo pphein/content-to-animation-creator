@@ -38,7 +38,7 @@ test('drawings and actions in a motion block', () => {
   assert.equal(take(motion('ser|: API')), motion('server: API'));
   assert.equal(take(motion('girl typ|')), motion('girl typing: '));
   assert.equal(take(motion('girl face|')), motion('girl watching facebook: '));
-  assert.deepEqual(labels(motion('gi|')).slice(0, 5), ['girl', 'gift', 'gitops', 'girl …', 'giraffe']);
+  assert.deepEqual(labels(motion('gi|')).slice(0, 5), ['girl', 'gift', 'gitops', 'ginger', 'girl …']);
   assert.equal(labels('a :hea|')[0], 'heart');
   assert.deepEqual(labels(motion('server: ty|')), []);
   assert.deepEqual(labels(motion('server\n```\n\nser|', '')), []);

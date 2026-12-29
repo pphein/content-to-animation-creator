@@ -3,6 +3,7 @@
 // from motion.js, or an icon. Each is drawn in a box from -100 to 100.
 import { ICONS } from './icons.js';
 import { SAME, THINGS } from './motion-objects.js';
+import { signFor } from './motion-signs.js';
 import { pictureNamed, pictureNames } from './pictures.js';
 
 
@@ -23,7 +24,8 @@ export function pictureFor(word) {
     const near = said.replace(/[\s-]/g, '');
     const all = [near, SAME[near], near.replace(/ies$/, 'y'), near.replace(/es$/, ''), near.replace(/s$/, '')].filter(Boolean);
     const name = (from) => all.find((n) => has(from, n));
-    const found = name(THINGS) ? ['thing', name(THINGS)] : name(moving) ? ['moving', name(moving)] : has(ICONS, dashed) ? ['icon', dashed] : name(ICONS) ? ['icon', name(ICONS)] : null;
+    const sign = signFor(said);
+    const found = sign ? ['moving', sign] : name(THINGS) ? ['thing', name(THINGS)] : name(moving) ? ['moving', name(moving)] : has(ICONS, dashed) ? ['icon', dashed] : name(ICONS) ? ['icon', name(ICONS)] : null;
     if (places.size > 500) places.clear();
     places.set(said, found);
   }

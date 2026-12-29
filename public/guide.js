@@ -10,7 +10,9 @@ import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook } from './l
 import { ICONS, ICON_GROUPS } from './icons.js';
 import { COLORS, plain } from './markup.js';
 import { FORMS, LIMITS, OWN, SPEEDS, TENSES, readOwn, rowsIn, sample, sentenceFor, textOf, HAIR, HATS, MOODS } from './lesson.js';
-import { DEEDS, DOERS, MOTION_GROUPS, drawMotion, isPerson, motionFor } from './motion.js';
+import { PICTURE_TITLES, PICTURE_USE } from './motion-pictures.js';
+import { SIGN_SAY, SIGN_TITLES, SIGN_USE, isSign, markFor } from './motion-signs.js';
+import { DEEDS, DOERS, MOTION_GROUPS, PICTURE_GROUPS, drawMotion, isPerson, motionFor } from './motion.js';
 import { METHODS, STATUS, VALUES, callsIn, callsText } from './motion-values.js';
 import { WORDS } from './motion-words.js';
 import { FEELINGS, SPEAKERS } from './cast.js';
@@ -18,6 +20,7 @@ import { aiInstructions } from './instructions.js';
 import { ENGLISH_TOPICS, LESSON_BLOCKS, LESSON_FLOWS, OWN_DRAWINGS } from './english.js';
 import { DEVOPS_FLOWS, DEVOPS_TOPICS } from './devops.js';
 import { TOPICS } from './software.js';
+import { ANIMAL_SOUNDS, soundOf } from './animal-sounds.js';
 
 const BASICS = [
   { title: 'Opening scene', note: 'One # makes a large title.', text: '# **Cache** ဆိုတာ ဘာလဲ?' },
@@ -137,8 +140,12 @@ const DIAGRAMS = [
 ];
 
 const DRAWING_USES = [
+  { title: 'Letters and numbers', note: 'A letter, a number from 0 to 20, or 30, 40 and so on to 100, in English or Burmese. The words “letter” and “number” can be left out before a colon.', text: '```motion\nletter A: Apple\nletter က: ကကြီး\nnumber 7: Seven\n၃: သုံး\n```' },
+  { title: 'Alphabet with pictures', note: 'A letter beside something that starts with it.', text: '```flow\n:letter-b: B -> :banana: Banana\n:letter-c: C -> :camel: Camel\n```' },
   { title: 'In a flow or sequence', note: 'Write :name: before the name of a box. When an icon has the same name, add -pic: :cat: is the icon and :cat-pic: is the drawing.', text: '```flow\n:egg-pic: Egg -> :dinosaur: Dinosaur: hatched\nDinosaur -> :bird: Bird: became\n```' },
   { title: 'In a motion block', note: 'One drawing on each line, without colons around the name.', text: '```motion\ndinosaur: ဒိုင်နိုဆော\nwhale: ဝေလငါး\nbee: ပျား\n```' },
+  { title: 'An animal with its sound', note: 'Animals are silent. Write (sound) after one, and it is heard when it appears.', text: '```motion\nsnake: မြွေ\ncow: နွား (sound)\n```' },
+  { title: 'Sounds in a list or text', note: 'Write (sound) right after the icon, or after an emoji such as 🐍.', text: '## ဘယ်သူ့ အသံလဲ\n\n- :duck:(sound) ဘဲ\n- 🐸(sound) ဖား\n- :snake: မြွေ' },
   { title: 'In a flashcard', note: 'Any of these names shows its picture.', text: '```motion\nflashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်းကျား, bee = ပျား\n```' },
 ];
 
@@ -156,7 +163,9 @@ const MOTION_USES = [
 ];
 
 // How an action is written in a script, where that is not its short name.
-export const SAY_ACTION = { texting: 'using phone', facebook: 'watching facebook', youtube: 'watching youtube', television: 'watching tv', handwash: 'washing hands', brushing: 'brushing teeth', photographing: 'taking photo', motorbike: 'riding motorbike', basketball: 'playing basketball', tennis: 'playing tennis', planting: 'planting tree', listening: 'listening to music',
+export const SAY_ACTION = {
+  ...SIGN_SAY,
+  texting: 'using phone', facebook: 'watching facebook', youtube: 'watching youtube', television: 'watching tv', handwash: 'washing hands', brushing: 'brushing teeth', photographing: 'taking photo', motorbike: 'riding motorbike', basketball: 'playing basketball', tennis: 'playing tennis', planting: 'planting tree', listening: 'listening to music',
   typingcomputer: 'typing computer', typingtablet: 'typing tablet', watchinglaptop: 'watching laptop', watchingcomputer: 'watching computer',
   watchingtablet: 'watching tablet', watchingphone: 'watching phone', gaminglaptop: 'playing game on laptop', gamingcomputer: 'playing game on computer',
   gamingtablet: 'playing game on tablet', gamingphone: 'playing game on phone', readinglaptop: 'reading on laptop', readingcomputer: 'reading on computer',
@@ -193,6 +202,7 @@ const DIALOGUE_USES = [
 ];
 
 export const MOTION_USE = {
+  ...PICTURE_USE, ...SIGN_USE,
   orange: 'An orange with a leaf. Fruit, juice', apple: 'A red apple. Fruit, health', banana: 'A yellow banana. Fruit', lemon: 'A lemon. Fruit, sour', grapes: 'A bunch of grapes. Fruit', mango: 'A ripe mango. Fruit, summer', watermelon: 'A slice of watermelon. Fruit, summer', strawberry: 'A strawberry. Fruit, sweet', pineapple: 'A pineapple. Fruit', tomato: 'A tomato. Vegetables, cooking', carrot: 'A carrot. Vegetables', egg: 'An egg. Breakfast, cooking', cup: 'A cup of coffee or tea. Break, morning', umbrella: 'An umbrella. Rain, weather', pencil: 'A pencil. School, writing', hat: 'A straw hat. Clothes, sun', bird: 'A bird flaps its wing. Animals', dinosaur: 'A dinosaur nods and swings its tail. Animals, long ago', chair: 'A chair. Furniture, room', goat: 'A goat chews. Animals, farm', zebra: 'A zebra moves its ears. Animals', snake: 'A snake shows its tongue. Animals', bee: 'A bee flaps its wings. Animals, honey', ant: 'An ant walks. Animals, hard work', ladybug: 'A ladybug opens its wings. Animals, garden', whale: 'A whale blows water. Animals, sea', shark: 'A shark swims. Animals, danger', octopus: 'An octopus waves its arms. Animals, sea, many tasks', crab: 'A crab moves its claws. Animals, beach', snail: 'A snail goes slowly. Animals, slow', dragon: 'A dragon flaps its wings. Stories, New Year', water: 'A glass of water with bubbles. Drinks, health', milk: 'A box of milk. Drinks, breakfast', bread: 'A loaf of bread. Food, breakfast', burger: 'A burger. Food, lunch', mushroom: 'A mushroom with a smile. Food, forest', cactus: 'A cactus in a pot. Plants, desert', sofa: 'A sofa. Furniture, home', lamp: 'A lamp gives light. Furniture, evening',
   goroutines: 'main starts four jobs that run at the same time. Go, concurrency', channel: 'Values pass from one goroutine to the other. Go channels, pipes', eventloop: 'Jobs go from the queue to the stack, one by one. JavaScript, Node.js',
   promise: 'Waits, then goes to then or catch. Async and await, API calls', components: 'A state changes and its part of the tree is drawn again. React, Vue, Angular', virtualdom: 'Two trees are compared and only the difference changes. React, Vue',
@@ -313,6 +323,7 @@ export const MOTION_USE = {
 };
 
 const TITLES = {
+  ...PICTURE_TITLES, ...SIGN_TITLES,
   sentence: 'Sentence: subject, verb, object', stress: 'Word stress', levels: 'Levels A1 to C2', streak: 'Daily streak', plural: 'One and many', correction: 'Correcting a mistake', raisinghand: 'Raising a hand', showingcard: 'Showing cards', repeating: 'Repeating words',
   gitops: 'GitOps', iac: 'Infrastructure as code', bluegreen: 'Blue-green release', canary: 'Canary release', slo: 'SLO', errorbudget: 'Error budget', selfservice: 'Self-service portal', dns: 'DNS', virtualmachines: 'Virtual machines', chaos: 'Chaos engineering', vault: 'Vault for secrets',
   devopsengineer: 'DevOps engineer', sreengineer: 'SRE engineer', platformengineer: 'Platform engineer', sysadmin: 'System engineer', pager: 'Answering a pager', fixingserver: 'Fixing a server', watchingdashboard: 'Watching a dashboard', deploying: 'Deploying an app', pluggingcable: 'Plugging in a cable', buildingplatform: 'Building a platform',
@@ -376,7 +387,7 @@ export const LANGUAGES = 'js jsx ts tsx vue html css python java go rust c cpp c
 
 export const instructions = () => aiInstructions({
   words: WORDS, values: VALUES, moods: Object.keys(MOODS), hair: HAIR, hats: HATS,
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: Object.fromEntries(Object.entries(MOTION_USE).filter(([name]) => !isSign(name))), doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
 const SOFTWARE_THEMES = ['go', 'php', 'laravel', 'javascript', 'typescript', 'react', 'vue', 'angular', 'nodejs', 'python'];
@@ -394,7 +405,7 @@ const titled = (name) => TITLES[name] ?? capital(name);
 // `who` does an action, and `deed` is what a character does. `open` is for "Make your
 // own", which starts with more to change.
 const firstWords = (drawing, who = '', open = false) => ({
-  text: OWN[drawing]?.examples[!open ? 0 : drawing === 'tenses' ? 2 : 1] ?? '', value: VALUES[drawing]?.examples[0] ?? '', words: [], who, deed: '', label: '', tone: '', speed: '', seconds: '', mood: '', hair: '', glasses: '', wear: '',
+  text: OWN[drawing]?.examples[!open ? 0 : drawing === 'tenses' ? 2 : 1] ?? '', value: VALUES[drawing]?.examples[0] ?? '', words: [], who, deed: '', label: '', tone: '', speed: '', seconds: '', mood: '', hair: '', glasses: '', wear: '', sound: '',
 });
 // For some drawings the value is what its words say, such as a sum. They have one box.
 const inWords = (drawing) => !!VALUES[drawing]?.read(VALUES[drawing].examples[0]).words;
@@ -404,7 +415,7 @@ const CALLS = { cells: ['Method', 'Status', 'Path, such as /users'], add: 'Add a
 function madeText(drawing, x) {
   const deed = DEEDS.includes(drawing) ? drawing : x.deed;
   const say = [deed === drawing ? x.who : drawing, deed && (SAY_ACTION[deed] ?? deed)].filter(Boolean).join(' ');
-  const look = [x.mood, x.hair, x.glasses, x.wear, x.tone, x.seconds ? `${x.seconds}s` : x.speed].filter(Boolean);
+  const look = [x.mood, x.hair, x.glasses, x.wear, x.tone, x.seconds ? `${x.seconds}s` : x.speed, x.sound].filter(Boolean);
   const label = x.label.trim();
   if (Object.hasOwn(OWN, drawing)) return `\`\`\`motion\n${sample(say, x.text.trim(), look, label)}\n\`\`\``;
   // An empty box keeps the usual word, but not the last ones.
@@ -691,7 +702,7 @@ export function buildGuide(actions) {
 
       const label = el('input', { type: 'text', oninput: () => { x.label = safe(label.value); update(); } });
       const doer = el('select', {}, el('option', { value: '', textContent: 'Anyone' }), ...doerGroups());
-      doer.onchange = () => { x.who = doer.value; update(); };
+      doer.onchange = () => { x.who = doer.value; quiet(); update(); };
       const does = el('select', {}, ...options([['', 'Nothing special'], ...DEEDS.map((d) => [d, titled(d)])]));
       does.onchange = () => { x.deed = does.value; words.hidden = !!x.deed; update(); };
       // The look of a person or an animal.
@@ -707,6 +718,12 @@ export function buildGuide(actions) {
       tone.onchange = () => { pick.hidden = tone.value !== 'own'; x.tone = pick.hidden ? tone.value : pick.value; update(); };
       const speed = el('select', {}, ...options([['', 'Normal'], ...Object.keys(SPEEDS).map((v) => [v, capital(v)]), ...['0.5x', '0.75x', '1.25x', '1.5x', '2x', '3x'].map((v) => [v, v])]));
       speed.onchange = () => { x.speed = speed.value; update(); };
+      const heard = !lesson && el('select', {}, ...options([['', 'No sound'], ['sound', 'With sound']]));
+      const animal = () => soundOf(DEEDS.includes(drawing) ? x.who : drawing);
+      if (heard) heard.onchange = () => { x.sound = heard.value; if (x.sound) actions.hear(animal()); update(); };
+      const hears = heard && field('sound', 'Sound', heard);
+      // Only animals have a sound. Someone else can be chosen for an action.
+      const quiet = () => { if (!hears) return; hears.hidden = !animal(); if (hears.hidden) x.sound = ''; heard.value = x.sound; };
       const [min, max] = LIMITS.seconds;
       const seconds = el('input', { type: 'number', min, max, step: 0.5, placeholder: 'Auto' });
       seconds.oninput = () => { x.seconds = +seconds.value ? Math.min(max, Math.max(min, +seconds.value)) : ''; update(); };
@@ -715,6 +732,7 @@ export function buildGuide(actions) {
         const own = x.tone.startsWith('#');
         [label.value, tone.value, speed.value, seconds.value, doer.value, does.value] = [x.label, own ? 'own' : x.tone, x.speed, x.seconds, x.who, x.deed];
         for (const { key, box } of looks) box.value = x[key];
+        quiet();
         words.hidden = !!x.deed;
         pick.hidden = !own;
         if (own) pick.value = x.tone;
@@ -725,7 +743,7 @@ export function buildGuide(actions) {
       if (made[say]) update();
       return [
         words, ...(lesson || given ? [problem] : []),
-        el('div', { className: 'fields' }, ...(DEEDS.includes(drawing) ? [field('who', 'Who does it', doer)] : DOERS.includes(drawing) ? [field('deed', 'What they do', does)] : []), ...looks.map((l) => l.node), field('label', 'Text below', label), field('tone', 'Color', el('span', {}, tone, pick)), field('speed', 'Speed', speed), ...(lesson ? [field('seconds', OWN[drawing].examples.some((text) => readOwn(drawing, text).turns > 1) ? 'Seconds for each' : 'Seconds', seconds)] : []), reset),
+        el('div', { className: 'fields' }, ...(DEEDS.includes(drawing) ? [field('who', 'Who does it', doer)] : DOERS.includes(drawing) ? [field('deed', 'What they do', does)] : []), ...looks.map((l) => l.node), field('label', 'Text below', label), field('tone', 'Color', el('span', {}, tone, pick)), field('speed', 'Speed', speed), ...(hears ? [hears] : []), ...(lesson ? [field('seconds', OWN[drawing].examples.some((text) => readOwn(drawing, text).turns > 1) ? 'Seconds for each' : 'Seconds', seconds)] : []), reset),
         ...(lesson ? [el('p', { textContent: `${shape ? 'To write it in your script yourself: ' : ''}${OWN[drawing].note}` }), tries] : given ? [el('p', { textContent: given.note }), tries] : []),
       ];
     };
@@ -781,19 +799,19 @@ export function buildGuide(actions) {
     text: ['Flow, sequence, workflow or any text', (name) => `:${markOf(name)}:`],
     motion: ['A motion block', (name) => `\`\`\`motion\n${SAY_ACTION[name] ?? name}: ${titled(name)}\n\`\`\``],
   };
-  const markOf = (name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : name);
+  const markOf = (name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : markFor(name));
   const drawingList = () => {
     const c = resolveLook(actions.look());
     const place = el('select', {}, ...Object.entries(PLACES).map(([value, [textContent]]) => el('option', { value, textContent })));
     place.id = 'drawing-place';
     const tiles = [];
-    const groups = Object.entries(MOTION_GROUPS).sort(([a], [b]) => /^(More pictures|Animals)/.test(b) - /^(More pictures|Animals)/.test(a)).map(([group, names]) => el('section', {}, el('h3', { textContent: group }),
+    const groups = Object.entries(MOTION_GROUPS).sort(([a], [b]) => PICTURE_GROUPS.includes(b) - PICTURE_GROUPS.includes(a)).map(([group, names]) => el('section', {}, el('h3', { textContent: group }),
       el('div', { className: 'icons drawings' }, ...names.map((name) => {
         const canvas = el('canvas', { width: 112, height: 112 });
         canvas.style.background = c.bg;
         const mark = el('span', { textContent: `:${markOf(name)}:` });
         const b = el('button', { title: MOTION_USE[name], onclick: () => actions.insert(PLACES[place.value][1](name), place.value === 'text') }, canvas, mark);
-        b.dataset.find = `${name} ${titled(name)} ${MOTION_USE[name]} ${group}`.toLowerCase();
+        b.dataset.find = `${name} ${SAY_ACTION[name] ?? ''} ${titled(name)} ${MOTION_USE[name]} ${group}`.toLowerCase();
         tiles.push({ name, canvas, mark });
         return b;
       }))));
@@ -822,7 +840,11 @@ export function buildGuide(actions) {
     } });
     search.setAttribute('aria-label', 'Find a picture');
     return [el('p', { textContent: `All ${tiles.length} drawings. Choose where you want to use one, then click it to insert it where your cursor was.` }),
-      el('p', {}, el('label', { htmlFor: place.id, textContent: 'Use it in: ' }), place), search, none, ...groups,
+      el('p', {}, el('label', { htmlFor: place.id, textContent: 'Use it in: ' }), place),
+      el('details', { className: 'sounds' }, el('summary', { textContent: `Listen to the sounds of ${Object.keys(ANIMAL_SOUNDS).length} animals` }),
+        el('p', {}, 'Animals are silent in a video until you write (sound): ', el('code', { textContent: ':snake:(sound)' }), ' or ', el('code', { textContent: '🐍(sound)' }), ' in any text, and ', el('code', { textContent: 'snake: Cobra (sound)' }), ' in a motion block.'),
+        el('div', { className: 'ideas' }, ...Object.entries(ANIMAL_SOUNDS).map(([name, says]) => el('button', { textContent: `▶ ${titled(name)}`, title: capital(says), onclick: () => actions.hear(name) })))),
+      search, none, ...groups,
       el('h3', { textContent: 'Ways to use drawings' }), examples(DRAWING_USES)];
   };
 
@@ -957,7 +979,8 @@ export function buildGuide(actions) {
     Code: code,
     Motion: () => {
       const none = el('p', { textContent: 'No moving drawing with that name.', hidden: true });
-      const groups = Object.entries(MOTION_GROUPS).map(([group, names]) => {
+      // Letters and numbers are only in Drawings, because there are many of them.
+      const groups = Object.entries(MOTION_GROUPS).filter(([, names]) => !names.some(isSign)).map(([group, names]) => {
         const cards = examples(names.map((name) => ({ title: TITLES[name] ?? name[0].toUpperCase() + name.slice(1), note: `${MOTION_USE[name]}.`, ...lineOf(name) })));
         [...cards.children].forEach((card, i) => { card.dataset.find = `${names[i]} ${TITLES[names[i]] ?? ''} ${MOTION_USE[names[i]]} ${group}`.toLowerCase(); });
         return el('section', {}, el('h3', { textContent: group }), cards);

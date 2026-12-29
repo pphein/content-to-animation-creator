@@ -1,6 +1,7 @@
 // Your own words in the drawings for English lessons: "flashcard: orange, cat" or
 // "tenses: past perfect write". This file reads them, motion-english.js draws them.
 import { COLORS } from './markup.js';
+import { signFor } from './motion-signs.js';
 import { meantThing, pictureFor } from './motion-things.js';
 
 const LATIN = /[a-z]/i;
@@ -92,7 +93,7 @@ export function changes(wrong, right) {
 
 const SPOTS = { on: 'on', in: 'in', inside: 'in', under: 'under', below: 'under', 'next to': 'next to', beside: 'next to', behind: 'behind', 'in front of': 'in front of', between: 'between', above: 'above', over: 'above' };
 const STEPS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const cards = (text) => some(split(text).map((x) => { const [word, meaning = ''] = split(x, '='); return word?.length > 1 && word.length <= 24 && (LATIN.test(word) || meaning) ? { word, meaning } : null; }));
+const cards = (text) => some(split(text).map((x) => { const [word, meaning = ''] = split(x, '='); return word && (word.length > 1 || signFor(word)) && word.length <= 24 && (LATIN.test(word) || signFor(word) || meaning) ? { word, meaning } : null; }));
 
 // Each one reads what is written after its name, or answers null: then the text is
 // only a label. `each` is how long one turn lasts, in seconds. `said` is read aloud.
@@ -266,8 +267,8 @@ function styleOf(s) {
   if (s === 'glasses') return { glasses: true };
   return HATS.includes(s) ? { wear: s } : null;
 }
-// `person` is true when the line is about someone.
-export function settings(text, person = false) {
+// `person` is true when the line is about someone, and `animal` when it can have a sound.
+export function settings(text, person = false, animal = false) {
   const m = /^(.*\S)\s*\(([a-z0-9#][a-z0-9#., ]*)\)$/i.exec(text);
   if (!m) return null;
   const look = {};
@@ -278,6 +279,7 @@ export function settings(text, person = false) {
     else if (Object.hasOwn(SPEEDS, s)) look.speed = s;
     else if (unit === 'x') look.speed = within(LIMITS.speed, +n);
     else if (unit) look.seconds = within(LIMITS.seconds, +n);
+    else if (animal && s === 'sound') look.sound = true;
     else if (person && styleOf(s)) Object.assign(look, styleOf(s));
     else return null;
   }

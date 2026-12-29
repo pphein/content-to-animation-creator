@@ -1,5 +1,6 @@
 // Suggestions while typing in the script: blocks, drawings, actions, characters,
 // feelings, icons, colors and settings.
+import { markFor } from './motion-signs.js';
 import { BUSINESS, CHART_KINDS } from './business.js';
 import { CHAT_STYLES } from './chat-styles.js';
 import { PICTURE_MODES, pictureNames } from './pictures.js';
@@ -9,6 +10,7 @@ import { ICONS } from './icons.js';
 import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
 import { HAIR, HATS, MOODS, OWN, SPEEDS, TENSES } from './lesson.js';
+import { ANIMAL_SOUNDS, soundOf } from './animal-sounds.js';
 import { METHODS, STATUS, VALUES } from './motion-values.js';
 import { WORDS } from './motion-words.js';
 import { DEEDS, DOERS, MOTIONS, isPerson, motionFor } from './motion.js';
@@ -290,7 +292,7 @@ export function suggest(text, caret) {
     const usual = WORDS[motionFor(m[1])?.split(' ').at(-1)];
     if (usual) return result('', [{ label: usual.join(', '), note: 'The words in this drawing, for you to change', insert: `${usual.join(', ')}"` }], { pick: -1 });
   }
-  if (block === 'motion' && !after.trim() && (m = /^\s*([a-z0-9 /-]+?)\s*(?:["“][^"“”]*["”]\s*)?(?::.*)?\((?:[^()]*,\s*)?([a-z0-9.]*)$/i.exec(before)) && motionFor(m[1])) return result(m[2], rank(isPerson(motionFor(m[1])) ? [...PERSON_LOOKS, ...LOOKS] : LOOKS, m[2].toLowerCase()), { pick: -1 });
+  if (block === 'motion' && !after.trim() && (m = /^\s*([a-z0-9 /-]+?)\s*(?:["“][^"“”]*["”]\s*)?(?::.*)?\((?:[^()]*,\s*)?([a-z0-9.]*)$/i.exec(before)) && motionFor(m[1])) return result(m[2], rank([...(soundOf(motionFor(m[1])) ? [{ label: 'sound', note: `Sound: ${ANIMAL_SOUNDS[soundOf(motionFor(m[1]))]}`, insert: 'sound)' }] : []), ...(isPerson(motionFor(m[1])) ? PERSON_LOOKS : []), ...LOOKS], m[2].toLowerCase()), { pick: -1 });
   // The values it takes: "calculator: ", and the methods and statuses of "api: ".
   if (block === 'motion' && !after.trim() && (m = /^\s*([a-z0-9 /-]+?)\s*(?:["“][^"“”]*["”]\s*)?:\s*([^=]*)$/i.exec(before))) {
     const drawing = motionFor(m[1])?.split(' ').at(-1);
@@ -326,9 +328,11 @@ export function suggest(text, caret) {
     }
   }
 
+  // ":snake:(" has a sound.
+  if ((m = /:([a-z0-9-]+):\s*\((s?o?u?n?d?)$/i.exec(before)) && 'sound'.startsWith(m[2].toLowerCase()) && soundOf(m[1].toLowerCase())) return result(m[2], [{ label: 'sound', note: `Sound: ${ANIMAL_SOUNDS[soundOf(m[1].toLowerCase())]}`, insert: 'sound)' }]);
   // Icons and colors work in any text.
   if ((m = /(?:^|[^\w:]):([a-z][a-z0-9-]*)$/.exec(before))) {
-    const items = rank([...Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: `:${label}:` })), ...MOTIONS.map((name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : name)).map((label) => ({ label, note: 'Drawing', insert: `:${label}:` }))], m[1]);
+    const items = rank([...Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: `:${label}:` })), ...MOTIONS.map((name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : markFor(name))).map((label) => ({ label, note: 'Drawing', insert: `:${label}:` }))], m[1]);
     const r = result(`:${m[1]}`, items, { eat: after.startsWith(':') ? 1 : 0 });
     return r && { ...r, pick: 0 };
   }

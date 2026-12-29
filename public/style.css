@@ -192,17 +192,19 @@ dialog h2 { font-size: 19px; }
 #builtin-list { max-height: 36vh; overflow-y: auto; padding: 3px; }
 #builtin-list h3 { font-size: 14px; margin: 12px 0 6px; }
 #words-note { min-height: 1.5em; margin: 8px 0; color: var(--soft); }
-#guide { width: min(1040px, 95vw); height: min(860px, 92vh); padding: 0; }
+#guide { width: min(1120px, 95vw); height: min(860px, 92vh); padding: 0; }
 #guide[open] { display: flex; flex-direction: column; }
 #guide-note { margin-left: auto; font-size: 13px; color: var(--soft); }
 #guide header { border: 0; padding: 16px 20px 6px; }
-#guide .tabs { padding: 0 12px; flex: none; overflow-x: auto; }
+#guide .tabs { padding: 0 12px; flex: none; flex-wrap: wrap; }
 #guide .tabs button { padding: 9px 8px; }
-#guide-body { flex: 1; overflow-y: auto; padding: 6px 20px 24px; outline-offset: -3px; }
+#guide-body { flex: 1; min-width: 0; overflow-y: auto; overflow-wrap: anywhere; padding: 6px 20px 24px; outline-offset: -3px; }
 #guide h3 { font-size: 15px; margin: 18px 0 8px; }
 #guide article h3 { margin: 0; }
 #guide canvas { display: block; border-radius: 6px; }
-.examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 14px; margin-top: 14px; }
+#guide-body button, #guide-body select { max-width: 100%; }
+#guide-body .row button, #guide-body .ideas button { white-space: normal; }
+.examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
 .examples article { display: grid; grid-template-columns: 162px minmax(0, 1fr); gap: 14px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
 .examples canvas { width: 162px; }
 .examples p { margin: 4px 0 8px; font-size: 13px; color: var(--soft); }
@@ -211,16 +213,18 @@ dialog h2 { font-size: 19px; }
 .icons button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 6px; font-size: 12px; }
 .icons svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .icons.drawings { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.sounds { margin: 12px 0; }
+.sounds summary { font-weight: 600; cursor: pointer; }
 .drawings canvas { width: 80px; height: 80px; border-radius: 8px; }
-.drawings span { overflow-wrap: anywhere; }
+.drawings span { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 #guide input[type=search] { width: min(360px, 100%); }
 .tones { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 .tones button { display: grid; gap: 3px; text-align: left; padding: 8px; white-space: normal; }
 .tones b { border-radius: 5px; padding: 8px 10px; font-size: 17px; }
 .tones span, .use span { font-size: 13px; color: var(--soft); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 12px 14px; border-radius: 6px; font: 14px "Plex Mono", monospace; }
-.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-.use { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+.use { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 .use canvas { width: 92px; }
 .use > div { display: grid; gap: 2px; }
 .use button { padding: 3px 8px; min-height: 30px; font-size: 13px; }
@@ -272,7 +276,7 @@ code { font-family: "Plex Mono", monospace; font-size: .93em; }
 #splits span { position: absolute; right: 0; top: 0; transform: translateY(-50%); padding-left: 10px; background: var(--sheet); color: var(--soft); font-size: 12px; line-height: 1.4; }
 .examples article.open { grid-column: 1 / -1; }
 .examples .custom:not([hidden]) { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 10px; }
-.custom label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+.custom label { display: grid; grid-template-columns: minmax(0, auto); min-width: 0; gap: 4px; font-size: 13px; color: var(--soft); }
 .custom .fields, .custom .line { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
 .custom .line { margin-bottom: 8px; gap: 8px; }
 .custom .line input { flex: 1 1 130px; min-width: 0; }

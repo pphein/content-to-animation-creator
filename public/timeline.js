@@ -1,11 +1,12 @@
 // Decides when every scene starts and when each step inside it appears.
 import { plain, visualsOf } from './parser.js';
 import { AT_ONCE, TEACHING } from './business.js';
-import { talkChunks, captionChunks, partStarts, partSteps, stepsOf, waitsOf } from './render.js';
+import { startsShown, talkChunks, captionChunks, partStarts, partSteps, stepsOf, waitsOf } from './render.js';
 import { secondsOf } from './lesson.js';
 import { spokenParts } from './speech.js';
 import { wordsOf } from './text.js';
 import { nearBeat, nextBeat } from './beat.js';
+import { soundLength, soundOf, soundsIn } from './animal-sounds.js';
 
 export const LEAD = 0.25; // silence before the voice starts
 const TAIL = 0.5;
@@ -131,7 +132,7 @@ export function entry(scene, take, start = 0) {
   }
   // Your own words in a drawing are all seen once, unless you chose the length.
   const seen = scene.time || (take && !take.auto) ? 0 : ownEnds(scene.visual).reduce((most, [step, s]) => Math.max(most, (cues[step] ?? 0) + s + LEAD + 0.3), 0);
-  return {
+  const e = {
     scene, take, start, voice,
     dur: Math.max(LEAD + voice + TAIL, scene.time ?? 0, seen),
     cues: cues.map((c) => c + LEAD),
@@ -139,6 +140,31 @@ export function entry(scene, take, start = 0) {
     pace: talkPace,
     captionsEnd: (take?.speechEnd ?? (scene.visual.type === 'dialogue' ? cues[0] - 0.2 : Infinity)) + LEAD + 0.2, // list items are read after the script
   };
+  // The last animal is heard to the end.
+  for (const { name, at } of animalsIn(e)) e.dur = Math.max(e.dur, at + soundLength(name) + 0.1);
+  return e;
+}
+
+// The animals that make a sound in a scene, and when they appear: [{ name, at }].
+export function animalsIn(e) {
+  const { scene, cues } = e;
+  const out = new Map();
+  const add = (names, at) => { for (const name of names) if (!out.has(`${name} ${at}`)) out.set(`${name} ${at}`, { name, at }); };
+  // A heading can stay for several scenes. It is new only in the first one.
+  if (e.before?.scene.heading !== scene.heading) add(soundsIn(scene.heading), LEAD);
+  if (scene.visual.type === 'talk') talkChunks(scene).forEach((text, i) => add(soundsIn(text), i ? cues[i - 1] ?? LEAD : LEAD));
+  else for (const { text, at } of e.captions) add(soundsIn(text), at);
+  const starts = scene.visual.type === 'group' ? partStarts(scene.visual) : [startsShown(scene.visual) ? -1 : 0];
+  visualsOf(scene).forEach((v, i) => {
+    if (v.type === 'code') return;
+    const when = (step) => (starts[i] + step < 0 ? LEAD : cues[Math.min(starts[i] + step, cues.length - 1)] ?? LEAD);
+    for (const [key, value] of Object.entries(v)) {
+      if (key === 'nodes') value.forEach((n) => add(soundsIn(n.label), when(Math.max(0, v.edges.findIndex((x) => x.from === n.id || x.to === n.id)))));
+      else if (['items', 'rows', 'edges', 'said', 'states'].includes(key) && Array.isArray(value)) value.forEach((x, k) => add([...(v.type === 'motion' && x.sound ? [soundOf(x.name)] : []), ...soundsIn(x)], when(k)));
+      else if (key !== 'warnings') add(soundsIn(value), when(0));
+    }
+  });
+  return [...out.values()];
 }
 
 // [step, seconds it needs] of the drawings with own words, also in a group.

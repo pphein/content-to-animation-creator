@@ -1,5 +1,6 @@
 // Voice clips: recording, playback and mixing. Uses one clock for sound and picture.
-import { LEAD } from './timeline.js';
+import { LEAD, animalsIn } from './timeline.js';
+import { animalBuffer } from './animal-sounds.js';
 import { getClip } from './store.js';
 import { changeTone, toneOf } from './tone.js';
 import { findBeat } from './beat.js';
@@ -90,6 +91,8 @@ function schedule(c, { entries, total, loop }, sound, from, base) {
       add(voice, e.start + LEAD, leveled(key, 0.11, voice));
       speech.push([e.start + LEAD, e.start + LEAD + e.voice]);
     }
+    // Someone asked for these in the script, so they do not depend on Sound effects.
+    for (const { name, at } of animalsIn(e)) add(animalBuffer(name), e.start + at, 1);
     if (!sound.effects) return;
     if (i) add(fx.whoosh, e.start - 0.2, 1);
     if (e.scene.visual.type !== 'talk') for (const q of e.cues) if (e.start + q >= from) add(fx.pop, e.start + q, 1);
@@ -141,6 +144,17 @@ export async function hearTake(project, take, onEnd) {
   const node = new AudioBufferSourceNode(c, { buffer });
   node.connect(new GainNode(c, { gain: leveled(tone ? toneKey(take, tone) : take.clip, 0.11, buffer) })).connect(c.destination);
   node.onended = onEnd;
+  node.start();
+  playing = [node];
+}
+
+// One animal by itself, to choose a sound.
+export async function hearAnimal(name) {
+  const c = context();
+  await c.resume();
+  stop();
+  const node = new AudioBufferSourceNode(c, { buffer: animalBuffer(name) });
+  node.connect(c.destination);
   node.start();
   playing = [node];
 }

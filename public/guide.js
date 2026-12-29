@@ -482,7 +482,8 @@ function preview(text, look, tall = false) {
 // Plays an example in the picture of its card, again and again, while someone points at
 // the card or moves to it with Tab. Then the picture is still again. It also plays when
 // the computer asks for less motion, because nothing moves until someone asks for it.
-function playable(card, text, look) {
+// `part` is { from, length }: the seconds to repeat, instead of all of it.
+function playable(card, text, look, part = null) {
   const canvas = card.querySelector('canvas');
   const view = canvas.getContext('2d');
   const own = { ...look, shape: 'portrait' };
@@ -504,11 +505,11 @@ function playable(card, text, look) {
     // Without a voice, nobody waits for the heading to be read. A pause to think stays.
     const [first] = timeline.entries;
     first.opening = false; // a video starts with a part of its title, a card with nothing
-    const from = first.scene.visual.waits ? 0 : Math.max(0, (first.cues[0] ?? 0) - 0.3);
+    const from = part ? part.from : first.scene.visual.waits ? 0 : Math.max(0, (first.cues[0] ?? 0) - 0.3);
     const start = performance.now();
     const tick = (now) => {
       if (!canvas.isConnected) { frame = 0; return; } // another section was opened
-      show(from + (Math.max(0, now - start) / 1000) % (timeline.total - from));
+      show(from + (Math.max(0, now - start) / 1000) % (part ? part.length : timeline.total - from));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -783,13 +784,15 @@ export function buildGuide(actions) {
     el('div', { className: 'uses' }, ...Object.entries(names).map(([id, item]) => {
       const text = key === 'font' ? '# **Aa** မြန်မာ API' : '# **Aa** :rocket: API';
       const look = { ...DEFAULT_LOOK, [key]: id };
-      // A transition needs a scene in another color before it.
-      const played = key === 'transition' ? `${text}\n@theme tangerine\n@time 2\n\n${text}\n@time 3` : text;
+      // A transition goes to a scene in another color and back. It starts from the picture
+      // on the card, soon before the change, and ends at the same moment of the last scene.
+      const changes = key === 'transition';
+      const played = changes ? `${text}\n@time 2\n\n# **Bb** :star: Web\n@theme tangerine\n@time 2\n\n${text}\n@time 2` : text;
       return playable(el('div', { className: 'use' }, preview(text, look),
         el('div', {}, el('strong', { textContent: item.name ?? item }), el('span', { textContent: purpose[id] }), el('code', { textContent: `@${key} ${id}` }),
           el('div', { className: 'row' },
             el('button', { textContent: 'Whole video', onclick: () => actions.use(key === 'theme' ? { theme: id, background: null } : { [key]: id }) }),
-            el('button', { textContent: 'One scene', onclick: () => actions.insert(`@${key} ${id}`) })))), played, look);
+            el('button', { textContent: 'One scene', onclick: () => actions.insert(`@${key} ${id}`) })))), played, look, changes ? { from: 1.4, length: 4 } : null);
     })));
 
   // Drawn again when the fonts are there.

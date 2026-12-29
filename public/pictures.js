@@ -1,6 +1,7 @@
 // The user's own pictures: photos, screenshots and the logo. A project keeps
 // `images`: { name: { clip, w, h } }, and `look.logo`: { clip, w, h }. The files
 // are stored beside the voice clips. A script uses the names in ```picture blocks.
+import { badgeFor, teamKey } from './football-clubs.js';
 import { getClip, putClip } from './store.js';
 
 const MOST = 2160; // the longer side in pixels, enough to fill a video
@@ -109,6 +110,12 @@ let named = {}; // the pictures of the open project
 export const usePictures = (images) => { named = images ?? {}; };
 export const pictureNames = () => Object.keys(named);
 export const bitmapOf = (clip) => bitmaps.get(clip);
+// The picture that the user added as the badge of a team, or undefined. The last one counts.
+export function badgeOf(team) {
+  const key = teamKey(team);
+  const name = key && Object.keys(named).findLast((n) => badgeFor(n) === key);
+  return name ? bitmaps.get(named[name].clip) : undefined;
+}
 let samples = null;
 export const pictureNamed = (name) => (Object.hasOwn(named, name) ? bitmaps.get(named[name].clip) : samples?.(name));
 // The format guide shows examples of pictures that nobody added: `find` gives one by its name.

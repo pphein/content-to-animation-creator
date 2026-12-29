@@ -67,6 +67,15 @@ export function clubFor(text = '') {
   return KNOWN.get(said) ?? KNOWN.get(said.replace(/^fc|a?fc$/g, '')) ?? null;
 }
 
+// A picture of the user can be the badge of a team, by its name: "arsenal", "man-utd-logo" or
+// "yangon-united-badge". Returns the club id or the letters of the other team, or null.
+export function badgeFor(picture) {
+  const base = picture.replace(/-\d+$/, '');
+  const team = base.replace(/^(badge|logo|crest)-|-(badge|logo|crest)$/g, '');
+  return clubFor(team) ?? (team !== base ? letters(team) || null : null);
+}
+export const teamKey = (team) => team.id ?? letters(team.name ?? '');
+
 const OTHER = ['#1F6FD1', '#C8323C', '#1E8E5A', '#7A45B8', '#D9771A', '#0F8A98'];
 // Any team: "Yangon United" gets its own colors, always the same, and the letters YU.
 export function teamFor(text) {

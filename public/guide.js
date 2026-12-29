@@ -980,7 +980,7 @@ export function buildGuide(actions) {
     id: 'football', topics: FOOTBALL_TOPICS, themes: FOOTBALL_THEMES, group: 'Football matches', intro: 'For the Premier League and the cups of Europe: results, tables, line-ups, players and rules.', shows: 'examples', examplesTitle: 'Examples',
     top: () => [
       el('h3', { textContent: 'Results, tables, line-ups and players' }),
-      el('p', { textContent: 'Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a real one that you may use, add it with Picture.' }), examples(FOOTBALL_USES),
+      el('p', { textContent: 'Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a badge that you may use, name the file like the club, such as arsenal-badge.png, and add it with Picture. It replaces our badge everywhere in that video.' }), examples(FOOTBALL_USES),
     ],
     more: () => [
       el('h3', { textContent: 'Characters' }), el('p', { textContent: 'They also speak in a dialogue, and can do every action. Write a club after the colon for its colors.' }), drawings(FOOTBALL_CAST),

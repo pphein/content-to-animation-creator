@@ -3295,7 +3295,7 @@ streak: Every day -> levels: Next level
 
 For the Premier League and the cups of Europe: results, tables, line-ups, players and rules.
 
-Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a real one that you may use, add it with Picture.
+Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a badge that you may use, name the file like the club, such as `arsenal-badge.png`, and add it with Picture. It replaces our badge everywhere in that video.
 
 **Match result.** The score goes up with the goals when all goals are listed. In brackets: penalty, own goal, miss, yellow, red, sub or var.
 

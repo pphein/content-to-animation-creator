@@ -1631,7 +1631,7 @@ export const MY = {
   'Our own badge in the colors of the club. English football': 'အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး',
   'Our own badge in the colors of the club. European football': 'အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး',
   'For the Premier League and the cups of Europe: results, tables, line-ups, players and rules.': 'Premier League နဲ့ ဥရောပဖလားတွေအတွက်: ပွဲရလဒ်၊ ဇယား၊ လူစာရင်း၊ ကစားသမားနဲ့ စည်းမျဉ်းများ။',
-  'Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a real one that you may use, add it with Picture.': 'Badge နဲ့ ဖလားတွေက အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတာပါ။ တကယ့်ဟာတွေက ကုန်အမှတ်တံဆိပ် ဖြစ်လို့ပါ။ သုံးခွင့်ရှိတဲ့ တကယ့်ပုံကို ပြချင်ရင် Picture နဲ့ ထည့်ပါ။',
+  'Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a badge that you may use, name the file like the club, such as `arsenal-badge.png`, and add it with Picture. It replaces our badge everywhere in that video.': 'Badge နဲ့ ဖလားတွေက အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတာပါ။ တကယ့်ဟာတွေက ကုန်အမှတ်တံဆိပ် ဖြစ်လို့ပါ။ သုံးခွင့်ရှိတဲ့ badge ပုံကို ပြချင်ရင် file ကို `arsenal-badge.png` လို အသင်းနာမည်ပေးပြီး Picture နဲ့ ထည့်ပါ။ အဲဒီ video ထဲက ကိုယ်တိုင်ဆွဲ badge နေရာအားလုံးမှာ အစားထိုးသွားပါမယ်။',
   'Match result': 'ပွဲရလဒ်',
   'The score goes up with the goals when all goals are listed. In brackets: penalty, own goal, miss, yellow, red, sub or var.': 'ဂိုးအားလုံး ရေးထားရင် ရမှတ်က ဂိုးနဲ့အတူ တက်သွားတယ်။ ကွင်းထဲမှာ: penalty, own goal, miss, yellow, red, sub ဒါမှမဟုတ် var။',
   'Match preview': 'ပွဲကြိုတင်မိတ်ဆက်',

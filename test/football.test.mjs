@@ -4,7 +4,7 @@ globalThis.Path2D ??= class {};
 globalThis.OffscreenCanvas ??= class { getContext() { return { font: '', measureText: (s) => ({ width: s.length * 10 }) }; } };
 const { FOOTBALL_EXAMPLES, FOOTBALL_TOPICS } = await import('../public/football-guide.js');
 const { FOOTBALL_TEMPLATES } = await import('../public/templates-football.js');
-const { CLUBS, clubFor, pairOf, teamFor } = await import('../public/football-clubs.js');
+const { CLUBS, badgeFor, clubFor, pairOf, teamFor, teamKey } = await import('../public/football-clubs.js');
 const { PATTERNS, THEMES } = await import('../public/look.js');
 const { MOTION_GROUPS, motionFor } = await import('../public/motion.js');
 const { MOTION_USE, instructions } = await import('../public/guide.js');
@@ -64,4 +64,10 @@ test('a table, a line-up and fixtures', () => {
   const f = read('fixtures', 'Arsenal - Chelsea: Sat 19:30', 'Leeds 1 - 1 Hull', 'hello');
   assert.deepEqual(f.items.map((i) => [i.score, i.value]), [[undefined, 'Sat 19:30'], [[1, 1], '']]);
   assert.match(f.warnings[0], /Could not read "hello"/);
+});
+
+test('a picture named like a club is its badge', () => {
+  for (const [name, key] of [['arsenal', 'arsenal'], ['arsenal-badge', 'arsenal'], ['man-utd-logo-2', 'manunited'], ['logo-real-madrid', 'realmadrid'], ['arsenal-fc', 'arsenal'], ['yangon-united-badge', 'yangonunited'], ['yangon-united', null], ['shop', null], ['badge', null], ['photo-2', null]]) assert.equal(badgeFor(name), key, name);
+  assert.equal(teamKey(teamFor('Yangon United')), badgeFor('yangon-united-crest'));
+  assert.equal(teamKey(teamFor('Manchester United')), badgeFor('man-united'));
 });

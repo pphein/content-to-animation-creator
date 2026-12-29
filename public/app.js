@@ -25,6 +25,7 @@ import { createSuggester } from './suggest.js';
 import * as store from './store.js';
 import { showHelp } from './help.js';
 import { createFinder } from './find.js';
+import { CLUBS, badgeFor } from './football-clubs.js';
 import { PICTURE_MODES, photosInChat, photosInRecap, bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
 
 const $ = (id) => document.getElementById(id);
@@ -961,7 +962,7 @@ function showPictures() {
       button('Insert', () => { $('pictures').close(); insertPictures([name]); }, { ariaLabel: `Insert ${name}` }),
       button('Remove', () => { delete project.images[name]; showPictures(); save(); }, { ariaLabel: `Remove ${name}`, disabled: at >= 0, title: at >= 0 ? `Used in scene ${at + 1}. Take it out of the script first.` : '' }),
     );
-    figure.append(small, Object.assign(document.createElement('figcaption'), { textContent: name }), row);
+    figure.append(small, Object.assign(document.createElement('figcaption'), { textContent: badgeFor(name) ? `${name} (badge of ${CLUBS[badgeFor(name)]?.name ?? 'a team'})` : name }), row);
     return figure;
   }));
 }

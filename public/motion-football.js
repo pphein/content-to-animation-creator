@@ -2,6 +2,7 @@
 // motion.js. Badges and trophies are our own drawings, see football-clubs.js.
 import { contrast } from './look.js';
 import { CLUBS, teamFor } from './football-clubs.js';
+import { badgeOf } from './pictures.js';
 import { INK, WHITE, human, oval, star, withBright } from './motion-bright.js';
 import { TAU, at, box, chosen, clamp, cross, dot, during, faded, fit, line, mixPoint, ring, shape, smooth, tick, wave, wordOf, words } from './motion-parts.js';
 import { curve, stride } from './motion-figure.js';
@@ -94,6 +95,15 @@ const shield = (ctx, s) => {
 };
 // `team` is from football-clubs.js. In a box from -100 to 100.
 export function badge(ctx, team, family, t = 9) {
+  const own = badgeOf(team);
+  if (own) { // the user's picture of it, whole and not changed
+    const k = 192 / Math.max(own.width, own.height);
+    ctx.save();
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(own, (-own.width * k) / 2, (-own.height * k) / 2, own.width * k, own.height * k);
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = INK; shield(ctx, 1.04); ctx.fill();
   ctx.fillStyle = WHITE; shield(ctx, 0.99); ctx.fill();
   ctx.save();
@@ -111,7 +121,7 @@ export function badge(ctx, team, family, t = 9) {
   ctx.restore();
   ball(ctx, 0, 61, 14, 0.3);
 }
-export const BADGES = Object.fromEntries(Object.entries(CLUBS).map(([id, team]) => [id, (ctx, t, c, family) => at(ctx, 0, 0, 1 + 0.02 * wave(t, 2.6), () => badge(ctx, team, family, t))]));
+export const BADGES = Object.fromEntries(Object.entries(CLUBS).map(([id, team]) => [id, (ctx, t, c, family) => at(ctx, 0, 0, 1 + 0.02 * wave(t, 2.6), () => badge(ctx, { id, ...team }, family, t))]));
 
 // ---- players and others ----
 
@@ -723,7 +733,7 @@ export const FOOTBALL = withBright({
   },
   club(ctx, t, c, family) {
     // A badge for any team, with your own letters.
-    at(ctx, 0, 0, 1 + 0.02 * wave(t, 2.6), () => badge(ctx, { main: '#1F6FD1', second: WHITE, kit: 'plain', short: wordOf('FC') }, family, t));
+    at(ctx, 0, 0, 1 + 0.02 * wave(t, 2.6), () => badge(ctx, { main: '#1F6FD1', second: WHITE, kit: 'plain', short: wordOf('FC'), name: wordOf('FC') }, family, t));
   },
 });
 

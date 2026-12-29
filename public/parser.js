@@ -8,6 +8,7 @@ import { SEASONS, seasonNamed } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { BUSINESS, businessVisual } from './business.js';
 import { pictureVisual } from './pictures.js';
+import { lessonLine } from './lesson.js';
 import { motionFor } from './motion.js';
 import { dialogueVisual } from './cast.js';
 
@@ -448,7 +449,11 @@ function toVisuals(b, cast) {
   if (lang === 'flow' || lang === 'sequence') return withWaits(lines, (l) => diagram(lang, l, mermaid));
   if (lang === 'array') return arrayVisual(lines);
   if (lang === 'motion') return withWaits(lines, motionVisual);
-  if (lang === 'dialogue' || lang === 'dialog') return dialogueVisual(lines, cast, clean);
+  if (lang === 'dialogue' || lang === 'dialog') {
+    const [visual] = dialogueVisual(lines, cast, clean);
+    // ```dialogue english: English voices read the lines in English.
+    return [/\benglish\b/i.test(b.info ?? '') ? { ...visual, english: true } : visual];
+  }
   if (lang === 'picture') return pictureVisual(lines, b.info, clean);
   if (BUSINESS.includes(lang)) return businessVisual(lang, lines, b.info, clean);
   return codeVisual(lang, lines, b.info);
@@ -560,6 +565,11 @@ function motionVisual(lines) {
   const links = [];
   const warnings = [];
   const read = (text) => {
+    const own = lessonLine(text, motionFor, clean); // "flashcard: orange"
+    if (own) {
+      if (own.warn && !warnings.includes(own.warn)) warnings.push(own.warn);
+      return own.item;
+    }
     const m = text.match(/^:?([a-z][a-z0-9 /-]*)\s*(?::\s*(.*))?$/i);
     const name = m && motionFor(m[1]);
     return name && { name, label: clean(m[2] ?? '') };
@@ -584,7 +594,7 @@ function motionVisual(lines) {
         return;
       }
       // The same drawing on another line is the same one, so arrows can branch and return.
-      let at = items.findIndex((x, k) => k !== last && x.name === item.name && (!item.label || x.label === item.label));
+      let at = items.findIndex((x, k) => k !== last && x.name === item.name && (!item.label || x.label === item.label) && (!item.own || JSON.stringify(x.own) === JSON.stringify(item.own)));
       if (at < 0) at = items.push(item) - 1;
       const arrow = parts[i * 2 - 1];
       if (last >= 0) links.push({ from: last, to: at, ...(arrow.startsWith('--') && { dashed: true }), ...(/^[<↔]/.test(arrow) && { both: true }) });

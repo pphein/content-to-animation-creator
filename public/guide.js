@@ -9,9 +9,11 @@ import { TRANSITIONS } from './transitions.js';
 import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook } from './look.js';
 import { ICONS, ICON_GROUPS } from './icons.js';
 import { COLORS } from './markup.js';
+import { OWN, SPEEDS, readOwn, sample } from './lesson.js';
 import { DEEDS, DOERS, MOTION_GROUPS, motionFor } from './motion.js';
 import { FEELINGS, SPEAKERS } from './cast.js';
 import { aiInstructions } from './instructions.js';
+import { ENGLISH_TOPICS, LESSON_BLOCKS, LESSON_FLOWS, OWN_DRAWINGS } from './english.js';
 import { DEVOPS_FLOWS, DEVOPS_TOPICS } from './devops.js';
 import { TOPICS } from './software.js';
 
@@ -153,6 +155,7 @@ export const SAY_ACTION = { texting: 'using phone', facebook: 'watching facebook
   signingcontract: 'signing contract', goinglive: 'going live', packing: 'packing order', supporting: 'helping customer',
   cuttingribbon: 'cutting ribbon', posting: 'posting online',
   pager: 'answering pager', fixingserver: 'fixing server', watchingdashboard: 'watching dashboard', deploying: 'deploying app', pluggingcable: 'plugging cable', buildingplatform: 'building platform',
+  raisinghand: 'raising hand', showingcard: 'showing card', repeating: 'repeating words',
   football: 'playing football', guitar: 'playing guitar',
 };
 const ACTION_USES = [
@@ -182,6 +185,11 @@ export const MOTION_USE = {
   codereview: 'A comment, a fix and an approval. Pull requests, teamwork', workday: 'The sun, then the moon, over a desk while the code grows. Daily life, blog',
   pager: 'A phone wakes someone at night. On call', fixingserver: 'A wrench turns until the red lights are green. Repairs, maintenance', watchingdashboard: 'A chart jumps up and is seen at once. Monitoring, SRE',
   deploying: 'A red button is pressed and a rocket leaves. Releases', pluggingcable: 'A cable goes into a switch. Networks, data centers', buildingplatform: 'Block on block, with a flag at the end. Platform teams',
+  sentence: 'I, drink and tea come together: subject, verb, object. Grammar, word order', tenses: 'ate, eat and will eat on a line of time. Tenses', pronunciation: 'A mouth changes its shape for four sounds. Pronunciation, phonics', flashcard: 'A card turns from the word to a picture. Vocabulary',
+  vocabulary: 'New words fall into a jar. Vocabulary, progress', prepositions: 'A ball on, in, under and next to a box. Prepositions', translation: 'Hello goes over to Burmese and back. Translation', spelling: 'Letters fly to their places and make a word. Spelling',
+  stress: 'ba-NA-na: the strong part is higher and bigger. Word stress', correction: 'A red pen repairs a sentence. Common mistakes, writing', opposites: 'Hot and cold, big and small, day and night. Opposites', plural: 'One cat becomes three, and an s is added. Plural',
+  levels: 'Up the stairs from A1 to C2. Levels, progress', streak: 'A tick for each day, and the flame grows. Habits, daily practice',
+  raisinghand: 'An arm goes up with a question. Class, questions', showingcard: 'Holds up cards with A, B and C. Teaching children', repeating: 'Hears a word, then says it. Listen and repeat',
   gitops: 'What is in Git becomes what runs. GitOps, Argo CD, Flux', iac: 'Lines of a file become a cloud, servers and a database. Terraform', canary: 'Few users get the new version, then all. Safe releases', bluegreen: 'A switch moves all users to the other copy. No downtime',
   slo: 'A measured line falls under the goal and comes back. SLO, SLI', errorbudget: 'Errors empty a battery until releases stop. SRE', tracing: 'How long each service took, and which one is slow. Traces', failover: 'One server stops and the standby takes over. High availability',
   selfservice: 'A click in a portal makes a repo, CI, an app and logs. Platforms, golden path', automation: 'A robot arm does the same work again and again. Automation, less toil', dns: 'A name goes in and an IP address comes out. DNS, domains', virtualmachines: 'One computer becomes several smaller ones. VMs, hypervisors',
@@ -287,6 +295,7 @@ export const MOTION_USE = {
 };
 
 const TITLES = {
+  sentence: 'Sentence: subject, verb, object', stress: 'Word stress', levels: 'Levels A1 to C2', streak: 'Daily streak', plural: 'One and many', correction: 'Correcting a mistake', raisinghand: 'Raising a hand', showingcard: 'Showing cards', repeating: 'Repeating words',
   gitops: 'GitOps', iac: 'Infrastructure as code', bluegreen: 'Blue-green release', canary: 'Canary release', slo: 'SLO', errorbudget: 'Error budget', selfservice: 'Self-service portal', dns: 'DNS', virtualmachines: 'Virtual machines', chaos: 'Chaos engineering', vault: 'Vault for secrets',
   devopsengineer: 'DevOps engineer', sreengineer: 'SRE engineer', platformengineer: 'Platform engineer', sysadmin: 'System engineer', pager: 'Answering a pager', fixingserver: 'Fixing a server', watchingdashboard: 'Watching a dashboard', deploying: 'Deploying an app', pluggingcable: 'Plugging in a cable', buildingplatform: 'Building a platform',
   eventloop: 'Event loop', virtualdom: 'Virtual DOM', typecheck: 'Type check', mvc: 'MVC', inject: 'Dependency injection', orm: 'ORM', codereview: 'Code review', workday: 'A working day', indent: 'Indentation', binding: 'Two-way binding',
@@ -305,7 +314,7 @@ const TITLES = {
   flyingdrone: 'Flying a drone',
   football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...LESSON_BLOCKS, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -320,6 +329,7 @@ export const THEME_USE = {
   vue: 'Vue, front end', angular: 'Angular, large apps', nodejs: 'Node.js, servers, npm', python: 'Python, data, AI',
   devops: 'DevOps, CI/CD and releases', docker: 'Docker and containers', kubernetes: 'Kubernetes and clusters', terraform: 'Infrastructure as code, Terraform', cloud: 'Cloud services. Light and clear', linux: 'Linux, servers and the terminal',
   observability: 'Monitoring, dashboards and SRE', incident: 'Incidents, on call and outages', platform: 'Platform engineering, tools for developers',
+  english: 'English lessons, grammar', vocabulary: 'New words, word of the day', speaking: 'Speaking and pronunciation', exam: 'Exams, study tips. Light and calm', kids: 'Lessons for small children. Light and bright',
 };
 export const PATTERN_USE = {
   grid: 'Design and diagrams', dots: 'Neutral, fits anything', lines: 'Notes and lists', diagonal: 'Titles and questions',
@@ -347,13 +357,17 @@ export const SEASON_USE = {
 export const LANGUAGES = 'js jsx ts tsx vue html css python java go rust c cpp csharp php blade kotlin swift ruby sql sh yaml dockerfile hcl nginx ini diff';
 
 export const instructions = () => aiInstructions({
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
 const SOFTWARE_THEMES = ['go', 'php', 'laravel', 'javascript', 'typescript', 'react', 'vue', 'angular', 'nodejs', 'python'];
 const DEVOPS_THEMES = ['devops', 'docker', 'kubernetes', 'terraform', 'cloud', 'linux', 'observability', 'incident', 'platform'];
 const CREW = ['devopsengineer', 'sreengineer', 'platformengineer', 'sysadmin'];
 const CREW_DOES = ['devopsengineer deploying', 'sreengineer pager', 'sreengineer watchingdashboard', 'platformengineer buildingplatform', 'sysadmin fixingserver', 'sysadmin pluggingcable'];
+const ENGLISH_THEMES = ['english', 'vocabulary', 'speaking', 'exam', 'kids'];
+const LESSON_DOES = ['teacher showingcard', 'student repeating', 'girl raisinghand', 'teacher whiteboard', 'boy studyingphone', 'student writing'];
+// What was typed under "Make your own", kept while the page is open.
+const made = { drawing: 'flashcard', text: {}, tone: '', speed: '' };
 const opened = {}; // the topic that was opened last in each tab
 
 const el = (tag, props = {}, ...children) => {
@@ -412,6 +426,7 @@ function playable(card, text, look) {
   card.addEventListener('pointerleave', stop);
   card.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) play(); });
   card.addEventListener('focusout', stop);
+  card.play = play;
   return card;
 }
 
@@ -501,7 +516,7 @@ export function buildGuide(actions) {
 
   // A tab with topics: everything for one of them, or an overview of all.
   // `more` is shown in the overview after the themes.
-  const topicTab = ({ id: tab, topics, themes, group, intro, more = () => [] }) => () => {
+  const topicTab = ({ id: tab, topics, themes, group, intro, shows = 'code, workflow', examplesTitle = 'Code, quizzes and workflows', top = () => [], more = () => [] }) => () => {
     const page = el('div');
     const pick = el('select', { id: `${tab}-topic` }, el('option', { value: '', textContent: 'All topics' }), ...Object.entries(topics).map(([id, t]) => el('option', { value: id, textContent: t.name })));
     const theme = (id) => uses('Theme', { [id]: THEMES[id] }, THEME_USE, 'theme');
@@ -513,12 +528,13 @@ export function buildGuide(actions) {
         el('h3', { textContent: 'Start with a full script' }), start(t.templates),
         theme(t.theme),
         el('h3', { textContent: 'Moving drawings' }), drawings(t.motions),
-        el('h3', { textContent: 'Code, quizzes and workflows' }), examples(t.examples),
+        el('h3', { textContent: examplesTitle }), examples(t.examples),
         el('h3', { textContent: 'Ideas for videos' }), el('p', { textContent: 'Click one to insert it as a title.' }),
         el('div', { className: 'ideas' }, ...t.ideas.map((idea) => el('button', { textContent: idea, onclick: () => actions.insert(`# ${idea}`) }))),
       ] : [
         el('h3', { textContent: 'Topics' }),
         el('div', { className: 'ideas' }, ...Object.entries(topics).map(([id, x]) => el('button', { textContent: x.name, onclick: () => { pick.value = id; show(); pick.focus(); } }))),
+        ...top(),
         uses('Themes', Object.fromEntries(themes.map((id) => [id, THEMES[id]])), THEME_USE, 'theme'),
         ...more(),
         el('h3', { textContent: 'Moving drawings' }), drawings(MOTION_GROUPS[group]),
@@ -529,7 +545,7 @@ export function buildGuide(actions) {
     pick.value = opened[tab] ?? '';
     show();
     return [
-      el('p', { textContent: `${intro} Choose a topic to see its theme, drawings, code, workflow, templates and ideas.` }),
+      el('p', { textContent: `${intro} Choose a topic to see its theme, drawings, ${shows}, templates and ideas.` }),
       el('p', {}, el('label', { htmlFor: `${tab}-topic`, textContent: 'Topic: ' }), pick), page,
     ];
   };
@@ -550,6 +566,57 @@ export function buildGuide(actions) {
       el('h3', { textContent: 'Characters at work' }), drawings(CREW_DOES),
       el('h3', { textContent: 'Characters in a flow' }), el('p', {}, 'Join a person and a system with ', el('code', { textContent: '->' }), '. The same name and label on the next line is the same drawing.'), examples(DEVOPS_FLOWS),
       iconRow('DevOps and SRE'), iconRow('Platforms'), iconRow('Systems'),
+    ],
+  });
+  // Choose a drawing, type your own words, and see it move before it goes in the script.
+  const maker = () => {
+    const field = (id, label, node) => el('label', {}, `${label} `, Object.assign(node, { id: `own-${id}` }));
+    const options = (list) => list.map(([value, textContent]) => el('option', { value, textContent }));
+    const titled = (name) => TITLES[name] ?? name[0].toUpperCase() + name.slice(1);
+    const kind = el('select', {}, ...options(Object.keys(OWN).map((name) => [name, titled(name).split(':')[0]])));
+    const text = el('input', { type: 'text', spellcheck: false });
+    const tone = el('select', {}, ...options([['', 'Theme colors'], ...COLORS.map((name) => [name, name[0].toUpperCase() + name.slice(1)])]));
+    const speed = el('select', {}, ...options([['', 'Normal'], ...Object.keys(SPEEDS).map((name) => [name, name[0].toUpperCase() + name.slice(1)])]));
+    const how = el('p');
+    const tries = el('div', { className: 'ideas' });
+    const problem = el('p', { className: 'problem' });
+    problem.setAttribute('role', 'status');
+    const shown = el('div', { className: 'made' });
+    const show = () => {
+      Object.assign(made, { drawing: kind.value, tone: tone.value, speed: speed.value });
+      made.text[kind.value] = text.value;
+      const own = readOwn(kind.value, text.value);
+      problem.textContent = own ? own.warn || '' : 'This does not fit yet. Look at the examples.';
+      if (!own) return;
+      const cards = examples([{ title: titled(kind.value), note: 'Point at the picture to play it. Insert puts it in your script.', text: `\`\`\`motion\n${sample(SAY_ACTION[kind.value] ?? kind.value, text.value.trim(), [tone.value, speed.value].filter(Boolean))}\n\`\`\`` }]);
+      shown.replaceChildren(cards);
+      cards.firstChild.play();
+    };
+    const choose = () => {
+      const { note, examples: list } = OWN[kind.value];
+      how.textContent = note;
+      text.value = made.text[kind.value] ?? list[1];
+      tries.replaceChildren(...list.map((x) => el('button', { textContent: x, onclick: () => { text.value = x; show(); } })));
+      show();
+    };
+    kind.value = made.drawing; tone.value = made.tone; speed.value = made.speed;
+    kind.onchange = choose;
+    text.oninput = tone.onchange = speed.onchange = show;
+    choose();
+    return el('section', { className: 'maker' }, el('h3', { textContent: 'Make your own' }),
+      el('div', { className: 'fields' }, field('drawing', 'Drawing', kind), field('text', 'Your words', text), field('tone', 'Color', tone), field('speed', 'Speed', speed)),
+      how, tries, problem, shown);
+  };
+  const english = topicTab({
+    id: 'english', topics: ENGLISH_TOPICS, themes: ENGLISH_THEMES, group: 'English teaching', intro: 'For teaching English to people who speak Burmese.', shows: 'lessons', examplesTitle: 'Lessons and quizzes',
+    top: () => [maker()],
+    more: () => [
+      el('h3', { textContent: 'Drawings with your words' }), examples(OWN_DRAWINGS),
+      el('h3', { textContent: 'Blocks for lessons' }),
+      el('p', { textContent: 'With the voice Nilar or Thiha, an English voice reads the English in these blocks. Ava, Emma and Brian read both languages themselves. Put @view above a block to show it without reading it.' }), examples(LESSON_BLOCKS),
+      el('h3', { textContent: 'Characters in a lesson' }), drawings(LESSON_DOES),
+      el('h3', { textContent: 'Lessons as a flow' }), examples(LESSON_FLOWS),
+      iconRow('Language lessons'),
     ],
   });
 
@@ -630,5 +697,6 @@ export function buildGuide(actions) {
     ],
     Software: software,
     DevOps: devops,
+    English: english,
   };
 }

@@ -10,6 +10,9 @@ const text = (value) => plain(value ?? '').replace(/\s+/g, ' ').trim();
 function said(v) {
   if (v.type === 'hook') return v.items.map((i) => text(i.label)).join(' ');
   if (v.type === 'poll' || v.type === 'quiz') return text(v.question);
+  if (v.type === 'word') return [text(v.items[0]?.label), text(v.items.find((i) => i.part === 'meaning')?.label)].filter(Boolean).join(' = ');
+  if (v.type === 'mistake') return text(v.items.find((i) => i.part === 'right')?.label);
+  if (v.type === 'phrases') return v.items.slice(0, 3).map((i) => text(i.label)).join(', ');
   if (v.type === 'comment' || v.type === 'ask') return text(v.items[0]?.label);
   if (v.type === 'recap' || v.type === 'challenge') return text(v.title);
   if (v.type === 'blank') return text(v.question).replace('…', '____');
@@ -31,7 +34,7 @@ function tags(scenes, look) {
     ...all.flatMap((v) => (v.type === 'challenge' && v.tag ? [v.tag] : [])),
     ...seasons.map((s) => SEASONS[s].name.split(/[,(]/)[0]),
     look.brand,
-    has('offer') && 'Promotion', has('product') && 'OnlineShop', has('quiz') && 'Quiz', has('code') && 'Coding',
+    has('offer') && 'Promotion', has('product') && 'OnlineShop', has('quiz') && 'Quiz', has('code') && 'Coding', has('word', 'phrases', 'mistake') && 'LearnEnglish',
     scenes.some((s) => /[\u1000-\u109f]/.test(JSON.stringify([s.heading, s.narration, all]))) && 'Myanmar',
   ].filter(Boolean).map(tag).filter((t, i, list) => /\p{L}/u.test(t) && list.indexOf(t) === i);
 }

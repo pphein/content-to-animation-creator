@@ -3,7 +3,7 @@
 // uses them, and are drawn only after that.
 import { MONO, SANS, clearTextCache } from './text.js';
 
-const rest = '"Plex Sans", "Noto My", sans-serif'; // for signs a font does not have
+const rest = '"Plex Sans", "Noto IPA", "Noto My", sans-serif'; // for signs a font does not have
 // The files are { weight: weight of the file }. Nunito is light and uses heavier files, so
 // that bold looks as bold as in the other fonts.
 export const FONTS = {

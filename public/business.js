@@ -8,7 +8,12 @@ import { plain } from './markup.js';
 
 export const BUSINESS = ['stats', 'chart', 'timeline', 'compare', 'testimonial', 'cta',
   'process', 'cycle', 'lanes', 'kanban', 'checklist', 'funnel', 'features', 'pricing', 'offer', 'swot',
-  'announce', 'event', 'product', 'hook', 'poll', 'quiz', 'comment', 'top', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier'];
+  'announce', 'event', 'product', 'hook', 'poll', 'quiz', 'comment', 'top', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier', 'word', 'phrases', 'mistake'];
+// Blocks for teaching a language. Their English is read by an English voice, and
+// they are read also when the scene has a script.
+export const TEACHING = ['word', 'phrases', 'mistake'];
+// Seconds for the learner to say a phrase.
+export const REPEAT = { min: 1, max: 10 };
 // The small pictures under a follow button.
 export const FOLLOW_ICONS = { like: 'heart', comment: 'comments', share: 'share', send: 'send', save: 'bookmark' };
 // Seconds to think in a quiz.
@@ -316,6 +321,35 @@ export function businessVisual(type, lines, info, clean) {
     }
     if (rows.length && !found.text) warnings.push('Write text: and the comment.');
     return done({ name: found.name && plain(found.name), likes: found.likes, items: found.text ? [found.text, found.reply].filter(Boolean).map((label) => ({ label })) : [] }, !rows.length);
+  }
+  if (type === 'phrases') {
+    // "repeat: 3" is a pause after each phrase, to say it aloud.
+    const at = rows.findIndex((row) => /^repeat\s*[:：]\s*[\d\u1040-\u1049.]+\s*(s|sec|seconds?)?$/i.test(row));
+    const asked = at < 0 ? 0 : numberIn(rows.splice(at, 1)[0].split(/[:：]/)[1]);
+    if (asked && (asked < REPEAT.min || asked > REPEAT.max)) warnings.push(`The time to repeat goes from ${REPEAT.min} to ${REPEAT.max} seconds, such as repeat: 3`);
+    const items = loose();
+    many(items.length, 6, 'phrases');
+    return done({ items, ...(asked && { repeat: Math.min(REPEAT.max, Math.max(REPEAT.min, asked)) }) }, !items.length);
+  }
+  if (type === 'word' || type === 'mistake') {
+    const names = type === 'word' ? ['word', 'say', 'type', 'meaning', 'example', 'note', 'icon'] : ['wrong', 'right', 'why'];
+    const found = {};
+    for (const row of rows) {
+      const m = /^([a-z]+)\s*[:：]\s*(.*)$/i.exec(row);
+      const name = m && names.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : null;
+      const value = clean(name ? m[2] : row);
+      if (value) found[name ?? names[0]] = found[name ?? names[0]] ? `${found[name ?? names[0]]} ${value}` : value;
+    }
+    if (found.icon) {
+      const icon = found.icon.replaceAll(':', '').trim().toLowerCase();
+      if (Object.hasOwn(ICONS, icon)) found.icon = icon;
+      else { warnings.push(`No icon is called ":${icon}:". See Icons in the format guide.`); delete found.icon; }
+    }
+    for (const name of names.slice(0, type === 'word' ? 1 : 2)) if (rows.length && !found[name]) warnings.push(`Write ${name}: and the text.`);
+    // Each part is a step. `value` belongs to the same step.
+    const parts = type === 'word' ? ['word', 'meaning', 'example'] : names;
+    const items = parts.filter((part) => found[part]).map((part) => ({ part, label: found[part], value: (part === 'example' && found.note) || '' }));
+    return done({ items, say: found.say, kind: found.type, icon: found.icon }, !rows.length);
   }
   if (type === 'poll' || type === 'quiz') {
     const found = { items: [] };

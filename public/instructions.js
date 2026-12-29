@@ -38,7 +38,7 @@ ON users (email);
 
 const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
 
-export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics }) {
+export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics, lessonTopics, own }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
   return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
@@ -116,6 +116,22 @@ ${Object.values(topics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings
 The same rules. Show people and systems together in a \`motion\` block with arrows, such as \`developer typing: Code -> pipeline: CI/CD\`. For stories of an incident, use a \`dialogue\` with \`devops engineer\`, \`sre\`, \`platform engineer\` or \`sysadmin\`. Commands must be safe to copy: say what one changes or deletes before it is shown.
 
 ${Object.values(opsTopics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings ${t.motions.join(', ')}`).join('\n')}
+
+# Videos that teach English
+
+For people who speak Burmese. Explain in simple Burmese, and keep the English examples short and natural. One small idea in each video.
+
+- \`word\`: \`word:\`, \`say:\` (phonetics such as /θriː/, British or American but the same in the whole video), \`type:\`, \`meaning:\` in Burmese, \`example:\` with the word in bold, \`note:\` (the example in Burmese, or a tip) and \`icon:\`. Leave out \`say:\` when you are not sure.
+- \`phrases\`: \`English: Burmese\` lines, at most 5, and \`repeat: 3\` for seconds of silence so that people can say it.
+- \`mistake\`: \`wrong:\`, \`right:\` with the change in bold, and \`why:\` in Burmese.
+- \`dialogue english\` instead of \`dialogue\` when the characters speak English.
+- These blocks are read aloud also when the scene has a voice paragraph, so do not repeat their text in it.
+- Drawings for lessons take the words of the lesson after the name. Always use the words that the scene is about:
+${Object.entries(own).map(([name, { quoted, note, examples: [, ...list] }]) => `  - ${list.slice(0, 2).map((x) => `\`${name}${quoted ? ` "${x}"` : `: ${x}`}\``).join(' or ')}. ${note}`).join('\n')}
+- A color and a speed (slow or fast) can follow in brackets: \`flashcard: orange (blue, slow)\`.
+- Test people with a \`quiz\` or a \`blank\`, and check every sentence, meaning and sound.
+
+${Object.values(lessonTopics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings ${t.motions.join(', ')}`).join('\n')}
 
 For a blog about the day of an engineer, use only what I tell you about my work. Do not show passwords, keys, names of customers or code of a company.
 

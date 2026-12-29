@@ -1952,6 +1952,7 @@ const samples = ['400 20px "Plex Sans"', '600 20px "Plex Sans"', '700 20px "Plex
 await Promise.all([
   ...samples.map((f) => document.fonts.load(f, 'A')),
   ...[400, 600, 700].map((w) => document.fonts.load(`${w} 20px "Noto My"`, 'က')),
+  document.fonts.load('600 20px "Noto IPA"', 'əθ'),
 ]);
 clearTextCache();
 

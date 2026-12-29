@@ -4,8 +4,9 @@
 import { ICONS } from './icons.js';
 import { COLORS, markup, runs } from './markup.js';
 
-export const SANS = '"Plex Sans", "Noto My", sans-serif';
-export const MONO = '"Plex Mono", "Noto My", monospace';
+// "Noto IPA" has the letters of phonetics, as in /θriː/.
+export const SANS = '"Plex Sans", "Noto IPA", "Noto My", sans-serif';
+export const MONO = '"Plex Mono", "Noto IPA", "Noto My", monospace';
 
 // The font of texts that do not ask for one. render.js sets it for each scene and
 // block, and gets the one before back.

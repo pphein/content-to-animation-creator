@@ -5,7 +5,10 @@ import { CREATOR } from './motion-creator.js';
 import { CS } from './motion-cs.js';
 import { DEV } from './motion-dev.js';
 import { CREW, CREW_DEEDS, INFRA } from './motion-devops.js';
+import { LESSON, LESSON_DEEDS } from './motion-english.js';
 import { bubble, character } from './motion-figure.js';
+import { SPEEDS } from './lesson.js';
+import { useDrawings } from './motion-things.js';
 import { OPS } from './motion-ops.js';
 import { SECURITY, SOFTWARE } from './motion-software.js';
 import { SOCIAL } from './motion-social.js';
@@ -351,13 +354,14 @@ export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) 
 
 const GROUPS = {
   'People and technology': TECH, 'Computer science': CS, 'Software engineering': SOFTWARE, 'Programming and frameworks': DEV, 'Security': SECURITY,
-  'DevOps, SRE and systems': { ...OPS, ...INFRA }, 'Content creation': CREATOR,
-  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': { ...JOBS, ...CREW }, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS, ...CREW_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
+  'DevOps, SRE and systems': { ...OPS, ...INFRA }, 'English teaching': LESSON, 'Content creation': CREATOR,
+  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': { ...JOBS, ...CREW }, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS, ...CREW_DEEDS, ...LESSON_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
   'Animals for toddlers': { ...ANIMALS, ...MORE_ANIMALS }, 'Toddlers play and learn': PLAY,
   ...FIELDS,
 };
 const DRAWINGS = Object.assign({}, ...Object.values(GROUPS));
 export const MOTIONS = Object.keys(DRAWINGS);
+useDrawings(Object.fromEntries(Object.entries(DRAWINGS).filter(([name]) => !Object.hasOwn(LESSON, name) && !Object.hasOwn(LESSON_DEEDS, name))));
 export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
 
 const OTHER_NAMES = {
@@ -404,6 +408,10 @@ const OTHER_NAMES = {
   highavailability: 'failover', replica: 'failover', replication: 'failover', disasterrecovery: 'failover', platform: 'selfservice', portal: 'selfservice', developerportal: 'selfservice', goldenpath: 'selfservice', platformengineering: 'selfservice',
   domain: 'dns', domainname: 'dns', nameserver: 'dns', vm: 'virtualmachines', vms: 'virtualmachines', virtualmachine: 'virtualmachines', virtualization: 'virtualmachines', hypervisor: 'virtualmachines',
   backup: 'backups', restore: 'backups', secrets: 'vault', secretsmanager: 'vault', secretmanager: 'vault', chaosengineering: 'chaos', booting: 'boot', systemd: 'boot',
+  grammar: 'sentence', sentences: 'sentence', wordorder: 'sentence', tense: 'tenses', verbtense: 'tenses', pasttense: 'tenses', presenttense: 'tenses', futuretense: 'tenses', mouth: 'pronunciation', phonics: 'pronunciation', ipa: 'pronunciation', sounds: 'pronunciation',
+  flashcards: 'flashcard', newwords: 'vocabulary', vocab: 'vocabulary', preposition: 'prepositions', translate: 'translation', translator: 'translation', spell: 'spelling', wordstress: 'stress', syllable: 'stress', syllables: 'stress', intonation: 'stress',
+  corrections: 'correction', mistake: 'correction', mistakes: 'correction', proofreading: 'correction', opposite: 'opposites', antonym: 'opposites', antonyms: 'opposites', plurals: 'plural', cefr: 'levels', englishlevel: 'levels', englishlevels: 'levels', dailypractice: 'streak', habit: 'streak',
+  askingquestion: 'raisinghand', showingcards: 'showingcard', showingflashcard: 'showingcard', showingflashcards: 'showingcard', repeatingword: 'repeating', repeatingwords: 'repeating', speakingenglish: 'repeating', practicingspeaking: 'repeating',
   sitereliabilityengineer: 'sreengineer', cloudengineer: 'devopsengineer', systemengineer: 'sysadmin', systemsengineer: 'sysadmin', systemadmin: 'sysadmin', systemadministrator: 'sysadmin', linuxadmin: 'sysadmin', networkengineer: 'sysadmin',
   answeringpager: 'pager', answeringalert: 'pager', answeringalerts: 'pager', wakingup: 'pager', beingoncall: 'pager', repairingserver: 'fixingserver', fixingservers: 'fixingserver', watchingdashboards: 'watchingdashboard', watchingmetrics: 'watchingdashboard', watchingmonitoring: 'watchingdashboard',
   deployingapp: 'deploying', deployingcode: 'deploying', releasing: 'deploying', releasingapp: 'deploying', pluggingcables: 'pluggingcable', connectingcable: 'pluggingcable', connectingserver: 'pluggingcable', buildingplatforms: 'buildingplatform',
@@ -532,7 +540,10 @@ export const motionFor = (word) => {
 };
 
 // Draws `name` in a square of `size` around (x, y), `t` seconds after it appeared.
-export function drawMotion(ctx, name, x, y, size, t, c, family) {
+// `more` is what someone wrote for it, from lesson.js: { own, tone, speed }.
+export function drawMotion(ctx, name, x, y, size, t, c, family, more) {
   const [who, deed] = name.split(' ');
-  at(ctx, x, y, size / 200, () => DRAWINGS[deed ?? who](ctx, Math.max(0, t), c, family, deed && WHO[who]));
+  const look = more?.tone ? { ...c, accent: c.tones[more.tone], hot: c.tones[more.tone], onAccent: c.bg, tone: c.tones[more.tone], key: `${c.key} ${more.tone}` } : c;
+  const act = more?.own ? { ...(deed && WHO[who]), own: more.own } : deed && WHO[who];
+  at(ctx, x, y, size / 200, () => DRAWINGS[deed ?? who](ctx, Math.max(0, t) * (SPEEDS[more?.speed] ?? 1), look, family, act));
 }

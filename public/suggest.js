@@ -8,6 +8,7 @@ import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_US
 import { ICONS } from './icons.js';
 import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
+import { OWN, SPEEDS, TENSES } from './lesson.js';
 import { DEEDS, DOERS, MOTIONS, motionFor } from './motion.js';
 
 const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|picture|${BUSINESS.join('|')})$`);
@@ -55,6 +56,10 @@ const BLOCKS = [
   ['spin', 'Own trend: a wheel that stops at one choice', '```spin\nquestion: |What do we eat?\nwait: 2\n- [x] Noodles\n- Rice\n- Salad\n```'],
   ['tier', 'Own trend: from the best to the worst', '```tier\nS: |Tea\nA: Coffee, Juice\nB: Water\n```'],
   ['top', 'Trends: count down to number 1', '```top\n3. |Third\n2. Second\n1. Best\n```'],
+  ['word', 'English: one word with sound, meaning and example', '```word\nword: |\nsay: \ntype: \nmeaning: \nexample: \nnote: \n```'],
+  ['phrases', 'English: phrases to listen and repeat', '```phrases\n|How are you?: နေကောင်းလား?\nSee you soon!: မကြာခင် တွေ့မယ်!\nrepeat: 2\n```'],
+  ['mistake', 'English: a mistake and the right way', '```mistake\nwrong: |\nright: \nwhy: \n```'],
+  ['dialogue english', 'English: characters talk with English voices', '```dialogue english\ngirl Su: |Hello!\nboy Aung: Hi!\n```'],
   ['swot', 'Marketing: strengths, weaknesses and more', '```swot\nStrengths:\n- |\nWeaknesses:\n- \nOpportunities:\n- \nThreats:\n- \n```'],
 ];
 const LINES = [
@@ -256,6 +261,17 @@ export function suggest(text, caret) {
   if (block === 'chat' && !after.trim()) {
     if ((m = /^\s*[^:：]+[:：]\s*photo\s*[:：]\s*([a-z0-9-]*)$/i.exec(before))) return result(m[1], rank(pictureNames().map((label) => ({ label, note: 'Your picture', insert: label })), m[1].toLowerCase()));
     if ((m = /^\s*(?!(?:title|style|status|time)\s*[:：])[^:：]+[:：]\s*(p[a-z]*)$/i.exec(before)) && 'photo'.startsWith(m[1].toLowerCase())) return result(m[1], [{ label: 'photo', note: 'Send one of your pictures', insert: 'photo: |', more: true }], { pick: -1 });
+  }
+  // "flashcard: " has examples of what can be written, and "(" the colors and speeds.
+  if (block === 'motion' && !after.trim() && (m = /^\s*([a-z ]+?)\s*:\s*(.*)$/i.exec(before)) && Object.hasOwn(OWN, motionFor(m[1]) ?? '')) {
+    const [name, typed] = [motionFor(m[1]), m[2]];
+    const look = /\(([a-z]*)$/i.exec(typed);
+    if (look) return result(look[1], rank([...COLORS.map((label) => ({ label, note: 'Color', insert: `${label})` })), ...Object.keys(SPEEDS).map((label) => ({ label, note: 'Speed', insert: `${label})` }))], look[1].toLowerCase()));
+    if (name === 'tenses') {
+      const last = /(?:^|,\s*)([a-z ]*)$/i.exec(typed);
+      if (last?.[1]) return result(last[1], rank(TENSES.map((label) => ({ label, note: 'Then a verb, such as write', insert: `${label} ` })), last[1].toLowerCase()));
+    }
+    if (!typed) return result('', OWN[name].examples.map((label) => ({ label, note: OWN[name].note, insert: label })), { pick: -1 });
   }
   // After an arrow comes another drawing: "server: API -> ".
   if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before.replace(/^.*(?:>|→|↔)\s*/, '')))) {

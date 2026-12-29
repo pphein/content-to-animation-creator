@@ -40,6 +40,11 @@ const THEME_SEEDS = {
   observability: ['Observability', '#0E1A24', '#FF9F5A', '#5FE3C0'],
   incident: ['Incident', '#3A0D16', '#FF9B9B', '#FFD94A'],
   platform: ['Platform', '#0F3B3E', '#7BE8D2', '#FFC46B'],
+  english: ['English', '#12305E', '#FFD45E', '#FF9D8A'],
+  vocabulary: ['Vocabulary', '#1B4A3B', '#FFE08A', '#8FE3FF'],
+  speaking: ['Speaking', '#4F1D5B', '#FFC2E8', '#FFD166'],
+  exam: ['Exam', '#F8F4E6', '#1E4FA3', '#B5381E'],
+  kids: ['Kids', '#FFF1B8', '#C2255C', '#1B5FAF'],
 };
 export const THEMES = Object.fromEntries(Object.entries(THEME_SEEDS).map(([id, [name, bg, accent, hot]]) => [id, { name, bg, accent, hot }]));
 

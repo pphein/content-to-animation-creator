@@ -1,6 +1,7 @@
 // Draws one frame of a scene. Pure function of time, so preview and export match.
 import { runs } from './markup.js';
 import { brandOf, seriesText, SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
+import { playTime } from './lesson.js';
 import { drawMotion, drawSpeaker } from './motion.js';
 import { businessSteps } from './business.js';
 import { familyOf, styleFont } from './fonts.js';
@@ -407,7 +408,7 @@ function room(v) {
   if (v.type === 'motion' || v.type === 'array' || v.type === 'picture') return 3;
   if (v.type === 'dialogue') return wide ? 3 : 4;
   if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
-  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product', 'poll', 'quiz', 'comment', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier'].includes(v.type)) && !wide ? 4 : 3;
+  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product', 'poll', 'quiz', 'comment', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier', 'word', 'mistake'].includes(v.type)) && !wide ? 4 : 3;
   if (wide) return 3; // a narrow column is hard to read
   if (v.type === 'code') return v.lines.length > 4 ? 3 : 2;
   if (v.type === 'bullets') return v.items.length > 3 ? 3 : 2;
@@ -829,7 +830,7 @@ const DRAW = {
       const born = e.cues[i] + (links.some((l) => Math.max(l.from, l.to) === i) ? 0.3 : 0); // the arrow comes first
       const p = since(t, born, 0.5);
       layer(ctx, p, () => {
-        drawMotion(ctx, m.name, x + cw / 2, y + size / 2 + 40 * (1 - p), size * lerp(0.8, 1, p), t - born, c, c.family);
+        drawMotion(ctx, m.name, x + cw / 2, y + size / 2 + 40 * (1 - p), size * lerp(0.8, 1, p), playTime(m, t - born, e.dur - born), c, c.family, m);
         if (labels[i]) drawText(ctx, labels[i], x, y + size + 22, { color: i === now && n > 1 ? c.accent : c.text, bold: c.accent, chip: c.panel, c, align: 'center', maxWidth: cw });
       });
     });

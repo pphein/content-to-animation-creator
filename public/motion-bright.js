@@ -111,7 +111,7 @@ export const speaking = (options, who) => (who?.talking === undefined ? {} : { m
 // Head and shoulders in bright colors. `who` is an entry of WHO, or nothing.
 export function human(ctx, t, c, options, who) {
   const { hair = options.hair, grey } = who ?? {};
-  character(ctx, t, c, { skin: c.skin, hairColor: grey ? c.grey : c.hair, edge: c.sky, ...options, ...speaking(options, who), hair, shirt: who ? c.clothes[who.shirt] : options.shirt, head: (k) => {
+  character(ctx, t, c, { skin: c.skin, hairColor: grey ? c.grey : c.hair, edge: c.sky, ...options, ...speaking(options, who), hair, shirt: c.tone ?? (who?.shirt ? c.clothes[who.shirt] : options.shirt), head: (k) => {
     if (who?.glasses) spectacles(ctx);
     WEAR[who?.wear]?.(ctx, c);
     options.head?.(k);

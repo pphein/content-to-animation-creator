@@ -1,6 +1,7 @@
 // Builds one voice clip per scene from online speech, one sentence at a time,
 // so the exact time of every sentence and every list item is known.
-import { AT_ONCE, BUSINESS, businessTexts } from './business.js';
+import { saidOf, secondsOf } from './lesson.js';
+import { AT_ONCE, BUSINESS, TEACHING, businessTexts } from './business.js';
 import { plain } from './parser.js';
 import { partSteps, startsShown } from './render.js';
 import { sentences } from './text.js';
@@ -41,6 +42,31 @@ export function castVoice({ female, pitch, rate }, sound) {
   const fits = group.filter(([, name]) => /female/.test(name) === female).map(([id]) => id);
   const signed = (a, b, max, unit) => { const n = Math.max(-max, Math.min(max, parseInt(a ?? 0, 10) + b)); return `${n < 0 ? '' : '+'}${n}${unit}`; };
   return { voice: fits.find((id) => id !== sound.voice) ?? fits[0], pitch: signed(sound.pitch, pitch, 90, 'Hz'), rate: signed(sound.rate, rate, 50, '%') };
+}
+
+// Text of a language lesson. The Burmese voices read English like Burmese, so an
+// English voice of the same kind reads it, a little slower. Other voices know English.
+export function lessonVoice(sound) {
+  if (!sound.voice.startsWith('my-')) return null;
+  const female = /female/.test(VOICES.Burmese[sound.voice] ?? '');
+  const rate = Math.max(-50, parseInt(sound.rate ?? 0, 10) - 8);
+  return { voice: female ? 'en-US-JennyNeural' : 'en-US-AndrewNeural', pitch: sound.pitch ?? '+0Hz', rate: `${rate < 0 ? '' : '+'}${rate}%` };
+}
+const isEnglish = (text) => /[a-z]/i.test(text) && !/[\u1000-\u109f]/.test(text);
+// The voice of one part, or null for the narrator.
+function voiceOf({ speaker, english }, sound) {
+  const lesson = english ? lessonVoice(sound) : null;
+  return speaker ? castVoice(speaker, lesson ?? sound) : lesson;
+}
+
+// A word, phrases or a mistake: first the English, then the explanation.
+function lesson(v) {
+  const part = (text, step) => ({ text: plain(text), step, ...(isEnglish(plain(text)) && { english: true }) });
+  return v.items.flatMap((item, i) => [
+    part(item.label, i),
+    ...(v.repeat ? [{ text: '', wait: v.repeat, silent: true }] : []),
+    ...(item.value ? [part(item.value)] : []),
+  ]);
 }
 
 // What gets said: the script, then list items and quotes. A scene without a
@@ -91,7 +117,8 @@ function shownParts(v, all) {
   if (v.view) return [];
   const steps = (items, first = 0) => items.map((text, i) => ({ text: plain(text), step: i + first }));
   if (v.type === 'bullets') return steps(v.items);
-  if (v.type === 'dialogue') return v.said.map((s, step) => ({ text: plain(s.text), step, speaker: v.cast[s.who] }));
+  if (v.type === 'dialogue') return v.said.map((s, step) => ({ text: plain(s.text), step, speaker: v.cast[s.who], ...(v.english && isEnglish(plain(s.text)) && { english: true }) }));
+  if (TEACHING.includes(v.type)) return lesson(v);
   if (v.type === 'quote') return [{ text: plain(v.text) }];
   if (v.type === 'testimonial') return businessTexts(v).map((text) => ({ text: plain(text) }));
   if (!all) return [];
@@ -100,7 +127,15 @@ function shownParts(v, all) {
   if (v.type === 'chat') return steps(businessTexts(v)).map((p) => (v.items[p.step].photo === undefined ? p : { ...p, least: 1.6 }));
   if (BUSINESS.includes(v.type)) return [...(v.question ? [{ text: plain(v.question) }] : []), ...(v.type === 'challenge' && v.title ? [{ text: plain(v.title) }] : []), ...steps(businessTexts(v)), ...((v.type === 'poll' || v.type === 'blank' || v.type === 'challenge') && v.note ? [{ text: plain(v.note) }] : [])];
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
-  if (v.type === 'motion') return steps(v.items.map((m) => m.label));
+  if (v.type === 'motion') {
+    return v.items.flatMap((m, step) => {
+      const label = { text: plain(m.label) };
+      if (!m.own) return [{ ...label, step }];
+      // "flashcard: orange = လိမ္မော်သီး": each word is read when its card is seen.
+      const own = saidOf(m).filter((p) => p.text).map((p) => ({ ...p, ...(isEnglish(p.text) && { english: true }) }));
+      return [{ text: '', step }, ...own, { ...label, least: secondsOf(m) }];
+    });
+  }
   if (v.type === 'picture') return steps(v.items.map((i) => i.label), -1).map((p) => ({ ...p, least: 2 })); // seconds, also without a caption
   if (v.type === 'array') return steps(v.states.map((s) => s.note), -1);
   if (v.type === 'flow' || v.type === 'sequence') {
@@ -127,8 +162,8 @@ export const hasWords = (scene, words, voice) => spokenParts(scene).some((p) => 
 // The exact words sent to the voice. A clip is out of date when this changes.
 export const sourceOf = (scene, words, voice) => spokenParts(scene).map((p) => {
   const pause = p.wait ? `[wait ${p.wait}] ` : '';
-  if (!p.speaker) return pause + pronounce(p.text, words, voice);
-  const own = castVoice(p.speaker, { voice });
+  const own = voiceOf(p, { voice });
+  if (!own) return pause + pronounce(p.text, words, voice);
   return `${pause}${own.voice} ${own.pitch} ${own.rate}: ${pronounce(p.text, words, own.voice)}`;
 }).join('\n');
 
@@ -143,7 +178,7 @@ export async function synthesize(scene, sound, words, decode) {
   // `text` is what captions show. What the voice reads can be spelled differently.
   const texts = [];
   const parts = spokenParts(scene).map((p) => {
-    const own = p.speaker && castVoice(p.speaker, sound);
+    const own = voiceOf(p, sound);
     const text = pronounce(p.text, words, own?.voice ?? sound.voice);
     if (!/[\p{L}\p{N}]/u.test(text)) return p;
     return { ...p, sound: texts.push(own ? { text, ...own } : text) - 1 };
@@ -155,12 +190,14 @@ export async function synthesize(scene, sound, words, decode) {
   const cues = [];
   const marks = []; // [characters spoken so far, time], for captions
   let at = 0;
+  let from = 0; // when the step started
   let chars = 0;
   let speechEnd = null;
   let sampleRate = 48000;
   for (const part of parts) {
     at += part.wait ?? 0;
-    const from = at;
+    if (part.step !== undefined) from = at;
+    if (part.after) at = Math.max(at, from + part.after);
     if (part.step >= 0) cues[part.step] ??= at;
     if (part.script) marks.push([chars, at]);
     if (part.sound >= 0) {

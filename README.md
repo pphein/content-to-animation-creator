@@ -62,6 +62,33 @@ Editing the script keeps your recordings. A scene is marked when its script no l
 
 **DevOps content.** **Format guide → DevOps** has 14 topics: DevOps basics, CI/CD, safe releases, Docker, Kubernetes, infrastructure as code, cloud, Linux and system engineering, networking, observability, SRE, incidents and on call, platform engineering, and DevSecOps with backups. It works like the Software tab and also shows characters, characters in a flow and icons. Four characters are for these videos: `devops engineer`, `sre engineer`, `platform engineer` and `sysadmin`. They speak in a `dialogue` and can do every action, such as `sre answering pager` or `sysadmin fixing server`. Join them to systems with arrows: `developer typing: Code -> pipeline: CI/CD`. The 15 scripts are also in **New video → DevOps, SRE and platform**. The topics are in `public/devops.js`, the scripts in `public/templates-devops.js` and the drawings in `public/motion-devops.js`.
 
+**Teaching English.** **Format guide → English** has 14 topics for people who speak Burmese: alphabet, vocabulary, grammar, tenses, small words, pronunciation, speaking, idioms, common mistakes, listening, writing, work, travel, and exams with study tips. Three blocks are made for lessons:
+
+- `word`: `word:`, `say:` (phonetics), `type:`, `meaning:`, `example:`, `note:` and `icon:`
+- `phrases`: `English: Burmese` lines. `repeat: 3` is 3 seconds of silence after each one, for the learner (1 to 10).
+- `mistake`: `wrong:`, `right:` and `why:`
+
+The moving drawings for lessons use your own words. Without them they show an example:
+
+| You write | You see |
+|---|---|
+| `sentence: She (subject) \| reads (verb) \| books (object)` | The parts come together. The names in ( ) are optional |
+| `tenses: past simple, present perfect write` | Each tense on a line of time, with *I wrote* and *I have written*. `all write` shows 12 tenses, and `present perfect \| Your sentence` uses your sentence |
+| `pronunciation: /ʃɪp/ ship, /ʃiːp/ sheep` | A mouth that follows each sound |
+| `flashcard: orange = လိမ္မော်သီး, cat = ကြောင်` | Cards that turn to a picture. A picture of yours with the same name is used first |
+| `vocabulary: big, run, happy` | Words that fall into a jar |
+| `prepositions: cat \| in, on, behind` | Your thing around a box |
+| `translation: Thank you = ကျေးဇူးတင်ပါတယ်` | From one language to the other |
+| `spelling: orange` · `stress: ba-NA-na` · `plural: child` | Letters, the strong part, and one and many |
+| `correction: He go \| He goes` | A red pen that finds the difference |
+| `opposites: tall / short, full / empty` | Pairs |
+| `levels: A2 to B2` · `streak: 30` | Steps to a level, and days in a row |
+| `teacher showing card "orange, egg"` · `girl raising hand "Why?"` · `student repeating words "hello"` | People with your words |
+
+A color and a speed can follow: `flashcard: orange (blue, slow)`. A text after ` = ` is a label under the drawing, except for `flashcard` and `translation`, where it is the meaning. In a scene without a script, the auto voice reads the words when they appear. **Format guide → English → Make your own** shows a drawing while you type. `public/lesson.js` reads the words, and `public/motion-things.js` has the pictures of things.
+
+With the voice Nilar or Thiha, an English voice (Jenny or Andrew) reads the English of these blocks a little slower, and your voice reads the Burmese. ` ```dialogue english ` does the same for a conversation. The 16 scripts are also in **New video → English lessons**. The topics are in `public/english.js`, the scripts in `public/templates-english.js` and the drawings in `public/motion-english.js`.
+
 **Business content.** For company pages there are thirty-three more blocks. **Business** above the script shows an example of each one.
 
 | Block | Shows |

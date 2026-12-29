@@ -1,7 +1,8 @@
 // Decides when every scene starts and when each step inside it appears.
 import { plain, visualsOf } from './parser.js';
-import { AT_ONCE } from './business.js';
-import { talkChunks, captionChunks, partSteps, stepsOf, waitsOf } from './render.js';
+import { AT_ONCE, TEACHING } from './business.js';
+import { talkChunks, captionChunks, partStarts, partSteps, stepsOf, waitsOf } from './render.js';
+import { secondsOf } from './lesson.js';
 import { spokenParts } from './speech.js';
 import { wordsOf } from './text.js';
 import { nearBeat, nextBeat } from './beat.js';
@@ -21,7 +22,8 @@ export function estimate(scene) {
   const burmese = (text.match(/[\u1000-\u109f]/g) ?? []).length;
   const speech = burmese / 15 + (text.length - burmese) / 14;
   if (said) return Math.max(3, speech + said.length * 0.9);
-  const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
+  const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'motion' ? v.items.reduce((all, m) => all + secondsOf(m), 0) : v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
+    : TEACHING.includes(v.type) ? 1.4 + v.items.length * (2.4 + (v.repeat ?? 0))
     : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : AT_ONCE.includes(v.type) ? (v.type === 'cta' || v.type === 'offer' ? 4.5 : 5.5) : v.type === 'picture' ? Math.max(1.6, v.items.length) * 2.5 : 0), 0);
   if (scene.visual.type === 'hook') return Math.max(2.4, speech, stepCount(scene) * 1.1 + 1); // a hook is quick
   return Math.max(3, speech, reading, stepCount(scene) * 1.6 + (['poll', 'challenge', 'blank'].includes(scene.visual.type) ? 2.6 : 1.2));
@@ -127,14 +129,22 @@ export function entry(scene, take, start = 0) {
     times = times.map((at) => at + later((step) => step < n && at >= before[step] - 0.3));
     voice = Math.max(voice + pause, cues.at(-1) + 1);
   }
+  // Your own words in a drawing are all seen once, unless you chose the length.
+  const seen = scene.time || (take && !take.auto) ? 0 : ownEnds(scene.visual).reduce((most, [step, s]) => Math.max(most, (cues[step] ?? 0) + s + LEAD + 0.3), 0);
   return {
     scene, take, start, voice,
-    dur: Math.max(LEAD + voice + TAIL, scene.time ?? 0),
+    dur: Math.max(LEAD + voice + TAIL, scene.time ?? 0, seen),
     cues: cues.map((c) => c + LEAD),
     captions: captions.map((text, i) => ({ text, at: times[i] + LEAD, pace: pace[i] })),
     pace: talkPace,
     captionsEnd: (take?.speechEnd ?? (scene.visual.type === 'dialogue' ? cues[0] - 0.2 : Infinity)) + LEAD + 0.2, // list items are read after the script
   };
+}
+
+// [step, seconds it needs] of the drawings with own words, also in a group.
+function ownEnds(v) {
+  if (v.type === 'group') { const first = partStarts(v); return v.parts.flatMap((part, i) => ownEnds(part).map(([k, s]) => [first[i] + k, s])); }
+  return v.type === 'motion' ? v.items.flatMap((m, i) => (m.own ? [[i, secondsOf(m)]] : [])) : [];
 }
 
 // Lets a scene end on a beat of the music, a moment later than before. Without a

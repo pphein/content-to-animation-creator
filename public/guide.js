@@ -19,6 +19,7 @@ import { FEELINGS, SPEAKERS } from './cast.js';
 import { aiInstructions } from './instructions.js';
 import { ENGLISH_TOPICS, LESSON_BLOCKS, LESSON_FLOWS, OWN_DRAWINGS } from './english.js';
 import { DEVOPS_FLOWS, DEVOPS_TOPICS } from './devops.js';
+import { FOOTBALL_SAY, FOOTBALL_TITLES, FOOTBALL_TOPICS, FOOTBALL_USE, FOOTBALL_USES } from './football-guide.js';
 import { TOPICS } from './software.js';
 import { withSamples } from './pictures.js';
 import { samplePicture } from './sample-pictures.js';
@@ -185,6 +186,7 @@ const MOTION_USES = [
 
 // How an action is written in a script, where that is not its short name.
 export const SAY_ACTION = {
+  ...FOOTBALL_SAY,
   ...SIGN_SAY,
   texting: 'using phone', facebook: 'watching facebook', youtube: 'watching youtube', television: 'watching tv', handwash: 'washing hands', brushing: 'brushing teeth', photographing: 'taking photo', motorbike: 'riding motorbike', basketball: 'playing basketball', tennis: 'playing tennis', planting: 'planting tree', listening: 'listening to music',
   typingcomputer: 'typing computer', typingtablet: 'typing tablet', watchinglaptop: 'watching laptop', watchingcomputer: 'watching computer',
@@ -223,6 +225,7 @@ const DIALOGUE_USES = [
 ];
 
 export const MOTION_USE = {
+  ...FOOTBALL_USE,
   ...PICTURE_USE, ...SIGN_USE,
   orange: 'An orange with a leaf. Fruit, juice', apple: 'A red apple. Fruit, health', banana: 'A yellow banana. Fruit', lemon: 'A lemon. Fruit, sour', grapes: 'A bunch of grapes. Fruit', mango: 'A ripe mango. Fruit, summer', watermelon: 'A slice of watermelon. Fruit, summer', strawberry: 'A strawberry. Fruit, sweet', pineapple: 'A pineapple. Fruit', tomato: 'A tomato. Vegetables, cooking', carrot: 'A carrot. Vegetables', egg: 'An egg. Breakfast, cooking', cup: 'A cup of coffee or tea. Break, morning', umbrella: 'An umbrella. Rain, weather', pencil: 'A pencil. School, writing', hat: 'A straw hat. Clothes, sun', bird: 'A bird flaps its wing. Animals', dinosaur: 'A dinosaur nods and swings its tail. Animals, long ago', chair: 'A chair. Furniture, room', goat: 'A goat chews. Animals, farm', zebra: 'A zebra moves its ears. Animals', snake: 'A snake shows its tongue. Animals', bee: 'A bee flaps its wings. Animals, honey', ant: 'An ant walks. Animals, hard work', ladybug: 'A ladybug opens its wings. Animals, garden', whale: 'A whale blows water. Animals, sea', shark: 'A shark swims. Animals, danger', octopus: 'An octopus waves its arms. Animals, sea, many tasks', crab: 'A crab moves its claws. Animals, beach', snail: 'A snail goes slowly. Animals, slow', dragon: 'A dragon flaps its wings. Stories, New Year', water: 'A glass of water with bubbles. Drinks, health', milk: 'A box of milk. Drinks, breakfast', bread: 'A loaf of bread. Food, breakfast', burger: 'A burger. Food, lunch', mushroom: 'A mushroom with a smile. Food, forest', cactus: 'A cactus in a pot. Plants, desert', sofa: 'A sofa. Furniture, home', lamp: 'A lamp gives light. Furniture, evening',
   goroutines: 'main starts four jobs that run at the same time. Go, concurrency', channel: 'Values pass from one goroutine to the other. Go channels, pipes', eventloop: 'Jobs go from the queue to the stack, one by one. JavaScript, Node.js',
@@ -344,7 +347,7 @@ export const MOTION_USE = {
 };
 
 const TITLES = {
-  ...PICTURE_TITLES, ...SIGN_TITLES,
+  ...PICTURE_TITLES, ...SIGN_TITLES, ...FOOTBALL_TITLES,
   sentence: 'Sentence: subject, verb, object', stress: 'Word stress', levels: 'Levels A1 to C2', streak: 'Daily streak', plural: 'One and many', correction: 'Correcting a mistake', raisinghand: 'Raising a hand', showingcard: 'Showing cards', repeating: 'Repeating words',
   gitops: 'GitOps', iac: 'Infrastructure as code', bluegreen: 'Blue-green release', canary: 'Canary release', slo: 'SLO', errorbudget: 'Error budget', selfservice: 'Self-service portal', dns: 'DNS', virtualmachines: 'Virtual machines', chaos: 'Chaos engineering', vault: 'Vault for secrets',
   devopsengineer: 'DevOps engineer', sreengineer: 'SRE engineer', platformengineer: 'Platform engineer', sysadmin: 'System engineer', pager: 'Answering a pager', fixingserver: 'Fixing a server', watchingdashboard: 'Watching a dashboard', deploying: 'Deploying an app', pluggingcable: 'Plugging in a cable', buildingplatform: 'Building a platform',
@@ -369,9 +372,9 @@ export const SECTIONS = {
   Basics: BASICS, 'Several blocks in one scene': GROUPS, Icons: ICON_USES, 'Drawings in any text': DRAWING_USES, Colors: COLOR_USES, Code: CODE, 'Moving drawings': MOTION_USES, Actions: ACTION_USES,
   Dialogue: DIALOGUE_USES, Diagrams: DIAGRAMS, 'Your own pictures': PICTURE_USES, 'Several pictures together': PICTURE_MANY, 'Camera moves': PICTURE_MOVES, Screenshots: PICTURE_SCREENS,
   Business: BUSINESS_USES, Workflow: WORKFLOW_USES, Marketing: MARKETING_USES, 'TikTok and Facebook trends': TREND_USES, 'Instagram trends': INSTAGRAM_USES, 'Start your own trend': START_USES,
-  'English lessons': [...LESSON_BLOCKS, ...OWN_DRAWINGS, ...LESSON_FLOWS], 'DevOps flows': DEVOPS_FLOWS,
+  'English lessons': [...LESSON_BLOCKS, ...OWN_DRAWINGS, ...LESSON_FLOWS], 'DevOps flows': DEVOPS_FLOWS, Football: FOOTBALL_USES,
 };
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...PICTURE_MANY, ...PICTURE_MOVES, ...PICTURE_SCREENS, ...LESSON_BLOCKS, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...PICTURE_MANY, ...PICTURE_MOVES, ...PICTURE_SCREENS, ...LESSON_BLOCKS, ...FOOTBALL_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -387,11 +390,12 @@ export const THEME_USE = {
   devops: 'DevOps, CI/CD and releases', docker: 'Docker and containers', kubernetes: 'Kubernetes and clusters', terraform: 'Infrastructure as code, Terraform', cloud: 'Cloud services. Light and clear', linux: 'Linux, servers and the terminal',
   observability: 'Monitoring, dashboards and SRE', incident: 'Incidents, on call and outages', platform: 'Platform engineering, tools for developers',
   english: 'English lessons, grammar', vocabulary: 'New words, word of the day', speaking: 'Speaking and pronunciation', exam: 'Exams, study tips. Light and calm', kids: 'Lessons for small children. Light and bright',
+  epl: 'Premier League, tables and results', uefa: 'Champions League nights', europa: 'Europa League, transfers and news', matchday: 'Match day, tactics. Green like the pitch', derby: 'Derbies, quizzes for fans', skyblue: 'Rules, football for beginners. Light', champions: 'Trophies, finals, players. Black and gold',
 };
 export const PATTERN_USE = {
   grid: 'Design and diagrams', dots: 'Neutral, fits anything', lines: 'Notes and lists', diagonal: 'Titles and questions',
   circuit: 'Hardware and systems', binary: 'Security and data', gradient: 'Simple and modern', plain: 'Code, most readable',
-  notebook: 'Paper with lines. With the handwritten style',
+  notebook: 'Paper with lines. With the handwritten style', pitch: 'A football pitch from above. Tactics and matches', stars: 'Stars of all sizes. Champions, finals and awards',
 };
 export const STYLE_USE = {
   clean: 'Everyday default', bold: 'Titles that must stand out', soft: 'Friendly, for beginners', terminal: 'Code and command line',
@@ -415,13 +419,16 @@ export const LANGUAGES = 'js jsx ts tsx vue html css python java go rust c cpp c
 
 export const instructions = () => aiInstructions({
   words: WORDS, values: VALUES, moods: Object.keys(MOODS), hair: HAIR, hats: HATS,
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: Object.fromEntries(Object.entries(MOTION_USE).filter(([name]) => !isSign(name))), doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, footballTopics: FOOTBALL_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: Object.fromEntries(Object.entries(MOTION_USE).filter(([name]) => !isSign(name))), doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
 const SOFTWARE_THEMES = ['go', 'php', 'laravel', 'javascript', 'typescript', 'react', 'vue', 'angular', 'nodejs', 'python'];
 const DEVOPS_THEMES = ['devops', 'docker', 'kubernetes', 'terraform', 'cloud', 'linux', 'observability', 'incident', 'platform'];
 const CREW = ['devopsengineer', 'sreengineer', 'platformengineer', 'sysadmin'];
 const CREW_DOES = ['devopsengineer deploying', 'sreengineer pager', 'sreengineer watchingdashboard', 'platformengineer buildingplatform', 'sysadmin fixingserver', 'sysadmin pluggingcable'];
+const FOOTBALL_THEMES = ['epl', 'uefa', 'europa', 'matchday', 'derby', 'skyblue', 'champions'];
+const FOOTBALL_CAST = ['footballer', 'goalkeeper', 'referee', 'footballmanager', 'footballfan', 'commentator'];
+const FOOTBALL_DOES = Object.keys(FOOTBALL_SAY).toSpliced(1, 0, 'dribbling', 'tackling').map((deed) => `${{ savinggoal: 'goalkeeper', showingyellowcard: 'referee', showingredcard: 'referee', blowingwhistle: 'referee', wavingscarf: 'footballfan' }[deed] ?? 'footballer'} ${deed}`);
 const ENGLISH_THEMES = ['english', 'vocabulary', 'speaking', 'exam', 'kids'];
 const LESSON_DOES = ['teacher showingcard', 'student repeating', 'girl raisinghand', 'teacher whiteboard', 'boy studyingphone', 'student writing'];
 // What was typed under "Customize", by the name on the card, kept while the page is open.
@@ -969,6 +976,20 @@ export function buildGuide(actions) {
       iconRow('DevOps and SRE'), iconRow('Platforms'), iconRow('Systems'),
     ],
   });
+  const football = topicTab({
+    id: 'football', topics: FOOTBALL_TOPICS, themes: FOOTBALL_THEMES, group: 'Football matches', intro: 'For the Premier League and the cups of Europe: results, tables, line-ups, players and rules.', shows: 'examples', examplesTitle: 'Examples',
+    top: () => [
+      el('h3', { textContent: 'Results, tables, line-ups and players' }),
+      el('p', { textContent: 'Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a real one that you may use, add it with Picture.' }), examples(FOOTBALL_USES),
+    ],
+    more: () => [
+      el('h3', { textContent: 'Characters' }), el('p', { textContent: 'They also speak in a dialogue, and can do every action. Write a club after the colon for its colors.' }), drawings(FOOTBALL_CAST),
+      el('h3', { textContent: 'Actions' }), drawings(FOOTBALL_DOES),
+      el('h3', { textContent: 'Trophies and awards' }), drawings(MOTION_GROUPS['Football trophies']),
+      el('h3', { textContent: 'Badges of clubs' }), drawings(MOTION_GROUPS['Football clubs']),
+      iconRow('Football'),
+    ],
+  });
   // Choose a drawing, type your own words, and see it move before it goes in the script.
   const maker = () => {
     const kind = el('select', { id: 'own-drawing' }, ...Object.keys(OWN).map((name) => el('option', { value: name, textContent: titled(name).split(':')[0] })));
@@ -1079,5 +1100,6 @@ export function buildGuide(actions) {
     Software: software,
     DevOps: devops,
     English: english,
+    Football: football,
   };
 }

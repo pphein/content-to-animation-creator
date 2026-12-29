@@ -10,6 +10,7 @@ import { HAND_TEMPLATES } from './templates-hand.js';
 import { FIELD_TEMPLATES } from './templates-fields.js';
 import { SOFTWARE_TEMPLATES } from './templates-software.js';
 import { DEVOPS_TEMPLATES } from './templates-devops.js';
+import { FOOTBALL_TEMPLATES } from './templates-football.js';
 import { ENGLISH_TEMPLATES } from './templates-english.js';
 import { TODDLER_TEMPLATES } from './templates-toddler.js';
 
@@ -18,6 +19,7 @@ export const TEMPLATES = [
   ...TODDLER_TEMPLATES,
   ...SOFTWARE_TEMPLATES,
   ...DEVOPS_TEMPLATES,
+  ...FOOTBALL_TEMPLATES,
   ...ENGLISH_TEMPLATES,
   ...TREND_TEMPLATES,
   ...CHAT_TEMPLATES,

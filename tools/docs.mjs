@@ -8,6 +8,7 @@ import path from 'node:path';
 import { ANIMAL_SOUNDS } from '../public/animal-sounds.js';
 import { SPEAKERS, FEELINGS } from '../public/cast.js';
 import { DEVOPS_TOPICS } from '../public/devops.js';
+import { FOOTBALL_TOPICS } from '../public/football-guide.js';
 import { ENGLISH_TOPICS } from '../public/english.js';
 import { FONTS } from '../public/fonts.js';
 import { COLOR_MEANING, FONT_USE, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, SEASON_USE, SECTIONS, STYLE_USE, THEME_USE, TRANSITION_USE } from '../public/guide.js';
@@ -130,6 +131,7 @@ function sectionsOf(language) {
     of('Your own pictures'), heading('Several pictures together'), of('Several pictures together'), heading('Camera moves'), of('Camera moves'), heading('Screenshots'), of('Screenshots'));
   add('Business and trends', heading('Business'), of('Business'), heading('Workflow'), of('Workflow'), heading('Marketing'), of('Marketing'), heading('TikTok and Facebook'), of('TikTok and Facebook trends'), heading('Instagram'), of('Instagram trends'), heading('Start your own trend'), of('Start your own trend'));
   add('Topics', heading('Software'), topics(TOPICS), heading('DevOps, SRE and platform'), topics(DEVOPS_TOPICS), of('DevOps flows'), heading('Teaching English'), topics(ENGLISH_TOPICS), of('English lessons'));
+  add('Football', T('For the Premier League and the cups of Europe: results, tables, line-ups, players and rules.'), T('Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a real one that you may use, add it with Picture.'), of('Football'), topics(FOOTBALL_TOPICS));
   add('Themes, patterns, styles and fonts', T('Choose them in **Design** for the whole video, or write one under a heading for that scene.'),
     `${heading('Themes')}: \`@theme\``, uses(THEMES, THEME_USE), `${heading('Patterns')}: \`@pattern\``, uses(PATTERNS, PATTERN_USE), `${heading('Styles')}: \`@style\``, uses(STYLES, STYLE_USE), `${heading('Fonts')}: \`@font\``, uses(FONTS, FONT_USE));
   add('Transitions and seasons', `${heading('Transitions')}: \`@transition\``, uses(TRANSITIONS, TRANSITION_USE), `${heading('Seasons')}: \`@season\``, uses(SEASONS, SEASON_USE));

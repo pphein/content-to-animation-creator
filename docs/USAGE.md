@@ -23,6 +23,7 @@ Everything that a script can have, with an example of each. In the app, **Format
 - [Pictures](#pictures)
 - [Business and trends](#business-and-trends)
 - [Topics](#topics)
+- [Football](#football)
 - [Themes, patterns, styles and fonts](#themes-patterns-styles-and-fonts)
 - [Transitions and seasons](#transitions-and-seasons)
 - [Templates](#templates)
@@ -35,12 +36,13 @@ Everything that a script can have, with an example of each. In the app, **Format
 2. **Write your script.** Edit the text on the left. The preview follows your cursor. In a chat, write viber, whatsapp, telegram, instagram, sms or imessage to change how it looks.
 3. **Add your photos.** Click Picture and add your photos. Insert sends one in the chat, or puts it in a scene of its own. Insert all puts them together in the style you choose, such as a grid or a gallery.
 4. **Look in Format guide.** It has a ready example of every block: groups, code, moving drawings, animal sounds, actions, dialogues, picture grids and galleries, chats, quizzes, a wheel, trends, offers and more. Point at an example to see it move. Insert puts it into your text.
-5. **Type / or @ for suggestions.** Type / at the start of a line to add any block without opening the guide. Type @ to change one scene, such as @theme for its colors or @time for its length. Keep typing to search, such as /quiz or @th. The / and @ buttons above the script do the same. Documentation at the top explains everything, with examples to copy.
-6. **Choose a design.** The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.
-7. **Add a voice.** In the Sound tab, click Auto voice for all scenes. Or select a scene and press R to record yourself. Music is in the same tab.
-8. **Check it.** Click Play or press Space. Click a scene in the list to jump to it and to its text.
-9. **Export the video.** Choose portrait, landscape, square or feed above the preview. Then click Export MP4 and keep the tab open. The video downloads when it is ready.
-10. **Post it.** Post text writes words and hashtags for your post. Swipe post makes one picture of each scene.
+5. **Type / or @ for suggestions.** Type / at the start of a line to add any block without opening the guide. Type @ to change one scene, such as @theme for its colors or @time for its length. Keep typing to search, such as /quiz or @th. The / and @ buttons above the script do the same.
+6. **Read and try the documentation.** Click Documentation at the top. It explains everything, with examples. Type a word, / or @ in its search box. Click Edit & Preview on an example to change it and see its video: your script stays the same. Choose English or Burmese at the top.
+7. **Choose a design.** The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.
+8. **Add a voice.** In the Sound tab, click Auto voice for all scenes. Or select a scene and press R to record yourself. Music is in the same tab.
+9. **Check it.** Click Play or press Space. Click a scene in the list to jump to it and to its text.
+10. **Export the video.** Choose portrait, landscape, square or feed above the preview. Then click Export MP4 and keep the tab open. The video downloads when it is ready.
+11. **Post it.** Post text writes words and hashtags for your post. Swipe post makes one picture of each scene.
 
 Click **Watch me** in the app to see these steps in a short video.
 
@@ -172,6 +174,10 @@ In a `motion`, `dialogue` or `picture` block, `/` lists drawings, characters or 
 | `/phrases` | English: phrases to listen and repeat | `` ```phrases `` |
 | `/mistake` | English: a mistake and the right way | `` ```mistake `` |
 | `/dialogue english` | English: characters talk with English voices | `` ```dialogue english `` |
+| `/match` | Football: a result with goals and cards | `` ```match `` |
+| `/league` | Football: a league table with badges | `` ```league `` |
+| `/lineup` | Football: eleven players on a pitch | `` ```lineup `` |
+| `/fixtures` | Football: the next matches, or results | `` ```fixtures `` |
 | `/swot` | Marketing: strengths, weaknesses and more | `` ```swot `` |
 | `/title` | The opening scene | `#` |
 | `/list` | One item at a time | `-` |
@@ -485,7 +491,7 @@ flashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်း
 ````
 
 <details>
-<summary>All 830 icons</summary>
+<summary>All 850 icons</summary>
 
 **Systems:** `server`, `database`, `cloud`, `api`, `cache`, `queue`, `balancer`, `network`, `router`, `world`, `container`, `docker`, `cpu`, `memory`, `disk`, `webhook`, `plug`, `firewall`, `storage`, `backup`, `servers`, `cluster`, `hub`, `mesh`, `cable`, `offline`, `cloud-up`, `cloud-down`, `cloud-lock`, `satellite`, `antenna`, `building`, `factory`, `stack`, `pipe`
 
@@ -538,6 +544,8 @@ flashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်း
 **Nature and weather:** `leaf-2`, `recycle`, `sunrise`, `sunset`, `wind`, `tornado`, `cloud-snow`, `cloud-fog`, `droplet`, `ripple`, `sine`, `volcano`, `temperature-sun`, `temperature-snow`, `haze`, `plant-2`, `cactus`, `clover`, `world-heart`
 
 **Law, news and public life:** `gavel`, `checkbox`, `flag-2`, `flag-3`, `radio`, `tv-old`, `heading`, `police`, `courthouse`, `id-card`, `license`, `monument`, `peace`, `church`, `mosque`, `pavilion`, `gift-card`
+
+**Football:** `soccer-ball`, `soccer-kick`, `soccer-field`, `football-ground`, `tournament`, `laurel`, `laurel-1`, `laurel-2`, `laurel-3`, `transfer-in`, `transfer-out`, `shield-star`, `shield-half`, `shield-checkered`, `shield-chevron`, `honour`, `hand-stop`, `ranking`, `rosette-1`, `clock-play`
 
 **Sport and events:** `basketball`, `tennis`, `baseball`, `bowling`, `swimming`, `medal`, `medal-2`, `olympics`, `barbell`, `treadmill`, `skateboard`, `ski`, `golf`, `stopwatch-2`, `podium`, `target-2`, `chess`, `cards`, `guitar-pick`, `microphone-2`, `disc`, `cheers`
 
@@ -909,6 +917,29 @@ happy: သိသွားပြီ
 | `birthday` | `birthday: 1` | How many candles, up to 10. |
 | `coupon` | `coupon: 30% OFF` | What it is worth. |
 | `discount` | `discount: $90 to $45` | The old price, “to”, and the new price or percent. |
+| `footballer` | `footballer: Arsenal 7` | A club for the colors of the shirt, a number, or both. |
+| `goalkeeper` | `goalkeeper: Arsenal 7` | A club for the colors of the shirt, a number, or both. |
+| `footballshirt` | `footballshirt: Arsenal 7` | A club for the colors of the shirt, a number, or both. |
+| `footballfan` | `footballfan: Liverpool` | A club, for the colors. |
+| `shooting ball` | `shooting ball: Liverpool` | A club, for the colors. |
+| `dribbling` | `dribbling: Liverpool` | A club, for the colors. |
+| `passing ball` | `passing ball: Liverpool` | A club, for the colors. |
+| `heading ball` | `heading ball: Liverpool` | A club, for the colors. |
+| `overhead kick` | `overhead kick: Liverpool` | A club, for the colors. |
+| `saving goal` | `saving goal: Liverpool` | A club, for the colors. |
+| `taking penalty` | `taking penalty: Liverpool` | A club, for the colors. |
+| `taking free kick` | `taking free kick: Liverpool` | A club, for the colors. |
+| `tackling` | `tackling: Liverpool` | A club, for the colors. |
+| `throwing in` | `throwing in: Liverpool` | A club, for the colors. |
+| `juggling ball` | `juggling ball: Liverpool` | A club, for the colors. |
+| `celebrating goal` | `celebrating goal: Liverpool` | A club, for the colors. |
+| `lifting trophy` | `lifting trophy: Liverpool` | A club, for the colors. |
+| `waving scarf` | `waving scarf: Liverpool` | A club, for the colors. |
+| `club` | `club: YGN` | The letters on the badge, 2 to 4. Add a color in brackets. |
+| `scoreboard` | `scoreboard: Arsenal 2 - 1 Chelsea` | Two teams and the score. |
+| `formation` | `formation: 4-4-2` | How the players stand, without the goalkeeper. The numbers make 10. |
+| `possession` | `possession: 55%` | The share of the first team. |
+| `matchclock` | `matchclock: 45'` | The minute, also with added time. |
 | `invoice` | `invoice: $ 120` | The total. |
 | `gaming` | `gaming: +50` | Points for each hit. |
 | `athlete` | `athlete: 10` | The number on the shirt. |
@@ -1003,6 +1034,17 @@ happy: သိသွားပြီ
 | `news` | NEWS |
 | `trophy` | 1 |
 | `medal` | 1 |
+| `footballer` | 10 |
+| `goalkeeper` | 1 |
+| `footballshirt` | 10 |
+| `celebrating goal` | GOAL! |
+| `footballgoal` | GOAL! |
+| `substitution` | 7, 10 |
+| `matchclock` | 90' |
+| `varcheck` | VAR |
+| `offside` | OFFSIDE |
+| `bestplayer` | MVP |
+| `club` | FC |
 
 </details>
 
@@ -1292,6 +1334,12 @@ happy: သိသွားပြီ
 | `sreengineer` | A headset and the heartbeat of a service. SRE |
 | `platformengineer` | A helmet and blocks to build with. Platform teams |
 | `sysadmin` | A cable in the hand, next to a server. System and network engineers |
+| `footballer` | Spins a ball on a finger. Give a club and a number. Players |
+| `goalkeeper` | Big gloves catch the ball. Goalkeepers |
+| `referee` | Lifts a yellow or a red card. Rules, decisions |
+| `footballmanager` | Points and calls from the side. Football coaches, tactics |
+| `footballfan` | Holds up a scarf in the colors of the club. Supporters |
+| `commentator` | Talks into a headset. Live matches, football news |
 
 **Actions**
 
@@ -1381,6 +1429,23 @@ happy: သိသွားပြီ
 | `raising hand` | An arm goes up with a question. Class, questions |
 | `showing card` | Holds up cards with A, B and C. Teaching children |
 | `repeating words` | Hears a word, then says it. Listen and repeat |
+| `shooting ball` | A hard shot with a trail. Goals, attack |
+| `dribbling` | Runs with the ball at the feet. Skills |
+| `passing ball` | Two players pass to each other. Teamwork |
+| `heading ball` | Jumps and heads the ball. Corners, crosses |
+| `overhead kick` | Kicks backwards in the air. The goal of the week |
+| `saving goal` | Dives in front of the net. Goalkeepers, saves |
+| `taking penalty` | Shoots past the goalkeeper from the spot. Penalties |
+| `taking free kick` | The ball bends over the wall. Free kicks |
+| `tackling` | Slides and wins the ball. Defenders |
+| `throwing in` | Throws the ball in with two hands. Rules |
+| `juggling ball` | Keeps the ball in the air and counts. Training |
+| `celebrating goal` | Slides on the knees under confetti. Goals, wins |
+| `lifting trophy` | Holds a cup up high. Champions, finals |
+| `showing yellow card` | A yellow card goes up. Warnings, rules |
+| `showing red card` | A red card goes up. Sent off |
+| `blowing whistle` | Blows a whistle. Start, half-time, full-time |
+| `waving scarf` | Swings a scarf over the head. Fans, derbies |
 
 **Business and marketing**
 
@@ -1866,11 +1931,99 @@ happy: သိသွားပြီ
 | `waterfestival` | Water flies from a silver bowl. Thingyan, New Year |
 | `lotus` | A lotus opens on the water. Calm, faith, beauty |
 
+**Football matches**
+
+| Name | What you see |
+|---|---|
+| `scoreboard` | Goals go up to your score, with two badges. Results |
+| `formation` | Eleven players run to their places. Tactics |
+| `stadium` | Lights shine over full stands. Match day |
+| `footballgoal` | The ball hits the net. Goals |
+| `soccerball` | A football jumps and turns. Football topics |
+| `footballshirt` | A shirt in the colors of a club, with a number. Transfers, players |
+| `footballboots` | A pair of boots with studs. Training, equipment |
+| `whistle` | A referee’s whistle blows. Start and end |
+| `yellowcard` | A hand holds up a yellow card. A warning |
+| `redcard` | A hand holds up a red card. Sent off |
+| `cornerflag` | A flag moves in the wind at the corner. Corners |
+| `varcheck` | A goal is checked again on a screen. VAR |
+| `substitution` | A board with two numbers. Players on and off |
+| `matchclock` | A stopwatch with the minute. Time, added time |
+| `possession` | A ring shows who has the ball more. Match numbers |
+| `leaguetable` | One team climbs to the top. Tables |
+| `knockout` | Eight teams, four, two, one. Cups |
+| `offside` | A line shows who is too far. Rules |
+| `penaltyshootout` | Five kicks for each team. Finals |
+| `club` | A badge with your own letters. Any team |
+
+**Football trophies**
+
+| Name | What you see |
+|---|---|
+| `leaguetrophy` | A silver cup with a star and ribbons. League champions |
+| `europeancup` | A round silver cup in a ring of stars. Champions League |
+| `europatrophy` | A tall vase with orange bands. Europa League |
+| `conferencetrophy` | Silver with green lines around it. Conference League |
+| `domesticcup` | An old silver cup with a lid. FA Cup and other national cups |
+| `leaguecup` | A small cup with green ribbons. League Cup |
+| `supercup` | A silver shield with a ball. Super Cup, Community Shield |
+| `goldenboot` | A golden boot. Top scorer |
+| `goldenglove` | A golden glove. Best goalkeeper |
+| `bestplayer` | A golden star with MVP. Player of the match |
+
+**Football clubs**
+
+| Name | What you see |
+|---|---|
+| `arsenal` | Our own badge in the colors of the club. English football |
+| `astonvilla` | Our own badge in the colors of the club. English football |
+| `bournemouth` | Our own badge in the colors of the club. English football |
+| `brentford` | Our own badge in the colors of the club. English football |
+| `brighton` | Our own badge in the colors of the club. English football |
+| `chelsea` | Our own badge in the colors of the club. English football |
+| `coventry` | Our own badge in the colors of the club. English football |
+| `crystalpalace` | Our own badge in the colors of the club. English football |
+| `everton` | Our own badge in the colors of the club. English football |
+| `fulham` | Our own badge in the colors of the club. English football |
+| `hull` | Our own badge in the colors of the club. English football |
+| `ipswich` | Our own badge in the colors of the club. English football |
+| `leeds` | Our own badge in the colors of the club. English football |
+| `liverpool` | Our own badge in the colors of the club. English football |
+| `mancity` | Our own badge in the colors of the club. English football |
+| `manunited` | Our own badge in the colors of the club. English football |
+| `newcastle` | Our own badge in the colors of the club. English football |
+| `nottinghamforest` | Our own badge in the colors of the club. English football |
+| `sunderland` | Our own badge in the colors of the club. English football |
+| `tottenham` | Our own badge in the colors of the club. English football |
+| `burnley` | Our own badge in the colors of the club. English football |
+| `westham` | Our own badge in the colors of the club. English football |
+| `wolverhampton` | Our own badge in the colors of the club. English football |
+| `realmadrid` | Our own badge in the colors of the club. European football |
+| `barcelona` | Our own badge in the colors of the club. European football |
+| `atletico` | Our own badge in the colors of the club. European football |
+| `bayern` | Our own badge in the colors of the club. European football |
+| `dortmund` | Our own badge in the colors of the club. European football |
+| `leverkusen` | Our own badge in the colors of the club. European football |
+| `psg` | Our own badge in the colors of the club. European football |
+| `intermilan` | Our own badge in the colors of the club. European football |
+| `acmilan` | Our own badge in the colors of the club. European football |
+| `juventus` | Our own badge in the colors of the club. European football |
+| `napoli` | Our own badge in the colors of the club. European football |
+| `asroma` | Our own badge in the colors of the club. European football |
+| `ajaxamsterdam` | Our own badge in the colors of the club. European football |
+| `psv` | Our own badge in the colors of the club. European football |
+| `benfica` | Our own badge in the colors of the club. European football |
+| `fcporto` | Our own badge in the colors of the club. European football |
+| `sportingcp` | Our own badge in the colors of the club. European football |
+| `celtic` | Our own badge in the colors of the club. European football |
+| `galatasaray` | Our own badge in the colors of the club. European football |
+| `fenerbahce` | Our own badge in the colors of the club. European football |
+
 </details>
 
 ## Actions
 
-Someone does something. Put a person or an animal in front: `girl typing: Su`. Every one of these can do every action: `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `student`, `teacher`, `developer`, `boss`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`, `baby`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`.
+Someone does something. Put a person or an animal in front: `girl typing: Su`. Every one of these can do every action: `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `student`, `teacher`, `developer`, `boss`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`, `baby`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `footballer`, `goalkeeper`, `referee`, `footballmanager`, `footballfan`, `commentator`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`.
 
 **Animals and other characters.** Every character can do every action: animals, police, a king, a robot and more.
 
@@ -1949,9 +2102,9 @@ man reading: ည
 ````
 
 <details>
-<summary>All 122 actions</summary>
+<summary>All 139 actions</summary>
 
-`typing`, `using phone`, `calling`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
+`typing`, `using phone`, `calling`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `shooting ball`, `dribbling`, `passing ball`, `heading ball`, `overhead kick`, `saving goal`, `taking penalty`, `taking free kick`, `tackling`, `throwing in`, `juggling ball`, `celebrating goal`, `lifting trophy`, `showing yellow card`, `showing red card`, `blowing whistle`, `waving scarf`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
 
 </details>
 
@@ -2021,7 +2174,7 @@ girl မြမြ (happy): ဖိုးဝရေ၊ ပြန်လာပြီ!
 ```
 ````
 
-**Characters:** `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `baby`, `student`, `teacher`, `boss`, `developer`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`
+**Characters:** `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `baby`, `student`, `teacher`, `boss`, `developer`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `footballer`, `goalkeeper`, `referee`, `footballmanager`, `footballfan`, `commentator`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`
 
 **Feelings:** `calm`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`, `sleeping`, `romance`
 
@@ -3138,6 +3291,160 @@ streak: Every day -> levels: Next level
 ```
 ````
 
+## Football
+
+For the Premier League and the cups of Europe: results, tables, line-ups, players and rules.
+
+Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a real one that you may use, add it with Picture.
+
+**Match result.** The score goes up with the goals when all goals are listed. In brackets: penalty, own goal, miss, yellow, red, sub or var.
+
+````text
+```match
+title: Premier League
+Arsenal 2 - 1 Chelsea
+time: FT
+place: ဥပမာ ပွဲ
+- 23' Arsenal: ကစားသမား ၇
+- 40' Chelsea: ကစားသမား ၄ (yellow)
+- 51' Chelsea: ကစားသမား ၉ (penalty)
+- 78' Arsenal: ကစားသမား ၁၁
+```
+````
+
+**Match preview.** Without a score it says VS.
+
+````text
+```match
+title: Champions League
+Real Madrid vs Man City
+time: ဗုဒ္ဓဟူး 1:30 AM
+place: Madrid
+```
+````
+
+**League table.** One line for each team: its name, a colon and its numbers. top and bottom color the first and last teams. Up to 20 teams.
+
+````text
+```league
+title: ဇယား (ဥပမာ)
+Arsenal: 10 7 2 1 23
+Liverpool: 10 6 3 1 21
+Man City: 10 6 2 2 20
+Chelsea: 10 5 3 2 18
+Everton: 10 2 3 5 9
+Leeds: 10 1 3 6 6
+top: 4
+bottom: 1
+```
+````
+
+**Table with your own columns.** columns names the numbers. For top scorers, points or anything else.
+
+````text
+```league
+title: ဂိုးသွင်းအများဆုံး (ဥပမာ)
+columns: ပွဲ ဂိုး
+:footballer: ကစားသမား ၉: 10 11
+:footballer: ကစားသမား ၁၀: 10 8
+:footballer: ကစားသမား ၇: 9 7
+```
+````
+
+**Line-up with names.** The goalkeeper is on the first line, then one line for each row of players. A number before a name is optional.
+
+````text
+```lineup
+team: Liverpool
+coach: နည်းပြ
+1 အောင်
+2 ကိုကို, 4 မင်းမင်း, 5 ဇော်, 3 ထွန်း
+8 ဟိန်း, 6 နေ, 10 ဖြိုး
+7 ကျော်, 9 လင်း, 11 စိုး
+```
+````
+
+**Line-up from a formation.** Only numbers, from 1 to 11.
+
+````text
+```lineup
+team: Barcelona
+formation: 4-2-3-1
+```
+````
+
+**Fixtures and results.** A time after the colon, or a score between the teams.
+
+````text
+```fixtures
+title: ဒီအပတ် ပွဲစဉ် (ဥပမာ)
+Arsenal - Chelsea: စနေ 19:30
+Liverpool - Everton: တနင်္ဂနွေ 21:00
+Newcastle 2 - 2 Tottenham: FT
+```
+````
+
+**Your own team.** Any team name gets a badge with its first letters and its own color.
+
+````text
+```fixtures
+title: ရပ်ကွက်ဖလား
+Yangon Stars - Mandalay Boys: စနေ ညနေ ၄ နာရီ
+Bago FC - Pathein Lions: တနင်္ဂနွေ
+```
+````
+
+**A player in the shirt of a club.** Write a club, a number or both, then = and the name.
+
+````text
+```motion
+footballer: Arsenal 7 = ကစားသမား ၇
+girl shooting ball: Barcelona = စုစု
+goalkeeper: Chelsea 1 = ဂိုးသမား
+```
+````
+
+**Badges in any text.** Write the name of a club between two colons. They are our own badges in the colors of the clubs, not the real ones.
+
+````text
+## ဘယ်အသင်း အားပေးလဲ?
+
+- :arsenal: Arsenal
+- :liverpool: Liverpool
+- :real-madrid: Real Madrid
+````
+
+**A badge for your team.** Two to four letters, and a color in brackets at the end.
+
+````text
+```motion
+club: YGN = Yangon (green)
+club: MDY = Mandalay (orange)
+```
+````
+
+**Scoreboard, formation and possession.** Drawings that take your numbers.
+
+````text
+```motion
+scoreboard: Arsenal 2 - 1 Chelsea
+formation: 4-4-2 = 4-4-2
+possession: 58% = ဘောလုံးပိုင်ဆိုင်မှု
+```
+````
+
+| Topic | Theme | Moving drawings | Scripts in New video |
+|---|---|---|---|
+| Match day | `epl` | stadium, scoreboard, footballer shootingball, footballer celebratinggoal | Match result, Match preview |
+| League table | `epl` | leaguetable, leaguetrophy, footballfan, club | League table of the week |
+| European nights | `uefa` | europeancup, europatrophy, conferencetrophy, knockout | Champions League: how it works |
+| Player profile | `champions` | footballer, goalkeeper, footballer dribbling, bestplayer | Player profile |
+| Tactics | `matchday` | formation, footballmanager, possession, footballer passingball | Tactics: 4-3-3 |
+| Rules for beginners | `skyblue` | offside, varcheck, referee showingyellowcard, footballer takingpenalty | Offside in 30 seconds, Yellow and red cards |
+| Trophies and awards | `champions` | leaguetrophy, domesticcup, goldenboot, footballer liftingtrophy | The champions |
+| Transfers and news | `europa` | footballshirt, commentator, footballmanager signingcontract, substitution | Transfer news |
+| Quiz for fans | `derby` | footballfan, footballfan wavingscarf, penaltyshootout, goalkeeper savinggoal | Football quiz |
+
 ## Themes, patterns, styles and fonts
 
 Choose them in **Design** for the whole video, or write one under a heading for that scene.
@@ -3185,6 +3492,13 @@ Choose them in **Design** for the whole video, or write one under a heading for 
 | `speaking` | Speaking | Speaking and pronunciation |
 | `exam` | Exam | Exams, study tips. Light and calm |
 | `kids` | Kids | Lessons for small children. Light and bright |
+| `epl` | EPL | Premier League, tables and results |
+| `uefa` | UEFA nights | Champions League nights |
+| `europa` | Europa | Europa League, transfers and news |
+| `matchday` | Matchday | Match day, tactics. Green like the pitch |
+| `derby` | Derby | Derbies, quizzes for fans |
+| `skyblue` | Sky blue | Rules, football for beginners. Light |
+| `champions` | Champions | Trophies, finals, players. Black and gold |
 
 ### Patterns: `@pattern`
 
@@ -3199,6 +3513,8 @@ Choose them in **Design** for the whole video, or write one under a heading for 
 | `gradient` | Gradient | Simple and modern |
 | `plain` | Plain | Code, most readable |
 | `notebook` | Notebook | Paper with lines. With the handwritten style |
+| `pitch` | Pitch | A football pitch from above. Tactics and matches |
+| `stars` | Stars | Stars of all sizes. Champions, finals and awards |
 
 ### Styles: `@style`
 
@@ -3324,6 +3640,7 @@ Choose them in **Design** for the whole video, or write one under a heading for 
 | For toddlers | Bunny goes to sleep, Sharing the ball, Animal sounds, Count to five, Clean and shiny, Rain and rainbow |
 | Software and programming | Go: goroutines, PHP: how a page is made, Laravel: from route to page, Goravel: Laravel style in Go, JavaScript: the event loop, TypeScript: catch bugs early, React: state and render, Vue: data that updates itself, Angular: services and injection, Node.js: a small server, Python: first steps, Web app: behind a login, How software is built, A day of a software engineer, What I learned today |
 | DevOps, SRE and platform | DevOps: what is it?, CI/CD: from push to production, Canary or blue-green?, Docker: image and container, Kubernetes: it heals itself, Infrastructure as code, Cloud: how a site stays up, Linux: when a server is slow, DNS: from a name to a number, Logs, metrics and traces, SRE: the error budget, Incident at 2 AM, Postmortem without blame, Platform engineering: the golden path, Backups: 3-2-1 |
+| Football | Match result, Match preview, League table of the week, Champions League: how it works, Player profile, Tactics: 4-3-3, Offside in 30 seconds, Yellow and red cards, The champions, Transfer news, Football quiz |
 | English lessons | Word of the day, Greetings: listen and repeat, At a coffee shop, How an English sentence is built, Past, present and future, In, on or at?, Ship or sheep?, Words that people say wrong, 3 mistakes Burmese speakers make, Idiom: a piece of cake, Listening: what did they say?, Write a better paragraph, Job interview: tell me about yourself, Travel: at the airport, ABC for beginners, Learn English in 15 minutes a day |
 | TikTok and Facebook trends | 3 mistakes, Top 5, Quiz: guess the answer, This or that, POV story, Day in my life, Myth or fact, Before and after, Wait for the end, Pack an order, Answer a comment, Customer chat |
 | Phone chats | Messenger order, Viber customer service, WhatsApp appointment, SMS warning, Group chat story, Instagram DM, dark |

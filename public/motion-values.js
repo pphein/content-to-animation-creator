@@ -1,5 +1,6 @@
 // The values inside the moving drawings: "calculator: 7 - 4", "api: POST 201",
 // "battery: 80%". VALUES reads the text after the colon. The drawings use the result.
+import { clubFor, pairOf } from './football-clubs.js';
 import { WORDS } from './motion-words.js';
 
 const split = (text) => text.split(',').map((s) => s.trim()).filter(Boolean);
@@ -109,6 +110,18 @@ const price = /^[^\d\s]{0,3}\s?\d[\d,.]*\s?[A-Za-z\u1000-\u109f$€£¥]{0,6}$/;
 // seconds it takes to see everything.
 const sum = { note: 'A sum with + − × ÷. The answer is worked out.', examples: ['7 - 4', '12 × 3', '20 ÷ 4 + 1'] };
 const studying = { ...sum, read: inWords((s) => [`${s.text} =`, s.answer]) };
+// A club, for the colors of a shirt, and a number with it: "Arsenal 7", "7" or "Arsenal".
+const shirt = (numbers = true) => ({
+  note: numbers ? 'A club for the colors of the shirt, a number, or both.' : 'A club, for the colors.', examples: numbers ? ['Arsenal 7', '9', 'Real Madrid', '11 Liverpool'] : ['Liverpool', 'Man City', 'Barcelona'],
+  read(text) {
+    const m = numbers ? /^(?:(\d{1,2})\s+)?(.*?)(?:\s+#?(\d{1,2}))?$/.exec(text) : [text, undefined, text];
+    if (numbers && /^#?\d{1,2}$/.test(text)) return { words: [text.replace('#', '')] };
+    const id = m && clubFor(m[2]);
+    const n = m?.[1] ?? m?.[3];
+    return id ? { kit: id, ...(n && { words: [n] }) } : null;
+  },
+});
+const shirts = shirt(false);
 export const VALUES = {
   calculator: {
     note: 'Any sum with + - * / and decimals. The result is worked out. Put a comma before the next sum.', examples: ['7 + 4', '7 - 4', '12.5 * 3', '100 / 8 + 2', '7 + 4, 7 - 4, 7 * 4'],
@@ -195,6 +208,13 @@ export const VALUES = {
     note: 'The old price, “to”, and the new price or percent.', examples: ['$90 to $45', '40,000 to 30,000', '$20 to -30%'],
     read(text) { const p = text.split(/\s*(?:->|→|\bto\b)\s*/i); return p.length === 2 && price.test(p[0]) && (price.test(p[1]) || /^[-−]\d{1,3}\s?%$/.test(p[1])) ? { words: p } : null; },
   },
+  footballer: shirt(), goalkeeper: shirt(), footballshirt: shirt(), footballfan: shirts, shootingball: shirts, dribbling: shirts, passingball: shirts, headingball: shirts, overheadkick: shirts, savinggoal: shirts, takingpenalty: shirts, takingfreekick: shirts,
+  tackling: shirts, throwingin: shirts, jugglingball: shirts, celebratinggoal: shirts, liftingtrophy: shirts, wavingscarf: shirts,
+  club: { note: 'The letters on the badge, 2 to 4. Add a color in brackets.', examples: ['YGN', 'MDY', 'FC'], read: (text) => (/^[A-Z][A-Z0-9]{1,3}$/.test(text) ? { words: [text] } : null) },
+  scoreboard: { note: 'Two teams and the score.', examples: ['Arsenal 2 - 1 Chelsea', 'Real Madrid 3-3 Barcelona', 'Yangon 1 - 0 Mandalay'], read(text) { const m = pairOf(text); return m?.score ? { ...m, lasts: 5 } : null; } },
+  formation: { note: 'How the players stand, without the goalkeeper. The numbers make 10.', examples: ['4-4-2', '3-5-2', '4-2-3-1'], read(text) { const rows = text.split(/\s*[-–]\s*/).map(Number); return /^\d(\s*[-–]\s*\d){1,4}$/.test(text) && rows.every((n) => n > 0) && rows.reduce((a, b) => a + b, 0) === 10 ? { rows } : null; } },
+  possession: { note: 'The share of the first team.', examples: ['55%', '70%'], read(text) { const n = percent(text); return n === null ? null : { percent: n }; } },
+  matchclock: { note: 'The minute, also with added time.', examples: ["45'", "90+4'", "67'"], read: (text) => (/^\d{1,3}(\+\d{1,2})?['’]$/.test(text) ? { words: [text.replace('’', "'")] } : null) },
   invoice: { note: 'The total.', examples: ['$ 120', '30,000 Ks'], read: (text) => (price.test(text) && !/^\d{1,2}$/.test(text) ? { words: [text] } : null) },
   gaming: { note: 'Points for each hit.', examples: ['+50', '+1000'], read: (text) => (/^\+\d{1,5}$/.test(text) ? { words: [text] } : null) },
   athlete: { note: 'The number on the shirt.', examples: ['10', '99'], read: number(0, 99) }, trophy: { note: 'The place.', examples: ['1', '2'], read: number(1, 99) }, medal: { note: 'The place.', examples: ['2', '3'], read: number(1, 99) },

@@ -11,6 +11,7 @@ import { DRAW_TREND } from './render-trend.js';
 import { DRAW_START } from './render-start.js';
 import { DRAW_ENGLISH } from './render-english.js';
 import { DRAW_INSTAGRAM } from './render-instagram.js';
+import { DRAW_FOOTBALL } from './render-football.js';
 import { DRAW_WORKFLOW } from './render-workflow.js';
 import { drawIcon, drawText, fit, layout, measure, baseFont } from './text.js';
 
@@ -36,6 +37,7 @@ export const DRAW_BUSINESS = {
   ...DRAW_INSTAGRAM,
   ...DRAW_START,
   ...DRAW_ENGLISH,
+  ...DRAW_FOOTBALL,
 
   stats(ctx, v, area, t, e, c) {
     const n = v.items.length;

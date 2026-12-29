@@ -2,13 +2,14 @@
 // prices and more. This file reads them. render-business.js, render-workflow.js,
 // render-marketing.js, render-promo.js, render-trend.js, render-instagram.js and
 // render-start.js draw them.
+import { FOOTBALL_BLOCKS, footballTexts, footballVisual } from './football.js';
 import { CHAT_STYLES, chatStyle, clockIn } from './chat-styles.js';
 import { ICONS } from './icons.js';
 import { plain } from './markup.js';
 
 export const BUSINESS = ['stats', 'chart', 'timeline', 'compare', 'testimonial', 'cta',
   'process', 'cycle', 'lanes', 'kanban', 'checklist', 'funnel', 'features', 'pricing', 'offer', 'swot',
-  'announce', 'event', 'product', 'hook', 'poll', 'quiz', 'comment', 'top', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier', 'word', 'phrases', 'mistake'];
+  'announce', 'event', 'product', 'hook', 'poll', 'quiz', 'comment', 'top', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier', 'word', 'phrases', 'mistake', ...FOOTBALL_BLOCKS];
 // Blocks for teaching a language. Their English is read by an English voice, and
 // they are read also when the scene has a script.
 export const TEACHING = ['word', 'phrases', 'mistake'];
@@ -48,6 +49,7 @@ const PAIR = /^((?::[a-z][a-z0-9-]*:\s*)?(?:\d{1,2}:\d\d(?=[^:：]*[:：]))?[^:�
 export function businessVisual(type, lines, info, clean) {
   const warnings = [];
   const rows = lines.map((l) => l.trim()).filter(Boolean);
+  if (FOOTBALL_BLOCKS.includes(type)) return footballVisual(type, rows, clean);
   const pairs = (example) => rows.flatMap((row) => {
     const m = PAIR.exec(row);
     if (m?.[1]) return [{ label: clean(m[1]), value: clean(m[2]) }];
@@ -441,6 +443,7 @@ export function businessVisual(type, lines, info, clean) {
 // The steps of a block, and what is read when no script says it.
 export const businessSteps = (v) => (v.type === 'spin' ? Math.min(1, v.choices.length) : BUSINESS.includes(v.type) ? (v.items ?? v.sides ?? []).length + (v.type === 'quiz' && v.right !== undefined ? 1 : 0) : 0);
 export function businessTexts(v) {
+  if (FOOTBALL_BLOCKS.includes(v.type)) return footballTexts(v);
   if (v.type === 'spin') return v.choices.slice(v.right, v.right + 1);
   if (v.type === 'challenge') return v.items.map((i) => i.label);
   if (v.sides) return v.sides.map((s) => [s.name, s.price, ...s.items].filter(Boolean).join('၊ '));

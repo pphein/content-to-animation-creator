@@ -6,11 +6,12 @@ import { CHARACTERS } from './motion-characters.js';
 import { PEOPLE } from './motion-people.js';
 import { JOBS } from './motion-jobs.js';
 import { CREW } from './motion-devops.js';
+import { PLAYERS } from './motion-football.js';
 import { WHO } from './motion-bright.js';
 import { caught, tints } from './motion-figure.js';
 import { at, natural } from './motion-parts.js';
 
-const ALL = { ...CHARACTERS, ...PEOPLE, ...JOBS, ...CREW, ...ANIMALS, ...MORE_ANIMALS };
+const ALL = { ...CHARACTERS, ...PEOPLE, ...JOBS, ...CREW, ...PLAYERS, ...ANIMALS, ...MORE_ANIMALS };
 // These have a head of their own shape. It is cut out of the drawing:
 // [middle x and y, half the width, top and bottom, scale, color of the hands].
 const CUT = {

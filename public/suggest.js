@@ -64,6 +64,10 @@ const BLOCKS = [
   ['phrases', 'English: phrases to listen and repeat', '```phrases\n|How are you?: နေကောင်းလား?\nSee you soon!: မကြာခင် တွေ့မယ်!\nrepeat: 2\n```'],
   ['mistake', 'English: a mistake and the right way', '```mistake\nwrong: |\nright: \nwhy: \n```'],
   ['dialogue english', 'English: characters talk with English voices', '```dialogue english\ngirl Su: |Hello!\nboy Aung: Hi!\n```'],
+  ['match', 'Football: a result with goals and cards', '```match\n|Arsenal 2 - 1 Chelsea\ntime: FT\n- 23\' Arsenal: Name\n- 51\' Chelsea: Name (penalty)\n- 78\' Arsenal: Name\n```'],
+  ['league', 'Football: a league table with badges', '```league\n|Arsenal: 10 7 2 1 23\nLiverpool: 10 6 3 1 21\nChelsea: 10 6 1 3 19\ntop: 1\n```'],
+  ['lineup', 'Football: eleven players on a pitch', '```lineup\nteam: |Arsenal\nformation: 4-3-3\n```'],
+  ['fixtures', 'Football: the next matches, or results', '```fixtures\n|Arsenal - Chelsea: Sat 19:30\nLiverpool - Everton: Sun 21:00\n```'],
   ['swot', 'Marketing: strengths, weaknesses and more', '```swot\nStrengths:\n- |\nWeaknesses:\n- \nOpportunities:\n- \nThreats:\n- \n```'],
 ];
 const LINES = [

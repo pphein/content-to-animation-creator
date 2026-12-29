@@ -16,4 +16,5 @@ export const WORDS = {
   typing: ['A', 'B', 'C', 'D', 'E'], gaming: ['+10'], thinking: ['?', '!'], pager: ['!'],
   surprised: ['!'], laughing: ['HA'], confused: ['?'], conversation: ['OK!'], classroom: ['A B C'], interview: ['?'],
   blocks: ['A', 'B', 'C'], bank: ['$'], savings: ['$'], invoice: ['$ 95'], store: ['SHUT', 'OPEN'], discount: ['$90', '-50%'], news: ['NEWS'], trophy: ['1'], medal: ['1'],
+  footballer: ['10'], goalkeeper: ['1'], footballshirt: ['10'], celebratinggoal: ['GOAL!'], footballgoal: ['GOAL!'], substitution: ['7', '10'], matchclock: ["90'"], varcheck: ['VAR'], offside: ['OFFSIDE'], bestplayer: ['MVP'], club: ['FC'],
 };

@@ -38,7 +38,7 @@ ON users (email);
 
 const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
 
-export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics, lessonTopics, own, words, values, moods, hair, hats }) {
+export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics, footballTopics, lessonTopics, own, words, values, moods, hair, hats }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
   return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
@@ -127,6 +127,18 @@ ${Object.values(topics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings
 The same rules. Show people and systems together in a \`motion\` block with arrows, such as \`developer typing: Code -> pipeline: CI/CD\`. For stories of an incident, use a \`dialogue\` with \`devops engineer\`, \`sre\`, \`platform engineer\` or \`sysadmin\`. Commands must be safe to copy: say what one changes or deletes before it is shown.
 
 ${Object.values(opsTopics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings ${t.motions.join(', ')}`).join('\n')}
+
+# Videos about football
+
+For the Premier League, the Champions League and other football. Use only results, tables, line-ups, transfers and numbers that I give you, because yours may be old or wrong. If something is missing, ask me or write a clear placeholder. Be fair to every club, player and fan: no trolling, no insults and no memes about real people.
+
+- \`match\`: \`Arsenal 2 - 1 Chelsea\` or \`Arsenal vs Chelsea\`, then \`title:\`, \`time:\` (FT or when it starts), \`place:\`, and events such as \`- 23' Arsenal: Name (penalty)\`. In the brackets: penalty, own goal, miss, yellow, red, sub or var, and nothing for a goal.
+- \`league\`: one line for each team, \`Arsenal: 20 14 4 2 46\` for played, won, drawn, lost and points. \`columns:\` gives other names, \`top: 4\` and \`bottom: 3\` color the places. At most 8 teams in portrait, unless I ask for the whole table.
+- \`lineup\`: \`team:\`, then the goalkeeper on the first line and one line for each row, such as \`2 Aung, 4 Min, 5 Zaw, 3 Tun\`. Or only \`formation: 4-3-3\`.
+- \`fixtures\`: \`Arsenal - Chelsea: Sat 19:30\` or \`Arsenal 2 - 1 Chelsea: FT\`, at most 6.
+- Clubs are drawings: \`:arsenal: Arsenal\`. Players wear the shirt of a club: \`footballer: Arsenal 7 = Name\`, \`footballer shooting ball: Liverpool = Name\`.
+
+${Object.values(footballTopics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings ${t.motions.join(', ')}`).join('\n')}
 
 # Videos that teach English
 

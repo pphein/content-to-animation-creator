@@ -44,9 +44,17 @@ export const STEPS = [
       ['ကြိုက်တာကို Insert နှိပ်ပါ။', 'Click Insert on the one you like.']],
   },
   {
-    id: 'suggest', title: 'Type / or @ for suggestions', text: 'Type / at the start of a line to add any block without opening the guide. Type @ to change one scene, such as @theme for its colors or @time for its length. Keep typing to search, such as /quiz or @th. The / and @ buttons above the script do the same. Documentation at the top explains everything, with examples to copy.',
-    say: [['စာကြောင်းအသစ်မှာ slash ရိုက်ရင်လည်း ထည့်လို့ရတာတွေ ပေါ်လာပါတယ်။', 'Or type a slash on a new line to see what you can add.'],
-      ['အသုံးပြုပုံ အားလုံးကို Documentation မှာ ဖတ်နိုင်ပါတယ်။', 'Read how to use everything in Documentation.']],
+    id: 'suggest', title: 'Type / or @ for suggestions', text: 'Type / at the start of a line to add any block without opening the guide. Type @ to change one scene, such as @theme for its colors or @time for its length. Keep typing to search, such as /quiz or @th. The / and @ buttons above the script do the same.',
+    say: [['Slash ကို နှိပ်ရင် ဒါမှမဟုတ် ရိုက်ရင်လည်း ထည့်လို့ရတာတွေ ပေါ်လာပါတယ်။', 'Or click or type a slash to see what you can add.'],
+      ['At sign ကတော့ scene တစ်ခုရဲ့ အရောင်နဲ့ အချိန်ကို ပြောင်းဖို့ပါ။', 'The at sign changes one scene, such as its colors and time.']],
+  },
+  {
+    id: 'docs', title: 'Read and try the documentation', text: 'Click Documentation at the top. It explains everything, with examples. Type a word, / or @ in its search box. Click Edit & Preview on an example to change it and see its video: your script stays the same. Choose English or Burmese at the top.',
+    say: [['အသုံးပြုပုံ အားလုံးကို Documentation မှာ ဖတ်နိုင်ပါတယ်။', 'Read how to use everything in Documentation.'],
+      ['သိချင်တာကို ဒီမှာ ရိုက်ပြီး ရှာပါ။', 'Type here to find what you need.'],
+      ['Edit and Preview ကို နှိပ်ရင် editor နဲ့ video ပေါ်လာပါတယ်။', 'Click Edit & Preview to open an editor with its video.'],
+      ['စာကို ပြင်လိုက်တာနဲ့ video လည်း ပြောင်းပါတယ်။', 'Change the text, and the video changes too.'],
+      ['English လို ဖြစ်ဖြစ်၊ မြန်မာလို ဖြစ်ဖြစ် ဖတ်နိုင်ပါတယ်။', 'You can read it in English or in Burmese.']],
   },
   {
     id: 'design', title: 'Choose a design', text: 'The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.',

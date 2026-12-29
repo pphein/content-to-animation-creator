@@ -96,13 +96,17 @@ await page("(() => { const s = document.getElementById('seek'); s.value = 12.4; 
 
 const now = () => Date.now() / 1000;
 const top = () => page("(() => { const p = document.getElementById('pointer'); p.hidePopover(); p.showPopover(); })()");
-const find = (target) => (target.startsWith('card:')
+// docs: is a place on the documentation page, which is in an iframe.
+const DOCS = "document.querySelector('#manual iframe')";
+const find = (target) => (target.startsWith('docs:')
+  ? `${DOCS}.contentDocument.querySelector(${JSON.stringify(target.slice(5))})`
+  : target.startsWith('card:')
   ? `[...document.querySelectorAll('#guide-body article')].find((a) => a.querySelector('h3').textContent === ${JSON.stringify(target.slice(5))}).querySelector('canvas')`
   : target.startsWith('text:')
   ? `[...document.querySelectorAll('button')].find((b) => b.offsetParent && b.textContent.trim().startsWith(${JSON.stringify(target.slice(5))}))`
   : `document.querySelector(${JSON.stringify(target)})`);
 async function move(target) {
-  const [x, y] = await page(`(() => { const n = ${find(target)}; n.scrollIntoView({ block: 'nearest' }); const r = n.getBoundingClientRect(); return [r.x + Math.min(r.width / 2, 160), r.y + Math.min(r.height / 2, 120)]; })()`);
+  const [x, y] = await page(`(() => { const n = ${find(target)}; n.scrollIntoView({ block: 'nearest' }); const r = n.getBoundingClientRect(); const f = n.ownerDocument === document ? { x: 0, y: 0 } : ${DOCS}.getBoundingClientRect(); return [f.x + r.x + Math.min(r.width / 2, 160), f.y + r.y + Math.min(r.height / 2, 120)]; })()`);
   await page(`document.getElementById('pointer').style.transform = 'translate(${x}px,${y}px)'`);
   await wait(700);
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
@@ -117,6 +121,7 @@ async function click(target) {
   await top();
 }
 const letters = (text) => [...new Intl.Segmenter('my', { granularity: 'grapheme' }).segment(text)].map((s) => s.segment);
+const enter = async () => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }); };
 const type = async (text) => { for (const g of letters(text)) { await send('Input.insertText', { text: g }); await wait(70); } };
 // Puts the text cursor after `text` and scrolls there.
 const caret = (text) => page(`(() => {
@@ -209,9 +214,22 @@ const ACTIONS = {
     await click('#insert-offer'); await wait(1700);
   },
   async suggest(said) {
-    await type('/'); await wait(1500); await type('qu'); await wait(1300);
-    await page("(() => { const t = document.getElementById('text'); t.setSelectionRange(t.selectionStart - 3, t.selectionStart); document.execCommand('delete'); })()"); await wait(300);
-    await said(1); await move('#docs-open'); await wait(1200);
+    const before = await page("(() => { const t = document.getElementById('text'); return [t.value, t.selectionStart]; })()");
+    // Takes out what was typed, for the next part and the next steps.
+    const undo = () => page(`(() => { const t = document.getElementById('text'), [value, at] = ${JSON.stringify(before)}; const top = t.scrollTop; t.value = value; t.focus(); t.setSelectionRange(at, at); t.scrollTop = top; t.dispatchEvent(new Event('input')); })()`);
+    await click('[data-sign="/"]'); await wait(1300); await type('qu'); await wait(1300); await undo();
+    await said(1); await click('[data-sign="@"]'); await wait(1300); await type('th'); await wait(700); await enter(); await wait(1500); await undo();
+  },
+  async docs(said) {
+    await click('#docs-open'); await until(`${DOCS}.contentDocument?.readyState === 'complete' && !!${find('docs:.example .open')}`); await wait(800);
+    await said(1); await click('docs:#find'); await type('/qui'); await wait(900); await enter(); await wait(900);
+    await page(`${DOCS}.contentDocument.querySelector('.here').id = 'shown'`);
+    await said(2); await click('docs:#shown .open'); await until(`!!${find('docs:.try')}`); await wait(2600);
+    await said(3);
+    await page(`(() => { const t = ${find('docs:#text')}, k = t.value.indexOf('မန္တလေး') + 'မန္တလေး'.length; t.focus(); t.setSelectionRange(k, k); })()`);
+    await type('\n- ပုသိမ်'); await wait(1600);
+    await said(4); await click('docs:.languages a[lang=my]'); await until(`${DOCS}.contentDocument?.documentElement.lang === 'my' && ${DOCS}.contentDocument.readyState === 'complete'`); await wait(1700);
+    await click('#manual-close'); await wait(300);
   },
   async design(said) {
     await click('#tab-design'); await click('text:AaPlum'); await wait(500); await choose('style', 'handwritten'); await wait(1000);

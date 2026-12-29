@@ -22,6 +22,7 @@ export const SPEAKERS = {
   courier: [M, 26, 8], athlete: [M, 18, 6], coach: [M, -22, 8], tailor: [F, -16, -6], barber: [M, 20, 2], photographer: [F, 24, 2], detective: [M, -30, -8], electrician: [M, 16, 0], plumber: [M, -26, 2],
   gardener: [F, 18, -6], fisherman: [M, -24, -10], accountant: [M, 14, -6], operator: [F, 28, 2], patient: [M, 14, -14], tourist: [F, 26, 6], sailor: [M, -18, 4], boxer: [M, -32, 2], miner: [M, -28, -2], dancer: [F, 34, -2],
   bride: [F, 30, -4], groom: [M, 18, -2],
+  footballer: [M, 24, 10], goalkeeper: [M, -10, 6], referee: [M, -26, 10], footballmanager: [M, -34, 4], footballfan: [M, 44, 12], commentator: [M, 12, 14],
   devopsengineer: [M, 22, 4], sreengineer: [F, 16, 2], platformengineer: [M, -16, 0], sysadmin: [M, -28, -4],
 };
 

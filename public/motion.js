@@ -5,6 +5,8 @@ import { CREATOR } from './motion-creator.js';
 import { CS } from './motion-cs.js';
 import { DEV } from './motion-dev.js';
 import { CREW, CREW_DEEDS, INFRA } from './motion-devops.js';
+import { CLUB_NAMES } from './football-clubs.js';
+import { BADGES, FOOTBALL, FOOTBALL_DEEDS, PLAYERS, TROPHIES } from './motion-football.js';
 import { LESSON, LESSON_DEEDS } from './motion-english.js';
 import { bubble, character, tints } from './motion-figure.js';
 import { OWN, rateOf } from './lesson.js';
@@ -391,10 +393,11 @@ const PICTURES = {
 const GROUPS = {
   'People and technology': TECH, 'Computer science': CS, 'Software engineering': SOFTWARE, 'Programming and frameworks': DEV, 'Security': SECURITY,
   'DevOps, SRE and systems': { ...OPS, ...INFRA }, 'English teaching': LESSON, 'Content creation': CREATOR,
-  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': { ...JOBS, ...CREW }, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS, ...CREW_DEEDS, ...LESSON_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
+  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': { ...JOBS, ...CREW, ...PLAYERS }, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS, ...CREW_DEEDS, ...LESSON_DEEDS, ...FOOTBALL_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
   'Animals for toddlers': { ...ANIMALS, ...MORE_ANIMALS }, 'Toddlers play and learn': PLAY,
   ...PICTURES,
   ...FIELDS,
+  'Football matches': FOOTBALL, 'Football trophies': TROPHIES, 'Football clubs': BADGES,
 };
 const DRAWINGS = Object.assign({}, ...Object.values(GROUPS));
 export const MOTIONS = Object.keys(DRAWINGS);
@@ -406,6 +409,14 @@ export const PICTURE_GROUPS = ['Animals for toddlers', ...Object.keys(PICTURES)]
 export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
 
 const OTHER_NAMES = {
+  ...CLUB_NAMES,
+  footballplayer: 'footballer', soccerplayer: 'footballer', players: 'footballer', striker: 'footballer', midfielder: 'footballer', defender: 'footballer', winger: 'footballer', keeper: 'goalkeeper', goalie: 'goalkeeper', linesman: 'referee',
+  footballcoach: 'footballmanager', soccercoach: 'footballmanager', supporter: 'footballfan', footballfans: 'footballfan', soccerfan: 'footballfan', pundit: 'commentator',
+  shooting: 'shootingball', kickingball: 'shootingball', dribble: 'dribbling', dribblingball: 'dribbling', passing: 'passingball', heading: 'headingball', header: 'headingball', bicyclekick: 'overheadkick', savingball: 'savinggoal', savingpenalty: 'savinggoal', goalkeeping: 'savinggoal',
+  penalty: 'takingpenalty', penaltykick: 'takingpenalty', freekick: 'takingfreekick', slidingtackle: 'tackling', tackle: 'tackling', throwin: 'throwingin', juggling: 'jugglingball', scoring: 'celebratinggoal', scoringgoal: 'celebratinggoal', liftingcup: 'liftingtrophy', holdingtrophy: 'liftingtrophy',
+  livescore: 'scoreboard', matchscore: 'scoreboard', tactics: 'formation', footballpitch: 'formation', arena: 'stadium', footballstadium: 'stadium', footballball: 'soccerball', jersey: 'footballshirt', soccershirt: 'footballshirt', footballkit: 'footballshirt', soccerboots: 'footballboots', cleats: 'footballboots',
+  bookingcard: 'yellowcard', sentoff: 'redcard', cornerkick: 'cornerflag', var: 'varcheck', videoreferee: 'varcheck', substitute: 'substitution', substitutions: 'substitution', injurytime: 'matchclock', ballpossession: 'possession', standings: 'leaguetable', bracket: 'knockout', knockoutstage: 'knockout', shootout: 'penaltyshootout',
+  teambadge: 'club', clubbadge: 'club', footballclub: 'club', leaguechampions: 'leaguetrophy', championscup: 'europeancup', europacup: 'europatrophy', conferencecup: 'conferencetrophy', nationalcup: 'domesticcup', topscorer: 'goldenboot', manofthematch: 'bestplayer', playerofthematch: 'bestplayer', mvp: 'bestplayer',
   octopuses: 'octopus', bike: 'bicycle', eggplants: 'eggplant', aubergine: 'eggplant', brinjal: 'eggplant', chilli: 'chili', chillies: 'chili', capsicum: 'bellpepper', greenbean: 'greenbeans', pea: 'peas', maize: 'corn', beet: 'beetroot', waterbuffalo: 'buffalo', racoon: 'raccoon', hippopotamus: 'hippo', rhinoceros: 'rhino', gecko: 'lizard', prawn: 'shrimp', prawns: 'shrimp', ray: 'stingray', nemo: 'clownfish', tuktuk: 'threewheeler', saikkar: 'trishaw', bullockcart: 'oxcart', horsecart: 'oxcart', cab: 'taxi', fireengine: 'firetruck', racingcar: 'racecar', digger: 'excavator', cementtruck: 'cementmixer', concretemixer: 'cementmixer', subway: 'metro', chopper: 'helicopter', spacerocket: 'spaceship', spaceshuttle: 'spaceship', cruise: 'ship', cruiseship: 'ship', rhombus: 'diamond', halfcircle: 'semicircle', crescentmoon: 'crescent', halfmoon: 'crescent', plussign: 'cross', trapezium: 'trapezoid',
   dino: 'dinosaur', trex: 'dinosaur', apples: 'apple', oranges: 'orange', bananas: 'banana', mangoes: 'mango', grape: 'grapes', eggs: 'egg', birds: 'bird', goats: 'goat', zebras: 'zebra', snakes: 'snake', bees: 'bee', ants: 'ant', ladybird: 'ladybug', whales: 'whale', sharks: 'shark', crabs: 'crab', dragons: 'dragon', hamburger: 'burger', toast: 'bread', couch: 'sofa', mug: 'cup', glassofwater: 'water',
   goroutine: 'goroutines', golang: 'goroutines', channels: 'channel', nodejs: 'eventloop', javascript: 'eventloop', callstack: 'eventloop', promises: 'promise', async: 'promise', asyncawait: 'promise',

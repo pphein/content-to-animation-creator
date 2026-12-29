@@ -410,7 +410,7 @@ function room(v) {
   if (v.type === 'motion' || v.type === 'array' || v.type === 'picture') return 3;
   if (v.type === 'dialogue') return wide ? 3 : 4;
   if (v.type === 'flow' || v.type === 'sequence') return !wide && v.edges.length > 2 ? 4 : 3;
-  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product', 'poll', 'quiz', 'comment', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier', 'word', 'mistake'].includes(v.type)) && !wide ? 4 : 3;
+  if (v.type in DRAW_BUSINESS) return (v.items?.length > 3 || v.sides?.length > 3 || ['pricing', 'cycle', 'announce', 'event', 'product', 'poll', 'quiz', 'comment', 'chat', 'follow', 'recap', 'ask', 'slider', 'challenge', 'blank', 'spin', 'tier', 'word', 'mistake', 'match', 'league', 'lineup', 'fixtures'].includes(v.type)) && !wide ? 4 : 3;
   if (wide) return 3; // a narrow column is hard to read
   if (v.type === 'code') return v.lines.length > 4 ? 3 : 2;
   if (v.type === 'bullets') return v.items.length > 3 ? 3 : 2;

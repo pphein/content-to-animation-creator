@@ -1,6 +1,7 @@
 // Builds one voice clip per scene from online speech, one sentence at a time,
 // so the exact time of every sentence and every list item is known.
 import { saidOf, secondsOf } from './lesson.js';
+import { FOOTBALL_BLOCKS, footballFirst } from './football.js';
 import { AT_ONCE, BUSINESS, TEACHING, businessTexts } from './business.js';
 import { plain } from './parser.js';
 import { partSteps, startsShown } from './render.js';
@@ -126,7 +127,7 @@ function shownParts(v, all) {
   if (AT_ONCE.includes(v.type)) return businessTexts(v).map((text) => ({ text: plain(text) }));
   // A photo in a chat is seen for a moment, also without words.
   if (v.type === 'chat') return steps(businessTexts(v)).map((p) => (v.items[p.step].photo === undefined ? p : { ...p, least: 1.6 }));
-  if (BUSINESS.includes(v.type)) return [...(v.question ? [{ text: plain(v.question) }] : []), ...(v.type === 'challenge' && v.title ? [{ text: plain(v.title) }] : []), ...steps(businessTexts(v)), ...((v.type === 'poll' || v.type === 'blank' || v.type === 'challenge') && v.note ? [{ text: plain(v.note) }] : [])];
+  if (BUSINESS.includes(v.type)) return [...(FOOTBALL_BLOCKS.includes(v.type) ? footballFirst(v).map((text) => ({ text: plain(text) })) : []), ...(v.question ? [{ text: plain(v.question) }] : []), ...(v.type === 'challenge' && v.title ? [{ text: plain(v.title) }] : []), ...steps(businessTexts(v)), ...((v.type === 'poll' || v.type === 'blank' || v.type === 'challenge') && v.note ? [{ text: plain(v.note) }] : [])];
   if (v.type === 'table') return steps(v.rows.map((r) => r.join('၊ ')));
   if (v.type === 'motion') {
     return v.items.flatMap((m, step) => {

@@ -23,6 +23,7 @@ Script ထဲမှာ ထည့်လို့ရသမျှ အားလု�
 - [ဓာတ်ပုံများ](#pictures)
 - [စီးပွားရေးနဲ့ trend များ](#business-and-trends)
 - [ခေါင်းစဉ်များ](#topics)
+- [ဘောလုံး](#football)
 - [Theme, pattern, style နဲ့ font များ](#themes-patterns-styles-and-fonts)
 - [Transition နဲ့ season များ](#transitions-and-seasons)
 - [Template များ](#templates)
@@ -37,12 +38,13 @@ Script ထဲမှာ ထည့်လို့ရသမျှ အားလု�
 2. **Script ရေးပါ။** ဘယ်ဘက်မှာ စာကို ပြင်ပါ။ Preview က cursor ရှိတဲ့နေရာကို လိုက်ပြပါတယ်။ Chat ပုံစံ ပြောင်းဖို့ viber, whatsapp, telegram, instagram, sms ဒါမှမဟုတ် imessage လို့ ရေးပါ။
 3. **ကိုယ့်ဓာတ်ပုံတွေ ထည့်ပါ။** Picture ကို နှိပ်ပြီး ဓာတ်ပုံတွေ ထည့်ပါ။ Insert က ပုံကို chat ထဲ ပို့ပေးတယ်၊ ဒါမှမဟုတ် scene တစ်ခုအဖြစ် ထည့်ပေးတယ်။ Insert all က grid ဒါမှမဟုတ် gallery လို ကိုယ်ရွေးတဲ့ပုံစံနဲ့ အားလုံးကို အတူတူ ထည့်ပေးပါတယ်။
 4. **Format guide မှာ ကြည့်ပါ။** Block တိုင်းအတွက် အသင့်သုံး နမူနာတွေ ရှိပါတယ်။ Group၊ code၊ လှုပ်ရှားတဲ့ပုံ၊ တိရစ္ဆာန်အသံ၊ လုပ်ဆောင်ချက်၊ စကားပြောခန်း၊ picture grid နဲ့ gallery၊ chat၊ quiz၊ ကံစမ်းဘီး၊ trend၊ အထူးဈေး စသဖြင့်ပါ။ နမူနာပေါ် mouse တင်ရင် လှုပ်ရှားပြပါတယ်။ Insert က ကိုယ့်စာထဲ ထည့်ပေးပါတယ်။
-5. **/ ဒါမှမဟုတ် @ ရိုက်ပြီး ရွေးပါ။** စာကြောင်းအစမှာ / ရိုက်ရင် guide မဖွင့်ဘဲ block တွေ ထည့်လို့ရပါတယ်။ Scene တစ်ခုကို ပြောင်းဖို့ @ ရိုက်ပါ။ ဥပမာ @theme က အရောင်၊ @time က ကြာချိန်ပါ။ ရှာဖို့ /quiz ဒါမှမဟုတ် @th လို ဆက်ရိုက်ပါ။ Script အပေါ်က / နဲ့ @ ခလုတ်တွေကလည်း အတူတူပါပဲ။ အပေါ်က Documentation မှာ အားလုံးကို copy ယူလို့ရတဲ့ နမူနာတွေနဲ့ ရှင်းပြထားပါတယ်။
-6. **ဒီဇိုင်း ရွေးပါ။** Design tab မှာ အရောင်၊ style၊ font၊ scene transition၊ season effect တွေနဲ့ ကိုယ့် brand နာမည်၊ logo ထည့်ဖို့ နေရာ ရှိပါတယ်။
-7. **အသံ ထည့်ပါ။** Sound tab မှာ Auto voice for all scenes ကို နှိပ်ပါ။ ကိုယ်တိုင် အသံသွင်းချင်ရင် scene တစ်ခု ရွေးပြီး R ကို နှိပ်ပါ။ သီချင်းလည်း ဒီ tab မှာပဲ ရှိပါတယ်။
-8. **စစ်ကြည့်ပါ။** Play ဒါမှမဟုတ် Space ကို နှိပ်ပါ။ စာရင်းထဲက scene ကို နှိပ်ရင် အဲဒီ scene နဲ့ သူ့စာဆီ ရောက်သွားပါတယ်။
-9. **Video ထုတ်ပါ။** Preview အပေါ်မှာ portrait, landscape, square ဒါမှမဟုတ် feed ကို ရွေးပါ။ ပြီးရင် Export MP4 ကို နှိပ်ပြီး tab ကို ဖွင့်ထားပါ။ ပြီးသွားတာနဲ့ video ကို download လုပ်ပေးပါတယ်။
-10. **Post တင်ပါ။** Post text က post အတွက် စာနဲ့ hashtag တွေ ရေးပေးပါတယ်။ Swipe post က scene တစ်ခုစီကို ပုံတစ်ပုံစီ လုပ်ပေးပါတယ်။
+5. **/ ဒါမှမဟုတ် @ ရိုက်ပြီး ရွေးပါ။** စာကြောင်းအစမှာ / ရိုက်ရင် guide မဖွင့်ဘဲ block တွေ ထည့်လို့ရပါတယ်။ Scene တစ်ခုကို ပြောင်းဖို့ @ ရိုက်ပါ။ ဥပမာ @theme က အရောင်၊ @time က ကြာချိန်ပါ။ ရှာဖို့ /quiz ဒါမှမဟုတ် @th လို ဆက်ရိုက်ပါ။ Script အပေါ်က / နဲ့ @ ခလုတ်တွေကလည်း အတူတူပါပဲ။
+6. **Documentation ကို ဖတ်ပြီး စမ်းကြည့်ပါ။** အပေါ်က Documentation ကို နှိပ်ပါ။ အားလုံးကို နမူနာတွေနဲ့ ရှင်းပြထားပါတယ်။ ရှာတဲ့နေရာမှာ စကားလုံး၊ / ဒါမှမဟုတ် @ ရိုက်ပါ။ နမူနာပေါ်က ပြင်ပြီး ကြည့်ရန် ကို နှိပ်ပြီး ပြင်ကြည့်ရင် video ကို မြင်ရပါတယ်၊ ကိုယ့် script က မပြောင်းပါဘူး။ English ဒါမှမဟုတ် မြန်မာကို အပေါ်မှာ ရွေးပါ။
+7. **ဒီဇိုင်း ရွေးပါ။** Design tab မှာ အရောင်၊ style၊ font၊ scene transition၊ season effect တွေနဲ့ ကိုယ့် brand နာမည်၊ logo ထည့်ဖို့ နေရာ ရှိပါတယ်။
+8. **အသံ ထည့်ပါ။** Sound tab မှာ Auto voice for all scenes ကို နှိပ်ပါ။ ကိုယ်တိုင် အသံသွင်းချင်ရင် scene တစ်ခု ရွေးပြီး R ကို နှိပ်ပါ။ သီချင်းလည်း ဒီ tab မှာပဲ ရှိပါတယ်။
+9. **စစ်ကြည့်ပါ။** Play ဒါမှမဟုတ် Space ကို နှိပ်ပါ။ စာရင်းထဲက scene ကို နှိပ်ရင် အဲဒီ scene နဲ့ သူ့စာဆီ ရောက်သွားပါတယ်။
+10. **Video ထုတ်ပါ။** Preview အပေါ်မှာ portrait, landscape, square ဒါမှမဟုတ် feed ကို ရွေးပါ။ ပြီးရင် Export MP4 ကို နှိပ်ပြီး tab ကို ဖွင့်ထားပါ။ ပြီးသွားတာနဲ့ video ကို download လုပ်ပေးပါတယ်။
+11. **Post တင်ပါ။** Post text က post အတွက် စာနဲ့ hashtag တွေ ရေးပေးပါတယ်။ Swipe post က scene တစ်ခုစီကို ပုံတစ်ပုံစီ လုပ်ပေးပါတယ်။
 
 ဒီအဆင့်တွေကို video တိုလေးနဲ့ ကြည့်ဖို့ app ထဲက **Watch me** ကို နှိပ်ပါ။
 
@@ -178,6 +180,10 @@ Script ထဲမှာ စာကြောင်းအစတွင် `/` ဒါ�
 | `/phrases` | အင်္ဂလိပ်စာ: နားထောင်ပြီး လိုက်ဆိုရမယ့် စကားစုများ | `` ```phrases `` |
 | `/mistake` | အင်္ဂလိပ်စာ: အမှားနဲ့ အမှန် | `` ```mistake `` |
 | `/dialogue english` | အင်္ဂလိပ်စာ: ဇာတ်ကောင်တွေက အင်္ဂလိပ်အသံနဲ့ ပြောတယ် | `` ```dialogue english `` |
+| `/match` | ဘောလုံး: ပွဲရလဒ်၊ ဂိုးနဲ့ ကတ်များ | `` ```match `` |
+| `/league` | ဘောလုံး: badge ပါတဲ့ အမှတ်ပေးဇယား | `` ```league `` |
+| `/lineup` | ဘောလုံး: ကွင်းထဲက ကစားသမား ၁၁ ယောက် | `` ```lineup `` |
+| `/fixtures` | ဘောလုံး: လာမယ့် ပွဲစဉ် ဒါမှမဟုတ် ရလဒ်များ | `` ```fixtures `` |
 | `/swot` | Marketing: အားသာချက်၊ အားနည်းချက် စသဖြင့် | `` ```swot `` |
 | `/title` | အဖွင့် scene | `#` |
 | `/list` | တစ်ခုပြီးမှ တစ်ခု ပေါ်တယ် | `-` |
@@ -499,7 +505,7 @@ flashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်း
 ````
 
 <details>
-<summary>Icon 830 ခုလုံး</summary>
+<summary>Icon 850 ခုလုံး</summary>
 
 **System များ:** `server`, `database`, `cloud`, `api`, `cache`, `queue`, `balancer`, `network`, `router`, `world`, `container`, `docker`, `cpu`, `memory`, `disk`, `webhook`, `plug`, `firewall`, `storage`, `backup`, `servers`, `cluster`, `hub`, `mesh`, `cable`, `offline`, `cloud-up`, `cloud-down`, `cloud-lock`, `satellite`, `antenna`, `building`, `factory`, `stack`, `pipe`
 
@@ -552,6 +558,8 @@ flashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်း
 **သဘာဝနဲ့ ရာသီဥတု:** `leaf-2`, `recycle`, `sunrise`, `sunset`, `wind`, `tornado`, `cloud-snow`, `cloud-fog`, `droplet`, `ripple`, `sine`, `volcano`, `temperature-sun`, `temperature-snow`, `haze`, `plant-2`, `cactus`, `clover`, `world-heart`
 
 **ဥပဒေ၊ သတင်းနဲ့ လူမှုရေး:** `gavel`, `checkbox`, `flag-2`, `flag-3`, `radio`, `tv-old`, `heading`, `police`, `courthouse`, `id-card`, `license`, `monument`, `peace`, `church`, `mosque`, `pavilion`, `gift-card`
+
+**ဘောလုံး:** `soccer-ball`, `soccer-kick`, `soccer-field`, `football-ground`, `tournament`, `laurel`, `laurel-1`, `laurel-2`, `laurel-3`, `transfer-in`, `transfer-out`, `shield-star`, `shield-half`, `shield-checkered`, `shield-chevron`, `honour`, `hand-stop`, `ranking`, `rosette-1`, `clock-play`
 
 **အားကစားနဲ့ ပွဲများ:** `basketball`, `tennis`, `baseball`, `bowling`, `swimming`, `medal`, `medal-2`, `olympics`, `barbell`, `treadmill`, `skateboard`, `ski`, `golf`, `stopwatch-2`, `podium`, `target-2`, `chess`, `cards`, `guitar-pick`, `microphone-2`, `disc`, `cheers`
 
@@ -931,6 +939,29 @@ happy: သိသွားပြီ
 | `birthday` | `birthday: 1` | ဖယောင်းတိုင် ဘယ်နှတိုင်လဲ၊ 10 အထိ။ |
 | `coupon` | `coupon: 30% OFF` | တန်ဖိုး ဘယ်လောက်လဲ။ |
 | `discount` | `discount: $90 to $45` | ဈေးဟောင်း၊ “to” နဲ့ ဈေးသစ် ဒါမှမဟုတ် ရာခိုင်နှုန်း။ |
+| `footballer` | `footballer: Arsenal 7` | ဂျာစီအရောင်အတွက် အသင်းနာမည်၊ နံပါတ်၊ ဒါမှမဟုတ် နှစ်ခုလုံး။ |
+| `goalkeeper` | `goalkeeper: Arsenal 7` | ဂျာစီအရောင်အတွက် အသင်းနာမည်၊ နံပါတ်၊ ဒါမှမဟုတ် နှစ်ခုလုံး။ |
+| `footballshirt` | `footballshirt: Arsenal 7` | ဂျာစီအရောင်အတွက် အသင်းနာမည်၊ နံပါတ်၊ ဒါမှမဟုတ် နှစ်ခုလုံး။ |
+| `footballfan` | `footballfan: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `shooting ball` | `shooting ball: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `dribbling` | `dribbling: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `passing ball` | `passing ball: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `heading ball` | `heading ball: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `overhead kick` | `overhead kick: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `saving goal` | `saving goal: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `taking penalty` | `taking penalty: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `taking free kick` | `taking free kick: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `tackling` | `tackling: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `throwing in` | `throwing in: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `juggling ball` | `juggling ball: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `celebrating goal` | `celebrating goal: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `lifting trophy` | `lifting trophy: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `waving scarf` | `waving scarf: Liverpool` | အရောင်အတွက် အသင်းနာမည်။ |
+| `club` | `club: YGN` | Badge ပေါ်က စာလုံး ၂ လုံးကနေ ၄ လုံး။ အရောင်ကို ကွင်းထဲမှာ ရေးပါ။ |
+| `scoreboard` | `scoreboard: Arsenal 2 - 1 Chelsea` | အသင်း ၂ သင်းနဲ့ ရမှတ်။ |
+| `formation` | `formation: 4-4-2` | ဂိုးသမား မပါဘဲ ကစားသမားတွေ ဘယ်လိုရပ်လဲ။ ဂဏန်းတွေ ပေါင်းရင် ၁၀ ဖြစ်ရမယ်။ |
+| `possession` | `possession: 55%` | ပထမအသင်းရဲ့ ရာခိုင်နှုန်း။ |
+| `matchclock` | `matchclock: 45'` | မိနစ်။ နာကျင်အချိန်ပိုလည်း ရေးလို့ရတယ်။ |
 | `invoice` | `invoice: $ 120` | စုစုပေါင်း။ |
 | `gaming` | `gaming: +50` | ထိတိုင်း ရမယ့် အမှတ်။ |
 | `athlete` | `athlete: 10` | အင်္ကျီပေါ်က နံပါတ်။ |
@@ -1025,6 +1056,17 @@ happy: သိသွားပြီ
 | `news` | NEWS |
 | `trophy` | 1 |
 | `medal` | 1 |
+| `footballer` | 10 |
+| `goalkeeper` | 1 |
+| `footballshirt` | 10 |
+| `celebrating goal` | GOAL! |
+| `footballgoal` | GOAL! |
+| `substitution` | 7, 10 |
+| `matchclock` | 90' |
+| `varcheck` | VAR |
+| `offside` | OFFSIDE |
+| `bestplayer` | MVP |
+| `club` | FC |
 
 </details>
 
@@ -1314,6 +1356,12 @@ happy: သိသွားပြီ
 | `sreengineer` | နားကြပ်နဲ့ service တစ်ခုရဲ့ နှလုံးခုန်သံ။ SRE |
 | `platformengineer` | ဦးထုပ်မာနဲ့ ဆောက်ဖို့ အတုံးများ။ Platform အဖွဲ့ |
 | `sysadmin` | Server ဘေးမှာ cable ကိုင်ထားတယ်။ System နဲ့ network engineer |
+| `footballer` | လက်ချောင်းပေါ်မှာ ဘောလုံး လှည့်တယ်။ အသင်းနဲ့ နံပါတ် ရေးပါ။ ကစားသမား |
+| `goalkeeper` | လက်အိတ်ကြီးနဲ့ ဘောလုံး ဖမ်းတယ်။ ဂိုးသမား |
+| `referee` | အဝါကတ် ဒါမှမဟုတ် အနီကတ် မြှောက်ပြတယ်။ စည်းမျဉ်း၊ ဆုံးဖြတ်ချက် |
+| `footballmanager` | ကွင်းဘေးကနေ လက်ညှိုးထိုးပြီး အော်ပြောတယ်။ ဘောလုံးနည်းပြ၊ နည်းဗျူဟာ |
+| `footballfan` | အသင်းအရောင် လည်စည်းကို မြှောက်ကိုင်ထားတယ်။ ပရိသတ် |
+| `commentator` | Headset နဲ့ ပြောနေတယ်။ တိုက်ရိုက်ပွဲ၊ ဘောလုံးသတင်း |
 
 **လုပ်ဆောင်ချက်များ**
 
@@ -1403,6 +1451,23 @@ happy: သိသွားပြီ
 | `raising hand` | မေးခွန်းနဲ့အတူ လက်ထောင်တယ်။ အတန်း၊ မေးခွန်း |
 | `showing card` | A, B နဲ့ C ကတ်တွေ ပြတယ်။ ကလေးသင်ကြားရေး |
 | `repeating words` | စကားလုံးကို ကြားပြီး လိုက်ဆိုတယ်။ နားထောင်ပြီး လိုက်ဆိုခြင်း |
+| `shooting ball` | အရှိန်နဲ့ ကန်လိုက်တဲ့ ဘောလုံး။ ဂိုး၊ တိုက်စစ် |
+| `dribbling` | ခြေထောက်နား ဘောလုံးကပ်ပြီး ပြေးတယ်။ ကျွမ်းကျင်မှု |
+| `passing ball` | ကစားသမား ၂ ယောက် အချင်းချင်း ဘောလုံးပေးတယ်။ အသင်းလိုက် ကစားခြင်း |
+| `heading ball` | ခုန်ပြီး ခေါင်းတိုက်တယ်။ ထောင့်ကန်ဘော၊ ဖြတ်တင်ဘော |
+| `overhead kick` | လေထဲမှာ နောက်ပြန် ကန်တယ်။ အပတ်စဉ် အကောင်းဆုံးဂိုး |
+| `saving goal` | ဂိုးရှေ့မှာ ပစ်ခုန်ပြီး ကာတယ်။ ဂိုးသမား၊ ဂိုးကာခြင်း |
+| `taking penalty` | ပင်နယ်တီအမှတ်ကနေ ဂိုးသမားကို ကျော်ပြီး ကန်သွင်းတယ်။ ပင်နယ်တီ |
+| `taking free kick` | ဘောလုံးက လူတန်းကို ကွေ့ပြီး ကျော်တယ်။ ပြစ်ဒဏ်ဘော |
+| `tackling` | လျှောထိုးပြီး ဘောလုံး ရယူတယ်။ ခံစစ်ကစားသမား |
+| `throwing in` | လက် ၂ ဖက်နဲ့ ဘောလုံး ပစ်သွင်းတယ်။ စည်းမျဉ်း |
+| `juggling ball` | ဘောလုံးကို မြေမကျအောင် ကန်ပြီး ရေတွက်တယ်။ လေ့ကျင့်ရေး |
+| `celebrating goal` | စက္ကူပန်းတွေအောက်မှာ ဒူးနဲ့ လျှောပြီး အောင်ပွဲခံတယ်။ ဂိုး၊ အနိုင် |
+| `lifting trophy` | ဖလားကို မြှောက်ကိုင်တယ်။ ချန်ပီယံ၊ ဗိုလ်လုပွဲ |
+| `showing yellow card` | အဝါကတ် မြှောက်ပြတယ်။ သတိပေးချက်၊ စည်းမျဉ်း |
+| `showing red card` | အနီကတ် မြှောက်ပြတယ်။ ကွင်းထဲက ထုတ်ခြင်း |
+| `blowing whistle` | ခရာ မှုတ်တယ်။ ပွဲစ၊ ပထမပိုင်းပြီး၊ ပွဲပြီး |
+| `waving scarf` | ခေါင်းပေါ်မှာ လည်စည်း ဝှေ့ယမ်းတယ်။ ပရိသတ်၊ ဒါဘီပွဲ |
 
 **စီးပွားရေးနဲ့ marketing**
 
@@ -1888,13 +1953,101 @@ happy: သိသွားပြီ
 | `waterfestival` | ငွေဖလားထဲက ရေပက်တယ်။ သင်္ကြန်၊ နှစ်သစ်ကူး |
 | `lotus` | ရေပေါ်မှာ ကြာပန်းပွင့်တယ်။ ငြိမ်သက်မှု၊ ဘာသာတရား၊ အလှအပ |
 
+**ဘောလုံးပွဲများ**
+
+| နာမည် | ဘာမြင်ရလဲ |
+|---|---|
+| `scoreboard` | ကိုယ်ရေးတဲ့ ရမှတ်အထိ ဂိုးတွေ တက်လာတယ်၊ badge ၂ ခုနဲ့။ ပွဲရလဒ် |
+| `formation` | ကစားသမား ၁၁ ယောက် ကိုယ့်နေရာဆီ ပြေးသွားတယ်။ နည်းဗျူဟာ |
+| `stadium` | ပရိသတ်ပြည့်နေတဲ့ ကွင်းပေါ် မီးတွေ ထိုးထားတယ်။ ပွဲနေ့ |
+| `footballgoal` | ဘောလုံးက ပိုက်ကို ထိတယ်။ ဂိုး |
+| `soccerball` | ဘောလုံး ခုန်ပြီး လည်တယ်။ ဘောလုံးအကြောင်းအရာ |
+| `footballshirt` | နံပါတ်ပါတဲ့ အသင်းအရောင် ဂျာစီ။ အပြောင်းအရွှေ့၊ ကစားသမား |
+| `footballboots` | အောက်ခြေ သံမှိုပါတဲ့ ဘောလုံးဖိနပ် တစ်ရံ။ လေ့ကျင့်ရေး၊ ပစ္စည်း |
+| `whistle` | ဒိုင်လူကြီးရဲ့ ခရာ မြည်တယ်။ အစနဲ့ အဆုံး |
+| `yellowcard` | လက်တစ်ဖက်က အဝါကတ် ကိုင်ပြတယ်။ သတိပေးချက် |
+| `redcard` | လက်တစ်ဖက်က အနီကတ် ကိုင်ပြတယ်။ ကွင်းထဲက ထုတ်ခြင်း |
+| `cornerflag` | ကွင်းထောင့်မှာ အလံ လွင့်နေတယ်။ ထောင့်ကန်ဘော |
+| `varcheck` | ဂိုးကို မျက်နှာပြင်မှာ ပြန်စစ်တယ်။ VAR |
+| `substitution` | နံပါတ် ၂ ခုပါတဲ့ ဘုတ်။ လူစားထိုးခြင်း |
+| `matchclock` | မိနစ်ပြတဲ့ နာရီ။ အချိန်၊ နာကျင်အချိန်ပို |
+| `possession` | ဘောလုံးကို ဘယ်သူ ပိုပိုင်လဲ စက်ဝိုင်းနဲ့ ပြတယ်။ ပွဲရဲ့ ဂဏန်းများ |
+| `leaguetable` | အသင်းတစ်သင်း ထိပ်ဆုံးကို တက်သွားတယ်။ ဇယား |
+| `knockout` | အသင်း ၈ သင်း၊ ၄ သင်း၊ ၂ သင်း၊ ၁ သင်း။ ဖလားပွဲ |
+| `offside` | ဘယ်သူ ကျော်နေလဲ မျဉ်းနဲ့ ပြတယ်။ စည်းမျဉ်း |
+| `penaltyshootout` | တစ်သင်း ၅ ချက်စီ ကန်တယ်။ ဗိုလ်လုပွဲ |
+| `club` | ကိုယ်ပိုင်စာလုံးပါတဲ့ badge။ ဘယ်အသင်းအတွက်မဆို |
+
+**ဘောလုံးဖလားများ**
+
+| နာမည် | ဘာမြင်ရလဲ |
+|---|---|
+| `leaguetrophy` | ကြယ်နဲ့ ဖဲကြိုးပါတဲ့ ငွေရောင်ဖလား။ လိဂ်ချန်ပီယံ |
+| `europeancup` | ကြယ်ဝိုင်းထဲက ငွေရောင် ဖလားလုံး။ Champions League |
+| `europatrophy` | လိမ္မော်ရောင် အစင်းပါတဲ့ ဖလားအမြင့်။ Europa League |
+| `conferencetrophy` | အစိမ်းရောင် မျဉ်းတွေ ပတ်ထားတဲ့ ငွေရောင်ဖလား။ Conference League |
+| `domesticcup` | အဖုံးပါတဲ့ ရှေးဟောင်း ငွေဖလား။ FA Cup နဲ့ တခြား နိုင်ငံတွင်းဖလား |
+| `leaguecup` | အစိမ်းရောင် ဖဲကြိုးပါတဲ့ ဖလားသေး။ League Cup |
+| `supercup` | ဘောလုံးပါတဲ့ ငွေရောင် ဒိုင်း။ Super Cup၊ Community Shield |
+| `goldenboot` | ရွှေဖိနပ်။ ဂိုးသွင်းအများဆုံး |
+| `goldenglove` | ရွှေလက်အိတ်။ အကောင်းဆုံး ဂိုးသမား |
+| `bestplayer` | MVP လို့ရေးထားတဲ့ ရွှေကြယ်။ ပွဲရဲ့ အကောင်းဆုံးကစားသမား |
+
+**ဘောလုံးအသင်းများ**
+
+| နာမည် | ဘာမြင်ရလဲ |
+|---|---|
+| `arsenal` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `astonvilla` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `bournemouth` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `brentford` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `brighton` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `chelsea` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `coventry` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `crystalpalace` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `everton` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `fulham` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `hull` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `ipswich` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `leeds` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `liverpool` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `mancity` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `manunited` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `newcastle` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `nottinghamforest` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `sunderland` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `tottenham` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `burnley` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `westham` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `wolverhampton` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ အင်္ဂလန်ဘောလုံး |
+| `realmadrid` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `barcelona` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `atletico` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `bayern` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `dortmund` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `leverkusen` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `psg` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `intermilan` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `acmilan` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `juventus` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `napoli` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `asroma` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `ajaxamsterdam` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `psv` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `benfica` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `fcporto` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `sportingcp` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `celtic` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `galatasaray` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+| `fenerbahce` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
+
 </details>
 
 <a id="actions"></a>
 
 ## လုပ်ဆောင်ချက်များ
 
-တစ်ယောက်ယောက်က တစ်ခုခု လုပ်နေတာပါ။ လူ ဒါမှမဟုတ် တိရစ္ဆာန်ကို ရှေ့မှာ ရေးပါ: `girl typing: Su`။ အောက်ပါ ဇာတ်ကောင်တိုင်းက လုပ်ဆောင်ချက်အားလုံး လုပ်နိုင်ပါတယ်: `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `student`, `teacher`, `developer`, `boss`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`, `baby`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`။
+တစ်ယောက်ယောက်က တစ်ခုခု လုပ်နေတာပါ။ လူ ဒါမှမဟုတ် တိရစ္ဆာန်ကို ရှေ့မှာ ရေးပါ: `girl typing: Su`။ အောက်ပါ ဇာတ်ကောင်တိုင်းက လုပ်ဆောင်ချက်အားလုံး လုပ်နိုင်ပါတယ်: `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `student`, `teacher`, `developer`, `boss`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`, `baby`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `footballer`, `goalkeeper`, `referee`, `footballmanager`, `footballfan`, `commentator`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`။
 
 **တိရစ္ဆာန်နဲ့ တခြားဇာတ်ကောင်များ (Animals and other characters)။** ဇာတ်ကောင်တိုင်းက လုပ်ဆောင်ချက်အားလုံး လုပ်နိုင်ပါတယ်။ တိရစ္ဆာန်၊ ရဲ၊ ဘုရင်၊ စက်ရုပ် စသဖြင့်ပါ။
 
@@ -1973,9 +2126,9 @@ man reading: ည
 ````
 
 <details>
-<summary>လုပ်ဆောင်ချက် 122 ခုလုံး</summary>
+<summary>လုပ်ဆောင်ချက် 139 ခုလုံး</summary>
 
-`typing`, `using phone`, `calling`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
+`typing`, `using phone`, `calling`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `shooting ball`, `dribbling`, `passing ball`, `heading ball`, `overhead kick`, `saving goal`, `taking penalty`, `taking free kick`, `tackling`, `throwing in`, `juggling ball`, `celebrating goal`, `lifting trophy`, `showing yellow card`, `showing red card`, `blowing whistle`, `waving scarf`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
 
 </details>
 
@@ -2047,7 +2200,7 @@ girl မြမြ (happy): ဖိုးဝရေ၊ ပြန်လာပြီ!
 ```
 ````
 
-**ဇာတ်ကောင်များ:** `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `baby`, `student`, `teacher`, `boss`, `developer`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`
+**ဇာတ်ကောင်များ:** `man`, `woman`, `boy`, `girl`, `mother`, `father`, `grandma`, `grandpa`, `baby`, `student`, `teacher`, `boss`, `developer`, `doctor`, `chef`, `farmer`, `police`, `hacker`, `hero`, `villain`, `king`, `queen`, `robot`, `ghost`, `cat`, `dog`, `bunny`, `bear`, `duck`, `elephant`, `lion`, `monkey`, `pig`, `cow`, `frog`, `owl`, `nurse`, `firefighter`, `builder`, `scientist`, `astronaut`, `artist`, `singer`, `shopkeeper`, `monk`, `princess`, `fairy`, `wizard`, `pirate`, `clown`, `alien`, `tiger`, `panda`, `fox`, `mouse`, `sheep`, `horse`, `chicken`, `penguin`, `turtle`, `giraffe`, `crocodile`, `squirrel`, `judge`, `lawyer`, `pilot`, `reporter`, `dentist`, `mechanic`, `waiter`, `soldier`, `driver`, `courier`, `athlete`, `coach`, `tailor`, `barber`, `photographer`, `detective`, `electrician`, `plumber`, `gardener`, `fisherman`, `accountant`, `operator`, `patient`, `tourist`, `sailor`, `boxer`, `miner`, `dancer`, `bride`, `groom`, `footballer`, `goalkeeper`, `referee`, `footballmanager`, `footballfan`, `commentator`, `devopsengineer`, `sreengineer`, `platformengineer`, `sysadmin`
 
 **ခံစားချက်များ:** `calm`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`, `sleeping`, `romance`
 
@@ -3172,6 +3325,162 @@ streak: Every day -> levels: Next level
 ```
 ````
 
+<a id="football"></a>
+
+## ဘောလုံး
+
+Premier League နဲ့ ဥရောပဖလားတွေအတွက်: ပွဲရလဒ်၊ ဇယား၊ လူစာရင်း၊ ကစားသမားနဲ့ စည်းမျဉ်းများ။
+
+Badge နဲ့ ဖလားတွေက အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတာပါ။ တကယ့်ဟာတွေက ကုန်အမှတ်တံဆိပ် ဖြစ်လို့ပါ။ သုံးခွင့်ရှိတဲ့ တကယ့်ပုံကို ပြချင်ရင် Picture နဲ့ ထည့်ပါ။
+
+**ပွဲရလဒ် (Match result)။** ဂိုးအားလုံး ရေးထားရင် ရမှတ်က ဂိုးနဲ့အတူ တက်သွားတယ်။ ကွင်းထဲမှာ: penalty, own goal, miss, yellow, red, sub ဒါမှမဟုတ် var။
+
+````text
+```match
+title: Premier League
+Arsenal 2 - 1 Chelsea
+time: FT
+place: ဥပမာ ပွဲ
+- 23' Arsenal: ကစားသမား ၇
+- 40' Chelsea: ကစားသမား ၄ (yellow)
+- 51' Chelsea: ကစားသမား ၉ (penalty)
+- 78' Arsenal: ကစားသမား ၁၁
+```
+````
+
+**ပွဲကြိုတင်မိတ်ဆက် (Match preview)။** ရမှတ် မရေးရင် VS လို့ ပြတယ်။
+
+````text
+```match
+title: Champions League
+Real Madrid vs Man City
+time: ဗုဒ္ဓဟူး 1:30 AM
+place: Madrid
+```
+````
+
+**အမှတ်ပေးဇယား (League table)။** အသင်းတစ်သင်းကို တစ်ကြောင်း: နာမည်၊ colon နဲ့ ဂဏန်းများ။ top နဲ့ bottom က ထိပ်ဆုံးနဲ့ အောက်ဆုံးအသင်းတွေကို အရောင်ခြယ်တယ်။ အသင်း ၂၀ အထိ။
+
+````text
+```league
+title: ဇယား (ဥပမာ)
+Arsenal: 10 7 2 1 23
+Liverpool: 10 6 3 1 21
+Man City: 10 6 2 2 20
+Chelsea: 10 5 3 2 18
+Everton: 10 2 3 5 9
+Leeds: 10 1 3 6 6
+top: 4
+bottom: 1
+```
+````
+
+**ကိုယ်ပိုင် column ပါတဲ့ ဇယား (Table with your own columns)။** columns က ဂဏန်းတွေကို နာမည်ပေးတယ်။ ဂိုးသွင်းအများဆုံး၊ ရမှတ် ဒါမှမဟုတ် တခြားဟာတွေအတွက်။
+
+````text
+```league
+title: ဂိုးသွင်းအများဆုံး (ဥပမာ)
+columns: ပွဲ ဂိုး
+:footballer: ကစားသမား ၉: 10 11
+:footballer: ကစားသမား ၁၀: 10 8
+:footballer: ကစားသမား ၇: 9 7
+```
+````
+
+**နာမည်ပါတဲ့ လူစာရင်း (Line-up with names)။** ပထမတစ်ကြောင်းက ဂိုးသမား၊ ပြီးရင် ကစားသမားတန်း တစ်တန်းကို တစ်ကြောင်း။ နာမည်ရှေ့က နံပါတ်က မရေးလည်းရတယ်။
+
+````text
+```lineup
+team: Liverpool
+coach: နည်းပြ
+1 အောင်
+2 ကိုကို, 4 မင်းမင်း, 5 ဇော်, 3 ထွန်း
+8 ဟိန်း, 6 နေ, 10 ဖြိုး
+7 ကျော်, 9 လင်း, 11 စိုး
+```
+````
+
+**Formation ကနေ လူစာရင်း (Line-up from a formation)။** ၁ ကနေ ၁၁ အထိ နံပါတ်ပဲ ပြတယ်။
+
+````text
+```lineup
+team: Barcelona
+formation: 4-2-3-1
+```
+````
+
+**ပွဲစဉ်နဲ့ ရလဒ်များ (Fixtures and results)။** Colon နောက်မှာ အချိန်၊ ဒါမှမဟုတ် အသင်း ၂ သင်းကြားမှာ ရမှတ်။
+
+````text
+```fixtures
+title: ဒီအပတ် ပွဲစဉ် (ဥပမာ)
+Arsenal - Chelsea: စနေ 19:30
+Liverpool - Everton: တနင်္ဂနွေ 21:00
+Newcastle 2 - 2 Tottenham: FT
+```
+````
+
+**ကိုယ့်အသင်း (Your own team)။** ဘယ်အသင်းနာမည်မဆို ရှေ့ဆုံးစာလုံးတွေနဲ့ ကိုယ်ပိုင်အရောင်ပါတဲ့ badge ရတယ်။
+
+````text
+```fixtures
+title: ရပ်ကွက်ဖလား
+Yangon Stars - Mandalay Boys: စနေ ညနေ ၄ နာရီ
+Bago FC - Pathein Lions: တနင်္ဂနွေ
+```
+````
+
+**အသင်းဂျာစီနဲ့ ကစားသမား (A player in the shirt of a club)။** အသင်း၊ နံပါတ် ဒါမှမဟုတ် နှစ်ခုလုံး ရေးပါ၊ ပြီးရင် = နဲ့ နာမည်။
+
+````text
+```motion
+footballer: Arsenal 7 = ကစားသမား ၇
+girl shooting ball: Barcelona = စုစု
+goalkeeper: Chelsea 1 = ဂိုးသမား
+```
+````
+
+**စာထဲက badge များ (Badges in any text)။** အသင်းနာမည်ကို colon ၂ ခုကြားမှာ ရေးပါ။ အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge ဖြစ်ပြီး တကယ့် badge မဟုတ်ပါဘူး။
+
+````text
+## ဘယ်အသင်း အားပေးလဲ?
+
+- :arsenal: Arsenal
+- :liverpool: Liverpool
+- :real-madrid: Real Madrid
+````
+
+**ကိုယ့်အသင်းအတွက် badge (A badge for your team)။** စာလုံး ၂ လုံးကနေ ၄ လုံး၊ အရောင်ကို အဆုံးမှာ ကွင်းနဲ့ ရေးပါ။
+
+````text
+```motion
+club: YGN = Yangon (green)
+club: MDY = Mandalay (orange)
+```
+````
+
+**ရမှတ်ပြဘုတ်၊ formation နဲ့ ဘောလုံးပိုင်ဆိုင်မှု (Scoreboard, formation and possession)။** ကိုယ့်ဂဏန်းတွေ ထည့်လို့ရတဲ့ ပုံများ။
+
+````text
+```motion
+scoreboard: Arsenal 2 - 1 Chelsea
+formation: 4-4-2 = 4-4-2
+possession: 58% = ဘောလုံးပိုင်ဆိုင်မှု
+```
+````
+
+| ခေါင်းစဉ် | Theme | လှုပ်ရှားတဲ့ပုံများ | New video ထဲက script များ |
+|---|---|---|---|
+| Match day | `epl` | stadium, scoreboard, footballer shootingball, footballer celebratinggoal | Match result, Match preview |
+| League table | `epl` | leaguetable, leaguetrophy, footballfan, club | League table of the week |
+| European nights | `uefa` | europeancup, europatrophy, conferencetrophy, knockout | Champions League: how it works |
+| Player profile | `champions` | footballer, goalkeeper, footballer dribbling, bestplayer | Player profile |
+| Tactics | `matchday` | formation, footballmanager, possession, footballer passingball | Tactics: 4-3-3 |
+| Rules for beginners | `skyblue` | offside, varcheck, referee showingyellowcard, footballer takingpenalty | Offside in 30 seconds, Yellow and red cards |
+| Trophies and awards | `champions` | leaguetrophy, domesticcup, goldenboot, footballer liftingtrophy | The champions |
+| Transfers and news | `europa` | footballshirt, commentator, footballmanager signingcontract, substitution | Transfer news |
+| Quiz for fans | `derby` | footballfan, footballfan wavingscarf, penaltyshootout, goalkeeper savinggoal | Football quiz |
+
 <a id="themes-patterns-styles-and-fonts"></a>
 
 ## Theme, pattern, style နဲ့ font များ
@@ -3221,6 +3530,13 @@ Video တစ်ခုလုံးအတွက် **Design** မှာ ရွေ�
 | `speaking` | Speaking | စကားပြောနဲ့ အသံထွက် |
 | `exam` | Exam | စာမေးပွဲ၊ စာကျက်နည်း။ လင်းပြီး ငြိမ်း |
 | `kids` | Kids | ကလေးငယ်သင်ခန်းစာ။ လင်းပြီး တောက်ပ |
+| `epl` | EPL | Premier League၊ ဇယားနဲ့ ရလဒ်များ |
+| `uefa` | UEFA nights | Champions League ညများ |
+| `europa` | Europa | Europa League၊ အပြောင်းအရွှေ့နဲ့ သတင်း |
+| `matchday` | Matchday | ပွဲနေ့၊ နည်းဗျူဟာ။ ကွင်းလို အစိမ်းရောင် |
+| `derby` | Derby | ဒါဘီပွဲ၊ ပရိသတ်အတွက် quiz |
+| `skyblue` | Sky blue | စည်းမျဉ်း၊ အစပြုသူအတွက် ဘောလုံး။ အလင်းရောင် |
+| `champions` | Champions | ဖလား၊ ဗိုလ်လုပွဲ၊ ကစားသမား။ အနက်နဲ့ ရွှေရောင် |
 
 ### Pattern များ: `@pattern`
 
@@ -3235,6 +3551,8 @@ Video တစ်ခုလုံးအတွက် **Design** မှာ ရွေ�
 | `gradient` | Gradient | ရိုးရှင်းပြီး ခေတ်မီ |
 | `plain` | Plain | Code၊ ဖတ်ရအလွယ်ဆုံး |
 | `notebook` | Notebook | မျဉ်းပါတဲ့ စာရွက်။ handwritten style နဲ့ တွဲသုံးပါ |
+| `pitch` | Pitch | အပေါ်ကမြင်ရတဲ့ ဘောလုံးကွင်း။ နည်းဗျူဟာနဲ့ ပွဲများ |
+| `stars` | Stars | အရွယ်စုံ ကြယ်များ။ ချန်ပီယံ၊ ဗိုလ်လုပွဲနဲ့ ဆုများ |
 
 ### Style များ: `@style`
 
@@ -3364,6 +3682,7 @@ Video တစ်ခုလုံးအတွက် **Design** မှာ ရွေ�
 | For toddlers | Bunny goes to sleep, Sharing the ball, Animal sounds, Count to five, Clean and shiny, Rain and rainbow |
 | Software and programming | Go: goroutines, PHP: how a page is made, Laravel: from route to page, Goravel: Laravel style in Go, JavaScript: the event loop, TypeScript: catch bugs early, React: state and render, Vue: data that updates itself, Angular: services and injection, Node.js: a small server, Python: first steps, Web app: behind a login, How software is built, A day of a software engineer, What I learned today |
 | DevOps, SRE and platform | DevOps: what is it?, CI/CD: from push to production, Canary or blue-green?, Docker: image and container, Kubernetes: it heals itself, Infrastructure as code, Cloud: how a site stays up, Linux: when a server is slow, DNS: from a name to a number, Logs, metrics and traces, SRE: the error budget, Incident at 2 AM, Postmortem without blame, Platform engineering: the golden path, Backups: 3-2-1 |
+| Football | Match result, Match preview, League table of the week, Champions League: how it works, Player profile, Tactics: 4-3-3, Offside in 30 seconds, Yellow and red cards, The champions, Transfer news, Football quiz |
 | English lessons | Word of the day, Greetings: listen and repeat, At a coffee shop, How an English sentence is built, Past, present and future, In, on or at?, Ship or sheep?, Words that people say wrong, 3 mistakes Burmese speakers make, Idiom: a piece of cake, Listening: what did they say?, Write a better paragraph, Job interview: tell me about yourself, Travel: at the airport, ABC for beginners, Learn English in 15 minutes a day |
 | TikTok and Facebook trends | 3 mistakes, Top 5, Quiz: guess the answer, This or that, POV story, Day in my life, Myth or fact, Before and after, Wait for the end, Pack an order, Answer a comment, Customer chat |
 | Phone chats | Messenger order, Viber customer service, WhatsApp appointment, SMS warning, Group chat story, Instagram DM, dark |

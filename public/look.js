@@ -45,11 +45,19 @@ const THEME_SEEDS = {
   speaking: ['Speaking', '#4F1D5B', '#FFC2E8', '#FFD166'],
   exam: ['Exam', '#F8F4E6', '#1E4FA3', '#B5381E'],
   kids: ['Kids', '#FFF1B8', '#C2255C', '#1B5FAF'],
+  // For football. The colors are our own: these are not the brands of the competitions.
+  epl: ['EPL', '#35093D', '#3DF5A0', '#FF6FA5'],
+  uefa: ['UEFA nights', '#0A1550', '#8FE0FF', '#E3C2FF'],
+  europa: ['Europa', '#1B1410', '#FF9A3D', '#FFE08A'],
+  matchday: ['Matchday', '#14663A', '#FFE45C', '#FFB08A'],
+  derby: ['Derby', '#9C1226', '#FFFFFF', '#9FD8FF'],
+  skyblue: ['Sky blue', '#CBE8FA', '#143E7D', '#A3262A'],
+  champions: ['Champions', '#14110A', '#FFD25A', '#FF9F7A'],
 };
 export const THEMES = Object.fromEntries(Object.entries(THEME_SEEDS).map(([id, [name, bg, accent, hot]]) => [id, { name, bg, accent, hot }]));
 
 export const PATTERNS = {
-  grid: 'Grid', dots: 'Dots', lines: 'Lines', diagonal: 'Diagonal', circuit: 'Circuit', binary: 'Binary', gradient: 'Gradient', plain: 'Plain', notebook: 'Notebook',
+  grid: 'Grid', dots: 'Dots', lines: 'Lines', diagonal: 'Diagonal', circuit: 'Circuit', binary: 'Binary', gradient: 'Gradient', plain: 'Plain', notebook: 'Notebook', pitch: 'Pitch', stars: 'Stars',
 };
 
 export const STYLES = {
@@ -268,6 +276,34 @@ function paint(ctx, c, W, H) {
         ctx.lineTo(x += (1 + Math.floor(random() * 4)) * 60 * side, y);
       }
       break;
+    case 'pitch': {
+      // A football pitch from above, mown in stripes.
+      ctx.fillStyle = c.faint(0.045);
+      const wide = W > H;
+      const long = wide ? W : H;
+      for (let i = 0; i < 6; i++) if (wide) ctx.fillRect((i * W) / 6, 0, W / 12, H); else ctx.fillRect(0, (i * H) / 6, W, H / 12);
+      ctx.strokeStyle = c.faint(0.12);
+      ctx.lineWidth = 5;
+      ctx.rect(24, 24, W - 48, H - 48);
+      if (wide) { ctx.moveTo(W / 2, 24); ctx.lineTo(W / 2, H - 24); } else { ctx.moveTo(24, H / 2); ctx.lineTo(W - 24, H / 2); }
+      const r = long * 0.09;
+      ctx.moveTo(W / 2 + r, H / 2);
+      ctx.arc(W / 2, H / 2, r, 0, 7);
+      for (const s of [0, 1]) {
+        const [w, h] = wide ? [W * 0.11, H * 0.52] : [W * 0.52, H * 0.11];
+        if (wide) ctx.rect(s ? W - 24 - w : 24, (H - h) / 2, w, h); else ctx.rect((W - w) / 2, s ? H - 24 - h : 24, w, h);
+      }
+      break;
+    }
+    case 'stars':
+      ctx.fillStyle = c.faint(0.1);
+      for (let i = 0; i < 46; i++) {
+        const [x, y, r] = [random() * W, random() * H, 8 + random() * 22];
+        const a = random() * 6;
+        for (let j = 0; j <= 10; j++) { const d = j % 2 ? r * 0.42 : r; const q = a + (j * Math.PI) / 5; ctx[j ? 'lineTo' : 'moveTo'](x + Math.cos(q) * d, y + Math.sin(q) * d); }
+      }
+      ctx.fill();
+      return;
     case 'binary':
       ctx.font = `400 34px ${MONO}`;
       ctx.textAlign = 'center';

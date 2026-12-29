@@ -38,7 +38,7 @@ ON users (email);
 
 const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
 
-export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics, lessonTopics, own }) {
+export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics, lessonTopics, own, words, values, moods, hair, hats }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
   return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
@@ -75,11 +75,18 @@ ${blocks}
 Names for \`motion\` blocks and what each drawing does. Write one per line as \`name: label\`. To show direction, connect them with arrows on one line: \`server: API -> database: Data\`. \`-->\` is dashed, \`<->\` goes both ways.
 ${list(motions)}
 
+A color (a name or #2f7fd6) and a speed (slow, fast or 1.5x) can follow in brackets: \`server: API (green, slow)\`. Some drawings have words inside. Replace them in the same order in quotation marks before the label, with words of about the same length, when they do not fit what the scene is about: \`pipeline "Lint, Test, Release": CI/CD\`. These have words:
+${Object.entries(words).map(([name, list]) => `- \`${name}\`: ${list.join(', ')}`).join('\n')}
+
+These take a value after the colon, and a label after \` = \`: \`calculator: 7 - 4 = Cost\`. Use the real values of the scene:
+${Object.entries(values).map(([name, { note, examples: list }]) => `- \`${name}: ${list[0]}\`. ${note}`).join('\n')}
+
 # Actions
 
-To show someone doing something, write a person and then an action on a line of a \`motion\` block, as in \`girl typing: Su\`. Use the same person for the same character in every scene.
+To show someone doing something, write a person or an animal and then an action on a line of a \`motion\` block, as in \`girl typing: Su\` or \`bear watching youtube: Toddy\`. The name goes after the colon. Use the same one for the same character in every scene.
 
-- People: ${doers.join(', ')}
+- People and animals: ${doers.join(', ')}
+- In brackets after the label, when it fits: a face (${moods.join(', ')}), hair (${hair.join(', ')}, as in \`curly hair\`), \`glasses\` or one of ${hats.join(', ')}: \`girl typing: Su (happy, curly hair, glasses)\`
 - Actions: ${deeds.join(', ')}
 - For a device, write it after the action, as in \`boy typing computer\` or \`girl playing game phone\`. Devices: laptop, computer, tablet, phone, tv (only for watching).
 
@@ -90,7 +97,7 @@ A \`dialogue\` block shows characters who speak in speech bubbles, each with the
 - Characters: ${speakers.join(', ')}
 - Feelings: ${feelings.join(', ')}
 
-Characters can do something while they talk: write an action in the same brackets, as in \`man Ko Ko (happy, using phone): words\`. It goes on until that character gets another action, and \`(standing)\` stops it. \`man Ko Ko (typing):\` without words at the top means that they do it from the start. Use the actions from "Actions" above, only when they fit the story, and only for: ${doers.join(', ')}.
+Characters can do something while they talk: write an action in the same brackets, as in \`man Ko Ko (happy, using phone): words\`. It goes on until that character gets another action, and \`(standing)\` stops it. \`man Ko Ko (typing):\` without words at the top means that they do it from the start. Use the actions from "Actions" above, only when they fit the story. Every character can do them.
 
 # Business videos
 
@@ -98,6 +105,8 @@ For company pages, products, results, jobs and events:
 
 - Address the customer. Open with their problem or a surprising number, then one benefit in each scene. End with a \`cta\` block instead of a quote.
 - Use \`stats\`, \`chart\`, \`timeline\`, \`compare\` and \`testimonial\` where they fit, at most one in a scene. At most 4 numbers in \`stats\`, 6 values in a chart, 5 dates in a timeline and 4 short points on each side of a comparison.
+- The moving drawings below can stand in a box or in text too: \`:dinosaur: Rex -> :bird: Bird\`. When an icon has the same name, \`:cat-pic:\` is the drawing.
+- Boxes and arrows of \`flow\` and \`sequence\` can have a color when it has a meaning, such as red for an error: \`Client (blue) -> Server: request (red)\`. Without words the color goes inside the arrow: \`A -(red)-> B\`, also in a \`motion\` block. \`boxes{blue} arrows{orange}\` after \`flow\` colors all the others.
 - For a workflow: \`process\` (steps in order), \`cycle\` (steps that repeat, 3 to 6), \`lanes\` (which team does what, at most 4 teams), \`kanban\` (to do, doing, done) and \`checklist\`. For marketing: \`funnel\`, \`features\` (benefits with icons), \`pricing\` (at most 3 plans, \`:star:\` before the recommended one), \`offer\` (old and new price), \`announce\` (news, an opening, a holiday), \`event\` (an invitation; write the date as 17 April), \`product\` (one product; \`photo:\` only with a picture name that I give you, \`width:\` and \`height:\` only if I ask for a size; without a photo, write \`icon:\` and an icon name that fits the product) and \`swot\`. At most 5 steps, stages or cards in one block, each with only a few words.
 - For short videos on TikTok, Facebook or Reels: \`hook\` as the first scene (1 to 3 lines, at most 5 words each), \`poll\` (a question, 2 to 4 answers and a note that asks for a comment), \`quiz\` (\`[x]\` before the right answer, \`time:\` in seconds and \`answer:\`), \`comment\` (only a real comment that I give you) and \`top\` (a countdown with the best one last, 3 to 5 lines), \`chat\` (\`Name: message\` lines, \`Me:\` on the right, at most 8 short messages, only as a made-up example or from messages that I give you. \`chat messenger\`, \`viber\`, \`whatsapp\`, \`telegram\`, \`instagram\`, \`sms\` or \`imessage\` looks like that app, and then \`time: 9:41 AM\` and \`status: Online\` can be added. \`Customer: photo: :gift:\` is a place for a photo that I add later) and \`follow\` as the last scene (\`title:\`, \`name:\` of the page and \`button:\`). Keep the whole video short, and do not promise something in the hook that the video does not show.
 - To start a trend: \`challenge\` (\`title:\`, 2 to 5 safe and simple rules with -, \`tag:\` and \`note:\`), \`blank\` (\`text:\` with ____ for the empty place, and \`answer:\` or none), \`spin\` (\`question:\` and 2 to 8 short choices with -, \`[x]\` before the result, \`wait: 3\` for a pause of 0.5 to 15 seconds before it turns) and \`tier\` (lines such as \`S: Tea, Coffee\`). For several openings to test, write \`or:\` on its own line between them in one \`hook\` block.
@@ -128,7 +137,7 @@ For people who speak Burmese. Explain in simple Burmese, and keep the English ex
 - These blocks are read aloud also when the scene has a voice paragraph, so do not repeat their text in it.
 - Drawings for lessons take the words of the lesson after the name. Always use the words that the scene is about:
 ${Object.entries(own).map(([name, { quoted, note, examples: [, ...list] }]) => `  - ${list.slice(0, 2).map((x) => `\`${name}${quoted ? ` "${x}"` : `: ${x}`}\``).join(' or ')}. ${note}`).join('\n')}
-- A color and a speed (slow or fast) can follow in brackets: \`flashcard: orange (blue, slow)\`.
+- A color (a name or #2f7fd6), a speed (slow, fast or 1.5x) or the seconds for one word or card (4s) can follow in brackets: \`flashcard: orange (blue, slow)\`. A part of a sentence can have its own color: \`sentence: She | reads (verb, red) | books\`.
 - Test people with a \`quiz\` or a \`blank\`, and check every sentence, meaning and sound.
 
 ${Object.values(lessonTopics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings ${t.motions.join(', ')}`).join('\n')}

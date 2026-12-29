@@ -210,6 +210,9 @@ dialog h2 { font-size: 19px; }
 .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
 .icons button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 6px; font-size: 12px; }
 .icons svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.icons.drawings { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.drawings canvas { width: 80px; height: 80px; border-radius: 8px; }
+.drawings span { overflow-wrap: anywhere; }
 #guide input[type=search] { width: min(360px, 100%); }
 .tones { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 .tones button { display: grid; gap: 3px; text-align: left; padding: 8px; white-space: normal; }
@@ -267,9 +270,18 @@ code { font-family: "Plex Mono", monospace; font-size: .93em; }
 #splits > div { position: relative; }
 #splits > div > div { position: absolute; left: 20px; right: 24px; border-top: 1.5px dashed #9aa8c2; }
 #splits span { position: absolute; right: 0; top: 0; transform: translateY(-50%); padding-left: 10px; background: var(--sheet); color: var(--soft); font-size: 12px; line-height: 1.4; }
-#guide .maker .fields { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
-#guide .maker label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
-#guide .maker label:has(#own-text) { flex: 1 1 280px; }
-#guide .maker .examples { grid-template-columns: 1fr; }
-#guide .maker .problem { min-height: 1.4em; margin: 0 0 6px; }
+.examples article.open { grid-column: 1 / -1; }
+.examples .custom:not([hidden]) { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 10px; }
+.custom label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+.custom .fields, .custom .line { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+.custom .line { margin-bottom: 8px; gap: 8px; }
+.custom .line input { flex: 1 1 130px; min-width: 0; }
+.custom .own-value { margin-bottom: 8px; }
+.custom .own-text { margin-bottom: 8px; }
+.custom .own-label { flex: 1 1 160px; }
+.custom .own-tone span, .custom .colors { display: flex; gap: 6px; }
+.custom input[type=number] { width: 84px; }
+.custom input[type=color]:not([hidden]) { width: 44px; height: auto; padding: 2px; align-self: stretch; }
+.custom .problem { min-height: 1.4em; margin: 4px 0 6px; }
+.custom .ideas { margin-bottom: 0; }
 .ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }

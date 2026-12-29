@@ -53,7 +53,7 @@ test('words for other fields find their drawings', () => {
 
 test('a person can do an action', () => {
   for (const [line, name] of [['girl typing', 'girl typing'], ['Mom using phone', 'mother texting'], ['grandpa is watching YouTube', 'grandpa youtube'], ['man on facebook', 'man facebook'], ['person reading', 'man reading'], ['boy eating', 'boy eating'], ['watching facebook', 'facebook']]) assert.equal(motionFor(line), name, line);
-  for (const line of ['boy server', 'cat typing', 'typing girl', 'girl', 'the', '']) assert.ok(!motionFor(line)?.includes(' '), line);
+  for (const line of ['boy server', 'typing girl', 'girl', 'the', '']) assert.ok(!motionFor(line)?.includes(' '), line);
   assert.deepEqual(block('girl using phone: Su').visual.items, [{ name: 'girl texting', label: 'Su' }]);
 });
 
@@ -68,7 +68,7 @@ test('an action can name its device or what is played', () => {
     assert.equal(motionFor(`girl ${said}`), `girl ${name}`, said);
     assert.equal(motionFor(`Mom is ${said}`), `mother ${name}`, said);
   }
-  for (const said of ['watching', 'cat typing', 'typing girl', 'laptop typing words', 'reading unicorn', 'playing unicorn', 'my server']) assert.ok(!motionFor(said)?.includes(' '), said);
+  for (const said of ['watching', 'typing girl', 'laptop typing words', 'reading unicorn', 'playing unicorn', 'my server']) assert.ok(!motionFor(said)?.includes(' '), said);
   assert.equal(motionFor('girl playing unicorn'), undefined);
 });
 

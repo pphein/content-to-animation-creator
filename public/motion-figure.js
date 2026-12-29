@@ -1,7 +1,7 @@
 // The people in the moving drawings: one body and face, with hair, clothes and
 // a mood as options, so that many characters can share it.
 import { contrast } from './look.js';
-import { TAU, at, box, dot, faded, line, shape, smooth, wave, words } from './motion-parts.js';
+import { TAU, at, box, dot, faded, line, natural, shape, smooth, wave, words } from './motion-parts.js';
 
 const INK = '#2B2233';
 const WHITE = '#FFFFFF';
@@ -15,7 +15,7 @@ export function tints(c) {
   const bg = c.sky ?? c.bg; // `sky` is the background in motion-bright.js
   const light = contrast(bg, WHITE) < contrast(bg, '#000000');
   const pick = (onDark, onLight, other) => seen(bg, light ? [onLight, onDark] : [onDark, onLight], other);
-  return { skin: pick('#FFC08A', '#E8935A', c.tones.orange), hair: pick('#9A6240', '#5C3A25', c.text), ink: INK, cloth: dark ? c.line : c.text, grey: dark ? c.text : c.dim, white: dark ? c.text : c.panel, dark: dark ? c.panel : c.text };
+  return { skin: c.fur ?? pick('#FFC08A', '#E8935A', c.tones.orange), hair: pick('#9A6240', '#5C3A25', c.text), ink: INK, cloth: dark ? c.line : c.text, grey: dark ? c.text : c.dim, white: dark ? c.text : c.panel, dark: dark ? c.panel : c.text };
 }
 
 export function curve(ctx, x, y, r, from, to, width, color) {
@@ -36,7 +36,8 @@ function oval(ctx, x, y, rx, ry, fill) {
 
 // Eyes and mouth for a head of radius 35 around 0, 0. While
 // `talking`, the mouth moves and the eyes keep the mood.
-export function face(ctx, t, c, mood = 'smile', talking = mood === 'talk') {
+export const face = (ctx, ...rest) => natural(() => drawFace(ctx, ...rest));
+function drawFace(ctx, t, c, mood = 'smile', talking = mood === 'talk') {
   const ink = c.ink ?? c.bg;
   const lid = t % 3.1 > 2.95 ? 0.15 : 1;
   const eyes = (rx = 4.2, ry = 5.2, dx = 0, dy = 3) => { for (const x of [-12, 12]) oval(ctx, x + dx, dy, rx, ry * lid, ink); };
@@ -116,7 +117,7 @@ export function face(ctx, t, c, mood = 'smile', talking = mood === 'talk') {
   }
 }
 
-function hairBack(ctx, style, color) {
+export function hairBack(ctx, style, color) {
   if (style === 'long') box(ctx, -42, -40, 84, 92, [40, 40, 18, 18], color);
   if (style === 'bob') box(ctx, -42, -40, 84, 70, [40, 40, 20, 20], color);
   if (style === 'bun') dot(ctx, 0, -46, 15, color);
@@ -145,6 +146,71 @@ function hairFront(ctx, style, color) {
   }
 }
 
+// For motion-costumes.js: what a character is drawn with, instead of the drawing.
+let catching = null;
+export function caught(draw) {
+  const all = catching = [];
+  try { draw(); } finally { catching = null; }
+  return all[0];
+}
+export const catches = (what) => { catching?.push(what); return !!catching; };
+
+export const spectacles = (ctx) => {
+  for (const s of [-1, 1]) curve(ctx, s * 13, 3, 10.5, 0, TAU, 3.2, INK);
+  line(ctx, [[-3, 2], [3, 2]], 3.2, INK);
+};
+
+// What someone has on the head.
+export const WEAR = {
+  headset(ctx) {
+    curve(ctx, 0, -4, 40, Math.PI * 1.05, Math.PI * 1.95, 6, INK);
+    for (const s of [-1, 1]) box(ctx, s * 38 - 7, -10, 14, 24, 6, INK);
+    line(ctx, [[-38, 12], [-30, 24], [-14, 25]], 4, INK);
+  },
+  helmet(ctx, c) {
+    ctx.fillStyle = c.tones.yellow;
+    ctx.beginPath();
+    ctx.arc(0, -14, 39, Math.PI, 0);
+    ctx.fill();
+    box(ctx, -45, -19, 90, 9, 4, c.tones.orange);
+  },
+  cap(ctx, c) {
+    ctx.fillStyle = c.tones.blue;
+    ctx.beginPath();
+    ctx.arc(0, -15, 38, Math.PI, 0);
+    ctx.fill();
+    box(ctx, -6, -21, 58, 9, 5, c.tones.red);
+  },
+  hat(ctx, c) {
+    oval(ctx, 0, -20, 58, 11, c.tones.yellow);
+    box(ctx, -31, -54, 62, 34, [18, 18, 0, 0], c.tones.yellow);
+    box(ctx, -31, -30, 62, 9, 0, c.tones.red);
+  },
+  crown(ctx, c) {
+    shape(ctx, [[-31, -24], [-34, -52], [-16, -38], [0, -58], [16, -38], [34, -52], [31, -24]], c.tones.yellow);
+    dot(ctx, 0, -33, 4.5, c.tones.red);
+  },
+  curl(ctx, c) { curve(ctx, 3, -40, 8, Math.PI * 0.6, Math.PI * 1.9, 4.5, tints(c).hair); },
+};
+// Glasses and hats, on anyone's head.
+export const extras = (ctx, c, who) => { if (who?.glasses) spectacles(ctx); WEAR[who?.wear]?.(ctx, c); };
+
+// The head of radius 35 around 0, 0.
+export function drawHead(ctx, t, c, { hair, hairColor, skin, mood, talking, dress, ink }) {
+  if (dress?.paint) { dress.paint(ctx, mood ?? 'smile', talking); return; }
+  dot(ctx, 0, 0, 35, skin);
+  hairFront(ctx, hair, hairColor);
+  // A villain's skin can be too dark for dark eyes.
+  face(ctx, t, contrast(ink, skin) >= 3 ? { ...c, ink } : c, mood, talking);
+}
+// Feelings and the dance have no `who`: c.solo is the one who does them.
+export function solo(c, options) {
+  const who = c.solo;
+  if (!who) return options;
+  const { hair = options.hair, dress } = who;
+  return { ...options, hair, dress, who, hairColor: dress?.hairColor ?? (who.grey ? tints(c).grey : undefined), skin: tints(c).skin, shirt: who.shirt ? c.tones[who.shirt] : dress?.shirt ?? options.shirt };
+}
+
 // Head and shoulders to the waist. Options:
 // shirt, hair (style), hairColor, skin, mood, raise (0 to 1: how far the right
 // arm is up), left and right (where a hand is, for holding things), edge (the
@@ -152,9 +218,12 @@ function hairFront(ctx, style, color) {
 // behind, chest and head: extra parts drawn at that depth.
 // act: { mood, talking, shirt } from a dialogue, used instead of the drawing's own.
 export function character(ctx, t, c, options = {}) {
-  const o = { ...options, ...options.act };
+  if (catches({ o: options, c })) return;
+  const o = solo(c, { ...options, ...options.act });
+  const { dress } = o;
   const k = tints(c);
-  const { shirt = c.accent, hair = 'short', hairColor = k.hair, skin = k.skin, mood = 'smile', raise = 0, talking, edge = c.bg } = o;
+  const shirt = c.tone ?? o.shirt ?? c.accent; // `tone` is a color that someone chose
+  const { hair = 'short', hairColor = k.hair, skin = k.skin, mood = 'smile', raise = 0, talking, edge = c.bg } = o;
   const breath = wave(t, 2.6) * 1.5;
   const y = -42 + breath * 1.6;
   const arm = (side, hand) => {
@@ -163,6 +232,7 @@ export function character(ctx, t, c, options = {}) {
     line(ctx, [[42 * side, 14 + breath], hand], 19, shirt);
     dot(ctx, hand[0], hand[1], 11, skin);
   };
+  dress?.behind?.(ctx, y);
   o.behind?.(y);
   at(ctx, 0, y, 1, () => hairBack(ctx, hair, hairColor));
   if (!o.left) {
@@ -176,13 +246,13 @@ export function character(ctx, t, c, options = {}) {
     dot(ctx, hand[0] + Math.sin(turn) * 7, hand[1] + Math.cos(turn) * 7, 11, skin);
   }
   box(ctx, -46, 0 + breath, 92, 94 - breath, [34, 34, 12, 12], shirt);
+  if (dress?.chest) { ctx.save(); ctx.beginPath(); ctx.roundRect(-46, breath, 92, 94 - breath, [34, 34, 12, 12]); ctx.clip(); at(ctx, 0, breath, 1, () => dress.chest(ctx, k)); ctx.restore(); }
   if (o.chest) at(ctx, 0, breath, 1, () => o.chest(k));
   box(ctx, -11, y + 24, 22, 26, 8, skin);
   at(ctx, 0, y, 1, () => {
-    dot(ctx, 0, 0, 35, skin);
-    hairFront(ctx, hair, hairColor);
-    // A villain's skin can be too dark for dark eyes.
-    face(ctx, t, contrast(k.ink, skin) >= 3 ? { ...c, ink: k.ink } : c, mood, talking);
+    drawHead(ctx, t, c, { hair, hairColor, skin, mood, talking, dress, ink: k.ink });
+    dress?.head?.(ctx, k);
+    extras(ctx, c, o.who ?? o.act);
     o.head?.(k);
   });
   if (o.left) arm(-1, o.left);
@@ -191,8 +261,11 @@ export function character(ctx, t, c, options = {}) {
 
 // A whole body for walking, running and dancing. The hips are at x, y. Angles
 // are [upper, lower] for each limb: 0 hangs down, positive points right.
-export function body(ctx, x, y, scale, t, c, { shirt = c.accent, legs, arms, lean = 0, mood, talking, hair = 'short', hairColor, over }) {
-  const k = tints(c);
+export function body(ctx, x, y, scale, t, c, options) {
+  if (catches({ o: options, c })) return;
+  const { shirt: usual = c.accent, legs, arms, lean = 0, mood, talking, hair = 'short', hairColor, over, who, skin, dress } = solo(c, options);
+  const shirt = c.tone ?? usual;
+  const k = { ...tints(c), ...(skin && { skin }) };
   const limb = (from, [a, b], length, width, color, end) => {
     const mid = [from[0] + Math.sin(a) * length, from[1] + Math.cos(a) * length];
     const tip = [mid[0] + Math.sin(b) * length, mid[1] + Math.cos(b) * length];
@@ -208,10 +281,11 @@ export function body(ctx, x, y, scale, t, c, { shirt = c.accent, legs, arms, lea
     limb([0, 0], legs[0], 25, 12, c.text, shoe);
     line(ctx, [[0, 0], up(38)], 26, shirt);
     at(ctx, ...up(74), 0.62, () => {
+      dress?.behind?.(ctx, 0);
       hairBack(ctx, hair, hairColor ?? k.hair);
-      dot(ctx, 0, 0, 35, k.skin);
-      hairFront(ctx, hair, hairColor ?? k.hair);
-      face(ctx, t, { ...c, ink: k.ink }, mood, talking);
+      drawHead(ctx, t, c, { hair, hairColor: hairColor ?? k.hair, skin: k.skin, mood, talking, dress, ink: k.ink });
+      dress?.head?.(ctx, k);
+      extras(ctx, c, who);
     });
     limb(up(38), arms[0], 19, 9, c.text, hand);
     over?.(up);

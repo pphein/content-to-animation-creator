@@ -4,7 +4,11 @@ import { ICONS } from './icons.js';
 export const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'gray'];
 const COLOR = `\\{(?:${COLORS.join('|')}):[^{}]+\\}`;
 const SPLIT = new RegExp(`(\\*\\*.+?\\*\\*|\`[^\`]+\`|==(?=\\S)[^=]+(?<=\\S)==|${COLOR}|:[a-z0-9-]+:)`);
-const isIcon = (s) => /^:[a-z0-9-]+:$/.test(s) && Object.hasOwn(ICONS, s.slice(1, -1));
+// Moving drawings can stand in text too, as ":dinosaur:". When an icon has the same
+// name, ":cat-pic:" is the drawing. motion.js fills this in, and render.js sets the time.
+export const pictures = { has: () => false, draw: () => {}, t: 0, c: null };
+export const isPicture = (name) => !Object.hasOwn(ICONS, name) && pictures.has(name.replace(/-pic$/, ''));
+const isIcon = (s) => /^:[a-z0-9-]+:$/.test(s) && (Object.hasOwn(ICONS, s.slice(1, -1)) || isPicture(s.slice(1, -1)));
 
 // Pieces of { text, style }. Style is '', 'bold', 'code', 'mark', 'icon' or a color.
 export function runs(text) {
@@ -46,4 +50,4 @@ export const masked = (text) => runs(text).map((r) => (r.style ? '_'.repeat(mark
 
 // Words written like an icon, standing alone, that are not one.
 export const unknownIcons = (text) => [...new Set([...text.matchAll(/(?<![\w:]):([a-z][a-z0-9-]+):(?![\w:])/g)].map((m) => m[1]))]
-  .filter((name) => !Object.hasOwn(ICONS, name));
+  .filter((name) => !Object.hasOwn(ICONS, name) && !isPicture(name));

@@ -908,7 +908,14 @@ let inserting = false;
 function insertInline(text) {
   $('text').focus();
   inserting = true;
-  if (text) document.execCommand('insertText', false, text);
+  // The first way can be undone with Ctrl+Z. It does nothing when the cursor was still in
+  // the script while the guide was open.
+  const area = $('text');
+  const was = area.value;
+  if (text) {
+    document.execCommand('insertText', false, text);
+    if (area.value === was) area.setRangeText(text, area.selectionStart, area.selectionEnd, 'end');
+  }
   else if ($('text').selectionStart < $('text').selectionEnd) document.execCommand('delete');
   inserting = false;
   typed();

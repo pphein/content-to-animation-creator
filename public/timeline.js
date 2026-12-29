@@ -144,7 +144,7 @@ export function entry(scene, take, start = 0) {
 // [step, seconds it needs] of the drawings with own words, also in a group.
 function ownEnds(v) {
   if (v.type === 'group') { const first = partStarts(v); return v.parts.flatMap((part, i) => ownEnds(part).map(([k, s]) => [first[i] + k, s])); }
-  return v.type === 'motion' ? v.items.flatMap((m, i) => (m.own ? [[i, secondsOf(m)]] : [])) : [];
+  return v.type === 'motion' ? v.items.flatMap((m, i) => (secondsOf(m) ? [[i, secondsOf(m)]] : [])) : [];
 }
 
 // Lets a scene end on a beat of the music, a moment later than before. Without a

@@ -1,6 +1,6 @@
 // Moving drawings for programming languages, frameworks and the work of a developer.
 // Same rules as motion.js.
-import { TAU, arrow, at, box, clamp, dot, during, faded, line, mixPoint, ring, smooth, tick, cross, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, clamp, dot, during, faded, line, mixPoint, ring, smooth, tick, cross, wave, wordOf, words, chosen, fit } from './motion-parts.js';
 
 // A box with a border, filled while `on` goes from 0 to 1.
 function tile(ctx, x, y, w, h, on, c, color = c.accent) {
@@ -45,13 +45,14 @@ export const DEV = {
     // Values go through a pipe from one goroutine to the other.
     const beat = t / 1.6;
     const p = beat % 1;
-    const n = Math.floor(beat) % 9 + 1;
+    const own = chosen()?.list;
+    const n = own ? own[Math.floor(beat) % own.length] : Math.floor(beat) % 9 + 1;
     tile(ctx, -72, 0, 48, 64, during(p, 0, 0.25, 0.1), c);
     tile(ctx, 72, 0, 48, 64, during(p, 0.78, 1, 0.1), c, c.tones.green);
     box(ctx, -46, -23, 92, 46, 9, c.line);
     box(ctx, -46, -17, 92, 34, 5, c.panel);
     const x = -60 + 120 * smooth((p - 0.12) / 0.7);
-    faded(ctx, during(p, 0.08, 0.86, 0.08), () => { dot(ctx, x, 0, 15, c.hot); words(ctx, String(n), x, 6.5, 19, c.bg, family); });
+    faded(ctx, during(p, 0.08, 0.86, 0.08), () => { dot(ctx, x, 0, 15, c.hot); fit(ctx, String(n), x, 6.5, 19, 26, c.bg, family); });
     words(ctx, 'ch <-', -62, 62, 20, c.text, family);
     words(ctx, '<-ch', 68, 62, 20, c.text, family);
     words(ctx, 'channel', 0, -40, 18, c.dim, family);
@@ -175,7 +176,8 @@ export const DEV = {
     // What is typed is in the model at once, and the other way round.
     const loop = t % 5;
     const typing = loop < 2.6;
-    const word = typing ? 'Aung'.slice(0, Math.floor(clamp(loop / 1.6) * 4)) : loop < 3.3 ? 'Aung' : 'Su Su';
+    const name = wordOf('Aung');
+    const word = typing ? name.slice(0, Math.floor(clamp(loop / 1.6) * name.length)) : loop < 3.3 ? 'Aung' : 'Su Su';
     const model = loop > 3.05 ? 'Su Su' : word;
     words(ctx, 'input', -58, -70, 17, c.dim, family);
     words(ctx, 'model', 58, -70, 17, c.dim, family);

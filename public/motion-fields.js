@@ -1,7 +1,7 @@
 // Moving drawings for many fields: business, health, science, industry, farming,
 // travel, shops, homes, nature, public life, sport and culture. Same rules as motion.js.
 import { INK, WHITE, oval, puff, star, wheel, withBright } from './motion-bright.js';
-import { TAU, arrow, at, box, clamp, cross, dot, during, faded, gear, line, ring, shape, smooth, tick, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, clamp, cross, dot, during, faded, gear, line, ring, shape, smooth, tick, wave, words, chosen, fit } from './motion-parts.js';
 import { curve, drop, heart } from './motion-figure.js';
 
 const STEEL = '#8A95A8';
@@ -29,9 +29,12 @@ const BUSINESS = withBright({
     box(ctx, -84, 60, 168, 12, 3, c.tones.orange);
     box(ctx, -94, 74, 188, 14, 4, c.tones.yellow);
   },
-  stocks(ctx, t, c) {
+  stocks(ctx, t, c, family) {
     // Candles rise and fall, and end higher.
-    const up = [[50, 24, 1], [36, 30, 1], [44, 22, 0], [20, 34, 1], [2, 28, 1], [14, 20, 0], [-28, 44, 1], [-54, 36, 1]];
+    const own = chosen()?.list;
+    const [least, most] = own ? [Math.min(...own), Math.max(...own)] : [];
+    const at0 = own && ((v) => 66 - ((v - least) / (most - least || 1)) * 128);
+    const up = own ? own.slice(1).map((v, i) => [Math.min(at0(v), at0(own[i])), Math.max(4, Math.abs(at0(v) - at0(own[i]))), v >= own[i] ? 1 : 0]) : [[50, 24, 1], [36, 30, 1], [44, 22, 0], [20, 34, 1], [2, 28, 1], [14, 20, 0], [-28, 44, 1], [-54, 36, 1]];
     const loop = t % 7;
     line(ctx, [[-92, -88], [-92, 86], [94, 86]], 6, c.line);
     up.forEach(([y, h, good], i) => {
@@ -41,6 +44,7 @@ const BUSINESS = withBright({
       faded(ctx, p, () => { line(ctx, [[x + 6, y - 14], [x + 6, y + h + 14]], 4, color); box(ctx, x - 1, y + h * (1 - p), 14, h * p, 3, color); });
     });
     const q = during(loop, 4, 6.8, 0.4);
+    if (own) { faded(ctx, q, () => fit(ctx, `${own.at(-1) >= own[0] ? '+' : '−'}${Math.round(Math.abs(own.at(-1) / (own[0] || 1) - 1) * 100)}%`, 52, own.at(-1) >= own[0] ? 74 : -66, 28, 80, own.at(-1) >= own[0] ? c.tones.green : c.tones.red, family)); return; }
     faded(ctx, q, () => { line(ctx, [[-66, 16], [-10, -10], [36, -56], [62, -84]], 6, c.tones.blue); arrow(ctx, 66, -88, -0.85, 18, 6, c.tones.blue); });
   },
   savings(ctx, t, c, family) {
@@ -92,7 +96,7 @@ const BUSINESS = withBright({
     box(ctx, -58, -54, 116, 9, 4, INK);
     for (const [i, n] of ['green', 'yellow'].entries()) dot(ctx, 46 + i * 16, -74, 5, i === Math.floor(t * 3) % 2 ? c.tones[n] : PALE);
   },
-  funnel(ctx, t, c) {
+  funnel(ctx, t, c, family) {
     // Many go in, a few come out.
     for (let i = 0; i < 12; i++) {
       const p = (t / 3 + i / 12) % 1;
@@ -103,6 +107,7 @@ const BUSINESS = withBright({
     }
     ['blue', 'purple', 'pink'].forEach((n, i) => faded(ctx, 0.72, () => shape(ctx, [[-84 + i * 24, -58 + i * 30], [84 - i * 24, -58 + i * 30], [64 - i * 24, -32 + i * 30], [-64 + i * 24, -32 + i * 30]], c.tones[n])));
     faded(ctx, 0.72, () => box(ctx, -13, 34, 26, 24, 3, c.tones.orange));
+    chosen()?.list.forEach((text, i) => fit(ctx, text, 0, -38 + i * 30, 21, 132 - i * 42, WHITE, family));
   },
   target(ctx, t, c) {
     // An arrow hits the middle.
@@ -119,9 +124,12 @@ const BUSINESS = withBright({
 });
 
 const HEALTH = withBright({
-  heartbeat(ctx, t, c) {
+  heartbeat(ctx, t, c, family) {
     // A heart beats and draws its line.
+    const { bpm } = chosen() ?? {};
+    if (bpm) t = (t * bpm) / 60;
     const beat = Math.max(0, wave(t, 1)) ** 4;
+    if (bpm) fit(ctx, `${bpm} bpm`, 0, 94, 28, 180, c.front, family);
     heart(ctx, 0, -8, 150 * (1 + 0.1 * beat), c.tones.red);
     const y = (x) => { const u = ((x + 94) % 94) / 94; return u < 0.35 ? 0 : u < 0.42 ? -14 : u < 0.5 ? 18 : u < 0.58 ? -48 : u < 0.66 ? 28 : u < 0.74 ? -8 : 0; };
     const head = -94 + ((t / 2) % 1) * 188;
@@ -441,7 +449,8 @@ const INDUSTRY = withBright({
   },
   battery(ctx, t, c, family) {
     // Charges to 100%.
-    const p = clamp((t % 4.5) / 3.4);
+    const own = chosen();
+    const p = own ? (own.from + (own.to - own.from) * smooth((t % 5.5) / 2.6)) / 100 : clamp((t % 4.5) / 3.4);
     box(ctx, -88, -42, 164, 84, 16, c.front);
     box(ctx, -78, -32, 144, 64, 9, INK);
     box(ctx, 78, -18, 14, 36, 5, c.front);
@@ -654,7 +663,7 @@ const TRAVEL = withBright({
   },
   traffic(ctx, t, c) {
     // A traffic light changes from red to green.
-    const now = t % 6 < 2.4 ? 0 : t % 6 < 3.4 ? 1 : 2;
+    const now = chosen()?.light ?? (t % 6 < 2.4 ? 0 : t % 6 < 3.4 ? 1 : 2);
     box(ctx, -7, 58, 14, 40, 3, STEEL);
     box(ctx, -38, -96, 76, 158, 20, '#3A3F4C');
     ['red', 'yellow', 'green'].forEach((n, i) => {
@@ -846,8 +855,11 @@ const HOME = withBright({
     for (const s of [-1, 1]) box(ctx, s < 0 ? -52 : 52 * open, -50, 52 * (1 - open), 138, 0, PALE);
     if (open < 0.05) line(ctx, [[0, -50], [0, 88]], 2.5, STEEL);
     box(ctx, -32, -98, 64, 30, 6, INK);
-    words(ctx, String(Math.min(5, 1 + Math.floor(loop / 0.65))), 9, -75, 25, '#FFD43B', family);
-    arrow(ctx, -14, -90, -Math.PI / 2, 11, 4, '#5FD474');
+    const { from, to } = chosen() ?? { from: 1, to: 5 };
+    const floors = Math.abs(to - from);
+    const down = to < from;
+    fit(ctx, String(from + (down ? -1 : 1) * Math.min(floors, Math.floor((loop / 2.6) * floors))), 9, -75, 25, 36, '#FFD43B', family);
+    arrow(ctx, -14, down ? -77 : -90, down ? Math.PI / 2 : -Math.PI / 2, 11, 4, '#5FD474');
     floor(ctx, c);
   },
 });

@@ -3,6 +3,7 @@
 import { INK, WHITE, human, withBright } from './motion-bright.js';
 import { curve } from './motion-figure.js';
 import { usual } from './lesson.js';
+import { toneIn } from './look.js';
 import { TAU, arrow, at, box, clamp, dot, during, faded, line, mixPoint, shape, smooth, tick, wave, words } from './motion-parts.js';
 import { drawThing } from './motion-things.js';
 
@@ -97,9 +98,9 @@ const draw = {
       if (size <= 9 || (place.rows * high(size) <= 156 && own.parts.every((p) => wide(ctx, p.text, size, family) + size * 0.75 <= 184))) break;
     }
     const top = -4 - (place.rows * high(size)) / 2;
-    own.parts.forEach(({ text, role }, i) => {
+    own.parts.forEach(({ text, role, color: chosen }, i) => {
       const p = smooth((loop - 0.2 - i * 0.6) / 0.45);
-      const color = rowColor(c, (role ? names.indexOf(role) : i));
+      const color = chosen ? toneIn(c, chosen) : rowColor(c, (role ? names.indexOf(role) : i));
       const y = top + place.places[i].row * high(size) + size - 40 * (1 - p);
       faded(ctx, p * end, () => {
         tile(ctx, place.places[i].x, y, wide(ctx, text, size, family) + size * 0.75, size * 2, text, size, c, family, color, true);

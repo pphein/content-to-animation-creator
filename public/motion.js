@@ -6,9 +6,14 @@ import { CS } from './motion-cs.js';
 import { DEV } from './motion-dev.js';
 import { CREW, CREW_DEEDS, INFRA } from './motion-devops.js';
 import { LESSON, LESSON_DEEDS } from './motion-english.js';
-import { bubble, character } from './motion-figure.js';
-import { SPEEDS } from './lesson.js';
+import { bubble, character, tints } from './motion-figure.js';
+import { OWN, rateOf } from './lesson.js';
+import { repaint, toneIn } from './look.js';
+import { STATUS } from './motion-values.js';
+import { WORDS } from './motion-words.js';
 import { useDrawings } from './motion-things.js';
+import { OBJECTS } from './motion-objects.js';
+import { pictures } from './markup.js';
 import { OPS } from './motion-ops.js';
 import { SECURITY, SOFTWARE } from './motion-software.js';
 import { SOCIAL } from './motion-social.js';
@@ -16,14 +21,15 @@ import { STORY } from './motion-story.js';
 import { ANIMALS, PLAY } from './motion-toddler.js';
 import { ACTIONS } from './motion-actions.js';
 import { MORE_ANIMALS } from './motion-animals.js';
-import { WHO } from './motion-bright.js';
+import { INK } from './motion-bright.js';
+import { DOERS, personFor } from './motion-costumes.js';
 import { DEEDS_MORE } from './motion-deeds.js';
 import { DEVICE_NAMES, EQUIPMENT, SCREEN_DEEDS, USING } from './motion-devices.js';
 import { ENTERPRISE, WORK_DEEDS } from './motion-enterprise.js';
 import { FIELDS } from './motion-fields.js';
 import { JOBS } from './motion-jobs.js';
 import { PEOPLE } from './motion-people.js';
-import { TAU, at, box, clamp, dot, faded, gear, line, smooth, wave, words } from './motion-parts.js';
+import { TAU, at, box, clamp, dot, faded, gear, fit, chosen, line, painting, smooth, wave, withValues, withWords, wordOf, words } from './motion-parts.js';
 
 // `lit` is the band that is being read, or -1.
 function cylinder(ctx, w, top, band, lit, glow, c) {
@@ -141,20 +147,27 @@ const TECH = {
   },
 
   calculator(ctx, t, c, family) {
-    const beat = (t % 5) / 0.7 - 0.6;
-    const n = Math.min(SUM.length - 1, Math.floor(beat));
+    const own = chosen();
+    const { keys, step } = own?.sums[Math.floor(t / own.each) % own.sums.length] ?? { keys: SUM, step: 0.7 };
+    const beat = (t % (own?.each ?? 5)) / step - 0.42 / step;
+    const n = Math.min(keys.length - 1, Math.floor(beat));
     const press = n >= 0 && beat - n < 1 ? smooth((1 - (beat - n)) / 0.6) : 0;
     box(ctx, -66, -98, 132, 196, 16, c.text);
     box(ctx, -54, -86, 108, 42, 7, c.panel);
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'right';
     ctx.font = `600 26px ${family}`;
-    ctx.fillStyle = n === SUM.length - 1 ? c.accent : c.text;
-    ctx.fillText(n < 0 ? '0' : SUM[n][1], 46, -56);
+    ctx.fillStyle = n === keys.length - 1 ? c.accent : c.text;
+    const shown = n < 0 ? '0' : keys[n][1];
+    const wide = ctx.measureText(shown).width;
+    if (wide > 94) ctx.font = `600 ${Math.max(11, (26 * 94) / wide)}px ${family}`;
+    ctx.save(); ctx.beginPath(); ctx.rect(-52, -86, 104, 42); ctx.clip();
+    ctx.fillText(shown, 46, -56);
+    ctx.restore();
     ctx.textAlign = 'center';
     ctx.font = `600 17px ${family}`;
     KEYS.forEach((key, i) => {
-      const down = n >= 0 && SUM[n][0] === key ? press : 0;
+      const down = n >= 0 && keys[n][0] === key ? press : 0;
       const x = -40.5 + (i % 4) * 27;
       const y = -21 + Math.floor(i / 4) * 32;
       at(ctx, x, y, 1 - 0.12 * down, () => {
@@ -308,6 +321,8 @@ const TECH = {
   api(ctx, t, c, family) {
     // A request goes in, the API works, and a response comes out.
     const loop = t % 3.4;
+    const calls = chosen()?.calls;
+    const now = calls?.[Math.floor(t / 3.4) % calls.length];
     const work = smooth((loop - 0.9) / 0.2) * smooth((1.9 - loop) / 0.25);
     const label = (text, x, y, size, color) => words(ctx, text, x, y, size, color, family);
     for (const [x, tip, d] of [[-46, 4, 1], [46, 92, -1]]) {
@@ -319,16 +334,22 @@ const TECH = {
       const y = from + (to - from) * smooth(p);
       faded(ctx, smooth(p / 0.15) * smooth((1 - p) / 0.12), () => {
         box(ctx, x - 32, y - 14, 64, 28, 14, color);
-        label(text, x, y + 6, 17, c.bg);
+        fit(ctx, text, x, y + 6, 17, 54, c.bg, family);
       });
     };
-    pill('GET', -46, loop / 1, 82, 0, c.hot);
-    pill('200', 46, (loop - 1.8) / 1.1, 0, 82, c.tones.green);
+    pill(now?.method ?? 'GET', -46, loop / 1, 82, 0, c.hot);
+    const result = c.tones[{ 1: 'blue', 3: 'yellow', 4: 'orange', 5: 'red' }[String(now?.status)[0]] ?? 'green'];
+    pill(String(now?.status ?? 200), 46, (loop - 1.8) / 1.1, 0, 82, result);
     box(ctx, -92, -92, 184, 92, 14, c.accent);
     box(ctx, -86, -86, 172, 80, 9, c.panel);
     faded(ctx, work, () => box(ctx, -86, -86, 172, 80, 9, c.accent));
     const ink = work > 0.5 ? c.onAccent : c.accent;
-    label('API', 0, -32, 40, work > 0.5 ? c.onAccent : c.text);
+    if (now) {
+      const front = work > 0.5 ? c.onAccent : c.text;
+      fit(ctx, wordOf('API'), 0, -58, 27, 104, front, family);
+      fit(ctx, `${now.method} ${now.path}`.trim(), 0, -36, 17, 104, front, family);
+      faded(ctx, smooth((loop - 1.9) / 0.2) * smooth((3.4 - loop) / 0.2), () => fit(ctx, `${now.status} ${STATUS[now.status] ?? ''}`.trim(), 0, -15, 16, 112, result, family));
+    } else label('API', 0, -32, 40, work > 0.5 ? c.onAccent : c.text);
     label('{', -62 - 5 * work, -30, 48, ink);
     label('}', 62 + 5 * work, -30, 48, ink);
   },
@@ -343,9 +364,10 @@ export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) 
   at(ctx, x, y, size / 200, () => {
     const color = c.tones[SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length]];
     if (act.deed) {
-      const who = HAIR[kind] ? { hair: HAIR[kind][twin % 4] } : WHO[kind];
-      const shirt = HAIR[kind] || twin ? SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length] : who.shirt;
-      DRAWINGS[act.deed](ctx, Math.max(0, t), c, family, { ...who, shirt, mood: act.mood, talking: act.talking });
+      const person = HAIR[kind] ? { hair: HAIR[kind][twin % 4] } : personFor(kind, Math.max(0, t), c, family, act);
+      const shirt = HAIR[kind] || twin ? SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length] : person.shirt;
+      const who = { ...person, shirt, mood: act.mood, talking: act.talking };
+      DRAWINGS[act.deed](ctx, Math.max(0, t), dressed(c, kind, person, SOLO.includes(act.deed) ? who : null), family, who);
     } else if (HAIR[kind]) character(ctx, t, c, { act, shirt: color, hair: HAIR[kind][twin % 4] });
     // A second boy or cat gets another color.
     else DRAWINGS[kind](ctx, t, c, family, twin ? { ...act, shirt: color } : act);
@@ -357,14 +379,18 @@ const GROUPS = {
   'DevOps, SRE and systems': { ...OPS, ...INFRA }, 'English teaching': LESSON, 'Content creation': CREATOR,
   'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': { ...JOBS, ...CREW }, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS, ...CREW_DEEDS, ...LESSON_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
   'Animals for toddlers': { ...ANIMALS, ...MORE_ANIMALS }, 'Toddlers play and learn': PLAY,
+  'More pictures: animals, food and things': OBJECTS,
   ...FIELDS,
 };
 const DRAWINGS = Object.assign({}, ...Object.values(GROUPS));
 export const MOTIONS = Object.keys(DRAWINGS);
 useDrawings(Object.fromEntries(Object.entries(DRAWINGS).filter(([name]) => !Object.hasOwn(LESSON, name) && !Object.hasOwn(LESSON_DEEDS, name))));
+pictures.has = (name) => MOTIONS.includes(name.replace(/-/g, ''));
+pictures.draw = (ctx, name, x, y, size) => { if (pictures.c) drawMotion(ctx, name.replace(/-/g, ''), x, y, size, pictures.t, pictures.c, pictures.c.family); };
 export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
 
 const OTHER_NAMES = {
+  dino: 'dinosaur', trex: 'dinosaur', apples: 'apple', oranges: 'orange', bananas: 'banana', mangoes: 'mango', grape: 'grapes', eggs: 'egg', birds: 'bird', goats: 'goat', zebras: 'zebra', snakes: 'snake', bees: 'bee', ants: 'ant', ladybird: 'ladybug', whales: 'whale', sharks: 'shark', crabs: 'crab', dragons: 'dragon', hamburger: 'burger', toast: 'bread', couch: 'sofa', mug: 'cup', glassofwater: 'water',
   goroutine: 'goroutines', golang: 'goroutines', channels: 'channel', nodejs: 'eventloop', javascript: 'eventloop', callstack: 'eventloop', promises: 'promise', async: 'promise', asyncawait: 'promise',
   component: 'components', componenttree: 'components', react: 'components', reactjs: 'components', vdom: 'virtualdom', dom: 'virtualdom', reactivity: 'reactive', signals: 'reactive', signal: 'reactive', vue: 'reactive', vuejs: 'reactive',
   twowaybinding: 'binding', databinding: 'binding', types: 'typecheck', typescript: 'typecheck', typechecking: 'typecheck', controller: 'mvc', laravel: 'mvc', goravel: 'mvc', middlewares: 'middleware',
@@ -451,7 +477,7 @@ const OTHER_NAMES = {
   health: 'heartbeat', pulse: 'heartbeat', ecg: 'heartbeat', medicines: 'medicine', pill: 'medicine', pills: 'medicine', drug: 'medicine', drugs: 'medicine', pharmacy: 'medicine', vaccine: 'syringe', vaccination: 'syringe', injection: 'syringe', needle: 'syringe',
   hospitals: 'hospital', clinic: 'hospital', emergency: 'ambulance', gene: 'dna', genes: 'dna', genetics: 'dna', biology: 'dna', breathing: 'lungs', breathe: 'lungs', lung: 'lungs', breath: 'lungs', germ: 'virus', germs: 'virus', covid: 'virus', bacteria: 'virus', viruses: 'virus', infection: 'virus', teeth: 'tooth', dental: 'tooth',
   atoms: 'atom', physics: 'atom', nuclear: 'atom', magnets: 'magnet', magnetism: 'magnet', planet: 'planets', solarsystem: 'planets', space: 'planets', orbit: 'planets', eruption: 'volcano', lava: 'volcano', cells: 'microscope', lab: 'microscope', laboratory: 'microscope', research: 'microscope',
-  world: 'earth', globe: 'earth', global: 'earth', astronomy: 'telescope', electricity: 'circuit', electric: 'circuit', circuits: 'circuit', falling: 'gravity', apple: 'gravity',
+  world: 'earth', globe: 'earth', global: 'earth', astronomy: 'telescope', electricity: 'circuit', electric: 'circuit', circuits: 'circuit', falling: 'gravity',
   factories: 'factory', manufacturing: 'factory', cranes: 'crane', buildingsite: 'crane', roboticarm: 'robotarm', assemblyline: 'conveyor', production: 'conveyor', conveyorbelt: 'conveyor', charging: 'battery', charge: 'battery', batteries: 'battery', solarpanel: 'solar', solarpower: 'solar', solarenergy: 'solar', renewable: 'solar', windturbine: 'turbine', windmill: 'turbine', windpower: 'turbine', wind: 'turbine',
   fix: 'repair', fixing: 'repair', maintenance: 'repair', wrench: 'repair', tractors: 'tractor', agriculture: 'tractor', rice: 'harvest', wheat: 'harvest', crops: 'harvest', paddy: 'harvest', plant: 'watering', plants: 'watering', wateringplants: 'watering', fastfood: 'pizza', noodle: 'noodles', ramen: 'noodles', mohinga: 'noodles', soup: 'noodles', dessert: 'icecream',
   airplane: 'plane', aeroplane: 'plane', flight: 'plane', flying: 'plane', airport: 'plane', planes: 'plane', buses: 'bus', publictransport: 'bus', motorcycles: 'motorcycle', trucks: 'truck', lorry: 'truck', transport: 'truck', logistics: 'truck', shipping: 'truck', trafficlight: 'traffic', trafficlights: 'traffic', maps: 'map', gps: 'map', location: 'map', route: 'map', directions: 'map', luggage: 'suitcase', baggage: 'suitcase',
@@ -475,8 +501,10 @@ const known = (word) => {
 };
 
 // Who can do what, as in "girl typing" or "grandpa watching youtube".
-export const DOERS = Object.keys(WHO);
-export const DEEDS = [...MOTION_GROUPS.Actions, ...MOTION_GROUPS['Actions with devices'], 'brushing', 'handwash', 'eating', 'peekaboo', 'clapping'];
+export { DOERS };
+// Feelings and a dance are done alone, by the one in c.solo.
+const SOLO = ['dance', 'sleeping', 'happy', 'sad', 'angry', 'surprised', 'laughing', 'crying', 'thinking', 'confused', 'scared'];
+export const DEEDS = [...MOTION_GROUPS.Actions, ...MOTION_GROUPS['Actions with devices'], 'brushing', 'handwash', 'eating', 'peekaboo', 'clapping', ...SOLO];
 
 // Other words for the parts of an action, with common spelling mistakes.
 const SAME_WORDS = {
@@ -517,12 +545,18 @@ function deedFor(phrase) {
 
 // Who is at the start of these words, and in how many of them: "platform
 // engineer Aung" is a platformengineer in 2 words.
+const RELATIVES = {
+  uncle: 'father', aunt: 'mother', aunty: 'mother', auntie: 'mother', brother: 'boy', sister: 'girl', son: 'boy', daughter: 'girl', nephew: 'boy', niece: 'girl', husband: 'man', wife: 'woman', lady: 'woman', ladies: 'woman', guy: 'man', sir: 'man', gentleman: 'man',
+  friend: 'man', customer: 'woman', client: 'man', employee: 'man', staff: 'woman', teenager: 'student', teen: 'student', toddler: 'baby', infant: 'baby', men: 'man', women: 'woman', children: 'boy', kids: 'boy', user: 'man', person: 'man',
+};
+const KINDS = /^(little|small|big|cute|young|old|funny|smart|busy|my|the|a|an)$/;
 export function doerAt(said) {
   for (let length = Math.min(3, said.length); length; length--) {
     const name = said.slice(0, length).join('').toLowerCase();
     // Alone, "sre" is the drawing of monitoring.
-    const who = Object.hasOwn(WHO, name) ? name : { person: 'man', people: undefined, monitoring: name === 'sre' ? 'sreengineer' : undefined }[known(name)] ?? known(name);
-    if (Object.hasOwn(WHO, who ?? '')) return { who, length };
+    const one = [name, name.replace(/s$/, '')].find((n) => DOERS.includes(n) || Object.hasOwn(RELATIVES, n));
+    const who = one ? RELATIVES[one] ?? one : { person: 'man', people: undefined, monitoring: name === 'sre' ? 'sreengineer' : undefined }[known(name)] ?? known(name);
+    if (DOERS.includes(who)) return { who, length };
   }
   return {};
 }
@@ -532,18 +566,61 @@ export function doerAt(said) {
 export const motionFor = (word) => {
   const name = known(word);
   if (name) return name;
-  const said = word.trim().toLowerCase().replace(/^(a|an|the|my) /, '').split(/\s+/);
+  const said = word.trim().toLowerCase().split(/\s+/);
+  while (said.length > 1 && KINDS.test(said[0])) said.shift();
+  if (said.length > 1 && SOLO.includes(known(said[0]))) { // "happy girl"
+    const { who, length } = doerAt(said.slice(1));
+    if (who && length === said.length - 1) return `${who} ${known(said[0])}`;
+  }
   const { who, length } = doerAt(said);
   if (!who) return deedFor(word);
   const deed = deedFor(said.slice(length).join(' '));
-  return deed && `${who} ${deed}`;
+  return deed ? `${who} ${deed}` : undefined;
 };
+// "Su using phone" or "unicorn typing": the action, and who is not known.
+export function anyoneFor(word) {
+  const said = word.trim().split(/\s+/);
+  for (let i = 1; i < Math.min(4, said.length); i++) {
+    const deed = /ing$/i.test(said[i]) && !doerAt(said.map((w) => w.toLowerCase())).who && deedFor(said.slice(i).join(' '));
+    if (deed) return { deed, who: said.slice(0, i).join(' ') };
+  }
+  return null;
+}
+export const isPerson = (name) => { const [a, b] = name.split(' '); return !!b || DOERS.includes(a) || DEEDS.includes(a); };
+
+// Everything that `draw` paints takes the color `tone`, but not the colors in `keep`.
+function inColor(ctx, tone, keep, draw) {
+  const props = ['fillStyle', 'strokeStyle'];
+  const real = props.map((p) => Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ctx) ?? {}, p));
+  if (!real.every((d) => d?.set)) { draw(); return; }
+  props.forEach((p, i) => Object.defineProperty(ctx, p, {
+    configurable: true, get: () => real[i].get.call(ctx),
+    set: (v) => real[i].set.call(ctx, typeof v !== 'string' || keep.has(v) || painting.off ? v : repaint(v, tone)),
+  }));
+  try { draw(); } finally { for (const p of props) delete ctx[p]; }
+}
+
+// The theme with the skin or fur of the one who does an action.
+const dressed = (c, kind, person, solo) => (person?.dress?.skin || solo ? { ...c, ...(person?.dress?.skin && { fur: person.dress.skin, key: `${c.key} ${kind}` }), ...(solo && { solo }) } : c);
 
 // Draws `name` in a square of `size` around (x, y), `t` seconds after it appeared.
-// `more` is what someone wrote for it, from lesson.js: { own, tone, speed }.
+// `more` is what someone wrote for it, from lesson.js: { own, words, values, tone, speed, seconds }.
 export function drawMotion(ctx, name, x, y, size, t, c, family, more) {
   const [who, deed] = name.split(' ');
-  const look = more?.tone ? { ...c, accent: c.tones[more.tone], hot: c.tones[more.tone], onAccent: c.bg, tone: c.tones[more.tone], key: `${c.key} ${more.tone}` } : c;
-  const act = more?.own ? { ...(deed && WHO[who]), own: more.own } : deed && WHO[who];
-  at(ctx, x, y, size / 200, () => DRAWINGS[deed ?? who](ctx, Math.max(0, t) * (SPEEDS[more?.speed] ?? 1), look, family, act));
+  const tone = more?.tone && toneIn(c, more.tone);
+  const look = tone ? { ...c, accent: tone, hot: tone, onAccent: c.bg, tone, key: `${c.key} ${more.tone}` } : c;
+  const drawing = deed ?? who;
+  // "(happy, curly hair, glasses)" of someone.
+  const { mood, hair, glasses, wear } = more ?? {};
+  const style = mood || hair || glasses || wear ? { ...(mood && { mood, talking: mood === 'talk' }), ...(hair && { hair }), ...(glasses && { glasses }), ...(wear && { wear }) } : null;
+  const alone = !deed && SOLO.includes(who);
+  const person = deed ? personFor(who, Math.max(0, t) * rateOf(more), look, family) : null;
+  const styled = person || style ? { ...person, ...style } : undefined;
+  const act = more?.own ? { ...styled, own: more.own } : styled;
+  const worn = dressed(look, person && who, person, SOLO.includes(drawing) || alone ? styled : null);
+  const draw = () => at(ctx, x, y, size / 200, () => DRAWINGS[drawing](ctx, Math.max(0, t) * rateOf(more), worn, family, act));
+  const paint = tone && !Object.hasOwn(OWN, drawing) ? () => inColor(ctx, tone, new Set([c.bg, c.panel, c.text, c.line, c.dim, tone, INK, tints(worn).skin, tints(c).hair, tints(c).grey]), draw) : draw;
+  const usual = more?.words && WORDS[drawing];
+  const say = usual ? () => withWords(new Map(usual.map((word, i) => [word, more.words[i] || word])), paint) : paint;
+  if (more?.values) withValues(more.values, say); else say();
 }

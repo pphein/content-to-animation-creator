@@ -111,7 +111,7 @@ test('feelings and actions are suggested in a dialogue', () => {
   assert.equal(at(`${D}Ko Ko (using p`)[0], 'using phone');
   assert.equal(at(`${D}Ko Ko (happy, typ`)[0], 'typing');
   assert.ok(at(`${D}Ko Ko (`).includes('happy'));
-  assert.deepEqual(at(`${D}Tom (typ`), []);
+  assert.equal(at(`${D}Tom (typ`)[0], 'typing');
   const text = `${D}Ko Ko (happy, drin`;
   const r = suggest(text, text.length);
   assert.equal(text.slice(0, r.from) + r.items[0].insert, `${D}Ko Ko (happy, drinking): `);

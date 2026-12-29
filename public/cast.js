@@ -1,7 +1,7 @@
 // Who speaks in ```dialogue blocks: their drawing, name and voice. The same
 // character keeps the same look and voice in every scene of a script.
 import { plain } from './markup.js';
-import { DOERS, MOTION_GROUPS, doerAt, motionFor } from './motion.js';
+import { MOTION_GROUPS, doerAt, motionFor } from './motion.js';
 
 // Drawings that can speak: [woman's voice, pitch in Hz, speed in %].
 const F = true;
@@ -107,8 +107,7 @@ export function dialogueVisual(lines, cast, clean) {
     const { feeling = 'calm', deed, wrong } = manner(m[2]);
     for (const word of wrong) warnings.push(`No feeling or action is called "${word}". Feelings: ${Object.keys(FEELINGS).join(', ')}. For actions, see Actions in the format guide.`);
     const text = clean(m[3]);
-    if (deed && !DOERS.includes(speaker.kind)) warnings.push(`A ${speaker.kind} cannot do actions in a dialogue yet. These can: ${DOERS.join(', ')}.`);
-    else if (deed !== undefined) deeds.push({ who, deed, step: text || said.length ? said.length : -1 });
+    if (deed !== undefined) deeds.push({ who, deed, step: text || said.length ? said.length : -1 });
     if (!text) continue;
     if (text.length > 160) warnings.push(`This line is long for a speech bubble. Split it in two: "${text.slice(0, 30)}…"`);
     said.push({ who, text, feeling });

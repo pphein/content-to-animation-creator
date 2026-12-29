@@ -1,7 +1,7 @@
 // Characters for stories and short videos: one at a time, showing a feeling,
 // and several in one drawing. Same rules as motion.js.
 import { TAU, at, box, dot, during, faded, line, ring, shape, smooth, wave, words } from './motion-parts.js';
-import { body, bubble, character, curve, drop, face, heart, say, stride, tints } from './motion-figure.js';
+import { body, bubble, character, curve, drop, face, heart, say, stride, tints, drawHead, solo, extras, hairBack } from './motion-figure.js';
 
 // ---- things to wear, drawn around the middle of the head ----
 
@@ -662,13 +662,12 @@ export const EMOTIONS = {
     box(ctx, -88, 62, 176, 16, 4, c.hot);
     box(ctx, -82, 14, 62, 34, 14, white);
     at(ctx, -48, 6, 0.86, () => {
-      dot(ctx, 0, 0, 35, tints(c).skin);
-      ctx.fillStyle = tints(c).hair;
-      ctx.beginPath();
-      ctx.arc(0, -3, 37, Math.PI * 1.02, Math.PI * 1.98);
-      ctx.quadraticCurveTo(8, -12, -14, -20);
-      ctx.fill();
-      face(ctx, t, { ...c, ink: tints(c).ink }, 'sleep');
+      const { skin, hair, ink } = tints(c);
+      const one = solo(c, { hair: 'short' });
+      hairBack(ctx, one.hair, one.hairColor ?? hair);
+      drawHead(ctx, t, c, { ...one, skin, ink, hairColor: one.hairColor ?? hair, mood: 'sleep' });
+      one.dress?.head?.(ctx, tints(c));
+      extras(ctx, c, one.who);
     });
     ctx.fillStyle = c.accent;
     ctx.beginPath();

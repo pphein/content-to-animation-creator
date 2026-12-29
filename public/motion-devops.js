@@ -2,7 +2,7 @@
 // moving drawings of the ideas. Same rules as motion.js.
 import { INK, WEAR, WHITE, human, withBright } from './motion-bright.js';
 import { curve } from './motion-figure.js';
-import { TAU, arrow, at, box, clamp, cross, dot, during, faded, gear, line, mixPoint, ring, shape, smooth, tick, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, clamp, cross, dot, during, faded, gear, line, mixPoint, ring, shape, smooth, tick, wave, wordOf, words, chosen, fit } from './motion-parts.js';
 
 const STEEL = '#8A95A8';
 const SCREEN = '#1B2433';
@@ -170,7 +170,7 @@ export const INFRA = {
   gitops(ctx, t, c, family) {
     // What is in Git is what runs. A change is found and applied by itself.
     const loop = t % 4.5;
-    const v = Math.floor(t / 4.5) % 8 + 1;
+    const v = Math.floor(t / 4.5) % 8 + (chosen()?.version ?? 1);
     const push = during(loop, 0.2, 0.9, 0.15);
     const p = smooth((loop - 1.1) / 0.8);
     const set = smooth((loop - 2.3) / 0.3);
@@ -211,9 +211,11 @@ export const INFRA = {
 
   canary(ctx, t, c, family) {
     // First only a little traffic goes to the new version, then more and more.
-    const loop = t % 7;
-    const share = loop < 1.6 ? 10 : loop < 3.2 ? 50 : 100;
-    const back = loop > 6.6;
+    const shares = chosen()?.shares ?? [10, 50, 100];
+    const whole = shares.length * 1.6 + 2.2;
+    const loop = t % whole;
+    const share = shares[Math.min(shares.length - 1, Math.floor(loop / 1.6))];
+    const back = loop > whole - 0.4;
     dot(ctx, -76, 0, 17, c.accent); words(ctx, 'users', -74, 40, 16, c.dim, family);
     for (const s of [-1, 1]) line(ctx, [[-56, 0], [22, s * 46]], 5, c.line);
     for (let i = 0; i < 10; i++) {
@@ -265,7 +267,7 @@ export const INFRA = {
     // Each error takes a part of the budget. When little is left, releases stop.
     const loop = t % 6.5;
     const hits = [0.8, 1.9, 3];
-    const left = 100 - hits.reduce((s, at) => s + 28 * smooth((loop - at - 0.35) / 0.3), 0) * smooth((6.5 - loop) / 0.4);
+    const left = 100 - hits.reduce((s, at) => s + (chosen() ? (100 - chosen().left) / 3 : 28) * smooth((loop - at - 0.35) / 0.3), 0) * smooth((6.5 - loop) / 0.4);
     const low = left < 30;
     box(ctx, -44, -70, 88, 134, 13, c.text); box(ctx, -16, -82, 32, 14, 5, c.text); box(ctx, -37, -63, 74, 120, 8, c.panel);
     const h = 114 * (left / 100);
@@ -442,11 +444,11 @@ export const INFRA = {
         const p = loop - 0.3 - i * 0.8;
         if (p <= 0) return;
         const y = -44 + i * 24;
-        ctx.font = `700 17px ${family}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = c.text; ctx.fillText(service, -30, y + 6);
+        ctx.font = `700 17px ${family}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = c.text; ctx.fillText(wordOf(service), -30, y + 6);
         if (p > 0.6) { box(ctx, -80, y - 11, 40, 22, 5, c.tones.green); words(ctx, 'OK', -60, y + 6, 16, c.bg, family); }
         else { ctx.strokeStyle = c.hot; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-60, y, 8, t * 8, t * 8 + 4); ctx.stroke(); }
       });
-      if (loop > 3.6) { ctx.font = `700 17px ${family}`; ctx.textAlign = 'left'; ctx.fillStyle = c.accent; ctx.fillText('server login:', -80, 62); if (t % 0.8 < 0.45) box(ctx, 34, 48, 9, 17, 1, c.hot); }
+      if (loop > 3.6) { ctx.font = `700 17px ${family}`; ctx.textAlign = 'left'; ctx.fillStyle = c.accent; ctx.fillText(wordOf('server login:'), -80, 62); if (t % 0.8 < 0.45) box(ctx, 34, 48, 9, 17, 1, c.hot); }
     });
   },
 };

@@ -115,7 +115,7 @@ test('a thing can be written in three ways, with a label, a color and a speed', 
 });
 
 test('labels of the lesson drawings, and all other drawings, stay as they were', () => {
-  for (const [line, name, label] of [['streak: Every day', 'streak', 'Every day'], ['vocabulary: Remember', 'vocabulary', 'Remember'], ['levels: Next level', 'levels', 'Next level'], ['sentence: ဝါကျ', 'sentence', 'ဝါကျ'], ['student repeating words: Repeat', 'student repeating', 'Repeat'], ['server: orange (blue)', 'server', 'orange (blue)']]) {
+  for (const [line, name, label] of [['streak: Every day', 'streak', 'Every day'], ['vocabulary: Remember', 'vocabulary', 'Remember'], ['levels: Next level', 'levels', 'Next level'], ['sentence: ဝါကျ', 'sentence', 'ဝါကျ'], ['student repeating words: Repeat', 'student repeating', 'Repeat'], ['server: Backup (5s)', 'server', 'Backup (5s)'], ['server: API (new)', 'server', 'API (new)']]) {
     const item = only(line);
     assert.deepEqual([item.name, item.label, item.own], [name, label, undefined], line);
   }
@@ -163,4 +163,48 @@ test('own words are all seen, and read when they appear', () => {
   // Also after a short script. A length that someone chose stays.
   assert.ok(entry(parse('Hi.\n\n```motion\nflashcard: orange, cat, egg\n```')[0], { duration: 1, cues: [], auto: true }).dur > 10);
   assert.ok(entry(parse('Hi.\n@time 4\n\n```motion\nflashcard: orange, cat, egg\n```')[0], null).dur < 5);
+});
+
+const { FORMS, rateOf, rowsIn, textOf } = await import('../public/lesson.js');
+
+test('a color, a speed and seconds can be exact', () => {
+  const item = only('flashcard: orange, cat (#27d, 4s)');
+  assert.deepEqual([item.tone, item.seconds, secondsOf(item)], ['#2277dd', 4, 8]);
+  assert.equal(rateOf(only('spelling: orange (1.5x)')), 1.5);
+  assert.equal(rateOf(only('spelling: orange (90x)')), 3);
+  assert.equal(rateOf(only('flashcard (4s)')), 3.6 / 4);
+  assert.equal(rateOf({ name: 'server' }), 1);
+  assert.equal(only('levels: Next level (2024)').label, 'Next level (2024)');
+});
+
+test('a part of a sentence has its own color, or the whole sentence has one', () => {
+  const { own, tone } = only('sentence: She | reads (verb, red) | books (, blue)');
+  assert.deepEqual(own.parts, [{ text: 'She', role: '' }, { text: 'reads', role: 'verb', color: 'red' }, { text: 'books', role: '', color: 'blue' }]);
+  assert.equal(tone, undefined);
+  assert.equal(only('sentence: She | reads | books (blue)').tone, 'blue');
+});
+
+test('the form writes the same as people do, with a text below', () => {
+  for (const drawing of Object.keys(FORMS)) {
+    for (const x of OWN[drawing].examples) {
+      const rows = rowsIn(drawing, x);
+      if (!rows) { assert.equal(drawing, 'tenses'); continue; } // three forms of a verb have one box
+      const again = textOf(drawing, rows);
+      const plain = (own) => JSON.parse(JSON.stringify(own, (key, v) => (['verb', 'rest'].includes(key) ? undefined : v)));
+      assert.deepEqual(plain(readOwn(drawing, again)), plain(readOwn(drawing, x)), `${drawing}: ${x} -> ${again}`);
+    }
+  }
+  assert.equal(textOf('flashcard', [['a = b, c', 'd'], ['', '']]), 'a b c = d');
+  for (const [name, { examples }] of Object.entries(OWN)) {
+    const item = only(sample(name, examples[0], ['red', '2s'], 'My text'));
+    assert.deepEqual([item.label, item.tone, item.seconds, !!item.own], ['My text', 'red', 2, true], name);
+  }
+});
+
+test('a flashcard has a dinosaur, and helps with a misspelled word', () => {
+  const card = (text) => parse(`\`\`\`motion\nflashcard: ${text}\n\`\`\``)[0].warnings;
+  assert.deepEqual(card('cat = ကြောင်, dinosaur = ဒိုင်နိုဆော'), []);
+  assert.deepEqual(card('cat = ကြောင်, diansaur = ဒိုင်နိုဆော'), ['No picture for "diansaur". Did you mean "dinosaur"?']);
+  // Words that are right but have no picture stay as they are.
+  for (const word of ['freedom', 'happiness', 'knowledge', 'yesterday', 'beautiful', 'because', 'important', 'different', 'language', 'question', 'pencils']) assert.deepEqual(card(`${word} = x`), [], word);
 });

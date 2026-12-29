@@ -1,6 +1,6 @@
 // Moving drawings about storytelling: how a story starts, turns and ends.
 // Same rules as motion.js.
-import { TAU, at, box, clamp, dot, during, faded, line, mixPoint, ring, shape, smooth, wave, words } from './motion-parts.js';
+import { TAU, at, box, clamp, dot, during, faded, line, mixPoint, ring, shape, smooth, wave, wordOf, words, chosen, fit } from './motion-parts.js';
 import { body, character, curve, face, heart, stride, tints } from './motion-figure.js';
 
 function star(ctx, x, y, r, color, turn = 0) {
@@ -47,14 +47,16 @@ export const STORY = {
 
   typewriter(ctx, t, c) {
     // Types the first line of a story.
-    const text = 'Once upon a time';
+    const text = wordOf('Once upon a time');
     const loop = t % 5;
-    const n = Math.min(text.length, Math.floor(Math.max(0, loop - 0.4) * 6));
+    const n = Math.min(text.length, Math.floor(Math.max(0, loop - 0.4) * 6 * Math.max(1, text.length / 16)));
     const typing = n > 0 && n < text.length;
     const shift = 26 - (n / text.length) * 52;
     faded(ctx, smooth((5 - loop) / 0.3), () => {
       box(ctx, -66 + shift * 0.35, -94, 132, 108, 5, c.text);
       ctx.font = '600 13px monospace';
+      const long = ctx.measureText(text).width;
+      if (long > 126) ctx.font = `600 ${(13 * 126) / long}px monospace`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = c.bg;
@@ -176,8 +178,9 @@ export const STORY = {
     words(ctx, 'SCENE', -40, 28, 18, c.dim, family);
     words(ctx, 'TAKE', 40, 28, 18, c.dim, family);
     line(ctx, [[0, 10], [0, 72]], 3, c.line);
-    words(ctx, '1', -40, 68, 38, c.text, family);
-    words(ctx, String(1 + (Math.floor(t / 2.6) % 9)), 40, 68, 38, c.hot, family);
+    const own = chosen();
+    fit(ctx, String(own?.scene ?? 1), -40, 68, 38, 68, c.text, family);
+    fit(ctx, String(own?.take ?? 1 + (Math.floor(t / 2.6) % 9)), 40, 68, 38, 68, c.hot, family);
     faded(ctx, during(loop, 0.1, 0.5, 0.12), () => { for (const a of [-0.5, 0, 0.5]) line(ctx, [[88 + Math.cos(a) * 1, -44 + Math.sin(a) * 26], [88 + Math.cos(a) * 11, -44 + Math.sin(a) * 40]], 5, c.hot); });
   },
 

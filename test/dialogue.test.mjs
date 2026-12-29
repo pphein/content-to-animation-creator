@@ -30,11 +30,11 @@ test('characters can do something while they talk', () => {
 });
 
 test('every action works in a dialogue, and others are explained', () => {
-  for (const deed of DEEDS) {
+  for (const deed of DEEDS.filter((d) => !Object.hasOwn(FEELINGS, d))) {
     const [s] = talk(`girl Su (${SAY_ACTION[deed] ?? deed}): hi`);
     assert.deepEqual([s.visual.deeds?.[0].deed, s.warnings], [deed, []], deed);
   }
-  assert.match(talk('cat Tom (typing): hi')[0].warnings[0], /cat cannot do actions/);
+  assert.deepEqual(talk('cat Tom (typing): hi')[0].warnings, []);
   assert.match(talk('boy A (happy, xyzzy): hi')[0].warnings[0], /"xyzzy"/);
 });
 

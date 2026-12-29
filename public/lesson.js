@@ -1,7 +1,7 @@
 // Your own words in the drawings for English lessons: "flashcard: orange, cat" or
 // "tenses: past perfect write". This file reads them, motion-english.js draws them.
 import { COLORS } from './markup.js';
-import { pictureFor } from './motion-things.js';
+import { meantThing, pictureFor } from './motion-things.js';
 
 const LATIN = /[a-z]/i;
 const BURMESE = /[\u1000-\u109f]/;
@@ -98,7 +98,14 @@ const cards = (text) => some(split(text).map((x) => { const [word, meaning = '']
 // only a label. `each` is how long one turn lasts, in seconds. `said` is read aloud.
 const READ = {
   sentence(text) {
-    const parts = split(text, text.includes('|') ? '|' : /\s+/).map((x) => { const m = /^(.*?)\s*\(([^()]+)\)$/.exec(x); return m?.[1] ? { text: m[1], role: m[2].trim() } : { text: x, role: '' }; });
+    const parts = split(text, text.includes('|') ? '|' : /\s+/).map((x) => {
+      // "books (object, blue)": the name of the part and its own color
+      const m = /^(.*?)\s*\(([^()]+)\)$/.exec(x);
+      if (!m?.[1]) return { text: x, role: '' };
+      const names = split(m[2]);
+      const color = names.length && colorOf(names.at(-1));
+      return { text: m[1], role: (color ? names.slice(0, -1) : names).join(', '), ...(color && { color }) };
+    });
     if (parts.length < 2 || (!text.includes('|') && !LATIN.test(text))) return null;
     return { parts, turns: 1, each: 2.4 + parts.length * 0.6, said: [parts.map((p) => p.text).join(' ')], warn: parts.length > 12 && 'More than 12 parts in a sentence will look small.' };
   },
@@ -117,7 +124,7 @@ const READ = {
     if (said) {
       const verb = every?.[1] ?? said.findLast((x) => x.rest)?.rest ?? 'work';
       if (!said.every((x) => VERB.test(x.rest || verb))) return null;
-      return list(said.map((x) => ({ time: x.time, aspect: x.aspect, sentence: tenseSentence(x, x.rest || verb) })));
+      return list(said.map((x) => ({ time: x.time, aspect: x.aspect, sentence: tenseSentence(x, x.rest || verb), verb: x.rest || verb })));
     }
     if (!/^[a-z]+(?: [a-z]+){0,2}$/.test(text)) return null;
     const v = verbForms(text);
@@ -130,7 +137,8 @@ const READ = {
   flashcard(text) {
     const list = cards(text);
     const none = list?.filter((x) => !x.meaning && !pictureFor(x.word)).map((x) => x.word);
-    return list && { list, turns: list.length, each: 3.6, said: list.flatMap((x) => [x.word, x.meaning]), warn: none.length > 0 && `No picture for "${none.join('", "')}". Add a picture with that name under Pictures, or write a meaning: ${none[0]} = မြန်မာ` };
+    const typo = list?.map((x) => [x.word, meantThing(x.word)]).find(([, meant]) => meant);
+    return list && { list, turns: list.length, each: 3.6, said: list.flatMap((x) => [x.word, x.meaning]), warn: typo ? `No picture for "${typo[0]}". Did you mean "${typo[1]}"?` : none.length > 0 && `No picture for "${none.join('", "')}". Add a picture with that name under Pictures, or write a meaning: ${none[0]} = မြန်မာ` };
   },
   vocabulary(text) {
     const list = split(text);
@@ -186,9 +194,10 @@ const READ = {
   repeating: (text) => { const list = split(text); return some(list) && list.every((w) => w.length <= 24) ? { list, turns: list.length, each: 4, said: list } : null; },
 };
 
+const MEANS = ['flashcard', 'translation']; // here = is the meaning, not a label
 // How to write each one. The first example is also what is drawn when nothing is written.
 export const OWN = {
-  sentence: { note: 'Put | between the parts. The name of a part goes in ( ). Without |, every word is a part.', examples: ['I (subject) | drink (verb) | tea (object)', 'She | is reading | a book | at home', 'We love English'] },
+  sentence: { note: 'Put | between the parts. The name of a part goes in ( ), and a color can follow it: (verb, red). Without |, every word is a part.', examples: ['I (subject) | drink (verb) | tea (object)', 'She | is reading | a book | at home', 'We love English'] },
   tenses: { note: 'A verb, three forms with |, or the names of tenses and a verb. “all” shows the 12 tenses. For your own sentence write: tense | sentence.', examples: ['ate | eat | will eat', 'write', 'past simple, present perfect go home', 'present perfect continuous | I have been waiting for an hour', 'all learn'] },
   pronunciation: { note: 'Phonetics between / /, then a word if you like. Put a comma before the next one.', examples: ['/æ/, /iː/, /uː/, /θ/', '/ʃɪp/ ship, /ʃiːp/ sheep', '/ˈkʌmftəbəl/ comfortable'] },
   flashcard: { note: 'A thing, or several with commas. = adds the meaning. The picture can be one of yours, with the same name.', examples: ['apple', 'orange = လိမ္မော်သီး', 'cat = ကြောင်, banana = ငှက်ပျောသီး, umbrella = ထီး'] },
@@ -207,31 +216,72 @@ export const OWN = {
   repeating: { quoted: true, note: 'What is repeated goes in " ".', examples: ['hello', 'Good morning, Thank you'] },
 };
 export const SPEEDS = { slow: 0.6, fast: 1.6 };
+export const LIMITS = { speed: [0.3, 3], seconds: [1, 30] };
+// A color by its name, or any other one as #2f7fd6 or #27d. Null when it is neither.
+export function colorOf(text) {
+  const s = text.toLowerCase();
+  if (COLORS.includes(s) || /^#[0-9a-f]{6}$/.test(s)) return s;
+  return /^#[0-9a-f]{3}$/.test(s) ? `#${[...s.slice(1)].map((x) => x + x).join('')}` : null;
+}
 export const readOwn = (drawing, text) => READ[drawing]?.(text.trim()) ?? null;
-export const usual = Object.fromEntries(Object.keys(OWN).map((name) => [name, readOwn(name, OWN[name].examples[0])]));
-export const secondsOf = (item) => (item.own ? (item.own.turns * item.own.each) / (SPEEDS[item.speed] ?? 1) : 0);
+// What is drawn when nothing is written. It is read when it is needed: while the files
+// are loading, the ones for pictures may not be ready.
+export const usual = {};
+for (const name of Object.keys(OWN)) {
+  let own;
+  Object.defineProperty(usual, name, { enumerable: true, get: () => (own ??= readOwn(name, OWN[name].examples[0])) });
+}
+// How fast it plays. 1 is normal. "4s" makes one turn, such as one card, 4 seconds long.
+export function rateOf(item) {
+  if (!item) return 1;
+  if (item.seconds) return (item.own ?? usual[item.name.split(' ').at(-1)]).each / item.seconds;
+  return SPEEDS[item.speed] ?? item.speed ?? 1;
+}
+export const secondsOf = (item) => (item.own ? item.own.turns * item.own.each : item.lasts ?? 0) / rateOf(item);
 
 // A drawing with own words starts again only when there is time for all of it. At
 // the end of a scene the finished drawing stays. `left` is how long it is seen.
 export function playTime(item, t, left) {
   const once = secondsOf(item);
-  return once ? Math.min(t, Math.max(1, Math.floor(left / once)) * once - 0.35 / (SPEEDS[item.speed] ?? 1)) : t;
+  return once ? Math.min(t, Math.max(1, Math.floor(left / once)) * once - 0.35 / rateOf(item)) : t;
 }
 
 // What the auto voice reads of an item, and when: each text waits for its turn.
-export function saidOf({ own, speed }) {
+export function saidOf(item) {
+  const { own } = item;
   const inTurn = own.said.length / own.turns;
-  return own.said.map((text, i) => ({ text, after: ((i / inTurn) * own.each) / (SPEEDS[speed] ?? 1) }));
+  return own.said.map((text, i) => ({ text, after: ((i / inTurn) * own.each) / rateOf(item) }));
 }
 
-// "(blue, slow)" at the end of a line, or null when it is something else.
-function settings(text) {
-  const m = /^(.*\S)\s*\(([a-z, ]+)\)$/i.exec(text);
-  const all = m && split(m[2].toLowerCase());
-  if (!all?.length || !all.every((s) => COLORS.includes(s) || Object.hasOwn(SPEEDS, s))) return null;
-  const tone = all.find((s) => COLORS.includes(s));
-  const speed = all.find((s) => Object.hasOwn(SPEEDS, s));
-  return { text: m[1], look: { ...(tone && { tone }), ...(speed && { speed }) } };
+// "(blue, slow)" or "(#2f7fd6, 1.5x)" or "(4s)" at the end of a line, or null when it
+// is something else.
+// How someone looks, for people and animals: "(happy, curly hair, glasses, crown)".
+export const MOODS = { happy: 'laugh', smiling: 'smile', sad: 'sad', angry: 'angry', surprised: 'surprised', laughing: 'laugh', crying: 'cry', thinking: 'think', confused: 'confused', scared: 'scared', sleepy: 'sleep', serious: 'flat', talking: 'talk' };
+export const HAIR = ['short', 'long', 'curly', 'spiky', 'parted', 'bob', 'bun', 'pigtails', 'bald'];
+export const HATS = ['cap', 'hat', 'crown', 'helmet', 'headset'];
+function styleOf(s) {
+  const hair = /^(.*?)(?: hair)?$/.exec(s)[1];
+  if (Object.hasOwn(MOODS, s)) return { mood: MOODS[s] };
+  if (HAIR.includes(hair) && (hair !== s || ['bob', 'bun', 'pigtails', 'bald'].includes(s))) return { hair };
+  if (s === 'glasses') return { glasses: true };
+  return HATS.includes(s) ? { wear: s } : null;
+}
+// `person` is true when the line is about someone.
+export function settings(text, person = false) {
+  const m = /^(.*\S)\s*\(([a-z0-9#][a-z0-9#., ]*)\)$/i.exec(text);
+  if (!m) return null;
+  const look = {};
+  const within = ([min, max], n) => Math.min(max, Math.max(min, n));
+  for (const s of split(m[2].toLowerCase())) {
+    const [, n, unit] = /^(\d+(?:\.\d+)?)\s*(x|s|sec|seconds?)$/.exec(s) ?? [];
+    if (colorOf(s)) look.tone = colorOf(s);
+    else if (Object.hasOwn(SPEEDS, s)) look.speed = s;
+    else if (unit === 'x') look.speed = within(LIMITS.speed, +n);
+    else if (unit) look.seconds = within(LIMITS.seconds, +n);
+    else if (person && styleOf(s)) Object.assign(look, styleOf(s));
+    else return null;
+  }
+  return { text: m[1], look };
 }
 
 // A line of a motion block with own words, as an item of the block. Null when it is
@@ -256,7 +306,7 @@ export function lessonLine(line, find, clean) {
   k = kind(m ? m[1] : text);
   if (k) {
     const said = m?.[2] ?? '';
-    const meaning = ['flashcard', 'translation'].includes(k.drawing) ? null : /^(.*?)\s+=\s+(.+)$/.exec(said);
+    const meaning = MEANS.includes(k.drawing) ? null : /^(.*?)\s+=\s+(.+)$/.exec(said);
     const own = said && !OWN[k.drawing].quoted && make(k, meaning ? meaning[1] : said, meaning?.[2]);
     return own || (set ? { item: { name: k.name, label: clean(said), ...set.look } } : null);
   }
@@ -269,8 +319,48 @@ export function lessonLine(line, find, clean) {
   const said = words.slice(1).join(' ');
   return make(k, said, label) ?? wrong(k, said);
 }
-export const sample = (name, own, look = []) => {
+// The line for a drawing. `label` is the text below it.
+export const sample = (name, own, look = [], label = '') => {
   const short = name.replace(/\s/g, '');
-  const quoted = OWN[Object.keys(OWN).find((d) => short.includes(d))]?.quoted;
-  return `${name}${quoted ? ` "${own}"` : `: ${own}`}${look.length ? ` (${look.join(', ')})` : ''}`;
+  const drawing = Object.keys(OWN).find((d) => short.includes(d));
+  const quoted = OWN[drawing]?.quoted || (label && MEANS.includes(drawing));
+  return `${name}${quoted ? ` "${own}"${label && `: ${label}`}` : `: ${own}${label && ` = ${label}`}`}${look.length ? ` (${look.join(', ')})` : ''}`;
 };
+
+// ---- a form for people who do not want to write signs ----
+
+// Drawings with more than one thing to fill in: `cells` are the boxes of a row, `by`
+// is between two rows and `between` is between two boxes.
+export const FORMS = {
+  sentence: { cells: ['Words', 'Name of the part', 'Color'], add: 'Add a part', by: ' | ' },
+  tenses: { cells: ['Tense', 'Sentence'], add: 'Add a tense', by: ' | ', between: ' | ' },
+  pronunciation: { cells: ['Phonetics', 'Word'], add: 'Add a sound or word', by: ', ' },
+  flashcard: { cells: ['Thing', 'Meaning'], add: 'Add a card', by: ', ', between: ' = ' },
+  translation: { cells: ['English', 'မြန်မာ'], add: 'Add a sentence', by: ' | ', between: ' = ' },
+  correction: { cells: ['Wrong', 'Right'], between: ' | ' },
+  opposites: { cells: ['Word', 'Opposite'], add: 'Add a pair', by: ', ', between: ' / ' },
+  plural: { cells: ['One', 'Many'], add: 'Add a word', by: ', ', between: ' / ' },
+};
+// The sentence for a tense by its name, such as "past simple" and "write".
+export const sentenceFor = (name, verb) => tenseSentence(tense(name), verb);
+// "cat = ကြောင်, egg" as [['cat', 'ကြောင်'], ['egg', '']]. Null when it needs one box:
+// the three forms of a verb. A tense that was made from a verb also has the verb.
+export function rowsIn(drawing, text) {
+  const { cells, by, between } = FORMS[drawing];
+  const own = readOwn(drawing, text);
+  if (drawing === 'tenses') return own?.types?.map((x) => [`${x.time} ${x.aspect}`, x.sentence, x.verb ?? '']) ?? null;
+  const rows = drawing === 'sentence' ? own?.parts.map((p) => [p.text, p.role, p.color ?? ''])
+    : drawing === 'pronunciation' ? own?.list.map((s) => [s.phonetics, s.word])
+      : (by ? split(text, by.trim()) : [text]).map((row) => split(row, between.trim()));
+  return (rows?.length ? rows : [[]]).map((row) => cells.map((_, i) => row[i] ?? ''));
+}
+export function textOf(drawing, rows) {
+  const { by = '', between = '' } = FORMS[drawing];
+  const signs = { sentence: /[|()]/g, pronunciation: /[/[\],|]/g }[drawing] ?? new RegExp(`[${`${by}${between}`.replace(/\s/g, '')}]`, 'g');
+  return rows.map((row) => row.map((x) => x.replace(signs, ' ').replace(/\s+/g, ' ').trim())).filter(([a, b]) => a || b).map(([a, b, color]) => {
+    if (drawing === 'pronunciation') return `${a && `/${a}/`} ${b}`.trim();
+    // "(, blue)" is a part with a color and no name. "(blue)" is for the whole drawing.
+    if (drawing === 'sentence') return `${a}${b || color ? ` (${b}${color && `, ${color}`})` : ''}`;
+    return b ? `${a}${between}${b}` : a;
+  }).join(by);
+}

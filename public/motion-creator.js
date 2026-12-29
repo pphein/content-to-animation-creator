@@ -1,6 +1,7 @@
 // Moving drawings about making content: planning, filming, editing, publishing.
 // Same rules as motion.js: a box from -100 to 100, and time is the only input.
-import { TAU, arrow, at, box, clamp, dot, during, faded, line, ring, shape, smooth, wave, words } from './motion-parts.js';
+import { counted } from './motion-values.js';
+import { TAU, arrow, at, box, clamp, dot, during, faded, line, ring, shape, smooth, wave, words, chosen, fit } from './motion-parts.js';
 
 const play = (ctx, x, y, r, color) => shape(ctx, [[x - r * 0.6, y - r], [x + r, y], [x - r * 0.6, y + r]], color);
 
@@ -93,17 +94,19 @@ export const CREATOR = {
     ctx.restore();
   },
 
-  calendar(ctx, t, c) {
+  calendar(ctx, t, c, family) {
     // Days are ticked off one after another.
     const loop = t % 6;
     box(ctx, -84, -78, 168, 166, 14, c.text);
     box(ctx, -77, -40, 154, 121, 8, c.panel);
     box(ctx, -77, -71, 154, 27, [8, 8, 0, 0], c.accent);
+    const own = chosen();
+    if (own?.month) fit(ctx, own.month, 0, -51, 20, 62, c.onAccent, family);
     for (const x of [-42, 42]) line(ctx, [[x, -92], [x, -66]], 10, c.dim);
     for (let i = 0; i < 12; i++) {
       const x = -54 + (i % 4) * 36;
       const y = -20 + Math.floor(i / 4) * 40;
-      const done = smooth((loop - 0.4 - i * 0.36) / 0.2) * smooth((6 - loop) / 0.3);
+      const done = i >= (own?.days ?? 12) ? 0 : smooth((loop - 0.4 - i * 0.36) / 0.2) * smooth((6 - loop) / 0.3);
       box(ctx, x - 13, y - 13, 26, 26, 6, c.line);
       if (done > 0) at(ctx, x, y, 0.6 + 0.4 * done, () => faded(ctx, done, () => {
         box(ctx, -15, -15, 30, 30, 7, c.tones.green);
@@ -326,7 +329,8 @@ export const CREATOR = {
     const beat = Math.max(0, Math.sin(k * TAU * 1.6)) * Math.exp(-k * 3.5);
     heart(ctx, 0, 4, 112 * (1 + 0.16 * beat), c.tones.red);
     // Counts for as long as the scene lasts.
-    words(ctx, String(100 + Math.floor(t) * 7), 0, 91, 34, c.text, family);
+    const own = chosen();
+    fit(ctx, own ? counted(own.count, t) : String(100 + Math.floor(t) * 7), 0, 91, 34, 180, c.text, family);
   },
 
   subscribe(ctx, t, c, family) {
@@ -384,7 +388,7 @@ export const CREATOR = {
     at(ctx, 40, -58, 1 + 0.2 * pop, () => {
       dot(ctx, 0, 0, 25, c.bg);
       dot(ctx, 0, 0, 21, c.tones.red);
-      words(ctx, String(1 + (Math.floor(t / 2.4) % 9)), 0, 9, 26, c.bg, family);
+      fit(ctx, chosen() ? counted(chosen().count, t) : String(1 + (Math.floor(t / 2.4) % 9)), 0, 9, 26, 34, c.bg, family);
     });
   },
 
@@ -433,11 +437,24 @@ export const CREATOR = {
     });
   },
 
-  chart(ctx, t, c) {
+  chart(ctx, t, c, family) {
     // Views grow: bars rise and a line follows them.
     const loop = t % 5;
     const end = smooth((5 - loop) / 0.35);
     line(ctx, [[-88, -84], [-88, 84], [92, 84]], 7, c.text);
+    const bars = chosen()?.bars;
+    if (bars) {
+      // Someone's own numbers, with their names below.
+      const [step, most, low] = [176 / bars.length, Math.max(...bars.map((b) => b.value)) || 1, bars.some((b) => b.name) ? 62 : 80];
+      bars.forEach((b, i) => {
+        const p = smooth((loop - 0.2 - i * 0.22) / 0.5) * end;
+        const [x, h] = [-84 + (i + 0.5) * step, (b.value / most) * (low + 58)];
+        if (p > 0) box(ctx, x - step * 0.36, low - h * p, step * 0.72, h * p, [5, 5, 0, 0], b.value === most ? c.tones.green : c.accent);
+        faded(ctx, p, () => fit(ctx, b.text, x, low - h * p - 6, 18, step - 3, c.text, family));
+        if (b.name) fit(ctx, b.name, x, 78, 15, step - 3, c.dim, family);
+      });
+      return;
+    }
     const heights = [34, 52, 46, 84, 122];
     const tops = heights.map((h, i) => [-62 + i * 34, 62 - h]);
     heights.forEach((h, i) => {

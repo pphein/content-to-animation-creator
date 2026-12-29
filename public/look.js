@@ -129,6 +129,31 @@ function readable(color, surfaces, min) {
   return end;
 }
 
+// A color by its name, or any #rrggbb, readable on the background of the look `c`.
+export const toneIn = (c, color) => c.tones[color] ?? readable(color, [c.bg, c.panel], 4.5);
+
+// The chosen color in place of another one. It stays about as light or as dark, so
+// shades and text still differ. White, black and grays without any color stay.
+const repainted = new Map();
+export function repaint(color, tone) {
+  if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) return color;
+  const key = color + tone;
+  if (repainted.has(key)) return repainted.get(key);
+  const from = color.length === 4 ? `#${[...color.slice(1)].map((x) => x + x).join('')}` : color;
+  const v = rgb(from);
+  let to = color;
+  if (Math.max(...v) - Math.min(...v) > 14) {
+    const goal = luminance(from) * 0.7 + luminance(tone) * 0.3;
+    const end = goal > luminance(tone) ? WHITE : BLACK;
+    let [a, b] = [0, 1];
+    for (let i = 0; i < 8; i++) { const p = (a + b) / 2; if ((luminance(mix(tone, end, p)) < goal) === (end === WHITE)) a = p; else b = p; }
+    to = mix(tone, end, a);
+  }
+  if (repainted.size > 3000) repainted.clear();
+  repainted.set(key, to);
+  return to;
+}
+
 // For dark and for light backgrounds.
 const TONES = {
   red: ['#FF8F8F', '#C01F1F'], orange: ['#FFB067', '#A84A00'], yellow: ['#FFE066', '#7D5C00'], green: ['#7FE3A0', '#137A3C'],

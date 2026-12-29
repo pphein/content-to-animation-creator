@@ -1,7 +1,7 @@
 // Moving drawings for companies and their social media pages, and things people
 // do at work. Same rules as motion.js; `who` works as in motion-actions.js.
 import { INK, WHITE, human, oval, smiley, star, withBright } from './motion-bright.js';
-import { TAU, arrow, at, box, clamp, dot, during, faded, gear, line, ring, shape, smooth, tick, cross, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, clamp, dot, during, faded, gear, line, ring, shape, smooth, tick, cross, wave, words, chosen, fit, wordOf } from './motion-parts.js';
 import { curve, heart } from './motion-figure.js';
 
 const STEEL = '#8A95A8';
@@ -54,11 +54,11 @@ export const ENTERPRISE = withBright({
     });
     for (let i = 0; i < 3; i++) { const p = (t / 1.4 + i / 3) % 1; faded(ctx, (1 - p) * 0.8, () => curve(ctx, -28, 6, 18 + p * 40, -0.6, 0.45, 4, c.tones.yellow)); }
   },
-  dashboard(ctx, t, c) {
+  dashboard(ctx, t, c, family) {
     // Numbers, bars and a line move on a screen.
     box(ctx, -96, -78, 192, 142, 10, BEZEL);
     box(ctx, -89, -71, 178, 128, 5, PAPER);
-    ['blue', 'green', 'orange'].forEach((n, i) => { box(ctx, -82 + i * 57, -64, 50, 30, 5, c.tones[n]); box(ctx, -75 + i * 57, -56, 20 + 12 * Math.abs(wave(t, 4, i * 0.3)), 6, 3, WHITE); box(ctx, -75 + i * 57, -45, 18, 4, 2, WHITE); });
+    ['blue', 'green', 'orange'].forEach((n, i) => { box(ctx, -82 + i * 57, -64, 50, 30, 5, c.tones[n]); if (chosen()?.list[i]) { fit(ctx, chosen().list[i], -57 + i * 57, -42, 20, 44, WHITE, family); return; } box(ctx, -75 + i * 57, -56, 20 + 12 * Math.abs(wave(t, 4, i * 0.3)), 6, 3, WHITE); box(ctx, -75 + i * 57, -45, 18, 4, 2, WHITE); });
     for (let i = 0; i < 5; i++) { const h = 24 + 20 * Math.abs(wave(t, 5, i * 0.17)); box(ctx, -80 + i * 16, 48 - h, 11, h, 2, c.tones.purple); }
     const pts = Array.from({ length: 7 }, (_, i) => [12 + i * 11.5, 36 - i * 7 + wave(t, 3, i * 0.24) * 6]);
     line(ctx, pts, 4.5, c.tones.red);
@@ -66,13 +66,15 @@ export const ENTERPRISE = withBright({
     box(ctx, -12, 64, 24, 18, 0, STEEL);
     box(ctx, -40, 80, 80, 8, 4, STEEL);
   },
-  kpi(ctx, t, c) {
+  kpi(ctx, t, c, family) {
     // The needle climbs to the green part.
     const p = smooth((t % 5) / 1.8) * smooth((5 - (t % 5)) / 0.6);
     [['red', 0], ['yellow', 1], ['green', 2]].forEach(([n, i]) => { ctx.lineCap = 'butt'; ctx.lineWidth = 28; ctx.strokeStyle = c.tones[n]; ctx.beginPath(); ctx.arc(0, 32, 74, Math.PI * (1 + i / 3) + 0.03, Math.PI * (1 + (i + 1) / 3) - 0.03); ctx.stroke(); });
-    const a = Math.PI * (1.12 + 0.72 * p) + wave(t, 0.5) * 0.02;
+    const own = chosen();
+    const a = Math.PI * (own ? 1.02 + (0.96 * own.percent * p) / 100 : 1.12 + 0.72 * p) + wave(t, 0.5) * 0.02;
     line(ctx, [[0, 32], [Math.cos(a) * 62, 32 + Math.sin(a) * 62]], 8, c.front);
     dot(ctx, 0, 32, 14, c.front);
+    if (own) { fit(ctx, `${Math.round(own.percent * p)}%`, 0, 86, 34, 120, c.front, family); return; }
     faded(ctx, smooth((p - 0.9) * 10), () => { dot(ctx, 0, 72, 17, c.tones.green); tick(ctx, 0, 72, 9, 5, WHITE); });
   },
   report(ctx, t, c) {
@@ -107,10 +109,11 @@ export const ENTERPRISE = withBright({
     const loop = t % 5;
     box(ctx, -92, -66, 184, 108, 16, PAPER);
     shape(ctx, [[-50, 38], [-18, 38], [-56, 70]], PAPER);
-    at(ctx, -62, -34, 0.5, () => { dot(ctx, 0, 0, 34, c.skin); smiley(ctx, 0, 0, 1, t, c, loop > 2.4 ? 'laugh' : 'smile'); });
+    at(ctx, -62, -34, 0.5, () => { dot(ctx, 0, 0, 34, c.skin); smiley(ctx, 0, 0, 1, t, c, (chosen()?.stars ?? 5) < 3 ? 'sad' : loop > 2.4 ? 'laugh' : 'smile'); });
     box(ctx, -36, -48, 74, 9, 4, INK);
     box(ctx, -36, -31, 108, 6, 3, GREY);
-    for (let i = 0; i < 5; i++) { const p = during(loop, 0.5 + i * 0.32, 4.7, 0.2); star(ctx, -64 + i * 32, 10, 13, '#D5DBE5'); if (p) star(ctx, -64 + i * 32, 10, 13 * p * (1 + 0.15 * during(loop, 2.3, 2.7, 0.15)), '#F5A800'); }
+    const stars = chosen()?.stars ?? 5;
+    for (let i = 0; i < 5; i++) { const p = i < stars ? during(loop, 0.5 + i * 0.32, 4.7, 0.2) : 0; star(ctx, -64 + i * 32, 10, 13, '#D5DBE5'); if (p) { ctx.save(); if (stars - i < 1) { ctx.beginPath(); ctx.rect(-80 + i * 32, -8, 16, 36); ctx.clip(); } star(ctx, -64 + i * 32, 10, 13 * p * (1 + 0.15 * during(loop, 2.3, 2.7, 0.15)), '#F5A800'); ctx.restore(); } }
   },
   certificate(ctx, t, c) {
     // A certificate gets its ribbon, and shines.
@@ -160,12 +163,15 @@ export const ENTERPRISE = withBright({
   },
   countdown(ctx, t, c, family) {
     // 3, 2, 1, go. Launches and offers that end soon.
-    const k = Math.floor(t % 4);
+    const own = chosen();
+    const from = own?.from ?? 3;
+    const k = Math.floor(t % (from + 1));
+    const colors = (left) => ['red', 'yellow', 'green'][Math.min(2, left - 1)];
     const p = t % 1;
     ring(ctx, 0, 0, 78, 13, c.line);
-    curve(ctx, 0, 0, 78, -1.57, -1.57 + TAU * (k < 3 ? 1 - p : 1), 13, k < 3 ? c.tones[['green', 'yellow', 'red'][k]] : c.tones.green);
-    at(ctx, 0, 0, 1 + 0.25 * (1 - smooth(p / 0.25)), () => words(ctx, k < 3 ? String(3 - k) : 'GO!', 0, k < 3 ? 32 : 19, k < 3 ? 92 : 54, c.front, family));
-    if (k === 3) for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8; faded(ctx, 1 - p, () => dot(ctx, Math.cos(a) * (62 - 20 + p * 60), Math.sin(a) * (42 + p * 60), 5, c.tones[['red', 'blue', 'yellow', 'green'][i % 4]])); }
+    curve(ctx, 0, 0, 78, -1.57, -1.57 + TAU * (k < from ? 1 - p : 1), 13, k < from ? c.tones[colors(from - k)] : c.tones.green);
+    at(ctx, 0, 0, 1 + 0.25 * (1 - smooth(p / 0.25)), () => fit(ctx, k < from ? wordOf(String(from - k)) : own?.end || wordOf('GO!'), 0, k < from ? 32 : 19, k < from ? 92 : 54, 122, c.front, family));
+    if (k === from) for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8; faded(ctx, 1 - p, () => dot(ctx, Math.cos(a) * (62 - 20 + p * 60), Math.sin(a) * (42 + p * 60), 5, c.tones[['red', 'blue', 'yellow', 'green'][i % 4]])); }
   },
   coupon(ctx, t, c, family) {
     // A voucher is cut out.
@@ -182,22 +188,25 @@ export const ENTERPRISE = withBright({
       for (const s of [-1, 1]) { line(ctx, [[x + Math.cos(open) * 24, -59 + s * Math.sin(open) * 24], [x - Math.cos(open) * 14, -59 - s * Math.sin(open) * 14]], 5, STEEL); ring(ctx, x - Math.cos(open) * 21, -59 - s * Math.sin(open) * 21, 6, 4, c.tones.red); }
     });
   },
-  checklist(ctx, t, c) {
+  checklist(ctx, t, c, family) {
     // Tasks are ticked one after another.
     const loop = t % 5;
     box(ctx, -64, -82, 128, 168, 11, c.brown); sheet(ctx, -54, -68, 108, 144); box(ctx, -26, -94, 52, 25, 7, STEEL);
-    for (let i = 0; i < 4; i++) { const p = during(loop, 0.4 + i * 0.7, 4.7, 0.2); const y = -42 + i * 31; box(ctx, -44, y - 10, 20, 20, 5, p > 0.5 ? c.tones.green : '#D5DBE5'); if (p > 0.5) tick(ctx, -34, y, 7, 4, WHITE); box(ctx, -15, y - 3.5, [54, 42, 58, 36][i], 7, 3, p > 0.5 ? GREY : INK); }
+    const own = chosen()?.list;
+    for (let i = 0; i < (own?.length ?? 4); i++) { const p = during(loop, 0.4 + i * 0.7, 4.7, 0.2); const y = -42 + i * 31; box(ctx, -44, y - 10, 20, 20, 5, p > 0.5 ? c.tones.green : '#D5DBE5'); if (p > 0.5) tick(ctx, -34, y, 7, 4, WHITE); if (own) { ctx.font = `700 15px ${family}`; fit(ctx, own[i], -16 + Math.min(64, ctx.measureText(own[i]).width) / 2, y + 5, 15, 64, p > 0.5 ? '#6D7789' : INK, family); } else box(ctx, -15, y - 3.5, [54, 42, 58, 36][i], 7, 3, p > 0.5 ? GREY : INK); }
   },
   abtest(ctx, t, c, family) {
     // Two versions are compared, and one wins.
     const p = t % 5;
     const won = during(p, 2.6, 4.8, 0.3);
-    [['A', -48, 'orange', 0.42], ['B', 48, 'blue', 0.86]].forEach(([name, x, n, share], i) => {
-      const k = i ? 1 + 0.07 * won : 1 - 0.06 * won;
-      at(ctx, x, -8, k, () => faded(ctx, i ? 1 : 1 - 0.4 * won, () => { box(ctx, -38, -70, 76, 114, 9, BEZEL); box(ctx, -32, -63, 64, 100, 4, PAPER); box(ctx, -26, -56, 52, 38, 5, c.tones[n]); words(ctx, name, 0, -27, 30, WHITE, family); box(ctx, -26, -10, 44, 5, 2, GREY); box(ctx, -26, 0, 32, 5, 2, GREY); box(ctx, i ? -26 : -10, 14, i ? 52 : 20, 14, 7, c.tones[n]); }));
+    const own = chosen()?.list;
+    const win = own && own[0].share > own[1].share ? 0 : 1;
+    [[own?.[0].name ?? 'A', -48, 'orange', own ? own[0].share / 100 : 0.42], [own?.[1].name ?? 'B', 48, 'blue', own ? own[1].share / 100 : 0.86]].forEach(([name, x, n, share], i) => {
+      const k = i === win ? 1 + 0.07 * won : 1 - 0.06 * won;
+      at(ctx, x, -8, k, () => faded(ctx, i === win ? 1 : 1 - 0.4 * won, () => { box(ctx, -38, -70, 76, 114, 9, BEZEL); box(ctx, -32, -63, 64, 100, 4, PAPER); box(ctx, -26, -56, 52, 38, 5, c.tones[n]); fit(ctx, wordOf(name), 0, -27, 30, 48, WHITE, family); box(ctx, -26, -10, 44, 5, 2, GREY); box(ctx, -26, 0, 32, 5, 2, GREY); box(ctx, i ? -26 : -10, 14, i ? 52 : 20, 14, 7, c.tones[n]); }));
       box(ctx, x - 38, 56, 76, 13, 6, c.line); box(ctx, x - 38, 56, 13 + 63 * share * smooth((p - 0.4) / 1.8) * smooth((5 - p) / 0.3), 13, 6, c.tones[n]);
     });
-    at(ctx, 80, -74, won, () => { dot(ctx, 0, 0, 18, c.tones.green); tick(ctx, 0, 0, 10, 5, WHITE); });
+    at(ctx, win ? 80 : -80, -74, won, () => { dot(ctx, 0, 0, 18, c.tones.green); tick(ctx, 0, 0, 10, 5, WHITE); });
   },
   customers(ctx, t, c) {
     // A company in the middle of its customers.

@@ -1,6 +1,7 @@
 // Moving drawings about social media: feeds, trends and short videos.
 // Same rules as motion.js.
-import { TAU, arrow, at, box, clamp, dot, during, faded, line, ring, shape, smooth, tick, wave, words } from './motion-parts.js';
+import { counted } from './motion-values.js';
+import { TAU, arrow, at, box, clamp, dot, during, faded, line, ring, shape, smooth, tick, wave, words, chosen, fit } from './motion-parts.js';
 import { body, character, curve, face, heart, tints } from './motion-figure.js';
 
 function flame(ctx, x, y, size, t, c) {
@@ -68,7 +69,8 @@ export const SOCIAL = {
         box(ctx, -72, -22, 152, 44, 11, colors[i]);
         box(ctx, -67, -17, 142, 34, 7, c.panel);
         words(ctx, '#', -48, 11, 32, colors[i], family);
-        box(ctx, -28, -5, [62, 74, 54][i], 10, 5, c.text);
+        const topic = chosen()?.list[[1, 2, 0][i]];
+        if (topic) fit(ctx, topic, i === 2 ? 3 : 20, 8, 22, i === 2 ? 64 : 98, c.text, family); else box(ctx, -28, -5, [62, 74, 54][i], 10, 5, c.text);
         if (i === 2) flame(ctx, 56, 16, 36, t, c);
       });
     });
@@ -190,7 +192,8 @@ export const SOCIAL = {
     words(ctx, 'LIVE', -44, -46, 18, c.bg, family);
     box(ctx, 24, -65, 58, 25, 7, c.text);
     avatar(ctx, 38, -52.5, 8, c.accent, c);
-    words(ctx, String(128 + Math.floor(t * 3)), 63, -46.5, 17, c.bg, family);
+    const own = chosen();
+    fit(ctx, own ? counted(own.count, t) : String(128 + Math.floor(t * 3)), 63, -46.5, 17, 33, c.bg, family);
     rising(ctx, t, 66, 62, 90, 4, c.tones.red);
   },
 
@@ -272,7 +275,10 @@ export const SOCIAL = {
     const p = smooth((loop - 0.7) / 1.8) * smooth((5 - loop) / 0.35);
     box(ctx, -60, -84, 120, 13, 6, c.text);
     box(ctx, -38, -63, 76, 9, 4, c.dim);
-    [['A', 72, c.accent], ['B', 28, c.tones.pink]].forEach(([name, share, color], i) => {
+    const own = chosen()?.list;
+    const votes = own ?? [{ name: 'A', share: 72 }, { name: 'B', share: 28 }];
+    const won = votes[1].share > votes[0].share ? 1 : 0;
+    [[votes[0], c.accent], [votes[1], c.tones.pink]].forEach(([{ name, share }, color], i) => {
       const y = -36 + i * 60;
       box(ctx, -94, y, 188, 48, 12, color);
       box(ctx, -89, y + 5, 178, 38, 8, c.panel);
@@ -282,10 +288,10 @@ export const SOCIAL = {
       ctx.clip();
       faded(ctx, 0.4, () => box(ctx, -89, y + 5, 178 * (share / 100) * p, 38, 0, color));
       ctx.restore();
-      words(ctx, name, -70, y + 34, 28, c.text, family);
+      if (own) { ctx.font = `700 26px ${family}`; const w = Math.min(92, ctx.measureText(name).width); fit(ctx, name, -82 + w / 2, y + 34, 26, 92, c.text, family); } else words(ctx, name, -70, y + 34, 28, c.text, family);
       words(ctx, `${Math.round(share * p)}%`, 54, y + 34, 26, c.text, family);
     });
-    faded(ctx, during(loop, 2.6, 4.7), () => { dot(ctx, -34, -12, 13, c.tones.green); tick(ctx, -34, -12, 7, 4, c.bg); });
+    faded(ctx, during(loop, 2.6, 4.7), () => { const [x, y] = own ? [88, -36 + won * 60] : [-34, -12]; if (votes[0].share !== votes[1].share) { dot(ctx, x, y, 13, c.tones.green); tick(ctx, x, y, 7, 4, c.bg); } });
   },
 
   reactions(ctx, t, c) {
@@ -329,7 +335,8 @@ export const SOCIAL = {
       avatar(ctx, 0, 0, 38, c.accent, c);
     });
     box(ctx, -58, 48, 116, 40, 20, c.accent);
-    words(ctx, `+${Math.floor(t * 2.5) + 1}`, 0, 78, 30, c.onAccent, family);
+    const own = chosen();
+    fit(ctx, own ? `${own.count.from ? '' : '+'}${counted(own.count, t, 3)}` : `+${Math.floor(t * 2.5) + 1}`, 0, 78, 30, 100, c.onAccent, family);
   },
 
   repost(ctx, t, c) {

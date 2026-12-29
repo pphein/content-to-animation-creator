@@ -2,7 +2,7 @@
 // things to play with and learn. Movements are slow and shapes are large.
 // Same rules as motion.js.
 import { CHEEK, INK, RAINBOW, WHITE, animal, bubbleBall, cheeks, human, nose, oval, puff, smiley, star, wheel, withBright } from './motion-bright.js';
-import { TAU, at, box, clamp, dot, during, faded, line, shape, smooth, wave, words } from './motion-parts.js';
+import { TAU, at, box, clamp, dot, during, faded, line, shape, smooth, wave, words, chosen, fit } from './motion-parts.js';
 import { curve, drop, face, heart } from './motion-figure.js';
 
 export const ANIMALS = withBright({
@@ -524,18 +524,19 @@ export const PLAY = withBright({
   counting(ctx, t, c, family) {
     // Five apples arrive and are counted: 1, 2, 3, 4, 5.
     const step = 1.3;
-    const loop = t % (step * 5 + 2.2);
-    const n = Math.min(5, Math.floor(loop / step) + 1);
+    const all = chosen()?.to ?? 5;
+    const loop = t % (step * all + 2.2);
+    const n = Math.min(all, Math.floor(loop / step) + 1);
     const p = loop - (n - 1) * step;
-    const end = smooth((step * 5 + 2.2 - loop) / 0.4);
+    const end = smooth((step * all + 2.2 - loop) / 0.4);
     faded(ctx, end, () => {
       const pop = 1 + 0.28 * Math.sin(clamp(p / 0.4) * Math.PI);
-      dot(ctx, 0, -46, 46, c.tones[RAINBOW[n - 1]]);
-      at(ctx, 0, -46, pop, () => words(ctx, String(n), 0, 25, 70, INK, family));
+      dot(ctx, 0, -46, 46, c.tones[RAINBOW[(n - 1) % RAINBOW.length]]);
+      at(ctx, 0, -46, pop, () => fit(ctx, String(n), 0, 25, 70, 76, INK, family));
       for (let i = 0; i < n; i++) {
         const q = i === n - 1 ? smooth(p / 0.35) : 1;
-        const jump = n === 5 && p > 1 ? Math.max(0, wave(t, 1.2, -i * 0.12)) * 7 : 0;
-        faded(ctx, q, () => apple(ctx, -76 + i * 38, 58 - 34 * (1 - q) - jump, 18, c));
+        const jump = n === all && p > 1 ? Math.max(0, wave(t, 1.2, -i * 0.12)) * 7 : 0;
+        faded(ctx, q, () => apple(ctx, all > 5 ? -76 + (i % 5) * 38 : (i - (all - 1) / 2) * 38, (all > 5 ? (i > 4 ? 66 : 30) : 58) - 34 * (1 - q) - jump, all > 5 ? 14 : 18, c));
       }
     });
     line(ctx, [[-92, 82], [92, 82]], 7, c.brown);
@@ -725,10 +726,13 @@ export const PLAY = withBright({
       const p = ((t / 2.6 + i * 0.37) % 1);
       if (party > 0) faded(ctx, party * smooth(p / 0.1) * smooth((1 - p) / 0.2), () => { ctx.save(); ctx.translate(-88 + i * 16, -96 + p * 120); ctx.rotate(t * 2 + i); box(ctx, -5, -3, 10, 6, 1, c.tones[RAINBOW[i % 6]]); ctx.restore(); });
     }
-    [-26, 0, 26].forEach((x, i) => {
-      box(ctx, x - 4.5, -46, 9, 34, 3, c.tones[['blue', 'yellow', 'green'][i]]);
+    const n = chosen()?.candles ?? 3;
+    const gap = Math.min(26, 84 / Math.max(1, n - 1));
+    Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap).forEach((x, i) => {
+      const w = Math.min(9, gap * 0.7);
+      box(ctx, x - w / 2, -46, w, 34, 3, c.tones[['blue', 'yellow', 'green'][i % 3]]);
       const f = wave(t, 0.8, i * 0.3);
-      faded(ctx, lit, () => { drop(ctx, x + f, -56, 8 + f * 0.6, c.tones.orange); drop(ctx, x + f * 0.6, -54.5, 4, WHITE); });
+      faded(ctx, lit, () => { drop(ctx, x + f, -56, (8 + f * 0.6) * (w / 9) ** 0.5, c.tones.orange); drop(ctx, x + f * 0.6, -54.5, 4, WHITE); });
       faded(ctx, during(loop, 4.1, 5.2, 0.3) * 0.7, () => dot(ctx, x + wave(t, 1) * 3, -56 - (loop - 4.1) * 22, 4, c.front));
     });
     box(ctx, -50, -14, 100, 44, [12, 12, 0, 0], c.tones.pink);

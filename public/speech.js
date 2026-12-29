@@ -130,7 +130,7 @@ function shownParts(v, all) {
   if (v.type === 'motion') {
     return v.items.flatMap((m, step) => {
       const label = { text: plain(m.label) };
-      if (!m.own) return [{ ...label, step }];
+      if (!m.own) return [{ ...label, step, ...(m.lasts && { least: secondsOf(m) }) }];
       // "flashcard: orange = လိမ္မော်သီး": each word is read when its card is seen.
       const own = saidOf(m).filter((p) => p.text).map((p) => ({ ...p, ...(isEnglish(p.text) && { english: true }) }));
       return [{ text: '', step }, ...own, { ...label, least: secondsOf(m) }];

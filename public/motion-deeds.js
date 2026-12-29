@@ -1,7 +1,7 @@
 // More things people do, for work, faith, sport and home. `who` works as in
 // motion-actions.js: "teacher presenting" or "grandma praying".
 import { INK, WHITE, human, oval, star, wheel, withBright } from './motion-bright.js';
-import { TAU, arrow, at, box, clamp, dot, during, faded, line, ring, shape, smooth, tick, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, clamp, dot, during, faded, line, ring, shape, smooth, tick, wave, words, chosen, fit } from './motion-parts.js';
 import { curve, drop, heart, stride } from './motion-figure.js';
 import { figure, ground, phoneBack, reach } from './motion-actions.js';
 
@@ -273,7 +273,8 @@ export const DEEDS_MORE = withBright({
   },
   weighing(ctx, t, c, family, who) {
     // Stands on a scale and the needle moves.
-    const a = -1 + 1.5 * smooth((t % 5) / 1.6) + 0.1 * wave(t, 0.7) * smooth((2.4 - (t % 5)) / 1);
+    const own = chosen();
+    const a = -1 + (own ? 2 * Math.min(1, own.weight) : 1.5) * smooth((t % 5) / 1.6) + 0.1 * wave(t, 0.7) * smooth((2.4 - (t % 5)) / 1);
     at(ctx, -34, 0, 0.86, () => figure(ctx, 0, 36, 1.12, t, c, who, { shirt: c.tones.blue, legs: STAND, arms: [[0.2, 0.3], [-0.2, -0.1]] }));
     box(ctx, -76, 82, 84, 14, 4, STEEL);
     line(ctx, [[2, 86], [52, 86], [52, 30]], 8, STEEL);
@@ -282,6 +283,7 @@ export const DEEDS_MORE = withBright({
     for (let i = 0; i < 7; i++) { const b = -Math.PI / 2 + (i - 3) * 0.45; line(ctx, [[52 + Math.cos(b) * 25, -4 + Math.sin(b) * 25], [52 + Math.cos(b) * 30, -4 + Math.sin(b) * 30]], 3, INK); }
     line(ctx, [[52, -4], [52 + Math.sin(a) * 23, -4 - Math.cos(a) * 23]], 4, c.tones.red);
     dot(ctx, 52, -4, 5, INK);
+    if (own) fit(ctx, own.text, 52, 21, 15, 44, INK, family);
   },
   hammering(ctx, t, c, family, who) {
     // Drives a nail into wood.

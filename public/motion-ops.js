@@ -1,5 +1,5 @@
 // Moving drawings for DevOps, SRE and system engineering. Same rules as motion.js.
-import { TAU, arrow, at, box, clamp, cross, dot, during, faded, line, mixPoint, ring, shape, smooth, tick, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, clamp, cross, dot, during, faded, line, mixPoint, ring, shape, smooth, tick, wave, words, chosen, fit } from './motion-parts.js';
 
 const hexagon = (x, y, r) => Array.from({ length: 6 }, (_, i) => [x + Math.cos((i * TAU) / 6 + Math.PI / 6) * r, y + Math.sin((i * TAU) / 6 + Math.PI / 6) * r]);
 
@@ -230,7 +230,8 @@ export const OPS = {
       ctx.roundRect(x - 25, y - 29, 50, 58, 7);
       ctx.stroke();
       ctx.setLineDash([]);
-      const p = i ? smooth((load - i * 0.15) / 0.1) : 1;
+      const own = chosen();
+      const p = own ? smooth(own.from + (own.to - own.from) * load - i) : i ? smooth((load - i * 0.15) / 0.1) : 1;
       if (p > 0) faded(ctx, p, () => at(ctx, x, y, 0.6 + 0.4 * p, () => rack(ctx, 0, 0, 54, 62, 0, c)));
     }
   },
@@ -316,6 +317,17 @@ export const OPS = {
     for (let i = 0; i < 12; i++) {
       const a = (i * TAU) / 12;
       line(ctx, [[Math.sin(a) * (i % 3 ? 68 : 60), -Math.cos(a) * (i % 3 ? 68 : 60)], [Math.sin(a) * 71, -Math.cos(a) * 71]], i % 3 ? 4 : 7, i % 3 ? c.dim : c.text);
+    }
+    const own = chosen();
+    if (own) {
+      const [m, h] = [(own.minute / 60) * TAU, ((own.hour % 12) / 12 + own.minute / 720) * TAU];
+      const set = smooth(t / 0.9); // the hands turn to the time
+      line(ctx, [[0, 0], [Math.sin(h * set) * 38, -Math.cos(h * set) * 38]], 10, c.text);
+      line(ctx, [[0, 0], [Math.sin(m * set) * 56, -Math.cos(m * set) * 56]], 7, c.text);
+      const s = (Math.floor(t) + smooth((t % 1) / 0.2)) * (TAU / 60);
+      line(ctx, [[0, 0], [Math.sin(s) * 60, -Math.cos(s) * 60]], 3, c.hot);
+      dot(ctx, 0, 0, 9, c.hot);
+      return;
     }
     const a = (t / 3) * TAU;
     line(ctx, [[0, 0], [Math.sin(1 + a / 12) * 36, -Math.cos(1 + a / 12) * 36]], 10, c.text);

@@ -1,15 +1,18 @@
 // Moving drawings for computer science. Same rules as motion.js.
-import { TAU, arrow, at, box, cell, clamp, dot, during, faded, gear, line, magnifier, mixPoint, ring, smooth, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, cell, clamp, dot, during, faded, gear, line, magnifier, mixPoint, ring, smooth, wave, words, chosen, fit, cross } from './motion-parts.js';
 
 // Every state of a bubble sort, worked out once: the order after each swap.
-const START = [5, 2, 6, 1, 4, 3];
-const SWAPS = [];
-{
+// `START` has the place of each bar in its list of values.
+function sorted(values) {
+  const START = values.map((_, i) => i);
+  const SWAPS = [];
   const a = [...START];
   for (let n = a.length; n > 1; n--) for (let i = 0; i + 1 < n; i++) {
-    if (a[i] > a[i + 1]) { [a[i], a[i + 1]] = [a[i + 1], a[i]]; SWAPS.push([...a]); }
+    if (values[a[i]] > values[a[i + 1]]) { [a[i], a[i + 1]] = [a[i + 1], a[i]]; SWAPS.push([...a]); }
   }
+  return { START, SWAPS };
 }
+const USUAL = (() => { const v = [5, 2, 6, 1, 4, 3]; const { START, SWAPS } = sorted(v); return { START: v, SWAPS: SWAPS.map((a) => a.map((i) => v[START[i]])) }; })();
 
 const TREE = [[0, -72, 8], [-48, -4, 4], [48, -4, 12], [-74, 64, 2], [-24, 64, 6], [24, 64, 10], [74, 64, 14]];
 const GRAPH = [[-78, 4, 'A'], [-22, -66, 'B'], [-20, 66, 'C'], [38, 0, 'D'], [78, -66, 'E'], [80, 62, 'F']];
@@ -18,12 +21,13 @@ const EDGES = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [1, 4]];
 export const CS = {
   queue(ctx, t, c, family) {
     // First in, first out: the front leaves and a new one joins at the back.
+    const own = chosen()?.list;
     const k = Math.floor(t / 1.5);
     const p = smooth((t % 1.5 - 0.6) / 0.7);
     for (const y of [-34, 34]) line(ctx, [[-88, y], [88, y]], 6, c.line);
     for (let i = 0; i < 5; i++) {
       const alpha = i === 0 ? 1 - p : i === 4 ? p : 1;
-      faded(ctx, alpha, () => cell(ctx, -66 + (i - p) * 44, 0, 38, (k + i) % 9 + 1, i === 0, c, family));
+      faded(ctx, alpha, () => cell(ctx, -66 + (i - p) * 44, 0, 38, own ? own[(k + i) % own.length] : (k + i) % 9 + 1, i === 0, c, family));
     }
     line(ctx, [[52, 66], [-46, 66]], 6, c.hot);
     arrow(ctx, -50, 66, Math.PI, 16, 6, c.hot);
@@ -31,17 +35,19 @@ export const CS = {
 
   stack(ctx, t, c, family) {
     // Last in, first out.
+    const own = chosen()?.list;
+    const size = own?.length ?? 4;
     const loop = t % 6;
     line(ctx, [[-54, -62], [-54, 90], [54, 90], [54, -62]], 7, c.text);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < size; i++) {
       const p = smooth((loop - 0.2 - i * 0.6) / 0.4) * (1 - smooth((loop - 3.2 - (3 - i) * 0.6) / 0.4));
       const next = smooth((loop - 0.8 - i * 0.6) / 0.4) * (1 - smooth((loop - 3.2 - (2 - i) * 0.6) / 0.4));
-      const top = i === 3 || next < 0.5;
+      const top = i === size - 1 || next < 0.5;
       faded(ctx, p, () => {
         const y = 67 - i * 37 - (1 - p) * 60;
         box(ctx, -45, y - 16, 90, 32, 7, c.accent);
         if (!top) box(ctx, -41, y - 12, 82, 24, 5, c.panel);
-        words(ctx, String(i + 1), 0, y + 8, 22, top ? c.onAccent : c.text, family);
+        fit(ctx, own?.[i] ?? String(i + 1), 0, y + 8, 22, 78, top ? c.onAccent : c.text, family);
       });
     }
   },
@@ -111,44 +117,53 @@ export const CS = {
     });
   },
 
-  sorting(ctx, t, c) {
+  sorting(ctx, t, c, family) {
     // Neighbours swap until every bar is in order.
     const beat = 0.55;
+    const own = chosen()?.list;
+    const { START, SWAPS } = own ? sorted(own) : USUAL;
+    const [step, high] = own ? [184 / own.length, 150 / Math.max(...own, 1)] : [32, 0];
     const total = SWAPS.length * beat + 2;
     const loop = t % total;
     const k = Math.floor(loop / beat - 0.5);
     const p = smooth((loop / beat - 0.5 - k) / 0.7);
-    const before = k <= 0 ? START : SWAPS[Math.min(k, SWAPS.length) - 1];
-    const after = k < 0 ? START : SWAPS[Math.min(k, SWAPS.length - 1)];
+    const before = k <= 0 || !SWAPS.length ? START : SWAPS[Math.min(k, SWAPS.length) - 1];
+    const after = k < 0 || !SWAPS.length ? START : SWAPS[Math.min(k, SWAPS.length - 1)];
     const done = k >= SWAPS.length;
     before.forEach((v, i) => {
       const to = after.indexOf(v);
-      const x = -80 + (i + (to - i) * p) * 32;
-      const h = 24 + v * 24;
-      box(ctx, x - 12, 84 - h, 24, h, [6, 6, 0, 0], done ? c.tones.green : to !== i ? c.hot : c.accent);
+      const x = own ? -92 + step / 2 + (i + (to - i) * p) * step : -80 + (i + (to - i) * p) * 32;
+      const h = own ? 14 + own[v] * high : 24 + v * 24;
+      if (own) fit(ctx, String(own[v]), x, 78 - h, 17, step - 3, c.text, family);
+      box(ctx, x - (own ? step * 0.38 : 12), 84 - h, own ? step * 0.76 : 24, h, [6, 6, 0, 0], done ? c.tones.green : to !== i ? c.hot : c.accent);
     });
     line(ctx, [[-96, 88], [96, 88]], 6, c.text);
   },
 
   search(ctx, t, c, family) {
     // Binary search: half of the values are dropped at every step.
-    const loop = t % 5;
-    const steps = [[0, 6, 3], [4, 6, 5], [4, 4, 4]];
-    const s = Math.min(2, Math.floor(loop / 1.3));
+    const own = chosen();
+    const values = own?.list ?? [2, 5, 8, 11, 14, 17, 20];
+    const steps = own?.steps ?? [[0, 6, 3], [4, 6, 5], [4, 4, 4]];
+    const end = steps.length - 1;
+    const loop = t % (end * 1.3 + 2.4);
+    const s = Math.min(end, Math.floor(loop / 1.3));
     const p = smooth((loop - s * 1.3) / 0.45);
     const [lo, hi, mid] = steps[s];
-    const from = s ? steps[s - 1][2] : 3;
-    const x = (i) => -81 + i * 27;
-    const found = s === 2 && loop > 3.1;
-    words(ctx, '14 ?', 0, -58, 32, c.hot, family);
-    [2, 5, 8, 11, 14, 17, 20].forEach((v, i) => {
+    const from = s ? steps[s - 1][2] : mid;
+    const gap = Math.min(30, 189 / values.length);
+    const x = (i) => (i - (values.length - 1) / 2) * gap;
+    const [found, find] = [s === end && loop > end * 1.3 + 0.5, own?.find ?? 14];
+    if (found && values[mid] !== find) cross(ctx, 66, -68, 11, 7, c.tones.red);
+    words(ctx, `${find} ?`, 0, -58, 32, c.hot, family);
+    values.forEach((v, i) => {
       const inside = i >= lo && i <= hi;
       const was = !s || (i >= steps[s - 1][0] && i <= steps[s - 1][1]);
-      const hit = found && i === 4;
+      const hit = found && i === mid && v === find;
       faded(ctx, inside ? 1 : was ? 1 - 0.75 * p : 0.25, () => {
-        box(ctx, x(i) - 12.5, -34, 25, 44, 5, hit ? c.tones.green : c.accent);
-        if (!hit) box(ctx, x(i) - 9.5, -31, 19, 38, 3, c.panel);
-        words(ctx, String(v), x(i), -6, 15, hit ? c.bg : c.text, family);
+        box(ctx, x(i) - gap / 2 + 1, -34, gap - 2, 44, 5, hit ? c.tones.green : c.accent);
+        if (!hit) box(ctx, x(i) - gap / 2 + 4, -31, gap - 8, 38, 3, c.panel);
+        fit(ctx, String(v), x(i), -6, 15, gap - 7, hit ? c.bg : c.text, family);
       });
     });
     magnifier(ctx, x(from) + (x(mid) - x(from)) * p, 46 + wave(t, 1.3) * 2, 22, c.text);
@@ -157,8 +172,10 @@ export const CS = {
   hash(ctx, t, c, family) {
     // The hash function decides which bucket a key goes to.
     const loop = t % 1.8;
-    const n = Math.floor(t / 1.8) % 3;
-    const bucket = [2, 0, 3][n];
+    const own = chosen();
+    const n = Math.floor(t / 1.8) % (own?.list.length ?? 3);
+    const bucket = (own?.places ?? [2, 0, 3])[n];
+    if (own) faded(ctx, during(loop, 0.05, 1.75, 0.12), () => fit(ctx, own.list[n], -56, -54, 21, 78, c.hot, family));
     const y = (i) => -66 + i * 44;
     line(ctx, [[-90, 0], [-40, 0]], 5, c.line);
     for (let i = 0; i < 4; i++) {
@@ -191,7 +208,8 @@ export const CS = {
     ctx.arc(0, 0, 72, a - 4.4, a);
     ctx.stroke();
     arrow(ctx, Math.cos(a + 0.14) * 72, Math.sin(a + 0.14) * 72, a + Math.PI / 2 + 0.12, 28, 12, c.accent);
-    words(ctx, `i = ${n % 10}`, 0, 12, 34, c.text, family);
+    const own = chosen();
+    fit(ctx, own ? `${own.name} = ${own.list[n % own.list.length]}` : `i = ${n % 10}`, 0, 12, 34, 112, c.text, family);
   },
 
   recursion(ctx, t, c) {
@@ -214,6 +232,21 @@ export const CS = {
 
   binary(ctx, t, c, family) {
     // Bits flip one after another while a line reads them.
+    const own = chosen();
+    if (own) {
+      // The bits of a number, up to 8 in a row, and the number below.
+      const rows = own.bits.length > 8 ? [own.bits.slice(0, -8), own.bits.slice(-8)] : [own.bits];
+      const w = Math.min(38, 190 / Math.max(...rows.map((r) => r.length)));
+      const lit = Math.floor(t * 4) % (own.bits.length + 3);
+      let k = 0;
+      rows.forEach((row, y) => [...row].forEach((bit, x) => {
+        const [px, py, on] = [((x - (row.length - 1) / 2) + (rows.length > 1 && !y ? (8 - row.length) / 2 : 0)) * w, (rows.length > 1 ? -58 : -34) + y * 46, k++ === lit];
+        box(ctx, px - w / 2 + 1.5, py - 20, w - 3, 40, 6, on ? c.accent : c.panel);
+        words(ctx, bit, px, py + 9, Math.min(26, w * 0.85), on ? c.onAccent : bit === '1' ? c.text : c.dim, family);
+      }));
+      fit(ctx, `= ${own.number}`, 0, 66, 42, 180, c.hot, family);
+      return;
+    }
     const scan = Math.floor(t * 4) % 5;
     for (let x = 0; x < 5; x++) for (let y = 0; y < 4; y++) {
       const id = x * 7 + y * 13;

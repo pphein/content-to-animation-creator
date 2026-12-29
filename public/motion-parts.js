@@ -66,8 +66,46 @@ export function arrow(ctx, x, y, angle, size, width, color) {
   line(ctx, [back(0.6), [x, y], back(-0.6)], width, color);
 }
 
+// Someone's own words for the ones in a drawing, while it is drawn: a Map, or null.
+let changed = null;
+export const wordOf = (text) => changed?.get(text) ?? text;
+export function withWords(map, draw) {
+  const before = changed;
+  changed = map;
+  try { draw(); } finally { changed = before; }
+}
+// The values that someone wrote for the drawing, read by motion-values.js, or null.
+let given = null;
+export const chosen = () => given;
+export function withValues(values, draw) {
+  const before = given;
+  given = values;
+  try { draw(); } finally { given = before; }
+}
+// Text that gets smaller when it is wider than `max`.
+export function fit(ctx, text, x, y, size, max, color, family) {
+  ctx.font = `700 ${size}px ${family}`;
+  const w = ctx.measureText(text).width;
+  const s = w > max ? (size * max) / w : size;
+  words(ctx, text, x, y - (size - s) * 0.35, s, color, family);
+}
+// When a drawing has a chosen color, faces keep their own colors.
+export const painting = { off: false };
+export function natural(draw) {
+  const before = painting.off;
+  painting.off = true;
+  try { draw(); } finally { painting.off = before; }
+}
+
 export function words(ctx, text, x, y, size, color, family) {
   ctx.font = `700 ${size}px ${family}`;
+  const own = wordOf(text);
+  if (own !== text) {
+    // Someone's own word takes about the room of the usual one.
+    const [room, w] = [Math.max(ctx.measureText(text).width * 1.1, size * 1.3), ctx.measureText(own).width];
+    if (w > room) { y -= (size - (size * room) / w) * 0.35; ctx.font = `700 ${(size * room) / w}px ${family}`; }
+    text = own;
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = color;
@@ -104,7 +142,7 @@ export function gear(ctx, x, y, r, teeth, angle, color, hole) {
 export function cell(ctx, x, y, size, text, on, c, family) {
   box(ctx, x - size / 2, y - size / 2, size, size, 7, c.accent);
   if (!on) box(ctx, x - size / 2 + 4, y - size / 2 + 4, size - 8, size - 8, 4, c.panel);
-  words(ctx, String(text), x, y + size * 0.21, size * 0.58, on ? c.onAccent : c.text, family);
+  fit(ctx, String(text), x, y + size * 0.21, size * 0.58, size - 6, on ? c.onAccent : c.text, family);
 }
 
 export function magnifier(ctx, x, y, r, color) {

@@ -69,7 +69,7 @@ const SHOWS = {
   videocall(ctx, t, c, w, h) {
     // A friend talks. The small picture is the person who calls.
     box(ctx, -w / 2, -h / 2, w, h, 0, '#CDEBFF');
-    at(ctx, -2, h * 0.12, 0.5, () => character(ctx, t + 1, c, { skin: c.skin, hairColor: c.hair, hair: 'bob', shirt: c.tones.green, mood: t % 4 < 2 ? 'talk' : 'smile', right: [50, 6 + wave(t, 0.8) * 8] }));
+    at(ctx, -2, h * 0.12, 0.5, () => character(ctx, t + 1, c, { skin: c.person, hairColor: c.hair, hair: 'bob', shirt: c.tones.green, mood: t % 4 < 2 ? 'talk' : 'smile', right: [50, 6 + wave(t, 0.8) * 8] }));
     box(ctx, w / 2 - 25, -h / 2 + 5, 20, 24, 4, c.tones.purple);
     dot(ctx, w / 2 - 15, -h / 2 + 15, 5.5, c.skin);
     for (const [x, color] of [[-13, STEEL], [13, '#F2646A']]) dot(ctx, x, h / 2 - 10, 7, color);

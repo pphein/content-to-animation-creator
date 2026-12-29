@@ -1,5 +1,5 @@
 // Moving drawings for software engineering and security. Same rules as motion.js.
-import { TAU, arrow, at, box, clamp, cross, dot, during, faded, line, magnifier, mixPoint, ring, shape, smooth, tick, wave, words } from './motion-parts.js';
+import { TAU, arrow, at, box, clamp, cross, dot, during, faded, line, magnifier, mixPoint, ring, shape, smooth, tick, wave, wordOf, words, chosen, fit } from './motion-parts.js';
 
 function commit(ctx, x, y, p, color, c) {
   if (p <= 0) return;
@@ -73,17 +73,19 @@ export const SOFTWARE = {
     });
   },
 
-  test(ctx, t, c) {
+  test(ctx, t, c, family) {
     // Tests run one by one. One fails, is fixed, and passes.
     const loop = t % 6;
     box(ctx, -88, -94, 176, 188, 14, c.text);
     box(ctx, -80, -86, 160, 172, 8, c.panel);
-    for (let i = 0; i < 4; i++) {
+    const own = chosen()?.list;
+    for (let i = 0; i < (own?.length ?? 4); i++) {
       const y = -62 + i * 41;
       const s = 0.4 + i * 0.6;
       const p = smooth((loop - s) / 0.25) * smooth((6 - loop) / 0.3);
       const bad = i === 2 && loop < 3.6;
-      box(ctx, -28, y - 5, [90, 72, 84, 60][i], 10, 5, i === 2 && bad && p > 0.5 ? c.tones.red : c.dim);
+      const ink = i === 2 && bad && p > 0.5 ? c.tones.red : c.dim;
+      if (own) { ctx.font = `700 20px ${family}`; fit(ctx, own[i], -28 + Math.min(100, ctx.measureText(own[i]).width) / 2, y + 7, 20, 100, ink === c.dim ? c.text : ink, family); } else box(ctx, -28, y - 5, [90, 72, 84, 60][i], 10, 5, ink);
       ring(ctx, -54, y, 13, 4, c.line);
       if (p <= 0) continue;
       const pop = i === 2 ? 1 + 0.25 * during(loop, 3.5, 3.9, 0.15) : 1;
@@ -157,20 +159,22 @@ export const SOFTWARE = {
   terminal(ctx, t, c, family) {
     // A command is typed, runs and succeeds.
     const loop = t % 5;
-    const text = 'npm start';
-    const n = Math.min(text.length, Math.max(0, Math.floor((loop - 0.3) * 9)));
+    const text = wordOf('npm start');
+    const n = Math.min(text.length, Math.max(0, Math.floor(((loop - 0.3) * 9 * Math.max(9, text.length)) / 9)));
     box(ctx, -96, -76, 192, 152, 14, c.text);
     box(ctx, -89, -48, 178, 117, 8, c.panel);
     [c.tones.red, c.tones.yellow, c.tones.green].forEach((color, i) => { dot(ctx, -78 + i * 20, -62, 7.5, c.bg); dot(ctx, -78 + i * 20, -62, 6, color); });
     const left = (s, x, y, color) => { ctx.textAlign = 'left'; ctx.fillStyle = color; ctx.fillText(s, x, y); };
     ctx.textBaseline = 'alphabetic';
     ctx.font = `600 22px ${family}`;
+    const long = ctx.measureText(text).width;
+    if (long > 128) ctx.font = `600 ${(22 * 128) / long}px ${family}`;
     left('$', -78, -18, c.hot);
     left(text.slice(0, n), -58, -18, c.text);
     const w = ctx.measureText(text.slice(0, n)).width;
     if (loop < 1.6 && t % 0.7 < 0.45) box(ctx, -55 + w, -35, 11, 21, 1, c.accent);
     [[110, 1.7], [82, 2]].forEach(([wide, s], i) => faded(ctx, smooth((loop - s) / 0.15), () => box(ctx, -78, 0 + i * 17, wide, 7, 3, c.dim)));
-    faded(ctx, smooth((loop - 2.6) / 0.2), () => { tick(ctx, -68, 48, 9, 5, c.tones.green); left('Ready', -48, 56, c.tones.green); });
+    faded(ctx, smooth((loop - 2.6) / 0.2), () => { tick(ctx, -68, 48, 9, 5, c.tones.green); ctx.font = `600 22px ${family}`; left(wordOf('Ready'), -48, 56, c.tones.green); });
   },
 };
 

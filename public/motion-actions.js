@@ -12,7 +12,7 @@ const BEZEL = '#4A4458';
 
 // A whole person from the side.
 export const figure = (ctx, x, y, scale, t, c, who, o) => body(ctx, x, y, scale, t, { ...c, text: c.front, tones: { ...c.tones, orange: c.skin } },
-  { hair: 'short', shirt: c.tones.blue, ...o, ...(who && { hair: who.hair, shirt: c.clothes?.[who.shirt] ?? c.tones[who.shirt], ...speaking(o, who) }), hairColor: who?.grey ? c.grey : c.hair });
+  { hair: 'short', shirt: c.tones.blue, ...o, ...(who && { hair: who.hair ?? o.hair ?? 'short', shirt: c.clothes?.[who.shirt] ?? c.tones[who.shirt] ?? who.dress?.shirt ?? o.shirt ?? c.tones.blue, ...speaking(o, who) }), who, dress: who?.dress, skin: who ? c.skin : c.person, hairColor: who?.dress?.hairColor ?? (who?.grey ? c.grey : c.hair) });
 
 // Angles for a leg of two parts of 25 from the hip to a foot at (x, y).
 export function reach(x, y) {

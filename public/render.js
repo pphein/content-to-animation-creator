@@ -1,6 +1,7 @@
 // Draws one frame of a scene. Pure function of time, so preview and export match.
-import { runs } from './markup.js';
-import { brandOf, seriesText, SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
+import { isPicture, pictures, runs } from './markup.js';
+import { inkOn } from './business-parts.js';
+import { brandOf, seriesText, toneIn, SHAPES, drawBackground, resolveLook, shapeOf } from './look.js';
 import { playTime } from './lesson.js';
 import { drawMotion, drawSpeaker } from './motion.js';
 import { businessSteps } from './business.js';
@@ -134,6 +135,7 @@ function drawMoment(ctx, e, t, look, branded) {
   const font = e?.scene.font ?? look?.font;
   const c = resolveLook({ ...look, ...e?.scene.look, font }); // a scene may have its own look
   setFont(familyOf(font) ?? familyOf(styleFont(e?.scene.look?.style ?? look?.style)));
+  Object.assign(pictures, { t: Math.max(0, t), c });
   setShape(look, e);
   codeSize = look?.codeSize;
   spoken = look?.captions === 'words';
@@ -802,7 +804,7 @@ const DRAW = {
       const f = Math.min(dx ? w / Math.abs(dx) : Infinity, dy ? h / Math.abs(dy) : Infinity, 0.45);
       return [x + dx * f, y + dy * f];
     };
-    links.forEach(({ from, to, dashed, both }, i) => {
+    links.forEach(({ from, to, dashed, both, color: own }, i) => {
       const at = e.cues[Math.max(from, to)];
       const p = smooth((t - at) / 0.5);
       if (p <= 0) return;
@@ -818,7 +820,7 @@ const DRAW = {
         const [sx, sy] = [-(pts[1][1] - pts[0][1]) / long * 26, (pts[1][0] - pts[0][0]) / long * 26];
         pts.forEach((q) => { q[0] += sx; q[1] += sy; });
       }
-      const color = Math.max(from, to) === now ? c.accent : c.line;
+      const color = own ? toneIn(c, own) : Math.max(from, to) === now ? c.accent : c.line;
       drawPath(ctx, pts, p, color, dashed);
       if (both) drawPath(ctx, [...pts].reverse(), p, color, dashed);
       // The dot shows the direction, and goes back when there are two.
@@ -923,7 +925,7 @@ const DRAW = {
       const p = smooth((t - e.cues[i] - 0.1) / 0.5);
       if (p <= 0) return;
       const pts = g.paths[i];
-      drawPath(ctx, pts, p, i === now ? c.accent : c.line, edge.dashed);
+      drawPath(ctx, pts, p, edge.color ? toneIn(c, edge.color) : i === now ? c.accent : c.line, edge.dashed, edge.color && i === now ? 9 : 6);
       if (i === now) pulse(ctx, pts, t - e.cues[i] - 0.7, c.hot);
     });
     v.nodes.forEach((n) => {
@@ -931,7 +933,7 @@ const DRAW = {
       const p = since(t, at);
       const b = g.boxes.get(n.id);
       const on = now >= 0 && (v.edges[now].from === n.id || v.edges[now].to === n.id);
-      layer(ctx, p, () => nodeBox(ctx, n.label, b, lerp(0.85, 1, p), on, c));
+      layer(ctx, p, () => nodeBox(ctx, n.label, b, lerp(0.85, 1, p), on, c, n.color));
     });
     v.edges.forEach((edge, i) => {
       if (!edge.label) return;
@@ -944,7 +946,7 @@ const DRAW = {
         ctx.fillStyle = c.bg;
         round(ctx, x - 14, y - 2, l.width + 28, l.height + 4, 12 * c.radius);
         ctx.fill();
-        drawText(ctx, l, x, y, { color: i === now ? c.accent : c.dim, c });
+        drawText(ctx, l, x, y, { color: edge.color ? toneIn(c, edge.color) : i === now ? c.accent : c.dim, c });
       });
     });
   },
@@ -971,7 +973,7 @@ const DRAW = {
         ctx.stroke();
         ctx.setLineDash([]);
         const on = now >= 0 && (v.edges[now].from === n.id || v.edges[now].to === n.id);
-        nodeBox(ctx, n.label, { x: x - Math.min(340, col - 20) / 2, y, w: Math.min(340, col - 20), h: head }, 1, on, c);
+        nodeBox(ctx, n.label, { x: x - Math.min(340, col - 20) / 2, y, w: Math.min(340, col - 20), h: head }, 1, on, c, n.color);
       });
     });
     v.edges.forEach((m, i) => {
@@ -979,12 +981,12 @@ const DRAW = {
       const a = xs.get(m.from);
       const b = xs.get(m.to);
       const ly = y + head + 50 + pitch * (i + 0.62);
-      const color = i === now ? c.accent : c.dim;
+      const color = m.color ? toneIn(c, m.color) : i === now ? c.accent : c.dim;
       const dir = Math.sign(b - a);
       const side = a + 90 > X + CW ? -1 : 1;
       const pts = dir ? [[a + dir * 6, ly], [b - dir * 6, ly]]
         : [[a, ly - 18], [a + side * 80, ly - 18], [a + side * 80, ly + 18], [a + side * 6, ly + 18]];
-      drawPath(ctx, pts, smooth((t - e.cues[i]) / 0.5), color, m.dashed);
+      drawPath(ctx, pts, smooth((t - e.cues[i]) / 0.5), color, m.dashed, m.color && i === now ? 9 : 6);
       if (i === now) pulse(ctx, pts, t - e.cues[i] - 0.6, c.hot);
       if (!m.label) return;
       const room = Math.max(Math.abs(b - a) - 40, 360);
@@ -1000,20 +1002,35 @@ const DRAW = {
   },
 };
 
-function nodeBox(ctx, label, b, scale, on, c) {
+// A box with its own color gets a frame while it is its turn.
+function nodeBox(ctx, label, b, scale, on, c, own) {
+  const fill = own && toneIn(c, own);
   ctx.save();
   ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
   ctx.scale(scale, scale);
-  ctx.fillStyle = on ? c.accent : c.panel;
+  if (own && on) {
+    ctx.fillStyle = c.text;
+    round(ctx, -b.w / 2 - 8, -b.h / 2 - 8, b.w + 16, b.h + 16, 18 * c.radius + (c.radius ? 8 : 0));
+    ctx.fill();
+  }
+  ctx.fillStyle = fill ?? (on ? c.accent : c.panel);
   round(ctx, -b.w / 2, -b.h / 2, b.w, b.h, 18 * c.radius);
   ctx.fill();
-  outline(ctx, on ? c.accent : c.line, c);
+  outline(ctx, fill ?? (on ? c.accent : c.line), c);
+  // ":dinosaur: Rex" has a large picture beside its name.
+  const [, art, name] = /^:([a-z0-9-]+):\s*(.*)$/.exec(label) ?? [];
+  const side = art && isPicture(art) ? Math.min(b.h - 14, b.w * 0.4) : 0;
+  if (side) label = name;
+  const room = b.w - 28 - (side && name ? side + 8 : 0);
   // The boxes of a long landscape flow are narrow. Smaller text keeps words whole.
   const longest = wide ? Math.max(...label.split(/\s+/).map((s) => measure(s, `600 100px ${baseFont()}`))) : 0;
-  const max = longest ? clamp(Math.floor(((b.w - 34) / longest) * 100), 22, 44) : 44;
-  const l = fit(label, { max, min: 22, weight: 600, maxWidth: b.w - 28, maxHeight: b.h - 8 });
-  const color = on ? c.onAccent : c.text;
-  drawText(ctx, l, -b.w / 2 + 14, -l.height / 2, { color, bold: on ? color : c.accent, c: on ? null : c, align: 'center', maxWidth: b.w - 28 });
+  const max = longest ? clamp(Math.floor(((room - 6) / longest) * 100), 22, 44) : 44;
+  const l = fit(label, { max, min: 22, weight: 600, maxWidth: room, maxHeight: b.h - 8 });
+  const color = fill ? inkOn(fill) : on ? c.onAccent : c.text;
+  const left = side && name ? -(side + 8 + l.width) / 2 : -b.w / 2 + 14;
+  if (side) drawIcon(ctx, art, name ? left : -side / 2, -side / 2, side, color);
+  if (side && !name) { ctx.restore(); return; }
+  drawText(ctx, l, side ? left + side + 8 : left, -l.height / 2, { color, bold: on || fill ? color : c.accent, c: on || fill ? null : c, align: 'center', maxWidth: side ? l.width : b.w - 28 });
   ctx.restore();
 }
 
@@ -1029,13 +1046,13 @@ function along(pts, p) {
   }
 }
 
-function drawPath(ctx, pts, p, color, dashed) {
+function drawPath(ctx, pts, p, color, dashed, width = 6) {
   if (p <= 0) return;
   const { i, at } = along(pts, p);
   const angle = Math.atan2(at[1] - pts[i][1], at[0] - pts[i][0]);
   ctx.save();
   ctx.strokeStyle = ctx.fillStyle = color;
-  ctx.lineWidth = 6;
+  ctx.lineWidth = width;
   ctx.lineJoin = 'round';
   if (dashed) ctx.setLineDash([18, 12]);
   ctx.beginPath();

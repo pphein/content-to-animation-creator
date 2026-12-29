@@ -8,8 +8,10 @@ import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_US
 import { ICONS } from './icons.js';
 import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
-import { OWN, SPEEDS, TENSES } from './lesson.js';
-import { DEEDS, DOERS, MOTIONS, motionFor } from './motion.js';
+import { HAIR, HATS, MOODS, OWN, SPEEDS, TENSES } from './lesson.js';
+import { METHODS, STATUS, VALUES } from './motion-values.js';
+import { WORDS } from './motion-words.js';
+import { DEEDS, DOERS, MOTIONS, isPerson, motionFor } from './motion.js';
 
 const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|picture|${BUSINESS.join('|')})$`);
 const FENCE = /^\s*(`{3,}|~{3,})\s*([^\s{]*)/;
@@ -162,6 +164,8 @@ function speakers(lines) {
   return [...heads];
 }
 
+const LOOKS = [...COLORS.map((label) => ({ label, note: 'Color', insert: `${label})` })), ...[...Object.keys(SPEEDS), '0.5x', '1.5x', '2x'].map((label) => ({ label, note: 'Speed', insert: `${label})` }))];
+const PERSON_LOOKS = [...Object.keys(MOODS).map((label) => ({ label, note: 'Face' })), ...HAIR.map((h) => ({ label: ['bob', 'bun', 'pigtails', 'bald'].includes(h) ? h : `${h} hair`, note: 'Hair' })), ...['glasses', ...HATS].map((label) => ({ label, note: 'On the head' }))].map((i) => ({ ...i, insert: `${i.label})` }));
 // What can be written at `caret`: { from, to, items, pick }, or null. An item is
 // { label, note, insert, icon, more }. `insert` replaces from-to. `pick` is the
 // item that Enter takes, or -1 when Enter should still start a new line.
@@ -265,13 +269,36 @@ export function suggest(text, caret) {
   // "flashcard: " has examples of what can be written, and "(" the colors and speeds.
   if (block === 'motion' && !after.trim() && (m = /^\s*([a-z ]+?)\s*:\s*(.*)$/i.exec(before)) && Object.hasOwn(OWN, motionFor(m[1]) ?? '')) {
     const [name, typed] = [motionFor(m[1]), m[2]];
-    const look = /\(([a-z]*)$/i.exec(typed);
-    if (look) return result(look[1], rank([...COLORS.map((label) => ({ label, note: 'Color', insert: `${label})` })), ...Object.keys(SPEEDS).map((label) => ({ label, note: 'Speed', insert: `${label})` }))], look[1].toLowerCase()));
+    const look = /\((?:[^()]*,\s*)?([a-z0-9.]*)$/i.exec(typed);
+    if (look) return result(look[1], rank([...LOOKS, ...['3s', '5s', '8s'].map((label) => ({ label, note: 'Seconds for one word or card', insert: `${label})` }))], look[1].toLowerCase()));
     if (name === 'tenses') {
       const last = /(?:^|,\s*)([a-z ]*)$/i.exec(typed);
       if (last?.[1]) return result(last[1], rank(TENSES.map((label) => ({ label, note: 'Then a verb, such as write', insert: `${label} ` })), last[1].toLowerCase()));
     }
     if (!typed) return result('', OWN[name].examples.map((label) => ({ label, note: OWN[name].note, insert: label })), { pick: -1 });
+  }
+  // Colors in ( ): of a box, of an arrow, and inside an arrow as in "-(red)->".
+  if (/^(flow|sequence)$/.test(block) && !after.trim() && (m = /(-?)\(([a-z]*)$/i.exec(before)) && before.length > m[0].length) {
+    const inside = !!m[1];
+    return result(m[2], rank(COLORS.map((label) => ({ label, note: inside ? 'Color of the arrow' : 'Color', insert: inside ? `${label})-> ` : `${label})` })), m[2].toLowerCase()));
+  }
+  if (block === 'motion' && !after.trim() && (m = /-\(([a-z]*)$/i.exec(before))) {
+    return result(m[1], rank(COLORS.map((label) => ({ label, note: 'Color of the arrow', insert: `${label})-> ` })), m[1].toLowerCase()));
+  }
+  // The words inside a drawing, and the color and speed of all the others.
+  if (block === 'motion' && !after.trim() && (m = /^\s*([a-z0-9 /-]+?)\s*["“]$/i.exec(before))) {
+    const usual = WORDS[motionFor(m[1])?.split(' ').at(-1)];
+    if (usual) return result('', [{ label: usual.join(', '), note: 'The words in this drawing, for you to change', insert: `${usual.join(', ')}"` }], { pick: -1 });
+  }
+  if (block === 'motion' && !after.trim() && (m = /^\s*([a-z0-9 /-]+?)\s*(?:["“][^"“”]*["”]\s*)?(?::.*)?\((?:[^()]*,\s*)?([a-z0-9.]*)$/i.exec(before)) && motionFor(m[1])) return result(m[2], rank(isPerson(motionFor(m[1])) ? [...PERSON_LOOKS, ...LOOKS] : LOOKS, m[2].toLowerCase()), { pick: -1 });
+  // The values it takes: "calculator: ", and the methods and statuses of "api: ".
+  if (block === 'motion' && !after.trim() && (m = /^\s*([a-z0-9 /-]+?)\s*(?:["“][^"“”]*["”]\s*)?:\s*([^=]*)$/i.exec(before))) {
+    const drawing = motionFor(m[1])?.split(' ').at(-1);
+    const part = drawing === 'api' && m[2] ? /(?:^|,\s*)([A-Z]*)$/.exec(m[2]) : null;
+    if (part) return result(part[1], METHODS.filter((x) => x.startsWith(part[1])).map((label) => ({ label, note: 'Method', insert: `${label} `, more: true })));
+    const status = drawing === 'api' && /(?:^|[\s,])[A-Z]+\s+(?:\/\S*\s+)?(\d{0,2})$/.exec(m[2]);
+    if (status) return result(status[1], Object.entries(STATUS).filter(([x]) => x.startsWith(status[1])).sort(([a], [b]) => [2, 4, 5, 3, 1].indexOf(+a[0]) - [2, 4, 5, 3, 1].indexOf(+b[0])).map(([label, note]) => ({ label, note, insert: label })));
+    if (!m[2] && Object.hasOwn(VALUES, drawing ?? '')) return result('', VALUES[drawing].examples.map((label) => ({ label, note: VALUES[drawing].note, insert: label })), { pick: -1 });
   }
   // After an arrow comes another drawing: "server: API -> ".
   if (block === 'motion' && (m = /^\s*([a-z0-9 /-]*)$/i.exec(before.replace(/^.*(?:>|→|↔)\s*/, '')))) {
@@ -286,7 +313,7 @@ export function suggest(text, caret) {
       // "Aung" is the boy from an earlier line.
       const [{ cast, said }] = dialogueVisual([...speakers(above), m[1]].map((head) => `${head}: x`), [], (text) => text);
       const acts = DOERS.includes(cast[said.at(-1)?.who]?.kind)
-        ? [...WRITTEN.map(([label, d]) => ({ label, note: MOTION_USE[d], also: q && (d.startsWith(q) || short(label).startsWith(short(q))) })), { label: 'standing', note: 'Stops the action' }] : [];
+        ? [...WRITTEN.filter(([label]) => !Object.hasOwn(FEELINGS, label)).map(([label, d]) => ({ label, note: MOTION_USE[d], also: q && (d.startsWith(q) || short(label).startsWith(short(q))) })), { label: 'standing', note: 'Stops the action' }] : [];
       return result(m[2], rank([...Object.keys(FEELINGS).map((label) => ({ label, note: 'Feeling' })), ...acts], q).map((i) => ({ ...i, insert: `${i.label}): ` })), { eat: rest });
     }
     if ((m = /^\s*([^:：()（）]*)$/.exec(before)) && !after.trim()) {
@@ -301,7 +328,7 @@ export function suggest(text, caret) {
 
   // Icons and colors work in any text.
   if ((m = /(?:^|[^\w:]):([a-z][a-z0-9-]*)$/.exec(before))) {
-    const items = rank(Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: `:${label}:` })), m[1]);
+    const items = rank([...Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: `:${label}:` })), ...MOTIONS.map((name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : name)).map((label) => ({ label, note: 'Drawing', insert: `:${label}:` }))], m[1]);
     const r = result(`:${m[1]}`, items, { eat: after.startsWith(':') ? 1 : 0 });
     return r && { ...r, pick: 0 };
   }

@@ -2,7 +2,7 @@
 // Burmese has no spaces between words, so line breaks come from Intl.Segmenter.
 
 import { ICONS } from './icons.js';
-import { COLORS, markup, runs } from './markup.js';
+import { COLORS, markup, runs, isPicture, pictures } from './markup.js';
 
 // "Noto IPA" has the letters of phonetics, as in /θriː/.
 export const SANS = '"Plex Sans", "Noto IPA", "Noto My", sans-serif';
@@ -260,6 +260,7 @@ export const writingTime = (l) => Math.min(2.6, Math.max(0.5, l.lines.reduce((su
 
 const outlines = new Map();
 export function drawIcon(ctx, name, x, y, size, color) {
+  if (isPicture(name)) { pictures.draw(ctx, name.replace(/-pic$/, ''), x + size / 2, y + size / 2, size * 1.12); return; }
   if (!outlines.has(name)) outlines.set(name, new Path2D(ICONS[name]));
   ctx.save();
   ctx.translate(x, y);

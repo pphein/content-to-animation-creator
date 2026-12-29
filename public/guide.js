@@ -8,9 +8,11 @@ import { SEASONS } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook } from './look.js';
 import { ICONS, ICON_GROUPS } from './icons.js';
-import { COLORS } from './markup.js';
-import { OWN, SPEEDS, readOwn, sample } from './lesson.js';
-import { DEEDS, DOERS, MOTION_GROUPS, motionFor } from './motion.js';
+import { COLORS, plain } from './markup.js';
+import { FORMS, LIMITS, OWN, SPEEDS, TENSES, readOwn, rowsIn, sample, sentenceFor, textOf, HAIR, HATS, MOODS } from './lesson.js';
+import { DEEDS, DOERS, MOTION_GROUPS, drawMotion, isPerson, motionFor } from './motion.js';
+import { METHODS, STATUS, VALUES, callsIn, callsText } from './motion-values.js';
+import { WORDS } from './motion-words.js';
 import { FEELINGS, SPEAKERS } from './cast.js';
 import { aiInstructions } from './instructions.js';
 import { ENGLISH_TOPICS, LESSON_BLOCKS, LESSON_FLOWS, OWN_DRAWINGS } from './english.js';
@@ -125,13 +127,26 @@ const INSTAGRAM_USES = [
 ];
 
 const DIAGRAMS = [
-  { title: 'Flow', note: 'A -> B: label. Each arrow is one step, and arrows can go back.', text: '```flow\n:browser: Client -> :api: API: request\nAPI -> :cache: Cache: get\nAPI -> :database: DB: query\nAPI -> Client: response\n```' },
-  { title: 'Sequence', note: 'Messages in order. Use --> for a dashed reply.', text: '```sequence\nClient -> Server: SYN\nServer --> Client: SYN-ACK\nClient -> Server: ACK\n```' },
+  { title: 'Flow', flow: 'flow', note: 'A -> B: label. Each arrow is one step, and arrows can go back.', text: '```flow\n:browser: Client -> :api: API: request\nAPI -> :cache: Cache: get\nAPI -> :database: DB: query\nAPI -> Client: response\n```' },
+  { title: 'Sequence', flow: 'sequence', note: 'Messages in order. Use --> for a dashed reply.', text: '```sequence\nClient -> Server: SYN\nServer --> Client: SYN-ACK\nClient -> Server: ACK\n```' },
+  { title: 'Colors of boxes and arrows', flow: 'flow', note: 'A color in ( ) after a box name colors the box, and after the words of an arrow it colors the arrow. Use red, orange, yellow, green, blue, purple, pink, gray, or your own such as #2f7fd6.', text: '```flow\nClient (blue) -> Server (purple): request (blue)\nServer -> Database (green): query (green)\nServer -> Client: response (orange)\n```' },
+  { title: 'An arrow without words', flow: 'flow', note: 'Write the color inside the arrow: -(red)-> or dashed -(red)-->. This also works between moving drawings in a motion block.', text: '```flow\n:users: Users (pink) -(red)-> :user: Engineer (blue)\n```' },
+  { title: 'One color for all', flow: 'flow', note: 'boxes{ } and arrows{ } after flow or sequence color everything that has no color of its own.', text: '```flow boxes{blue} arrows{orange}\nClient -> Server: request\nServer -> Database (red): query\n```' },
   { title: 'Array', note: 'One line per state. [ ] highlights a cell, and moved values slide.', text: '```array\n[5] [2] 9 : :search: compare\n[2] [5] 9 : :sync: swap\n```' },
   { title: 'Mermaid', note: 'Simple flowcharts and sequence diagrams can be pasted as they are.', text: '```mermaid\ngraph TD\n  A[Login] -->|ok| B[Home]\n  A -->|error| C[Retry]\n```' },
 ];
 
+const DRAWING_USES = [
+  { title: 'In a flow or sequence', note: 'Write :name: before the name of a box. When an icon has the same name, add -pic: :cat: is the icon and :cat-pic: is the drawing.', text: '```flow\n:egg-pic: Egg -> :dinosaur: Dinosaur: hatched\nDinosaur -> :bird: Bird: became\n```' },
+  { title: 'In a motion block', note: 'One drawing on each line, without colons around the name.', text: '```motion\ndinosaur: ဒိုင်နိုဆော\nwhale: ဝေလငါး\nbee: ပျား\n```' },
+  { title: 'In a flashcard', note: 'Any of these names shows its picture.', text: '```motion\nflashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်းကျား, bee = ပျား\n```' },
+];
+
 const MOTION_USES = [
+  { title: 'Your own values', note: 'Many drawings take a value after the colon. = and a text adds a label. The Customize button of each drawing shows what it takes.', text: '```motion\ncalculator: 7 - 4 = Cost\napi: POST /users 201\nbattery: 80%\nchart: Jan 12, Feb 18, Mar 30\n```' },
+  { title: 'Several requests', note: 'All HTTP methods and statuses work. The color follows the status. Commas are between requests.', text: '```motion\napi: GET 200, POST 201, DELETE 404, PUT 500\n```' },
+  { title: 'Your own words in a drawing', note: 'Words in " " replace the ones inside the drawing, in the same order. Leave a place empty to keep its word.', text: '```motion\npipeline "Lint, Test, Release": CI/CD\n```' },
+  { title: 'A color and a speed', note: 'In ( ) at the end: a color name or #2f7fd6, and slow, fast or 0.3x to 3x.', text: '```motion\nserver: Production (green)\ndatabase: Backup (#e0218a, slow)\ngirl typing: Su (purple, 1.5x)\n```' },
   { title: 'One moving drawing', note: 'A single drawing fills the scene. The text after : is its label, and you can leave it out.', text: '## Server ဆိုတာ\n\nServer က အမြဲ အလုပ်လုပ်နေပါတယ်။\n\n```motion\nserver: Web server\n```' },
   { title: 'Steps of a workflow', note: 'Put the steps in order. Labels can be Burmese or English.', text: '```motion\nidea: Idea ရှာ\nscript: Script ရေး\ncamera: ရိုက်ကူး\nediting: တည်းဖြတ်\n```' },
   { title: 'Several drawings', note: 'One per line, up to 6. Each line is one step, so they appear one at a time.', text: '```motion\nperson: User\ncomputer: Browser\nserver: API\ndatabase: Data\n```' },
@@ -159,6 +174,8 @@ export const SAY_ACTION = { texting: 'using phone', facebook: 'watching facebook
   football: 'playing football', guitar: 'playing guitar',
 };
 const ACTION_USES = [
+  { title: 'Animals and other characters', note: 'Every character can do every action: animals, police, a king, a robot and more.', text: '```motion\nbear watching youtube: Toddy\ncat using phone: Mimi\npolice drinking coffee: ဦးဘ\nrobot cooking: Robo\n```' },
+  { title: 'Face, hair and hats', note: 'In brackets after the label. Faces: happy, sad, angry, surprised and more. Hair: short, long, curly or spiky hair, bob, bun, pigtails, bald. Also glasses, cap, hat, crown, helmet or headset.', text: '```motion\ngirl using phone: Su (happy, curly hair, glasses)\nboy typing: Aung (serious, cap, red)\nbear reading: Toddy (crown, slow)\n```' },
   { title: 'Action and device', note: 'Write the device after the action: laptop, computer, tablet, phone or tv. It works with typing, watching, reading, studying, playing game and video call.', text: '```motion\nboy typing on computer: မောင်မောင်\ngirl watching phone: မြမြ\nfather watching tv: ဖေဖေ\ngrandma video call on tablet: ဘွားဘွား\n```' },
   { title: 'Play something', note: 'Music and sport: playing guitar, piano, drums, violin, flute, football, volleyball, basketball, tennis or chess.', text: '```motion\nboy playing football: ဘောလုံး\ngirl playing guitar: ဂစ်တာ\nstudent playing piano: စန္ဒရား\n```' },
   { title: 'Say who does it', note: 'Write a person, then the action. The text after : is the label, such as a name.', text: '```motion\ngirl using phone: မြမြ\nboy gaming: မောင်မောင်\ngrandpa watching youtube: ဘိုးဘိုး\nmother cooking: မေမေ\n```' },
@@ -176,6 +193,7 @@ const DIALOGUE_USES = [
 ];
 
 export const MOTION_USE = {
+  orange: 'An orange with a leaf. Fruit, juice', apple: 'A red apple. Fruit, health', banana: 'A yellow banana. Fruit', lemon: 'A lemon. Fruit, sour', grapes: 'A bunch of grapes. Fruit', mango: 'A ripe mango. Fruit, summer', watermelon: 'A slice of watermelon. Fruit, summer', strawberry: 'A strawberry. Fruit, sweet', pineapple: 'A pineapple. Fruit', tomato: 'A tomato. Vegetables, cooking', carrot: 'A carrot. Vegetables', egg: 'An egg. Breakfast, cooking', cup: 'A cup of coffee or tea. Break, morning', umbrella: 'An umbrella. Rain, weather', pencil: 'A pencil. School, writing', hat: 'A straw hat. Clothes, sun', bird: 'A bird flaps its wing. Animals', dinosaur: 'A dinosaur nods and swings its tail. Animals, long ago', chair: 'A chair. Furniture, room', goat: 'A goat chews. Animals, farm', zebra: 'A zebra moves its ears. Animals', snake: 'A snake shows its tongue. Animals', bee: 'A bee flaps its wings. Animals, honey', ant: 'An ant walks. Animals, hard work', ladybug: 'A ladybug opens its wings. Animals, garden', whale: 'A whale blows water. Animals, sea', shark: 'A shark swims. Animals, danger', octopus: 'An octopus waves its arms. Animals, sea, many tasks', crab: 'A crab moves its claws. Animals, beach', snail: 'A snail goes slowly. Animals, slow', dragon: 'A dragon flaps its wings. Stories, New Year', water: 'A glass of water with bubbles. Drinks, health', milk: 'A box of milk. Drinks, breakfast', bread: 'A loaf of bread. Food, breakfast', burger: 'A burger. Food, lunch', mushroom: 'A mushroom with a smile. Food, forest', cactus: 'A cactus in a pot. Plants, desert', sofa: 'A sofa. Furniture, home', lamp: 'A lamp gives light. Furniture, evening',
   goroutines: 'main starts four jobs that run at the same time. Go, concurrency', channel: 'Values pass from one goroutine to the other. Go channels, pipes', eventloop: 'Jobs go from the queue to the stack, one by one. JavaScript, Node.js',
   promise: 'Waits, then goes to then or catch. Async and await, API calls', components: 'A state changes and its part of the tree is drawn again. React, Vue, Angular', virtualdom: 'Two trees are compared and only the difference changes. React, Vue',
   reactive: 'One value changes and all that use it follow. Vue, signals, state', binding: 'The input and the model change each other. Vue v-model, Angular forms', typecheck: 'A right value goes in, a wrong one is stopped. TypeScript, types',
@@ -196,10 +214,10 @@ export const MOTION_USE = {
   backups: 'Three copies, one of them in the cloud. Backups, 3-2-1', vault: 'A key is locked behind a heavy door. Secrets', chaos: 'Lightning stops one server and the others go on. Chaos engineering', boot: 'Services start one by one until the login. Linux, systemd',
   devopsengineer: 'The endless loop on a hoodie and a turning gear. DevOps, cloud engineers', sreengineer: 'A headset and the heartbeat of a service. SRE', platformengineer: 'A helmet and blocks to build with. Platform teams', sysadmin: 'A cable in the hand, next to a server. System and network engineers',
   person: 'Waves. A user, customer or developer', people: 'Talk to each other. Users, a team', computer: 'Types code. A client, browser or developer’s machine',
-  system: 'A gear with parts that exchange data. Architecture, services', calculator: 'Works out 7 + 5. Computing, algorithms, cost',
+  system: 'A gear with parts that exchange data. Architecture, services', calculator: 'Works out your sum. Computing, algorithms, cost',
   server: 'Lights, fans and load bars. An API, backend or host', database: 'Stores records. One database', databases: 'Copy data from one to the other. Replication, backup',
   network: 'A packet hops between devices. Internet, routing, TCP/IP', cloud: 'Files upload and download. Hosting, storage, AWS',
-  phone: 'Messages arrive and are answered. Mobile apps, notifications', api: 'GET goes in and 200 comes out. REST, requests and responses',
+  phone: 'Messages arrive and are answered. Mobile apps, notifications', api: 'A method goes in and a status comes out. REST, requests and responses',
   queue: 'The front leaves and a new one joins. FIFO, message queues', stack: 'Push and pop from the top. LIFO, call stack', list: 'Nodes are followed one by one. Linked lists',
   tree: 'A search goes from root to leaf. Binary trees, indexes', graph: 'The shortest path is found. Graphs, routing', sorting: 'Bars swap until they are in order. Sorting, algorithms',
   search: 'Half of the values are dropped each time. Binary search', hash: 'A key goes to its bucket. Hash maps, sharding', loop: 'An arrow goes round and i counts up. Loops, retries',
@@ -357,6 +375,7 @@ export const SEASON_USE = {
 export const LANGUAGES = 'js jsx ts tsx vue html css python java go rust c cpp csharp php blade kotlin swift ruby sql sh yaml dockerfile hcl nginx ini diff';
 
 export const instructions = () => aiInstructions({
+  words: WORDS, values: VALUES, moods: Object.keys(MOODS), hair: HAIR, hats: HATS,
   examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
@@ -366,9 +385,42 @@ const CREW = ['devopsengineer', 'sreengineer', 'platformengineer', 'sysadmin'];
 const CREW_DOES = ['devopsengineer deploying', 'sreengineer pager', 'sreengineer watchingdashboard', 'platformengineer buildingplatform', 'sysadmin fixingserver', 'sysadmin pluggingcable'];
 const ENGLISH_THEMES = ['english', 'vocabulary', 'speaking', 'exam', 'kids'];
 const LESSON_DOES = ['teacher showingcard', 'student repeating', 'girl raisinghand', 'teacher whiteboard', 'boy studyingphone', 'student writing'];
-// What was typed under "Make your own", kept while the page is open.
-const made = { drawing: 'flashcard', text: {}, tone: '', speed: '' };
+// What was typed under "Customize", by the name on the card, kept while the page is open.
+const made = {};
+let making = 'flashcard'; // the drawing under "Make your own"
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+const titled = (name) => TITLES[name] ?? capital(name);
+// `text` is for a drawing that teaches English. `value` and `words` are inside another one.
+// `who` does an action, and `deed` is what a character does. `open` is for "Make your
+// own", which starts with more to change.
+const firstWords = (drawing, who = '', open = false) => ({
+  text: OWN[drawing]?.examples[!open ? 0 : drawing === 'tenses' ? 2 : 1] ?? '', value: VALUES[drawing]?.examples[0] ?? '', words: [], who, deed: '', label: '', tone: '', speed: '', seconds: '', mood: '', hair: '', glasses: '', wear: '',
+});
+// For some drawings the value is what its words say, such as a sum. They have one box.
+const inWords = (drawing) => !!VALUES[drawing]?.read(VALUES[drawing].examples[0]).words;
+// Rows for requests: [method, status, path]
+const CALLS = { cells: ['Method', 'Status', 'Path, such as /users'], add: 'Add a request' };
+// The script of a drawing with someone's own choices.
+function madeText(drawing, x) {
+  const deed = DEEDS.includes(drawing) ? drawing : x.deed;
+  const say = [deed === drawing ? x.who : drawing, deed && (SAY_ACTION[deed] ?? deed)].filter(Boolean).join(' ');
+  const look = [x.mood, x.hair, x.glasses, x.wear, x.tone, x.seconds ? `${x.seconds}s` : x.speed].filter(Boolean);
+  const label = x.label.trim();
+  if (Object.hasOwn(OWN, drawing)) return `\`\`\`motion\n${sample(say, x.text.trim(), look, label)}\n\`\`\``;
+  // An empty box keeps the usual word, but not the last ones.
+  const value = x.deed ? '' : x.value.trim();
+  const words = x.deed || inWords(drawing) ? [] : x.words.slice(0, x.words.findLastIndex((w) => w.trim()) + 1).map((w) => w.trim());
+  return `\`\`\`motion\n${say}${words.length ? ` "${words.join(', ')}"` : ''}${value ? `: ${value}${label && ` = ${label}`}` : label && `: ${label}`}${look.length ? ` (${look.join(', ')})` : ''}\n\`\`\``;
+}
 const opened = {}; // the topic that was opened last in each tab
+
+// Everyone who can do an action, for a list to choose from.
+const doerGroups = () => {
+  const { 'People at work': work, 'Animals for toddlers': animals } = MOTION_GROUPS;
+  const pets = [...animals, 'cat', 'dog'];
+  const groups = { People: DOERS.filter((d) => !pets.includes(d) && !work.includes(d)), 'People at work': work, Animals: pets };
+  return Object.entries(groups).map(([label, list]) => el('optgroup', { label }, ...list.map((d) => el('option', { value: d, textContent: capital(d) }))));
+};
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -427,18 +479,259 @@ function playable(card, text, look) {
   card.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) play(); });
   card.addEventListener('focusout', stop);
   card.play = play;
+  // Shows another text in the same card, from its beginning.
+  card.change = (now) => {
+    text = now;
+    timeline = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    play();
+  };
   return card;
 }
 
 // `actions` is { insert(text, inline), copy(text), use(change), look() }.
 export function buildGuide(actions) {
-  const examples = (list) => el('div', { className: 'examples' }, ...list.map((x) => {
+  // `x.own` is { say, drawing } for a drawing that takes your own words. Its card has a form.
+  const example = (x) => {
     const look = { ...actions.look(), style: DEFAULT_LOOK.style, loop: false };
-    return playable(el('article', {}, preview(x.text, look),
-      el('div', {}, el('h3', { textContent: x.title }), el('p', { textContent: x.note }), el('pre', { textContent: x.text }),
-        el('div', { className: 'row' }, el('button', { textContent: 'Insert', onclick: () => actions.insert(x.text) }),
-          el('button', { textContent: 'Copy', onclick: () => actions.copy(x.text, 'Example copied.') })))), x.text, look);
-  }));
+    let { text } = x;
+    const code = el('pre', { textContent: text });
+    const buttons = el('div', { className: 'row' }, el('button', { textContent: 'Insert', onclick: () => actions.insert(text) }),
+      el('button', { textContent: 'Copy', onclick: () => actions.copy(text, 'Example copied.') }));
+    const card = playable(el('article', {}, preview(text, look),
+      el('div', {}, el('h3', { textContent: x.title }), el('p', { textContent: x.note }), code, buttons)), text, look);
+    if (x.flow) flowForm(card, buttons, x, (now) => { text = now; code.textContent = now; card.change(now); });
+    if (x.own) customize(card, buttons, x.own, (now) => { text = now; code.textContent = now; card.change(now); });
+    return card;
+  };
+  const examples = (list) => el('div', { className: 'examples' }, ...list.map(example));
+
+  // The same for boxes and arrows: a row for each arrow, and a color for each box.
+  const flowForm = (card, buttons, { title, flow, text }, show) => {
+    const form = el('div', { className: 'custom', id: `flow-${title.replace(/\W+/g, '-')}`, hidden: true });
+    const button = el('button', { textContent: 'Customize', onclick: () => {
+      form.hidden = !form.hidden;
+      button.setAttribute('aria-expanded', !form.hidden);
+      card.classList.toggle('open', !form.hidden);
+    } });
+    button.setAttribute('aria-controls', form.id);
+    button.setAttribute('aria-expanded', false);
+    // Signs that would be read as an arrow, a label or a color. Icons stay.
+    const safe = (s) => s.replace(/[()|→`]|-+>+|<-+/g, ' ').replace(/:[a-z0-9-]+:|:/g, (m) => (m.length > 1 ? m : ' ')).replace(/\s+/g, ' ').trim();
+    // A list of colors, with a box to choose any other one.
+    const colors = (label, value, usual, set) => {
+      const list = el('select', {}, ...[['', usual], ...COLORS.map((c) => [c, capital(c)]), ['own', 'My own color']].map(([v, textContent]) => el('option', { value: v, textContent })));
+      const own = value.startsWith('#');
+      const pick = el('input', { type: 'color', value: own ? value : '#2f7fd6', hidden: !own, oninput: () => set(pick.value) });
+      list.value = own ? 'own' : value;
+      list.onchange = () => { pick.hidden = list.value !== 'own'; set(pick.hidden ? list.value : pick.value); };
+      list.setAttribute('aria-label', label);
+      pick.setAttribute('aria-label', `${label}: my own`);
+      return el('span', { className: 'colors' }, list, pick);
+    };
+    let rows, boxes, all;
+    const read = () => {
+      const [{ visual }] = parse(text);
+      const name = new Map(visual.nodes.map((n) => [n.id, n.label]));
+      rows = visual.edges.map((e) => ({ from: name.get(e.from), to: name.get(e.to), words: e.label, color: e.color ?? '', dashed: e.dashed }));
+      boxes = new Map(visual.nodes.map((n) => [plain(n.label), n.color ?? '']));
+      all = { boxes: '', arrows: '' };
+    };
+    const write = () => {
+      const colored = new Set();
+      const box = (said) => {
+        const name = safe(said);
+        const color = !colored.has(plain(name)) && boxes.get(plain(name));
+        colored.add(plain(name));
+        return name + (color ? ` (${color})` : '');
+      };
+      const lines = rows.filter((r) => safe(r.from) && safe(r.to)).map((r) => {
+        const words = safe(r.words);
+        const arrow = r.color && !words ? `-(${r.color})-${r.dashed ? '-' : ''}>` : r.dashed ? '-->' : '->';
+        return `${box(r.from)} ${arrow} ${box(r.to)}${words ? `: ${words}${r.color ? ` (${r.color})` : ''}` : ''}`;
+      });
+      const rest = Object.entries(all).filter(([, v]) => v).map(([k, v]) => ` ${k}{${v}}`).join('');
+      if (lines.length) show(`\`\`\`${flow}${rest}\n${lines.join('\n')}\n\`\`\``);
+    };
+    const boxList = el('div', { className: 'fields' });
+    const drawBoxes = () => {
+      const names = new Map(rows.flatMap((r) => [r.from, r.to]).map(safe).filter(Boolean).map((n) => [plain(n), n]));
+      boxList.replaceChildren(...[...names].map(([id]) => el('label', {}, id, colors(`Color of ${id}`, boxes.get(id) ?? '', 'Theme color', (v) => { boxes.set(id, v); write(); }))));
+    };
+    const draw = (focus) => {
+      const line = (r, i) => {
+        const field = (key, name) => {
+          const input = el('input', { type: 'text', spellcheck: false, placeholder: name, value: r[key], oninput: () => { r[key] = input.value; if (key !== 'words') drawBoxes(); write(); } });
+          input.setAttribute('aria-label', `${name} ${i + 1}`);
+          return input;
+        };
+        const kind = el('select', { onchange: () => { r.dashed = kind.value === 'dashed'; write(); } }, el('option', { value: '', textContent: 'Line' }), el('option', { value: 'dashed', textContent: 'Dashed' }));
+        kind.value = r.dashed ? 'dashed' : '';
+        kind.setAttribute('aria-label', `Line of arrow ${i + 1}`);
+        const gone = el('button', { textContent: '×', title: 'Remove', disabled: rows.length < 2, onclick: () => { rows.splice(i, 1); draw(); write(); } });
+        gone.setAttribute('aria-label', `Remove arrow ${i + 1}`);
+        return el('div', { className: 'line' }, field('from', 'From'), field('to', 'To'), field('words', 'Words on the arrow'), colors(`Color of arrow ${i + 1}`, r.color, 'Arrow color', (v) => { r.color = v; write(); }), kind, gone);
+      };
+      drawBoxes();
+      form.replaceChildren(
+        el('p', { textContent: 'Arrows' }), ...rows.map(line),
+        el('button', { textContent: '+ Add an arrow', onclick: () => { rows.push({ from: rows.at(-1)?.to ?? '', to: '', words: '', color: '', dashed: false }); draw(true); } }),
+        el('p', { textContent: 'Boxes' }), boxList,
+        el('p', { textContent: 'Everything without its own color' }),
+        el('div', { className: 'fields' }, el('label', {}, 'All boxes', colors('Color of all boxes', all.boxes, 'Theme color', (v) => { all.boxes = v; write(); })),
+          el('label', {}, 'All arrows', colors('Color of all arrows', all.arrows, 'Theme color', (v) => { all.arrows = v; write(); })),
+          el('button', { textContent: 'Reset', onclick: () => { read(); draw(); show(text); } })));
+      if (focus) form.querySelectorAll('.line')[rows.length - 1].querySelectorAll('input')[1].focus();
+    };
+    read();
+    draw();
+    card.append(form);
+    buttons.append(button);
+  };
+
+  // Adds "Customize" to a card: a form for the words and the look of its drawing. `say`
+  // is the name on the card.
+  const customize = (card, buttons, { say, drawing, who, open }, show) => {
+    const id = `own-${say.replace(/\W+/g, '-')}${open ? '-top' : ''}`;
+    const form = el('div', { className: 'custom', id, hidden: true });
+    const button = el('button', { textContent: 'Customize', onclick: () => turn(form.hidden) });
+    button.setAttribute('aria-controls', id);
+    const turn = (on) => {
+      if (on && !form.childElementCount) form.append(...fields());
+      form.hidden = !on;
+      button.setAttribute('aria-expanded', on);
+      card.classList.toggle('open', on);
+    };
+    const fields = () => {
+      let x = made[say] ?? firstWords(drawing, who, open);
+      const lesson = Object.hasOwn(OWN, drawing);
+      const field = (name, label, node) => el('label', { className: `own-${name}` }, label, node);
+      const options = (list) => list.map(([value, textContent]) => el('option', { value, textContent }));
+      const problem = el('p', { className: 'problem' });
+      problem.setAttribute('role', 'status');
+      const update = () => {
+        made[say] = x;
+        speed.disabled = !!x.seconds; // the seconds decide it
+        if (!lesson) {
+          const fits = x.deed || !x.value.trim() || !VALUES[drawing] || VALUES[drawing].read(x.value.trim());
+          problem.textContent = fits ? '' : 'This does not fit yet. Look at the examples.';
+          if (fits) show(madeText(drawing, x));
+          return;
+        }
+        const own = readOwn(drawing, x.text);
+        problem.textContent = own ? own.warn || '' : 'This does not fit yet. Look at the examples.';
+        if (own) show(madeText(drawing, x));
+      };
+
+      // The words: a row of boxes for each part, or one box.
+      const words = el('div', { className: 'words' });
+      // The first tense that is not there yet, with the same verb.
+      const newTense = (rows) => {
+        const name = TENSES.find((t) => !rows.some((r) => r[0] === t)) ?? TENSES[0];
+        const verb = rows.findLast((r) => r[2])?.[2] ?? 'eat';
+        return [name, sentenceFor(name, verb), verb];
+      };
+      const shape = drawing === 'api' ? CALLS : FORMS[drawing];
+      const given = VALUES[drawing];
+      const safe = (text) => text.replace(/["“”]/g, '');
+      const write = () => {
+        if (!lesson) {
+          const usual = Object.hasOwn(WORDS, drawing) && !inWords(drawing) ? WORDS[drawing] : [];
+          const value = el('div', { className: 'value' });
+          if (drawing === 'api') lines(value, callsIn(x.value), (rows) => { x.value = callsText(rows); });
+          else if (given) value.append(field('value', 'Value', el('input', { type: 'text', spellcheck: false, value: x.value, placeholder: 'Empty: the usual one', oninput: (e) => { x.value = safe(e.target.value); update(); } })));
+          words.replaceChildren(value, ...(usual.length ? [el('p', { textContent: usual.length > 1 ? 'Words in the drawing. An empty box keeps the usual word.' : 'The word in the drawing' }), el('div', { className: 'line' }, ...usual.map((word, i) => {
+            const box = el('input', { type: 'text', spellcheck: false, placeholder: word, value: x.words[i] ?? '' });
+            box.oninput = () => { x.words = usual.map((_, k) => (k === i ? safe(box.value).replace(/,/g, ' ') : x.words[k] ?? '')); update(); };
+            box.setAttribute('aria-label', `In place of ${word}`);
+            return box;
+          }))] : []));
+          return;
+        }
+        const rows = shape && rowsIn(drawing, x.text);
+        if (!rows) {
+          words.replaceChildren(field('text', 'Your words', el('input', { type: 'text', spellcheck: false, value: x.text, oninput: (e) => { x.text = e.target.value; update(); } })),
+            ...(shape ? [el('button', { textContent: 'Choose tenses from a list', onclick: () => { x.text = 'past simple, present simple, future simple eat'; write(); update(); } })] : []));
+          return;
+        }
+        lines(words, rows, () => { x.text = textOf(drawing, rows); });
+      };
+      // A row of boxes for each part. `keep` writes the rows down.
+      const lines = (into, rows, keep) => {
+        const typed = () => { keep(rows); update(); };
+        const again = (focus) => { draw(); typed(); into.querySelectorAll('.line')[focus]?.querySelector('input, select')?.focus(); };
+        const draw = () => into.replaceChildren(...rows.map((row, i) => {
+          const line = el('div', { className: 'line' }, ...shape.cells.map((name, k) => {
+            const box = name === 'Color' ? el('select', {}, ...options([['', 'Color'], ...COLORS.map((c) => [c, capital(c)]), ...(row[k].startsWith('#') ? [[row[k], row[k]]] : [])]))
+              : name === 'Tense' ? el('select', {}, ...options(TENSES.map((t) => [t, capital(t)])))
+                : name === 'Method' ? el('select', {}, ...options(METHODS.map((v) => [v, v])))
+                  : name === 'Status' ? el('select', {}, ...options(Object.entries(STATUS).map(([v, text]) => [v, `${v} ${text}`])))
+                    : el('input', { type: 'text', spellcheck: false, placeholder: name });
+            box.value = row[k];
+            box.oninput = () => {
+              row[k] = box.value;
+              // A sentence made from a verb follows its tense, until someone changes it.
+              if (name === 'Sentence') row[2] = '';
+              if (name === 'Tense' && row[2]) { row[1] = sentenceFor(row[0], row[2]); line.querySelector('input').value = row[1]; }
+              typed();
+            };
+            box.setAttribute('aria-label', rows.length > 1 ? `${name} ${i + 1}` : name);
+            return box;
+          }));
+          if (shape.add) {
+            const gone = el('button', { textContent: '×', title: 'Remove', disabled: rows.length < 2, onclick: () => { rows.splice(i, 1); again(Math.min(i, rows.length - 1)); } });
+            gone.setAttribute('aria-label', `Remove ${i + 1}`);
+            line.append(gone);
+          }
+          return line;
+        }), ...(shape.add ? [el('button', { textContent: `+ ${shape.add}`, onclick: () => { rows.push(drawing === 'tenses' ? newTense(rows) : drawing === 'api' ? ['GET', '200', ''] : shape.cells.map(() => '')); again(rows.length - 1); } })] : []));
+        draw();
+      };
+
+      const label = el('input', { type: 'text', oninput: () => { x.label = safe(label.value); update(); } });
+      const doer = el('select', {}, el('option', { value: '', textContent: 'Anyone' }), ...doerGroups());
+      doer.onchange = () => { x.who = doer.value; update(); };
+      const does = el('select', {}, ...options([['', 'Nothing special'], ...DEEDS.map((d) => [d, titled(d)])]));
+      does.onchange = () => { x.deed = does.value; words.hidden = !!x.deed; update(); };
+      // The look of a person or an animal.
+      const pickers = { mood: ['Face', [['', 'Usual'], ...Object.keys(MOODS).map((v) => [v, capital(v)])]], hair: ['Hair', [['', 'Usual'], ...HAIR.map((v) => [`${v}${['bob', 'bun', 'pigtails', 'bald'].includes(v) ? '' : ' hair'}`, capital(v)])]], glasses: ['Glasses', [['', 'Usual'], ['glasses', 'Glasses']]], wear: ['On the head', [['', 'Usual'], ...HATS.map((v) => [v, capital(v)])]] };
+      const looks = !lesson && isPerson(drawing) ? Object.entries(pickers).map(([key, [name, list]]) => {
+        const box = el('select', {}, ...options(list));
+        box.onchange = () => { x[key] = box.value; update(); };
+        return { key, box, node: field(key, name, box) };
+      }) : [];
+      const tone = el('select', {}, ...options([['', 'Theme colors'], ...COLORS.map((c) => [c, capital(c)]), ['own', 'My own color']]));
+      const pick = el('input', { type: 'color', value: '#2f7fd6', oninput: () => { x.tone = pick.value; update(); } });
+      pick.setAttribute('aria-label', 'My own color');
+      tone.onchange = () => { pick.hidden = tone.value !== 'own'; x.tone = pick.hidden ? tone.value : pick.value; update(); };
+      const speed = el('select', {}, ...options([['', 'Normal'], ...Object.keys(SPEEDS).map((v) => [v, capital(v)]), ...['0.5x', '0.75x', '1.25x', '1.5x', '2x', '3x'].map((v) => [v, v])]));
+      speed.onchange = () => { x.speed = speed.value; update(); };
+      const [min, max] = LIMITS.seconds;
+      const seconds = el('input', { type: 'number', min, max, step: 0.5, placeholder: 'Auto' });
+      seconds.oninput = () => { x.seconds = +seconds.value ? Math.min(max, Math.max(min, +seconds.value)) : ''; update(); };
+      const fill = () => {
+        write();
+        const own = x.tone.startsWith('#');
+        [label.value, tone.value, speed.value, seconds.value, doer.value, does.value] = [x.label, own ? 'own' : x.tone, x.speed, x.seconds, x.who, x.deed];
+        for (const { key, box } of looks) box.value = x[key];
+        words.hidden = !!x.deed;
+        pick.hidden = !own;
+        if (own) pick.value = x.tone;
+      };
+      const tries = el('div', { className: 'ideas' }, ...(OWN[drawing] ?? given)?.examples.map((text) => el('button', { textContent: text, onclick: () => { x[lesson ? 'text' : 'value'] = text; write(); update(); } })) ?? []);
+      const reset = el('button', { textContent: 'Reset', onclick: () => { x = firstWords(drawing, who, open); fill(); update(); } });
+      fill();
+      if (made[say]) update();
+      return [
+        words, ...(lesson || given ? [problem] : []),
+        el('div', { className: 'fields' }, ...(DEEDS.includes(drawing) ? [field('who', 'Who does it', doer)] : DOERS.includes(drawing) ? [field('deed', 'What they do', does)] : []), ...looks.map((l) => l.node), field('label', 'Text below', label), field('tone', 'Color', el('span', {}, tone, pick)), field('speed', 'Speed', speed), ...(lesson ? [field('seconds', OWN[drawing].examples.some((text) => readOwn(drawing, text).turns > 1) ? 'Seconds for each' : 'Seconds', seconds)] : []), reset),
+        ...(lesson ? [el('p', { textContent: `${shape ? 'To write it in your script yourself: ' : ''}${OWN[drawing].note}` }), tries] : given ? [el('p', { textContent: given.note }), tries] : []),
+      ];
+    };
+    card.append(form);
+    if (open) turn(true); else { button.setAttribute('aria-expanded', false); buttons.append(button); }
+  };
 
   const uses = (title, names, purpose, key) => el('section', {}, el('h3', { textContent: title }),
     el('div', { className: 'uses' }, ...Object.entries(names).map(([id, item]) => {
@@ -483,6 +776,56 @@ export function buildGuide(actions) {
       el('h3', { textContent: 'Ways to use icons' }), examples(ICON_USES)];
   };
 
+  // Every drawing as a small picture, to choose one for any block.
+  const PLACES = {
+    text: ['Flow, sequence, workflow or any text', (name) => `:${markOf(name)}:`],
+    motion: ['A motion block', (name) => `\`\`\`motion\n${SAY_ACTION[name] ?? name}: ${titled(name)}\n\`\`\``],
+  };
+  const markOf = (name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : name);
+  const drawingList = () => {
+    const c = resolveLook(actions.look());
+    const place = el('select', {}, ...Object.entries(PLACES).map(([value, [textContent]]) => el('option', { value, textContent })));
+    place.id = 'drawing-place';
+    const tiles = [];
+    const groups = Object.entries(MOTION_GROUPS).sort(([a], [b]) => /^(More pictures|Animals)/.test(b) - /^(More pictures|Animals)/.test(a)).map(([group, names]) => el('section', {}, el('h3', { textContent: group }),
+      el('div', { className: 'icons drawings' }, ...names.map((name) => {
+        const canvas = el('canvas', { width: 112, height: 112 });
+        canvas.style.background = c.bg;
+        const mark = el('span', { textContent: `:${markOf(name)}:` });
+        const b = el('button', { title: MOTION_USE[name], onclick: () => actions.insert(PLACES[place.value][1](name), place.value === 'text') }, canvas, mark);
+        b.dataset.find = `${name} ${titled(name)} ${MOTION_USE[name]} ${group}`.toLowerCase();
+        tiles.push({ name, canvas, mark });
+        return b;
+      }))));
+    // Drawn when it comes into view, and moving while the mouse is on it.
+    const paint = ({ name, canvas }, t) => { const g = canvas.getContext('2d'); g.clearRect(0, 0, 112, 112); drawMotion(g, name, 56, 56, 100, t, c, c.family); };
+    const seen = new IntersectionObserver((list) => { for (const { target, isIntersecting } of list) if (isIntersecting) { seen.unobserve(target); paint(tiles.find((x) => x.canvas === target), 2.4); } }, { rootMargin: '200px' });
+    for (const tile of tiles) {
+      seen.observe(tile.canvas);
+      const button = tile.canvas.parentElement;
+      let on = false;
+      const move = (from) => { if (on && button.isConnected) { paint(tile, 2.4 + (performance.now() - from) / 1000); requestAnimationFrame(() => move(from)); } };
+      button.onpointerenter = () => { on = true; move(performance.now()); };
+      button.onpointerleave = () => { on = false; };
+    }
+    place.onchange = () => { for (const { name, mark } of tiles) mark.textContent = place.value === 'text' ? `:${markOf(name)}:` : SAY_ACTION[name] ?? name; };
+    const none = el('p', { textContent: 'No drawing with that name.', hidden: true });
+    const search = el('input', { type: 'search', placeholder: 'Find a picture, such as dinosaur', oninput: () => {
+      const q = search.value.trim().toLowerCase();
+      let found = 0;
+      for (const g of groups) {
+        const hits = [...g.querySelectorAll('button')].filter((b) => !(b.hidden = !b.dataset.find.includes(q))).length;
+        g.hidden = !hits;
+        found += hits;
+      }
+      none.hidden = found > 0;
+    } });
+    search.setAttribute('aria-label', 'Find a picture');
+    return [el('p', { textContent: `All ${tiles.length} drawings. Choose where you want to use one, then click it to insert it where your cursor was.` }),
+      el('p', {}, el('label', { htmlFor: place.id, textContent: 'Use it in: ' }), place), search, none, ...groups,
+      el('h3', { textContent: 'Ways to use drawings' }), examples(DRAWING_USES)];
+  };
+
   const colors = () => {
     const c = resolveLook(actions.look());
     return [el('p', { textContent: 'These colors adjust to your theme, so they are always readable. Click one to insert it, then replace the word.' }),
@@ -520,12 +863,12 @@ export function buildGuide(actions) {
     const page = el('div');
     const pick = el('select', { id: `${tab}-topic` }, el('option', { value: '', textContent: 'All topics' }), ...Object.entries(topics).map(([id, t]) => el('option', { value: id, textContent: t.name })));
     const theme = (id) => uses('Theme', { [id]: THEMES[id] }, THEME_USE, 'theme');
-    const start = (names) => el('div', { className: 'row' }, ...names.map((name) => el('button', { textContent: `New video: ${name}`, onclick: () => actions.start(name) })));
+    const scripts = (names) => el('div', { className: 'row' }, ...names.map((name) => el('button', { textContent: `New video: ${name}`, onclick: () => actions.start(name) })));
     const show = () => {
       opened[tab] = pick.value;
       const t = topics[pick.value];
       page.replaceChildren(...(t ? [
-        el('h3', { textContent: 'Start with a full script' }), start(t.templates),
+        el('h3', { textContent: 'Start with a full script' }), scripts(t.templates),
         theme(t.theme),
         el('h3', { textContent: 'Moving drawings' }), drawings(t.motions),
         el('h3', { textContent: examplesTitle }), examples(t.examples),
@@ -549,13 +892,18 @@ export function buildGuide(actions) {
       el('p', {}, el('label', { htmlFor: `${tab}-topic`, textContent: 'Topic: ' }), pick), page,
     ];
   };
+  // The script of a card for a drawing, and maybe who does it, with a form to change it.
+  const lineOf = (drawing, who = '') => {
+    const say = [who, SAY_ACTION[drawing] ?? drawing].filter(Boolean).join(' ');
+    return { text: madeText(drawing, made[say] ?? firstWords(drawing, who)), own: { say, drawing, who } };
+  };
   // Drawings by name. "sysadmin fixingserver" is written "sysadmin fixing server".
   const drawings = (names) => examples(names.map((name) => {
     const said = motionFor(name).split(' ');
     const [who, deed] = [said.length > 1 && said[0], said.at(-1)];
     const title = TITLES[deed] ?? deed[0].toUpperCase() + deed.slice(1);
-    const own = MOTION_USE[deed];
-    return { title, note: own ? `${own}.` : 'Someone does something. More of these are in Actions.', text: `\`\`\`motion\n${who ? `${who} ${SAY_ACTION[deed] ?? deed}` : deed}\n\`\`\`` };
+    const use = MOTION_USE[deed];
+    return { title, note: use ? `${use}.` : 'Someone does something. More of these are in Actions.', ...lineOf(deed, who || '') };
   }));
   const iconRow = (name) => el('section', {}, el('h3', { textContent: `Icons: ${name}` }), el('div', { className: 'icons' }, ...ICON_GROUPS[name].map(iconButton)));
   const software = topicTab({ id: 'software', topics: TOPICS, themes: SOFTWARE_THEMES, group: 'Programming and frameworks', intro: 'For programming, frameworks, web applications and your blog as an engineer.' });
@@ -570,42 +918,17 @@ export function buildGuide(actions) {
   });
   // Choose a drawing, type your own words, and see it move before it goes in the script.
   const maker = () => {
-    const field = (id, label, node) => el('label', {}, `${label} `, Object.assign(node, { id: `own-${id}` }));
-    const options = (list) => list.map(([value, textContent]) => el('option', { value, textContent }));
-    const titled = (name) => TITLES[name] ?? name[0].toUpperCase() + name.slice(1);
-    const kind = el('select', {}, ...options(Object.keys(OWN).map((name) => [name, titled(name).split(':')[0]])));
-    const text = el('input', { type: 'text', spellcheck: false });
-    const tone = el('select', {}, ...options([['', 'Theme colors'], ...COLORS.map((name) => [name, name[0].toUpperCase() + name.slice(1)])]));
-    const speed = el('select', {}, ...options([['', 'Normal'], ...Object.keys(SPEEDS).map((name) => [name, name[0].toUpperCase() + name.slice(1)])]));
-    const how = el('p');
-    const tries = el('div', { className: 'ideas' });
-    const problem = el('p', { className: 'problem' });
-    problem.setAttribute('role', 'status');
-    const shown = el('div', { className: 'made' });
-    const show = () => {
-      Object.assign(made, { drawing: kind.value, tone: tone.value, speed: speed.value });
-      made.text[kind.value] = text.value;
-      const own = readOwn(kind.value, text.value);
-      problem.textContent = own ? own.warn || '' : 'This does not fit yet. Look at the examples.';
-      if (!own) return;
-      const cards = examples([{ title: titled(kind.value), note: 'Point at the picture to play it. Insert puts it in your script.', text: `\`\`\`motion\n${sample(SAY_ACTION[kind.value] ?? kind.value, text.value.trim(), [tone.value, speed.value].filter(Boolean))}\n\`\`\`` }]);
-      shown.replaceChildren(cards);
-      cards.firstChild.play();
-    };
+    const kind = el('select', { id: 'own-drawing' }, ...Object.keys(OWN).map((name) => el('option', { value: name, textContent: titled(name).split(':')[0] })));
+    const shown = el('div', { className: 'examples' });
     const choose = () => {
-      const { note, examples: list } = OWN[kind.value];
-      how.textContent = note;
-      text.value = made.text[kind.value] ?? list[1];
-      tries.replaceChildren(...list.map((x) => el('button', { textContent: x, onclick: () => { text.value = x; show(); } })));
-      show();
+      making = kind.value;
+      const say = SAY_ACTION[making] ?? making;
+      shown.replaceChildren(example({ title: titled(making), note: 'It changes while you type. Insert puts it in your script.', text: madeText(making, made[say] ?? firstWords(making, '', true)), own: { say, drawing: making, open: true } }));
     };
-    kind.value = made.drawing; tone.value = made.tone; speed.value = made.speed;
-    kind.onchange = choose;
-    text.oninput = tone.onchange = speed.onchange = show;
+    kind.value = making;
+    kind.onchange = () => { choose(); shown.firstChild.play(); };
     choose();
-    return el('section', { className: 'maker' }, el('h3', { textContent: 'Make your own' }),
-      el('div', { className: 'fields' }, field('drawing', 'Drawing', kind), field('text', 'Your words', text), field('tone', 'Color', tone), field('speed', 'Speed', speed)),
-      how, tries, problem, shown);
+    return el('section', { className: 'maker' }, el('h3', { textContent: 'Make your own' }), el('label', { htmlFor: 'own-drawing', textContent: 'Drawing: ' }), kind, shown);
   };
   const english = topicTab({
     id: 'english', topics: ENGLISH_TOPICS, themes: ENGLISH_THEMES, group: 'English teaching', intro: 'For teaching English to people who speak Burmese.', shows: 'lessons', examplesTitle: 'Lessons and quizzes',
@@ -624,6 +947,7 @@ export function buildGuide(actions) {
     Basics: () => [el('p', { textContent: 'Paragraphs are what you say. Everything else is what people see. Auto voice also reads list items and quotes.' }), examples(BASICS)],
     Groups: () => [el('p', { textContent: 'A group shows several blocks in one scene, for long content that belongs together. In portrait they are below each other, in landscape side by side. When there is no more room, the first ones move out of the way.' }), examples(GROUPS)],
     Icons: icons,
+    Drawings: drawingList,
     Colors: colors,
     Themes: () => [
       el('p', { textContent: '“Whole video” changes the design now. “One scene” inserts a line such as @theme ocean. Put that line under a scene’s heading.' }),
@@ -634,7 +958,7 @@ export function buildGuide(actions) {
     Motion: () => {
       const none = el('p', { textContent: 'No moving drawing with that name.', hidden: true });
       const groups = Object.entries(MOTION_GROUPS).map(([group, names]) => {
-        const cards = examples(names.map((name) => ({ title: TITLES[name] ?? name[0].toUpperCase() + name.slice(1), note: `${MOTION_USE[name]}.`, text: `\`\`\`motion\n${name}\n\`\`\`` })));
+        const cards = examples(names.map((name) => ({ title: TITLES[name] ?? name[0].toUpperCase() + name.slice(1), note: `${MOTION_USE[name]}.`, ...lineOf(name) })));
         [...cards.children].forEach((card, i) => { card.dataset.find = `${names[i]} ${TITLES[names[i]] ?? ''} ${MOTION_USE[names[i]]} ${group}`.toLowerCase(); });
         return el('section', {}, el('h3', { textContent: group }), cards);
       });
@@ -651,23 +975,23 @@ export function buildGuide(actions) {
       } });
       search.setAttribute('aria-label', 'Find a moving drawing');
       return [
-      el('p', {}, 'Moving drawings go in a ', el('code', { textContent: '```motion' }), ' block, one per line. They keep moving for the whole scene and use your theme’s colors.'),
+      el('p', {}, 'Moving drawings go in a ', el('code', { textContent: '```motion' }), ' block, one per line. They keep moving for the whole scene and use your theme’s colors. Press ', el('b', { textContent: 'Customize' }), ' on a card to change the words, the text below, the color and the speed.'),
       search, none, ...groups,
       el('h3', { textContent: 'Ways to use them' }), examples(MOTION_USES),
       ];
     },
     Actions: () => {
       const grid = el('div');
-      const who = el('select', {}, el('option', { value: '', textContent: 'Anyone' }), ...DOERS.map((name) => el('option', { value: name, textContent: name[0].toUpperCase() + name.slice(1) })));
+      const who = el('select', {}, el('option', { value: '', textContent: 'Anyone' }), ...doerGroups());
       who.id = 'action-who';
       const show = () => grid.replaceChildren(examples(DEEDS.map((name) => ({
         title: TITLES[name] ?? name[0].toUpperCase() + name.slice(1), note: `${MOTION_USE[name]}.`,
-        text: `\`\`\`motion\n${[who.value, SAY_ACTION[name] ?? name].filter(Boolean).join(' ')}\n\`\`\``,
+        ...lineOf(name, who.value),
       }))));
       who.onchange = show;
       show();
       return [
-        el('p', {}, 'Actions go in a ', el('code', { textContent: '```motion' }), ' block. Put a person before the action: ', el('code', { textContent: 'girl typing: Su' }), '.'),
+        el('p', {}, 'Actions go in a ', el('code', { textContent: '```motion' }), ' block. Put any person or animal before the action: ', el('code', { textContent: 'girl typing: Su' }), ' or ', el('code', { textContent: 'bear watching youtube: Toddy' }), '. In brackets you can add a face, hair, glasses, a hat, a color and a speed: ', el('code', { textContent: 'girl typing: Su (happy, curly hair, glasses, red)' }), '.'),
         el('p', {}, el('label', { htmlFor: 'action-who', textContent: 'Who does it: ' }), who),
         grid, el('h3', { textContent: 'Ways to use them' }), examples(ACTION_USES),
       ];
@@ -676,7 +1000,7 @@ export function buildGuide(actions) {
       el('p', {}, 'Characters talk in a ', el('code', { textContent: '```dialogue' }), ' block. Each one has a speech bubble and their own auto voice, and keeps the same look and voice in the whole video.'),
       el('p', {}, 'Characters: ', el('code', { textContent: Object.keys(SPEAKERS).join(', ') }), '. A name without a character becomes a man or a woman.'),
       el('p', {}, 'Feelings: ', el('code', { textContent: Object.keys(FEELINGS).join(', ') }), '.'),
-      el('p', {}, 'Actions: everything in ', el('b', { textContent: 'Actions' }), ', such as ', el('code', { textContent: 'typing, using phone, drinking, reading' }), '. These characters can do them: ', el('code', { textContent: DOERS.join(', ') }), '.'),
+      el('p', {}, 'Actions: everything in ', el('b', { textContent: 'Actions' }), ', such as ', el('code', { textContent: 'typing, using phone, drinking, reading' }), '. Every character can do them.'),
       el('p', { textContent: 'Best with 2 or 3 characters and up to 6 lines in one scene.' }),
       examples(DIALOGUE_USES),
     ],

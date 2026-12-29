@@ -1,15 +1,17 @@
 // Turns pasted Markdown-like text into scenes.
 // Rule: paragraphs are the voice script; everything structured is drawn on screen.
 
-import { masked, plain, unknownIcons } from './markup.js';
+import { COLORS, masked, plain, unknownIcons } from './markup.js';
 import { CODE_SIZE, PATTERNS, STYLES, THEMES } from './look.js';
 import { FONTS } from './fonts.js';
 import { SEASONS, seasonNamed } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { BUSINESS, businessVisual } from './business.js';
 import { pictureVisual } from './pictures.js';
-import { lessonLine } from './lesson.js';
-import { motionFor } from './motion.js';
+import { colorOf, lessonLine, settings } from './lesson.js';
+import { VALUES, readValue } from './motion-values.js';
+import { WORDS } from './motion-words.js';
+import { anyoneFor, isPerson, motionFor } from './motion.js';
 import { dialogueVisual } from './cast.js';
 
 export { plain };
@@ -446,7 +448,7 @@ function toVisuals(b, cast) {
     else if (/^(graph|flowchart)\b/.test(kind)) lang = 'flow';
     if (lang !== 'mermaid') { mermaid = true; lines = lines.slice(first + 1); }
   }
-  if (lang === 'flow' || lang === 'sequence') return withWaits(lines, (l) => diagram(lang, l, mermaid));
+  if (lang === 'flow' || lang === 'sequence') return withWaits(lines, (l) => diagram(lang, l, mermaid, b.info));
   if (lang === 'array') return arrayVisual(lines);
   if (lang === 'motion') return withWaits(lines, motionVisual);
   if (lang === 'dialogue' || lang === 'dialog') {
@@ -485,14 +487,38 @@ function withWaits(lines, make) {
   return visuals;
 }
 
-const ARROW = /\s*(-->>|->>|-->|==>|->|→)\s*/;
+// "-(red)->" is an arrow with a color, also dashed as "-(red)-->".
+const ARROW = /\s*(-\([^()]*\)--?>|-->>|->>|-->|==>|->|→)\s*/;
+const arrowOf = (text) => {
+  const m = /^(<?)-\(([^()]*)\)(--?>)$/.exec(text);
+  return m ? { plain: m[1] + m[3], color: colorOf(m[2].trim()), said: m[2] } : { plain: text };
+};
+// "Client (blue)" as { text, color }. Other brackets stay a part of the text.
+function colored(text) {
+  const m = /^(.*?)\s*\(([a-z]+|#[0-9a-f]{3,6})\)$/i.exec(text.trim());
+  const color = m && colorOf(m[2]);
+  return color ? { text: m[1], color } : { text };
+}
+// "boxes{blue} arrows{red}" after ```flow is for everything without its own color.
+function flowColors(info, warnings) {
+  const out = {};
+  for (const [, what, said] of (info ?? '').matchAll(/(boxes|arrows)\s*\{([^}]*)\}/gi)) {
+    const color = colorOf(said.trim());
+    if (color) out[what.toLowerCase()] = color;
+    else warnings.push(`No color is called "${said}". ${COLOR_HELP}`);
+  }
+  return out;
+}
+const COLOR_HELP = `Colors: ${COLORS.join(', ')}, or your own such as #2f7fd6.`;
 
-function diagram(type, lines, mermaid) {
+function diagram(type, lines, mermaid, info) {
   const warnings = [];
+  const all = mermaid ? {} : flowColors(info, warnings);
+  const colors = new Map();
   const labels = new Map();
   const edges = [];
   const node = (raw) => {
-    const s = raw.trim();
+    const { text: s, color } = mermaid ? { text: raw.trim() } : colored(raw);
     if (mermaid && type === 'flow') {
       const m = s.match(/^([^\s[({]+)[[({]+"?(.+?)"?[\])}]+$/);
       if (m) { labels.set(m[1], m[2]); return m[1]; }
@@ -500,6 +526,7 @@ function diagram(type, lines, mermaid) {
     // ":database: DB" and "DB" are the same box. Icons and colors are looks.
     const id = plain(s) || s;
     if (!labels.has(id) || (labels.get(id) === id && s !== id)) labels.set(id, s);
+    if (color) colors.set(id, color);
     return id;
   };
 
@@ -507,7 +534,12 @@ function diagram(type, lines, mermaid) {
     const l = line.trim().replace(/;$/, '');
     if (!l || l.startsWith('%%') || l.startsWith('#')) continue;
     const alias = type === 'sequence' && l.match(/^(?:participant|actor)\s+(\S+)(?:\s+as\s+(.+))?$/);
-    if (alias) { labels.set(alias[1], alias[2] ?? alias[1]); continue; }
+    if (alias) {
+      const { text, color } = colored(alias[2] ?? alias[1]);
+      labels.set(alias[1], text);
+      if (color) colors.set(alias[1], color);
+      continue;
+    }
     const parts = l.split(ARROW);
     if (parts.length < 3) {
       if (mermaid && /[[({]/.test(l) && !/^(subgraph|style|class)/.test(l)) node(l);
@@ -525,14 +557,19 @@ function diagram(type, lines, mermaid) {
     for (let i = 0; i + 2 < parts.length; i += 2) {
       let to = parts[i + 2];
       let own = i + 4 > parts.length ? label : '';
+      const arrow = arrowOf(parts[i + 1]);
+      if (arrow.said !== undefined && !arrow.color) warnings.push(`No color is called "${arrow.said}". ${COLOR_HELP}`);
       const piped = to.match(/^\|([^|]*)\|\s*(.*)$/);
       if (piped) { own = clean(piped[1]); to = parts[i + 2] = piped[2]; }
+      // "Client -> Server: request (red)", or ": (red)" without words.
+      const words = mermaid ? { text: own } : colored(own);
+      const color = words.color ?? arrow.color ?? all.arrows;
       if (!parts[i].trim() || !to.trim()) { warnings.push(`Not understood: "${l}"`); continue; }
-      edges.push({ from: node(parts[i]), to: node(to), label: own, dashed: parts[i + 1].startsWith('--') && !(mermaid && type === 'flow') });
+      edges.push({ from: node(parts[i]), to: node(to), label: words.text, dashed: arrow.plain.startsWith('--') && !(mermaid && type === 'flow'), ...(color && { color }) });
     }
   }
   if (!edges.length) return [];
-  const nodes = [...labels].map(([id, label]) => ({ id, label: clean(label) }));
+  const nodes = [...labels].map(([id, label]) => { const color = colors.get(id) ?? all.boxes; return { id, label: clean(label), ...(color && { color }) }; });
   if (type === 'sequence' && nodes.length > 4) warnings.push('More than 4 participants gets cramped in a video.');
   if (type === 'flow' && nodes.length > 9) warnings.push('More than 9 boxes gets cramped in a video.');
   return [{ type, nodes, edges, warnings }];
@@ -559,7 +596,7 @@ function arrayVisual(lines) {
 
 // Each line is one moving drawing: "server: API". The label is optional. Arrows
 // connect drawings: "server: API -> database", "-->" is dashed, "<->" goes both ways.
-const LINK = /\s*(<--?>|↔|-->>|->>|-->|==>|->|→)\s*/;
+const LINK = /\s*(<?-\([^()]*\)--?>|<--?>|↔|-->>|->>|-->|==>|->|→)\s*/;
 function motionVisual(lines) {
   const items = [];
   const links = [];
@@ -570,9 +607,35 @@ function motionVisual(lines) {
       if (own.warn && !warnings.includes(own.warn)) warnings.push(own.warn);
       return own.item;
     }
-    const m = text.match(/^:?([a-z][a-z0-9 /-]*)\s*(?::\s*(.*))?$/i);
-    const name = m && motionFor(m[1]);
-    return name && { name, label: clean(m[2] ?? '') };
+    // "pipeline "Lint, Test, Ship": CI/CD (blue, 1.5x)": words inside the drawing, a
+    // label, and a color and speed. "(5s)" alone is a part of the label.
+    const about = /^:?([a-z][a-z0-9 /-]*)/i.exec(text)?.[1].trim() ?? '';
+    const one = motionFor(about) ?? anyoneFor(about)?.deed;
+    const set = settings(text, !!one && isPerson(one));
+    const { seconds, ...look } = set?.look ?? {};
+    const chosen = Object.keys(look).length > 0;
+    const m = (chosen ? set.text : text).match(/^:?([a-z][a-z0-9 /-]*?)\s*(?:["“]([^"“”]*)["”]\s*)?(?::\s*(.*))?$/i);
+    const unknown = m && !motionFor(m[1]) ? anyoneFor(m[1]) : null; // "Su using phone"
+    const name = m && (motionFor(m[1]) ?? unknown?.deed);
+    if (!name) return name;
+    if (unknown) warnings.push(`No character is called "${unknown.who}", so anyone does it. Put a character first and the name last, such as girl ${m[1].trim().split(/\s+/).slice(unknown.who.split(' ').length).join(' ')}: ${unknown.who}`);
+    const drawing = name.split(' ').at(-1);
+    const usual = Object.hasOwn(WORDS, drawing) ? WORDS[drawing] : [];
+    // "calculator: 7 - 4" has a value, and "api: POST 201 = Sign up" a label too.
+    let label = m[3] ?? '';
+    const [, first, rest] = /^(.*\S)\s+=\s+(.+)$/.exec(label) ?? [];
+    let value = first ? readValue(drawing, first) : null;
+    if (value) label = /^[-−]?[\d.]+$/.test(rest) ? '' : rest; // "7 - 4 = 3" is worked out anyway
+    else if ((value = readValue(drawing, label))) label = '';
+    const inside = value ? null : readValue(drawing, m[2]); // calculator "7 - 4": Cost
+    if (inside) return { name, label: clean(label), ...inside, ...look };
+    const words = m[2]?.split(',').map((w) => clean(w.trim())).slice(0, usual.length) ?? [];
+    const warn = (w) => { if (!warnings.includes(w)) warnings.push(w); };
+    if (m[2]?.trim() && !usual.length && VALUES[drawing]) warn(`Could not use "${m[2]}" for ${m[1]}. ${VALUES[drawing].note} Such as ${m[1]}: ${VALUES[drawing].examples[0]}`);
+    else if (m[2]?.trim() && !usual.length) warn(`"${m[1]}" has no words to change. For a text below it write: ${m[1]}: ${m[2]}`);
+    else if (m[2]?.split(',').length > usual.length) warn(`"${m[1]}" has room for ${usual.length} ${usual.length > 1 ? 'words' : 'word'}: ${usual.join(', ')}`);
+    if (chosen && seconds) warn('Seconds in ( ) are for the English drawings. For this one use a speed such as 1.5x, or @time for the scene.');
+    return { name, label: clean(label), ...(words.some(Boolean) && { words }), ...value, ...look };
   };
   for (const line of lines.map((l) => l.trim()).filter(Boolean)) {
     const parts = line.split(LINK);
@@ -594,10 +657,11 @@ function motionVisual(lines) {
         return;
       }
       // The same drawing on another line is the same one, so arrows can branch and return.
-      let at = items.findIndex((x, k) => k !== last && x.name === item.name && (!item.label || x.label === item.label) && (!item.own || JSON.stringify(x.own) === JSON.stringify(item.own)));
+      let at = items.findIndex((x, k) => k !== last && x.name === item.name && (!item.label || x.label === item.label) && (!item.own || JSON.stringify(x.own) === JSON.stringify(item.own)) && (!item.words || String(x.words) === String(item.words)) && (!item.values || JSON.stringify(x.values) === JSON.stringify(item.values)));
       if (at < 0) at = items.push(item) - 1;
-      const arrow = parts[i * 2 - 1];
-      if (last >= 0) links.push({ from: last, to: at, ...(arrow.startsWith('--') && { dashed: true }), ...(/^[<↔]/.test(arrow) && { both: true }) });
+      const { plain: arrow = '', color, said } = arrowOf(parts[i * 2 - 1] ?? '');
+      if (said !== undefined && !color) warnings.push(`No color is called "${said}". ${COLOR_HELP}`);
+      if (last >= 0) links.push({ from: last, to: at, ...(arrow.startsWith('--') && { dashed: true }), ...(/^[<↔]/.test(arrow) && { both: true }), ...(color && { color }) });
       last = at;
     });
   }

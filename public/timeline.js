@@ -3,6 +3,7 @@ import { plain, visualsOf } from './parser.js';
 import { AT_ONCE, TEACHING } from './business.js';
 import { startsShown, talkChunks, captionChunks, partStarts, partSteps, stepsOf, waitsOf } from './render.js';
 import { secondsOf } from './lesson.js';
+import { TOGETHER } from './pictures.js';
 import { spokenParts } from './speech.js';
 import { wordsOf } from './text.js';
 import { nearBeat, nextBeat } from './beat.js';
@@ -25,7 +26,7 @@ export function estimate(scene) {
   if (said) return Math.max(3, speech + said.length * 0.9);
   const reading = visualsOf(scene).reduce((sum, v) => sum + (v.type === 'motion' ? v.items.reduce((all, m) => all + secondsOf(m), 0) : v.type === 'code' ? v.lines.length * 0.45 // long code scrolls
     : TEACHING.includes(v.type) ? 1.4 + v.items.length * (2.4 + (v.repeat ?? 0))
-    : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : AT_ONCE.includes(v.type) ? (v.type === 'cta' || v.type === 'offer' ? 4.5 : 5.5) : v.type === 'picture' ? Math.max(1.6, v.items.length) * 2.5 : 0), 0);
+    : v.type === 'testimonial' ? 2 + plain(v.quote ?? '').length / 14 : AT_ONCE.includes(v.type) ? (v.type === 'cta' || v.type === 'offer' ? 4.5 : 5.5) : v.type === 'picture' ? (TOGETHER.includes(v.mode) && v.mode !== 'polaroid' ? 2.5 + v.items.length * 1.2 : Math.max(1.6, v.items.length) * 2.5) : 0), 0);
   if (scene.visual.type === 'hook') return Math.max(2.4, speech, stepCount(scene) * 1.1 + 1); // a hook is quick
   return Math.max(3, speech, reading, stepCount(scene) * 1.6 + (['poll', 'challenge', 'blank'].includes(scene.visual.type) ? 2.6 : 1.2));
 }

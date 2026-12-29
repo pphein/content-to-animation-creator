@@ -20,6 +20,8 @@ import { aiInstructions } from './instructions.js';
 import { ENGLISH_TOPICS, LESSON_BLOCKS, LESSON_FLOWS, OWN_DRAWINGS } from './english.js';
 import { DEVOPS_FLOWS, DEVOPS_TOPICS } from './devops.js';
 import { TOPICS } from './software.js';
+import { withSamples } from './pictures.js';
+import { samplePicture } from './sample-pictures.js';
 import { ANIMAL_SOUNDS, soundOf } from './animal-sounds.js';
 
 const BASICS = [
@@ -64,9 +66,28 @@ const CODE = [
 const PICTURE_USES = [
   { title: 'Your own picture', note: 'Add it with the Picture button, or drop or paste it into the script. Write its name, and a caption after the colon if you like. It zooms in slowly.', text: '## ဆိုင်အသစ်\n\n```picture\nshop: ဆိုင်ခွဲအသစ် ဖွင့်ပါပြီ\n```' },
   { title: 'Several pictures', note: 'One name per line. They follow each other, one step each.', text: '```picture\nbefore: အရင်က\nafter: အခု\n```' },
-  { title: 'Carousel', note: 'Write carousel after picture. The pictures slide past like a carousel post, one step each, with the next one showing at the side. Good for products, menus and steps.', text: '## ထုတ်ကုန်အသစ်များ\n\n```picture carousel\nbag: လက်ကိုင်အိတ်\nshoes: ဖိနပ်\nwatch: နာရီ\n```' },
-  { title: 'A screenshot', note: 'Write still after picture, so that it does not zoom and all of its edges are seen.', text: '```picture still\napp-screen: App အသစ်\n```' },
   { title: 'The whole screen', note: 'Write full after picture. The picture fills the screen, behind the heading and captions, so its edges can be cut off.', text: '## ပင်လယ်ကမ်းခြေ\n\n```picture full\nbeach\n```' },
+];
+const PICTURE_MANY = [
+  { title: 'Grid', note: 'Write grid after picture. The pictures come one by one and stay, all the same size. Best with 4, 6 or 9.', text: '## ထုတ်ကုန်များ\n\n```picture grid\nbag: အိတ်\nshoes: ဖိနပ်\nwatch: နာရီ\nhat: ဦးထုပ်\n```' },
+  { title: 'Gallery', note: 'One large picture, with all of them small below. The frame moves to the one that is shown.', text: '## ခရီးသွား ဓာတ်ပုံများ\n\n```picture gallery\nbeach: ပင်လယ်\nforest: သစ်တော\ncity: မြို့\nsunrise: နေထွက်ချိန်\n```' },
+  { title: 'Mosaic', note: 'The first picture is large and the others share the rest. Good for a place or an event, with 3 to 5 pictures.', text: '```picture mosaic\nbeach: ခရီးစဉ်\ncity\nforest\n```' },
+  { title: 'Many pictures', note: 'When there are more than 9 in a grid or in circles, or more than 5 in a mosaic or a list, the video scrolls down to the next ones by itself, so all of them are seen. A bar at the side shows how far it is.', text: '## ဓာတ်ပုံ အားလုံး\n\n```picture mosaic\nbeach: ပင်လယ်\ncity\nforest\nsunrise\ncoffee\nshop: ဈေးဝယ်\nburger\ncake\nhat\nwatch\n```' },
+  { title: 'Carousel', note: 'The pictures slide past like a carousel post, one step each, with the next one showing at the side. Good for products, menus and steps.', text: '## ထုတ်ကုန်အသစ်များ\n\n```picture carousel\nbag: လက်ကိုင်အိတ်\nshoes: ဖိနပ်\nwatch: နာရီ\n```' },
+  { title: 'List with photos', note: 'A photo and its text in each row. Good for a menu, a price list or steps.', text: '## မီနူး\n\n```picture list\ncoffee: **ကော်ဖီ** 3,000 ကျပ်\nburger: **ဘာဂါ** 6,500 ကျပ်\ncake: **ကိတ်** 4,000 ကျပ်\n```' },
+  { title: 'People in circles', note: 'Round photos with names below, for a team, speakers or customers.', text: '## ကျွန်တော်တို့ အဖွဲ့\n\n```picture circle\nsu: Su, Designer\naung: Aung, Developer\nmya: Mya, Writer\nko: Ko Ko, Manager\n```' },
+  { title: 'Before and after', note: 'Two pictures in the same place. The line goes across, then stops in the middle. Use two photos of the same size.', text: '## ပြုပြင်ပြီး\n\n```picture compare\nbefore: အရင်က\nafter: အခု\n```' },
+  { title: 'Polaroid', note: 'Photos in white frames fall on a pile, one step each. Text after the colon is written on the frame.', text: '```picture polaroid\nbeach: မနက်ခင်း\ncity: သူငယ်ချင်းများ\nforest: ခရီး\n```' },
+];
+const PICTURE_MOVES = [
+  { title: 'Zoom in', note: 'Moves closer, to the middle of the picture. Put what matters in the middle of the photo.', text: '```picture zoom-in\nshop: အထဲ ဝင်ကြည့်ရအောင်\n```' },
+  { title: 'Zoom out', note: 'Starts close, then shows everything. Good for a surprise.', text: '```picture zoom-out\ncity: မြို့တစ်မြို့လုံး\n```' },
+  { title: 'Pan', note: 'Moves slowly from left to right. Best with a wide photo, such as a view.', text: '```picture pan\nbeach: ပင်လယ်ကမ်းခြေ\n```' },
+];
+const PICTURE_SCREENS = [
+  { title: 'A screenshot', note: 'Write still after picture, so that it does not zoom and all of its edges are seen.', text: '```picture still\nweb-screen: Dashboard အသစ်\n```' },
+  { title: 'In a phone', note: 'A screenshot of an app inside a phone. A long one starts at its top.', text: '## App အသစ်\n\n```picture phone\napp-screen: ဖုန်းနဲ့ မှာလို့ရပြီ\n```' },
+  { title: 'In a browser', note: 'A screenshot of a website inside a browser window.', text: '## Website အသစ်\n\n```picture browser\nweb-screen: Dashboard အသစ်\n```' },
 ];
 
 const BUSINESS_USES = [
@@ -343,7 +364,14 @@ const TITLES = {
   flyingdrone: 'Flying a drone',
   football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...LESSON_BLOCKS, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+// The examples by topic, for docs/USAGE.md (see tools/docs.mjs).
+export const SECTIONS = {
+  Basics: BASICS, 'Several blocks in one scene': GROUPS, Icons: ICON_USES, 'Drawings in any text': DRAWING_USES, Colors: COLOR_USES, Code: CODE, 'Moving drawings': MOTION_USES, Actions: ACTION_USES,
+  Dialogue: DIALOGUE_USES, Diagrams: DIAGRAMS, 'Your own pictures': PICTURE_USES, 'Several pictures together': PICTURE_MANY, 'Camera moves': PICTURE_MOVES, Screenshots: PICTURE_SCREENS,
+  Business: BUSINESS_USES, Workflow: WORKFLOW_USES, Marketing: MARKETING_USES, 'TikTok and Facebook trends': TREND_USES, 'Instagram trends': INSTAGRAM_USES, 'Start your own trend': START_USES,
+  'English lessons': [...LESSON_BLOCKS, ...OWN_DRAWINGS, ...LESSON_FLOWS], 'DevOps flows': DEVOPS_FLOWS,
+};
+export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...PICTURE_MANY, ...PICTURE_MOVES, ...PICTURE_SCREENS, ...LESSON_BLOCKS, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -447,7 +475,7 @@ function preview(text, look, tall = false) {
   view.scale(324 / SHAPES.portrait.w, 324 / SHAPES.portrait.w);
   if (!tall) view.translate(0, -190); // skip the area phone apps cover
   const e = entry(scenes.at(-1), null);
-  drawFrame(view, e, e.dur - 0.6, { ...look, shape: 'portrait' });
+  withSamples(samplePicture, () => drawFrame(view, e, e.dur - 0.6, { ...look, shape: 'portrait' }));
   return canvas;
 }
 
@@ -462,7 +490,7 @@ function playable(card, text, look) {
   let frame = 0;
   const show = (t) => {
     const e = timeline.entries[sceneAt(timeline, t)];
-    drawFrame(view, e, t - e.start, own);
+    withSamples(samplePicture, () => drawFrame(view, e, t - e.start, own));
   };
   const stop = () => {
     if (!frame) return;
@@ -1029,8 +1057,11 @@ export function buildGuide(actions) {
     ],
     Diagrams: () => [examples(DIAGRAMS)],
     Pictures: () => [
-      el('p', { textContent: 'Show your own photos, screenshots and products. They stay with your video. A gray card means that no picture has that name yet. A logo for every scene is in Design → Logo, with its position and a watermark style.' }),
+      el('p', { textContent: 'Show your own photos, screenshots and products. They stay with your video. The pictures in these cards are only samples. In your video, a gray card means that no picture has that name yet. A logo for every scene is in Design → Logo, with its position and a watermark style.' }),
       examples(PICTURE_USES),
+      el('h3', { textContent: 'Several pictures together' }), el('p', { textContent: 'Picture → Insert all writes a block with all pictures of your video, in the style you choose. Captions are optional.' }), examples(PICTURE_MANY),
+      el('h3', { textContent: 'Camera moves' }), examples(PICTURE_MOVES),
+      el('h3', { textContent: 'Screenshots' }), examples(PICTURE_SCREENS),
     ],
     Business: () => [
       el('p', { textContent: 'Blocks for company pages: results, plans, offers and customers. They appear step by step, like lists. Without a script, the auto voice reads them.' }),

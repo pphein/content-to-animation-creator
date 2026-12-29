@@ -25,7 +25,7 @@ import { createSuggester } from './suggest.js';
 import * as store from './store.js';
 import { showHelp } from './help.js';
 import { createFinder } from './find.js';
-import { photosInChat, photosInRecap, bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
+import { PICTURE_MODES, photosInChat, photosInRecap, bitmapOf, loadPictures, nameFor, storePicture, usePictures } from './pictures.js';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('canvas').getContext('2d', { alpha: false });
@@ -944,7 +944,7 @@ function openPictures() {
 
 function showPictures() {
   const all = Object.keys(project.images);
-  $('picture-carousel').hidden = all.length < 2;
+  $('picture-all').hidden = all.length < 2;
   const at = [$('text').value, $('text').selectionStart, all];
   const chat = !!all.length && !!photosInChat(...at);
   $('picture-recap').hidden = !all.length || !(chat || photosInRecap(...at));
@@ -1706,6 +1706,7 @@ async function runExport() {
 
 const finder = createFinder({ area: $('text'), insert: insertInline, show: () => follow(true, true) });
 const suggester = createSuggester({ area: $('text'), list: $('suggest'), ruler: $('ruler'), insert: insertInline });
+for (const button of document.querySelectorAll('[data-sign]')) button.onclick = () => suggester.open(button.dataset.sign);
 function typed(e) {
   if (inserting) return;
   edit($('text').value);
@@ -1886,7 +1887,9 @@ $('export-remove').onclick = removeExport;
 $('pictures-open').onclick = openPictures;
 $('pictures-close').onclick = () => $('pictures').close();
 $('picture-recap').onclick = () => { $('pictures').close(); insertPictures(Object.keys(project.images).filter((name) => !scenes.some((s) => usedPictures(s).includes(name)))); };
-$('picture-carousel').onclick = () => { $('pictures').close(); insertPictures(Object.keys(project.images), 'carousel'); };
+$('picture-style').append(...['carousel', 'grid', 'gallery', ...Object.keys(PICTURE_MODES)].filter((mode, i, all) => all.indexOf(mode) === i && mode !== 'compare')
+  .map((mode) => Object.assign(document.createElement('option'), { value: mode, textContent: `${mode[0].toUpperCase()}${mode.slice(1).replace('-', ' ')}`, title: PICTURE_MODES[mode] })));
+$('picture-insert').onclick = () => { $('pictures').close(); insertPictures(Object.keys(project.images), $('picture-style').value); };
 $('picture-add').onclick = () => $('picture-file').click();
 $('picture-file').onchange = async (e) => {
   const files = [...e.target.files];

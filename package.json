@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
+    "docs": "node tools/docs.mjs",
     "release": "node tools/release.mjs",
     "web": "node tools/web.mjs --run"
   },

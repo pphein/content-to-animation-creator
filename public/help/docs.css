@@ -1,0 +1,42 @@
+/* The documentation page. Fonts and colors are in ../style.css. */
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { height: auto; display: grid; grid-template: none / 250px minmax(0, 1fr); background: var(--sheet); }
+nav { position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: 20px 16px; background: var(--ground); border-right: 1px solid var(--line); }
+nav h1 { font-size: 19px; margin: 0 0 12px; }
+nav input { width: 100%; }
+nav ul { list-style: none; margin: 8px 0 0; padding: 0; }
+nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a:hover { background: var(--line); }
+#found { margin: 8px 0 0; min-height: 1.5em; font-size: 13px; color: var(--soft); }
+.signs { display: flex; gap: 6px; margin-top: 8px; }
+.signs button { flex: 1; min-height: 30px; padding: 3px 8px; font-size: 13px; }
+#signs li { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+#signs li:hover { background: var(--line); }
+#signs li[aria-selected=true] { background: var(--blue); color: #fff; }
+#signs b { display: block; font: 600 13px "Plex Mono", "Noto My", monospace; }
+#signs span { display: block; font-size: 12.5px; color: var(--soft); }
+#signs li[aria-selected=true] span { color: inherit; }
+.here { animation: here 2.4s ease-out; border-radius: 8px; }
+@keyframes here { 0%, 50% { box-shadow: 0 0 0 3px var(--blue); } 100% { box-shadow: 0 0 0 3px transparent; } }
+main { display: block; max-width: 860px; padding: 20px 32px 80px; overflow-wrap: anywhere; }
+main h2 { font-size: 24px; margin: 44px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+main h3 { font-size: 18px; margin: 28px 0 10px; }
+main p { margin: 14px 0 8px; }
+main a { color: var(--blue); }
+main li { margin: 6px 0; }
+code { background: var(--ground); border-radius: 4px; padding: 1px 5px; }
+.example { position: relative; margin: 0 0 20px; }
+.example pre { margin: 0; padding: 12px 84px 12px 14px; background: var(--ground); border-radius: 8px; font: 13.5px/1.75 "Plex Mono", "Noto My", monospace; white-space: pre-wrap; }
+.example button { position: absolute; top: 8px; right: 8px; min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.table { overflow-x: auto; margin: 12px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+details { margin: 14px 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+summary { font-weight: 600; cursor: pointer; }
+@media (max-width: 760px) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  #contents:not([hidden]) { display: flex; flex-wrap: wrap; gap: 2px; }
+  #signs { max-height: 50vh; overflow-y: auto; }
+  main { padding: 8px 16px 60px; }
+}

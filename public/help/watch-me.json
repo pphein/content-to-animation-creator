@@ -1,17 +1,17 @@
 {
- "length": 146.59,
+ "length": 178.12,
  "steps": {
   "intro": 0,
-  "start": 6.68,
+  "start": 6.69,
   "write": 16.03,
   "photos": 25.41,
-  "guide": 33.41,
-  "suggest": 78.05,
-  "design": 82.51,
-  "voice": 95.49,
-  "play": 106.57,
-  "export": 118.82,
-  "share": 131.96
+  "guide": 33.43,
+  "suggest": 105.96,
+  "design": 113.97,
+  "voice": 126.96,
+  "play": 138.06,
+  "export": 150.3,
+  "share": 163.47
  },
  "captions": [
   {
@@ -23,32 +23,32 @@
   {
    "step": "intro",
    "line": 1,
-   "from": 4.81,
-   "to": 6.52
+   "from": 4.82,
+   "to": 6.53
   },
   {
    "step": "start",
    "line": 0,
-   "from": 7.03,
-   "to": 8.59
+   "from": 7.04,
+   "to": 8.6
   },
   {
    "step": "start",
    "line": 1,
-   "from": 8.67,
-   "to": 12.34
+   "from": 8.68,
+   "to": 12.35
   },
   {
    "step": "start",
    "line": 2,
-   "from": 12.42,
-   "to": 14.7
+   "from": 12.43,
+   "to": 14.71
   },
   {
    "step": "write",
    "line": 0,
    "from": 16.38,
-   "to": 18.19
+   "to": 18.18
   },
   {
    "step": "write",
@@ -60,7 +60,7 @@
    "step": "write",
    "line": 2,
    "from": 21.31,
-   "to": 25.26
+   "to": 25.25
   },
   {
    "step": "photos",
@@ -77,128 +77,152 @@
   {
    "step": "guide",
    "line": 0,
-   "from": 33.76,
-   "to": 36.95
+   "from": 35.25,
+   "to": 38.44
   },
   {
    "step": "guide",
    "line": 1,
-   "from": 37.03,
-   "to": 40.33
+   "from": 38.52,
+   "to": 41.82
   },
   {
    "step": "guide",
    "line": 2,
-   "from": 40.41,
-   "to": 42.75
+   "from": 45.1,
+   "to": 47.45
   },
   {
    "step": "guide",
    "line": 3,
-   "from": 42.83,
-   "to": 45.75
+   "from": 48.84,
+   "to": 52.26
   },
   {
    "step": "guide",
    "line": 4,
-   "from": 45.83,
-   "to": 49.19
+   "from": 54.33,
+   "to": 58.14
   },
   {
    "step": "guide",
    "line": 5,
-   "from": 49.27,
-   "to": 52.74
+   "from": 60.95,
+   "to": 63.87
   },
   {
    "step": "guide",
    "line": 6,
-   "from": 52.82,
-   "to": 54.52
+   "from": 66.38,
+   "to": 69.81
+  },
+  {
+   "step": "guide",
+   "line": 7,
+   "from": 77.95,
+   "to": 81.43
+  },
+  {
+   "step": "guide",
+   "line": 8,
+   "from": 86.94,
+   "to": 90.4
+  },
+  {
+   "step": "guide",
+   "line": 9,
+   "from": 100.75,
+   "to": 102.46
   },
   {
    "step": "suggest",
    "line": 0,
-   "from": 78.4,
-   "to": 82.36
+   "from": 106.32,
+   "to": 110.28
+  },
+  {
+   "step": "suggest",
+   "line": 1,
+   "from": 110.36,
+   "to": 113.82
   },
   {
    "step": "design",
    "line": 0,
-   "from": 82.87,
-   "to": 85.56
+   "from": 114.32,
+   "to": 117.01
   },
   {
    "step": "design",
    "line": 1,
-   "from": 85.64,
-   "to": 88.51
+   "from": 117.1,
+   "to": 119.96
   },
   {
    "step": "design",
    "line": 2,
-   "from": 88.58,
-   "to": 90.99
+   "from": 120.04,
+   "to": 122.44
   },
   {
    "step": "voice",
    "line": 0,
-   "from": 95.84,
-   "to": 98.72
+   "from": 127.31,
+   "to": 130.19
   },
   {
    "step": "voice",
    "line": 1,
-   "from": 101.72,
-   "to": 104.04
+   "from": 133.19,
+   "to": 135.51
   },
   {
    "step": "voice",
    "line": 2,
-   "from": 104.12,
-   "to": 106.42
+   "from": 135.6,
+   "to": 137.9
   },
   {
    "step": "play",
    "line": 0,
-   "from": 106.92,
-   "to": 108.86
+   "from": 138.41,
+   "to": 140.34
   },
   {
    "step": "export",
    "line": 0,
-   "from": 119.17,
-   "to": 121.19
+   "from": 150.65,
+   "to": 152.66
   },
   {
    "step": "export",
    "line": 1,
-   "from": 121.27,
-   "to": 123.35
+   "from": 152.74,
+   "to": 154.83
   },
   {
    "step": "export",
    "line": 2,
-   "from": 123.43,
-   "to": 126
+   "from": 154.91,
+   "to": 157.48
   },
   {
    "step": "share",
    "line": 0,
-   "from": 132.31,
-   "to": 135.88
+   "from": 163.82,
+   "to": 167.39
   },
   {
    "step": "share",
    "line": 1,
-   "from": 135.96,
-   "to": 139.66
+   "from": 167.47,
+   "to": 171.17
   },
   {
    "step": "share",
    "line": 2,
-   "from": 139.74,
-   "to": 141.88
+   "from": 171.25,
+   "to": 173.39
   }
  ]
 }

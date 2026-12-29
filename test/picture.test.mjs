@@ -7,6 +7,12 @@ const { nameFor, usePictures } = await import('../public/pictures.js');
 const { spokenParts, synthesize } = await import('../public/speech.js');
 const { suggest } = await import('../public/suggest.js');
 const { entry } = await import('../public/timeline.js');
+const { PICTURE_MODES, TOGETHER, screensOf } = await import('../public/pictures.js');
+const { slidesOf } = await import('../public/slides.js');
+const { buildTimeline } = await import('../public/timeline.js');
+const { PHOTOS, SCREENS } = await import('../public/sample-pictures.js');
+const { EXAMPLES } = await import('../public/guide.js');
+const { MOTIONS } = await import('../public/motion.js');
 
 const block = (body, info = '') => parse(`## A\n\`\`\`picture${info}\n${body}\n\`\`\``)[0];
 
@@ -72,4 +78,48 @@ test('names of pictures are suggested', () => {
   assert.deepEqual(suggest(text, text.length).items.map((i) => i.insert), ['shop: ']);
   assert.deepEqual(suggest('```picture f', 12).items.map((i) => i.label), ['full']);
   usePictures({});
+});
+
+test('every style can be written, is suggested and has a card in the guide', () => {
+  for (const mode of Object.keys(PICTURE_MODES)) {
+    const s = block('a\nb', ` ${mode}`);
+    assert.equal(s.visual.mode, mode);
+    assert.deepEqual(s.warnings, [], mode);
+    assert.ok(EXAMPLES.some((x) => x.text.includes(`\`\`\`picture ${mode}\n`)), mode);
+    const typed = `\`\`\`picture ${mode.slice(0, -1)}`;
+    assert.ok(suggest(typed, typed.length).items.some((i) => i.label === mode), mode);
+  }
+  for (const said of ['zoom in', 'Zoom-In', 'zoomin']) assert.equal(block('a', ` ${said}`).visual.mode, 'zoom-in');
+});
+
+test('styles warn when there are too few or too many pictures', () => {
+  assert.match(block('a', ' compare').warnings[0], /two pictures/);
+  assert.equal(block('a\nb\nc', ' compare').visual.items.length, 2);
+  assert.deepEqual(block('a\nb\nc\nd\ne\nf\ng\nh\ni', ' grid').warnings, []);
+  assert.match(block('a\nb\nc\nd\ne\nf\ng').warnings[0], /More than 6/);
+});
+
+test('pictures that stay together are one swipe picture, the others one each', () => {
+  for (const mode of Object.keys(PICTURE_MODES)) {
+    const slides = slidesOf(buildTimeline([block('a\nb', ` ${mode}`)], []));
+    assert.equal(slides.length, TOGETHER.includes(mode) ? 1 : 2, mode);
+  }
+});
+
+test('pictures in the guide are samples that exist', () => {
+  for (const [drawing] of Object.values(PHOTOS)) assert.ok(MOTIONS.includes(drawing), drawing);
+  for (const { text } of EXAMPLES) for (const s of parse(text)) if (s.visual.type === 'picture') for (const { name } of s.visual.items) assert.ok(PHOTOS[name] || SCREENS[name], name);
+});
+
+test('many pictures scroll, and every one of them is on a screen', () => {
+  const many = (n, mode) => block(Array.from({ length: n }, (_, i) => `p${i}`).join('\n'), ` ${mode}`);
+  assert.deepEqual(screensOf(many(12, 'mosaic').visual), [[0, 4], [4, 4], [8, 4]]);
+  assert.deepEqual(screensOf(many(5, 'mosaic').visual), [[0, 5]]);
+  assert.deepEqual(screensOf(many(11, 'grid').visual), [[0, 6], [6, 5]]);
+  for (const mode of ['grid', 'circle', 'mosaic', 'list', 'gallery']) {
+    for (let n = 1; n < 40; n++) assert.equal(screensOf(many(n, mode).visual).reduce((sum, [first, count]) => { assert.equal(first, sum); return sum + count; }, 0), n);
+    assert.deepEqual(many(20, mode).warnings, []);
+  }
+  // A swipe post has one picture for each screen.
+  assert.equal(slidesOf(buildTimeline([many(12, 'mosaic')], [])).length, 3);
 });

@@ -9,6 +9,8 @@ import path from 'node:path';
 import { STEPS } from '../public/help.js';
 import { TEMPLATES } from '../public/templates.js';
 import { pronounce } from '../public/speech.js';
+import { animalSamples } from '../public/animal-sounds.js';
+import { RATE } from '../public/sound.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const TMP = mkdtempSync(path.join(tmpdir(), 'watch-me-'));
@@ -155,6 +157,11 @@ const quick = async (seconds, work) => {
   fast.push([from, now(), seconds]);
   release();
 };
+// The browser is muted, so the sound of the animal is added at the end.
+const ANIMAL = 'Bird';
+let animalAt = 0;
+// No new sentence starts until the function that this gives is called.
+const hold = () => { let go; held = new Promise((r) => { go = r; }); return go; };
 let playedAt = 0;
 let playedFrom = 0;
 // `said(n)` waits until sentence n of the step has started.
@@ -184,19 +191,27 @@ const ACTIONS = {
   async guide(said) {
     await caret('Me: ကျေးဇူးပါ\n```');
     const look = async (card, seconds) => { await scrollTo(`card:${card}`); await move(`card:${card}`); await wait(seconds * 1000); };
+    // Each sentence waits until the screen shows what it is about.
+    let show = hold();
+    const next = async (n) => { show(); await said(n); show = hold(); };
     await click('#help'); await move('#guide-Groups');
-    await said(1); await click('#guide-Motion'); await look('Teacher', 0.6);
-    await said(2); await click('#guide-Actions'); await look('Typing', 1.5);
-    await said(3); await click('#guide-Dialogue'); await look('Two people talk', 1.8);
-    await said(4); await click('#guide-Pictures'); await look('Carousel', 1.4);
-    await said(5); await click('#guide-Business'); await look('A quiz', 0.9); await look('A photo in a chat', 1.6); await look('Spin the wheel', 1.6); await look('A year or month recap', 1.2);
-    await said(6); await look('Special offer', 0.6);
+    await next(0); await click('#guide-Motion');
+    await next(1); await look('Teacher', 0.6); await click('#guide-Actions'); await look('Typing', 0);
+    await next(2); await wait(1500); await click('#guide-Drawings'); await click('.sounds summary');
+    await next(3); await move(`text:▶ ${ANIMAL}`); await speaking; await click(`text:▶ ${ANIMAL}`); animalAt = now() - 0.2; await wait(1100);
+    await next(4); await move('.sounds code'); await speaking; await click('#guide-Dialogue'); await look('Two people talk', 0);
+    await next(5); await wait(2200); await click('#guide-Pictures'); await look('Grid', 0);
+    await next(6); await wait(2600); await look('Gallery', 1.8); await look('Many pictures', 3.5);
+    await next(7); await wait(5200); await click('#guide-Business'); await look('A quiz', 0);
+    await next(8); await wait(900); await look('A photo in a chat', 1.4); await look('Spin the wheel', 1.6); await look('A year or month recap', 1.2); await scrollTo('card:Special offer');
+    await next(9); show(); await look('Special offer', 0.4);
     await page(`${find('card:Special offer')}.closest('article').querySelector('.row button').id = 'insert-offer'`);
     await click('#insert-offer'); await wait(1700);
   },
-  async suggest() {
+  async suggest(said) {
     await type('/'); await wait(1500); await type('qu'); await wait(1300);
     await page("(() => { const t = document.getElementById('text'); t.setSelectionRange(t.selectionStart - 3, t.selectionStart); document.execCommand('delete'); })()"); await wait(300);
+    await said(1); await move('#docs-open'); await wait(1200);
   },
   async design(said) {
     await click('#tab-design'); await click('text:AaPlum'); await wait(500); await choose('style', 'handwritten'); await wait(1000);
@@ -275,12 +290,15 @@ const list = seen.slice(first).map((f, i, all) => {
 });
 writeFileSync(path.join(TMP, 'frames.txt'), `${list.join('\n')}\nfile '${seen.at(-1).file}'\n`);
 const exported = readdirSync(path.join(TMP, 'exports')).find((f) => f.endsWith('.mp4'));
-const inputs = lines.flatMap((l) => ['-i', l.file]);
+const animal = path.join(TMP, 'animal.f32');
+writeFileSync(animal, Buffer.from(animalSamples(ANIMAL.toLowerCase()).buffer));
+const inputs = [...lines.flatMap((l) => ['-i', l.file]), '-f', 'f32le', '-ar', String(RATE), '-ac', '1', '-i', animal];
 const delay = (t) => `adelay=${Math.round(t * 1000)}:all=1`;
 const mix = [
   ...lines.map((l, i) => `[${i + 2}:a]${delay(map(l.at))}[s${i}]`),
   `[1:a]atrim=${playedFrom}:${playedFrom + 7.6},asetpts=PTS-STARTPTS,afade=t=out:st=7.2:d=0.4,aresample=48000,${delay(map(playedAt))}[app]`,
-  `${lines.map((_, i) => `[s${i}]`).join('')}[app]amix=inputs=${lines.length + 1}:normalize=0,loudnorm=I=-16:TP=-1.5,aresample=48000,apad[a]`,
+  `[${lines.length + 2}:a]volume=2,aformat=channel_layouts=stereo,${delay(map(animalAt))}[animal]`,
+  `${lines.map((_, i) => `[s${i}]`).join('')}[app][animal]amix=inputs=${lines.length + 2}:normalize=0,loudnorm=I=-16:TP=-1.5,aresample=48000,apad[a]`,
   '[0:v]fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=white,format=yuv420p[v]',
 ].join(';');
 mkdirSync(path.join(ROOT, 'public', 'help'), { recursive: true });

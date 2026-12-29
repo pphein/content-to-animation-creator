@@ -26,23 +26,27 @@ export const STEPS = [
       ['Messenger နေရာမှာ Viber လို့ ရေးရင် Viber ပုံစံ ဖြစ်သွားပါတယ်။', 'Write viber in place of messenger, and it looks like Viber.']],
   },
   {
-    id: 'photos', title: 'Add your photos', text: 'Click Picture and add your photos. Insert sends one in the chat, or puts it in a scene of its own.',
+    id: 'photos', title: 'Add your photos', text: 'Click Picture and add your photos. Insert sends one in the chat, or puts it in a scene of its own. Insert all puts them together in the style you choose, such as a grid or a gallery.',
     say: [['Picture ကို နှိပ်ပြီး ကိုယ့်ဓာတ်ပုံကို ထည့်ပါ။', 'Click Picture and add your own photo.'],
       ['Insert ကို နှိပ်ရင် chat ထဲ ရောက်သွားပါတယ်။', 'Click Insert, and it goes into the chat.']],
   },
   {
-    id: 'guide', title: 'Look in Format guide', text: 'It has a ready example of every block: groups, code, moving drawings, actions, dialogues, pictures, chats, quizzes, a wheel, trends, offers and more. Point at an example to see it move. Insert puts it into your text.',
+    id: 'guide', title: 'Look in Format guide', text: 'It has a ready example of every block: groups, code, moving drawings, animal sounds, actions, dialogues, picture grids and galleries, chats, quizzes, a wheel, trends, offers and more. Point at an example to see it move. Insert puts it into your text.',
     say: [['Format guide မှာ အားလုံးအတွက် နမူနာတွေ ရှိပါတယ်။', 'Format guide has examples of everything.'],
       ['Motion နဲ့ Actions မှာ လှုပ်ရှားတဲ့ ပုံတွေ ရှိပါတယ်။', 'Motion and Actions have moving drawings.'],
       ['Mouse တင်လိုက်ရင် လှုပ်ရှားပြပါတယ်။', 'Point at an example to see it move.'],
+      ['Drawings မှာ တိရစ္ဆာန် အသံတွေကို နားထောင်လို့ ရပါတယ်။', 'In Drawings, you can listen to animal sounds.'],
+      ['နာမည်နောက်မှာ sound လို့ ရေးမှ video ထဲမှာ အသံ ထွက်ပါတယ်။', 'Write (sound) after the name to hear it in your video.'],
       ['Dialogue မှာ ဇာတ်ကောင်တွေ စကားပြောကြပါတယ်။', 'In Dialogue, characters talk to each other.'],
-      ['Pictures မှာ ဓာတ်ပုံတွေ ပြဖို့ ပုံစံတွေ ရှိပါတယ်။', 'Pictures has ways to show your photos.'],
+      ['Pictures မှာ grid၊ gallery နဲ့ zoom ပုံစံတွေ ရှိပါတယ်။', 'Pictures has a grid, a gallery, zoom and more.'],
+      ['ဓာတ်ပုံ များရင် video က အလိုလို scroll လုပ်ပြပါတယ်။', 'With many photos, the video scrolls by itself.'],
       ['Business မှာ quiz၊ chat၊ ကံစမ်းဘီးနဲ့ trend တွေ ရှိပါတယ်။', 'Business has quizzes, chats, a wheel to spin and trends.'],
       ['ကြိုက်တာကို Insert နှိပ်ပါ။', 'Click Insert on the one you like.']],
   },
   {
-    id: 'suggest', title: 'Type / for suggestions', text: 'Type / at the start of a line to add any block without opening the guide. Keep typing to search, such as /quiz.',
-    say: [['စာကြောင်းအသစ်မှာ slash ရိုက်ရင်လည်း ထည့်လို့ရတာတွေ ပေါ်လာပါတယ်။', 'Or type a slash on a new line to see what you can add.']],
+    id: 'suggest', title: 'Type / for suggestions', text: 'Type / at the start of a line to add any block without opening the guide. Keep typing to search, such as /quiz. Documentation at the top explains everything, with examples to copy.',
+    say: [['စာကြောင်းအသစ်မှာ slash ရိုက်ရင်လည်း ထည့်လို့ရတာတွေ ပေါ်လာပါတယ်။', 'Or type a slash on a new line to see what you can add.'],
+      ['အသုံးပြုပုံ အားလုံးကို Documentation မှာ ဖတ်နိုင်ပါတယ်။', 'Read how to use everything in Documentation.']],
   },
   {
     id: 'design', title: 'Choose a design', text: 'The Design tab has colors, styles, fonts, scene transitions and season effects, and a place for your brand name and logo.',
@@ -74,7 +78,7 @@ export const STEPS = [
   },
 ];
 
-const DOCS = [
+export const DOCS = [
   ['How to write scenes', [
     ['# Title', 'The opening scene'], ['## Heading', 'A new scene'], ['A paragraph', 'Spoken by the voice and shown as captions'], ['- item', 'A list, one item at a time'],
     ['> words', 'One big statement'], ['```motion … ```', 'Moving drawings, such as server: API'], ['girl typing: Su', 'An action, in a ```motion block. Format guide has them all under Actions'], ['```dialogue … ```', 'Characters who talk, such as boy Aung (happy): Hi!'],
@@ -83,9 +87,26 @@ const DOCS = [
     ['```quiz … ```', 'A question with a timer. Format guide → Business also has polls, offers, products, charts and a wheel to spin'], ['---', 'A new scene without a heading'],
     ['@wait 2', 'A pause of 2 seconds. @transition zoom and @font change one scene'], [':database:', 'An icon, anywhere in your text'],
   ]],
+  ['Pictures and sounds', [
+    ['```picture … ```', 'Your own photos, one name per line, such as shop: Our new shop. Add them with the Picture button'],
+    ['```picture grid', 'All photos together. Also gallery, mosaic, circle (people), list (photo and text), carousel and polaroid. With many photos the video scrolls by itself'],
+    ['```picture compare', 'Before and after, with a line that slides across. Write two names'],
+    ['```picture zoom-in', 'The camera moves closer. Also zoom-out, pan (sideways), still (no zoom) and full (the whole screen)'],
+    ['```picture phone', 'A screenshot in a phone. browser puts it in a browser window'],
+    [':snake:', 'A moving drawing in any text. Format guide → Drawings has all of them'],
+    [':snake:(sound)', 'The same with its sound. Animals are silent until you write (sound). 🐍(sound) works too'],
+    ['snake: Cobra (sound)', 'A sound in a ```motion block. A color and a speed can be there too: (green, sound, slow)'],
+  ]],
+  ['Settings in the text', [
+    ['@time 8', 'This scene lasts 8 seconds, or longer when its voice needs it'], ['@wait 2', 'A pause before the next block of a group, or the next line of a motion or flow block'],
+    ['@group … @end', 'Several blocks in one scene. A paragraph is spoken when the block below it appears'], ['@view', 'Shows the next block without reading it aloud'],
+    ['@theme ocean', 'Colors of one scene. Also @background #0E4430, @pattern, @style, @font, @transition and @season'],
+  ]],
   ['Keyboard', [
     ['Space', 'Play or pause. While recording, show the next item'], ['R', 'Start or stop recording the selected scene'],
-    ['/', 'At the start of a line: suggestions for every block. They also open in a ```motion or ```dialogue block, and after :, { and @'],
+    ['/', 'At the start of a line: every block. In a ```motion, ```dialogue or ```picture block: drawings, characters or your pictures. The / button above the script does the same'],
+    ['@', 'At the start of a line: settings of a scene, such as @theme and @time. There is a button for it too'],
+    [': and {', 'In any text: icons and drawings after :, and colors after {'],
     ['↑ ↓ Enter Tab', 'Choose and insert a suggestion. Esc closes them'],
     ['Ctrl+F', 'Find in your script. Enter goes to the next match, Shift+Enter to the previous one'], ['Ctrl+H', 'Find and replace'], ['Ctrl+Z', 'Undo in the script, also after Replace all'],
   ]],

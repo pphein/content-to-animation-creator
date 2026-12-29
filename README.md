@@ -2,6 +2,8 @@
 
 Paste software and computer science content, add a voice, and export an MP4: portrait 1080x1920 for Shorts, Reels and TikTok, or landscape 1920x1080 for YouTube. Everything runs on your computer except the optional auto voice.
 
+**[How to use the app](docs/USAGE.md)** has everything that a script can have, with an example of each. In the app, click **Documentation**.
+
 ## Start
 
 1. Install [Node](https://nodejs.org) 20.15 or newer, [ffmpeg](https://ffmpeg.org) for exporting and [uv](https://docs.astral.sh/uv/) for the auto voice.
@@ -52,7 +54,7 @@ The tutorial opens by itself when you have no videos yet. Click **Watch me** in 
 
 **Lines between scenes.** The script shows a dashed line with the scene number where each new scene starts. It is only a guide and not a part of your text.
 
-**Suggestions** open while you type: `/` at the start of a line lists every block, `:` finds icons, `{` colors, and `@` settings. After the language of a code block, a space lists `size`, steps, `good` and `bad`, and `size{` lists font sizes. In a `motion` or `dialogue` block they list drawings, actions, characters and feelings. Choose with **↑ ↓**, insert with **Enter** or **Tab**, close with **Esc**. The rules are in `public/suggest.js`.
+**Suggestions** open while you type: `/` at the start of a line lists every block, `@` lists settings, `:` finds icons, and `{` colors. The **/** and **@** buttons above the script do the same. In the documentation, type `/` or `@` in the search box to jump to an example. After the language of a code block, a space lists `size`, steps, `good` and `bad`, and `size{` lists font sizes. In a `motion` or `dialogue` block they list drawings, actions, characters and feelings. Choose with **↑ ↓**, insert with **Enter** or **Tab**, close with **Esc**. The rules are in `public/suggest.js`.
 
 To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes to the replace box). Each match is highlighted and its scene is shown. **Ctrl+Z** in the script undoes a replacement.
 
@@ -135,7 +137,7 @@ With the voice Nilar or Thiha, an English voice (Jenny or Andrew) reads the Engl
     shop: Our new shop
     ```
 
-Several names follow each other, one step each. `picture carousel` slides from one to the next, with the neighbours at the sides and dots below. **Picture → Insert all as carousel** writes it for you. `picture polaroid` lets photos with white frames fall on a pile. `picture still` does not zoom, for screenshots. `picture full` fills the whole screen behind the heading. **Design → Logo** shows a logo on every scene, beside the brand name. **Brand position** puts them at the top or bottom, left, center or right, or in the center of the screen. **Brand style** can make them a watermark: small in that position, large in the middle, or repeated over the whole video, with a strength you choose. Pictures are stored with the video, at most 2160 pixels long, and without the place a phone may have written into them.
+Several names follow each other, one step each. `picture carousel` slides from one to the next, with the neighbours at the sides and dots below. **Picture → Insert all** writes it for you, in the style you choose. `picture polaroid` lets photos with white frames fall on a pile. `picture still` does not zoom, for screenshots. `picture full` fills the whole screen behind the heading. These keep all pictures on the screen: `picture grid`, `picture mosaic` (the first one large), `picture circle` (people with names), `picture list` (a photo and its text in each row) and `picture compare` (before and after). With more than 9 pictures in `grid` or `circle`, or more than 5 in `mosaic` or `list`, the video scrolls to the next ones by itself. `picture gallery` shows one large picture with small ones below. `picture zoom-in`, `zoom-out` and `pan` move the camera, and `picture phone` and `picture browser` put a frame around a screenshot. **Design → Logo** shows a logo on every scene, beside the brand name. **Brand position** puts them at the top or bottom, left, center or right, or in the center of the screen. **Brand style** can make them a watermark: small in that position, large in the middle, or repeated over the whole video, with a strength you choose. Pictures are stored with the video, at most 2160 pixels long, and without the place a phone may have written into them.
 
 **Scene time.** A scene lasts as long as its voice, or as long as its text needs. To choose the time yourself, click the scene and write the seconds (2 to 300) in **Scene time** under **Voice**. This adds a line such as `@time 8` to the script, which you can also write yourself: under a heading, or below the paragraph or block. Without a voice, the steps are spread over that time. With a voice, the scene waits after it. A voice is never cut off, so a time that is too short has no effect. **Automatic** removes the line.
 
@@ -247,6 +249,7 @@ The **Design** tab has color themes, a custom background color, background patte
 - `public/help.js` holds the steps of the **Watch me** tutorial. After changing the interface or the steps, record it again with `node tools/watch-me.mjs` (about four minutes, needs internet). It does not touch your videos.
 - `server.mjs` saves projects and runs ffmpeg. It only accepts connections from this computer.
 
+- `docs/USAGE.md` and the page behind **Documentation**, `public/help/docs.html`, are made from the app itself. After adding a block, a drawing or an example, run `npm run docs`.
 - `tools/release.mjs` makes the ZIP to publish: `npm run release` writes it to `dist/`. It contains only the app, never your videos, exports or pronunciation list.
 
 Run `npm test` for the tests.

@@ -1,6 +1,7 @@
 // Pictures of the scenes, for a post that people swipe through. No video is made.
 import { SHAPES, shapeOf } from './look.js';
 import { drawFrame } from './render.js';
+import { TOGETHER, screensOf } from './pictures.js';
 
 // These show their steps one after the other in the same place, so each step is
 // a picture. `first`: something is there before the first step.
@@ -16,7 +17,10 @@ export function slidesOf({ entries }) {
       // The question first. The answer is on the next picture.
       return [{ entry: still, t: e.cues.at(-1) - 0.05 }, { entry: { ...still, cover: false }, t: end.t }];
     }
-    const kind = v.mode === 'polaroid' ? null : APART[v.type];
+    if (v.type === 'picture' && TOGETHER.includes(v.mode)) { // one for each screen that it scrolls to
+      return [...screensOf(v).slice(1).map(([first]) => ({ entry: still, t: Math.max(0, e.cues[first - 1] - 0.05) })), end];
+    }
+    const kind = APART[v.type];
     if (!kind) return [end];
     const cues = e.cues.slice(kind.first ? 0 : 1);
     return [...cues.map((at) => ({ entry: still, t: Math.max(0, at - 0.05) })), end];

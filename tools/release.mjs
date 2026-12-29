@@ -6,7 +6,7 @@ import path from 'node:path';
 import { crc32, deflateRawSync } from 'node:zlib';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PARTS = ['public', 'test', 'tools', 'web', 'server.mjs', 'video.mjs', 'speak.py', 'package.json', 'README.md', 'LICENSE', '.gitignore'];
+const PARTS = ['public', 'docs', 'test', 'tools', 'web', 'server.mjs', 'video.mjs', 'speak.py', 'package.json', 'README.md', 'LICENSE', '.gitignore'];
 
 const files = [];
 const add = (name) => {

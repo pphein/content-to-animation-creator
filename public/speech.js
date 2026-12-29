@@ -4,6 +4,7 @@ import { saidOf, secondsOf } from './lesson.js';
 import { AT_ONCE, BUSINESS, TEACHING, businessTexts } from './business.js';
 import { plain } from './parser.js';
 import { partSteps, startsShown } from './render.js';
+import { TOGETHER } from './pictures.js';
 import { sentences } from './text.js';
 import { respell } from './words.js';
 import { ABBREVIATIONS } from './abbreviations.js';
@@ -136,7 +137,7 @@ function shownParts(v, all) {
       return [{ text: '', step }, ...own, { ...label, least: secondsOf(m) }];
     });
   }
-  if (v.type === 'picture') return steps(v.items.map((i) => i.label), -1).map((p) => ({ ...p, least: 2 })); // seconds, also without a caption
+  if (v.type === 'picture') return steps(v.items.map((i) => i.label), -1).map((p) => ({ ...p, least: TOGETHER.includes(v.mode) && v.mode !== 'polaroid' ? 1 : 2 })); // seconds, also without a caption
   if (v.type === 'array') return steps(v.states.map((s) => s.note), -1);
   if (v.type === 'flow' || v.type === 'sequence') {
     const name = new Map(v.nodes.map((n) => [n.id, n.label]));

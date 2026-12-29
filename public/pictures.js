@@ -4,12 +4,33 @@
 import { getClip, putClip } from './store.js';
 
 const MOST = 2160; // the longer side in pixels, enough to fill a video
-export const PICTURE_MODES = { carousel: 'Slides from one picture to the next', still: 'No slow zoom, for screenshots', full: 'Fills the whole screen, behind the heading', polaroid: 'Photos with a white frame fall on a pile' };
+export const PICTURE_MODES = {
+  carousel: 'Slides from one picture to the next', still: 'No slow zoom, for screenshots', full: 'Fills the whole screen, behind the heading', polaroid: 'Photos with a white frame fall on a pile',
+  grid: 'All pictures in rows, the same size', gallery: 'One large picture, with small ones below', mosaic: 'The first picture large, the others around it',
+  circle: 'Round photos with names, for people', list: 'A photo and its text in each row', compare: 'Before and after, side by side',
+  'zoom-in': 'Moves closer, to the middle', 'zoom-out': 'Starts close, then shows everything', pan: 'Moves slowly from left to right',
+  phone: 'A screenshot in a phone', browser: 'A screenshot in a browser window',
+};
+// In these the pictures stay on the screen together. Each step adds one.
+export const TOGETHER = ['polaroid', 'grid', 'mosaic', 'circle', 'list', 'compare'];
+// With more pictures than this, the video scrolls down to the next ones.
+const SCREENFUL = { grid: 9, mosaic: 5, circle: 9, list: 5 };
+// The pictures of each screen: [[first, how many], ...], about the same number on each.
+export function screensOf({ mode, items }) {
+  const count = Math.max(1, Math.ceil(items.length / (SCREENFUL[mode] ?? Infinity)));
+  const out = [];
+  for (let first = 0, i = 0; i < count; i++) {
+    const many = Math.ceil((items.length - first) / (count - i));
+    out.push([first, many]);
+    first += many;
+  }
+  return out;
+}
 const NAME = /^([a-z0-9][a-z0-9-]*)\s*(?:[:：]\s*(.*))?$/i;
 
 export function pictureVisual(lines, info, clean) {
   const warnings = [];
-  const asked = info.trim().toLowerCase();
+  const asked = info.trim().toLowerCase().replace(/^zoom[\s-]*(in|out)$/, 'zoom-$1'); // also "zoom in"
   const mode = Object.hasOwn(PICTURE_MODES, asked) ? asked : 'zoom';
   if (asked && mode !== asked) warnings.push(`Unknown picture option "${asked}". Choose from: ${Object.keys(PICTURE_MODES).join(', ')}.`);
   const items = lines.map((l) => l.trim()).filter(Boolean).flatMap((line) => {
@@ -20,7 +41,9 @@ export function pictureVisual(lines, info, clean) {
   });
   if (!items.length && !warnings.length) warnings.push('This picture block is empty. Add one with the Picture button.');
   if (mode === 'carousel' && items.length === 1) warnings.push('A carousel needs two or more pictures, one name per line.');
-  if (items.length > 6) warnings.push('More than 6 pictures in one scene go by fast.');
+  if (mode === 'compare' && items.length !== 2 && items.length) warnings.push('compare needs two pictures: before, then after.');
+  if (mode === 'compare') items.splice(2);
+  if (!SCREENFUL[mode] && mode !== 'gallery' && items.length > 6) warnings.push('More than 6 pictures in one scene go by fast.');
   return [{ type: 'picture', mode, items, warnings }];
 }
 
@@ -86,7 +109,13 @@ let named = {}; // the pictures of the open project
 export const usePictures = (images) => { named = images ?? {}; };
 export const pictureNames = () => Object.keys(named);
 export const bitmapOf = (clip) => bitmaps.get(clip);
-export const pictureNamed = (name) => (Object.hasOwn(named, name) ? bitmaps.get(named[name].clip) : undefined);
+let samples = null;
+export const pictureNamed = (name) => (Object.hasOwn(named, name) ? bitmaps.get(named[name].clip) : samples?.(name));
+// The format guide shows examples of pictures that nobody added: `find` gives one by its name.
+export function withSamples(find, draw) {
+  samples = find;
+  try { return draw(); } finally { samples = null; }
+}
 
 // Loads everything a project shows. Pictures that are missing are returned.
 export async function loadPictures({ id, images = {}, look }) {

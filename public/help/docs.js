@@ -1,0 +1,141 @@
+// Search and copy on the documentation page.
+const find = document.getElementById('find');
+const sections = [...document.querySelectorAll('main section')];
+const links = [...document.querySelectorAll('#contents li')];
+
+// An example belongs to the paragraph above it, so they are found together.
+const pieces = sections.map((section) => {
+  const out = [];
+  for (const n of [...section.children].slice(1)) {
+    if (n.className === 'example' && out.length) out.at(-1).push(n); else out.push([n]);
+  }
+  return out;
+});
+
+function filter(q) {
+  let count = 0;
+  sections.forEach((section, i) => {
+    const titled = section.firstElementChild.textContent.toLowerCase().includes(q);
+    let any = false;
+    for (const nodes of pieces[i]) {
+      const hit = titled || nodes.some((n) => n.textContent.toLowerCase().includes(q));
+      nodes.forEach((n) => { n.hidden = !hit; });
+      const [first] = nodes;
+      if (first.tagName === 'DETAILS') first.open = !!q && hit && !titled;
+      for (const tr of first.querySelectorAll('tbody tr')) tr.hidden = !titled && !tr.textContent.toLowerCase().includes(q);
+      any ||= hit;
+    }
+    section.hidden = links[i].hidden = !any;
+    if (any) count++;
+  });
+  document.getElementById('found').textContent = !q ? '' : count ? `Found in ${count} ${count === 1 ? 'section' : 'sections'}` : 'Nothing found. Try another word.';
+}
+
+// ---- / and @ in the search box ----
+
+// The lists are the tables under Shortcuts.
+const own = document.getElementById('doc-shortcuts').parentElement;
+const shortcuts = [...own.querySelectorAll('tbody tr')].map((row) => {
+  const [name, note, starts] = [...row.cells].map((c) => c.textContent);
+  return { name, note, starts, row };
+});
+const list = document.getElementById('signs');
+let shown = [];
+let picked = 0;
+
+// The part of the page that explains a shortcut: a heading, a row of a table or an example.
+function placeOf({ name, starts, row }) {
+  const sectionOf = {
+    '/motion': 'doc-moving-drawings', '/action': 'doc-actions', '/code': 'doc-code', '/flow': 'doc-diagrams', '/table': 'doc-basics', '/numbers': 'doc-basics', '/settings': 'doc-settings-in-the-text',
+  }[name];
+  if (sectionOf) return document.getElementById(sectionOf);
+  const rest = sections.filter((s) => s !== own);
+  const all = (selector) => rest.flatMap((s) => [...s.querySelectorAll(selector)]);
+  if (name[0] === '@') {
+    const has = (n) => [...n.querySelectorAll('code')].some((c) => c.textContent.split(' ')[0] === name);
+    const found = all('h3').find(has) ?? all('td:first-child').find(has)?.parentElement;
+    if (found) return found;
+  }
+  // "```chart" is not "```chart pie", when there is an example of it alone. Any chat explains "```chat sms".
+  const line = (test) => all('pre').find((pre) => pre.textContent.split('\n').some(test));
+  return (line((l) => l.trim() === starts) ?? line((l) => l.startsWith(`${starts} `)) ?? line((l) => l.startsWith(starts.split(' ')[0])))?.parentElement ?? row;
+}
+
+function pick(i) {
+  picked = i;
+  [...list.children].forEach((li, k) => li.setAttribute('aria-selected', k === i));
+  find.setAttribute('aria-activedescendant', list.children[i].id);
+  list.children[i].scrollIntoView({ block: 'nearest' });
+}
+
+function close() {
+  shown = [];
+  list.hidden = true;
+  document.getElementById('contents').hidden = false;
+  find.setAttribute('aria-expanded', 'false');
+  find.removeAttribute('aria-activedescendant');
+}
+
+function go(shortcut) {
+  find.value = '';
+  close();
+  filter('');
+  const place = placeOf(shortcut);
+  const fold = place.closest('details');
+  if (fold) fold.open = true;
+  place.scrollIntoView({ block: place.offsetHeight > innerHeight || /^H/.test(place.tagName) ? 'start' : 'center', behavior: 'instant' });
+  place.classList.remove('here');
+  void place.offsetWidth; // starts the animation again
+  place.classList.add('here');
+}
+
+find.oninput = () => {
+  const q = find.value.trim().toLowerCase();
+  const word = q.slice(1);
+  // Names that start with it, then words in a name, then words in a note.
+  const score = ({ name, note }) => (name.startsWith(q) ? 0 : name[0] !== q[0] ? 9 : name.slice(1).split(' ').some((w) => w.startsWith(word)) ? 1 : word.length > 2 && note.toLowerCase().split(/[^a-z]+/).some((w) => w.startsWith(word)) ? 2 : 9);
+  shown = /^[/@]/.test(q) ? shortcuts.filter((s) => score(s) < 9).sort((a, b) => score(a) - score(b)) : [];
+  if (!shown.length) { close(); filter(q); return; }
+  filter('');
+  list.replaceChildren(...shown.map((s, i) => {
+    const li = Object.assign(document.createElement('li'), { id: `sign-${i}` });
+    li.setAttribute('role', 'option');
+    li.append(Object.assign(document.createElement('b'), { textContent: s.name }), Object.assign(document.createElement('span'), { textContent: s.note }));
+    li.onmousedown = (e) => e.preventDefault(); // the search box keeps the focus
+    li.onclick = () => go(s);
+    return li;
+  }));
+  list.hidden = false;
+  document.getElementById('contents').hidden = true;
+  find.setAttribute('aria-expanded', 'true');
+  pick(0);
+};
+find.onkeydown = (e) => {
+  if (!shown.length || e.isComposing) return;
+  if (e.key === 'ArrowDown') pick((picked + 1) % shown.length);
+  else if (e.key === 'ArrowUp') pick((picked || shown.length) - 1);
+  else if (e.key === 'Enter') go(shown[picked]);
+  else if (e.key === 'Escape') { find.value = ''; close(); }
+  else return;
+  e.preventDefault();
+};
+for (const button of document.querySelectorAll('.signs button')) {
+  button.onclick = () => { find.value = button.dataset.sign; find.focus(); find.oninput(); };
+}
+// The keys work anywhere on the page: the sign is typed in the search box.
+addEventListener('keydown', (e) => {
+  if (!/^[/@]$/.test(e.key) || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  e.preventDefault();
+  find.value = e.key;
+  find.focus();
+  find.oninput();
+});
+
+document.querySelector('main').onclick = async ({ target }) => {
+  if (!target.matches('.example button')) return;
+  try {
+    await navigator.clipboard.writeText(target.nextElementSibling.textContent);
+    target.textContent = 'Copied';
+  } catch { target.textContent = 'Not allowed'; }
+  setTimeout(() => { target.textContent = 'Copy'; }, 1500);
+};

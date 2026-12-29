@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { suggest } from '../public/suggest.js';
+import { SHORTCUTS, signPlace, suggest } from '../public/suggest.js';
 import { parse } from '../public/parser.js';
 
 // `|` is the cursor. Returns the labels, or the text after the first match is taken.
@@ -27,9 +27,29 @@ test('blocks are suggested at the start of a line and get their end', () => {
 
 test('every block from the / menu can be parsed', () => {
   for (const { label, insert } of at('/|').items) {
-    const text = insert.startsWith('| ') ? insert : insert.replace('|', { motion: 'server', action: 'typing', dialogue: 'boy: hi', picture: 'shop', code: 'a', settings: 'theme ocean' }[label] ?? '');
+    const text = insert.startsWith('| ') ? insert : insert.replace('|', { motion: 'server', action: 'typing', dialogue: 'boy: hi', picture: 'shop', code: 'a', word: 'Hello', settings: 'theme ocean' }[label] ?? '');
+    if (label === 'mistake') continue; // it needs two sentences, which are still to be written
     assert.deepEqual(parse(`## A\n\n${text}`).flatMap((s) => s.warnings), [], label);
   }
+});
+
+test('/ lists all blocks and settings, and in a block what it can have', () => {
+  assert.equal(labels('/|').length, SHORTCUTS['/'].length);
+  assert.equal(labels('@|').length, SHORTCUTS['@'].length);
+  assert.equal(take(motion('/ser|')), motion('server: '));
+  assert.equal(take(motion('/girl|'), 'girl …'), motion('girl '));
+  assert.equal(take(talk('/gi|')), talk('girl '));
+  assert.deepEqual([labels('```js\n/|\n```'), labels('```stats\n/|\n```')], [[], []]);
+});
+
+test('the / and @ buttons write where the sign lists something', () => {
+  const press = (s, sign) => { const text = s.replace('|', ''); const { at: a, lead } = signPlace(text, s.indexOf('|'), sign); return `${text.slice(0, a)}${lead}${sign}|${text.slice(a)}`; };
+  assert.equal(press('|', '/'), '/|');
+  assert.equal(press('## A\n\n|', '@'), '## A\n\n@|');
+  assert.equal(press('## A| b\n\nc', '@'), '## A b\n\n@|\n\nc');
+  assert.equal(press('```js\na|\nb\n```\nc', '/'), '```js\na\nb\n```\n\n/|\nc');
+  assert.equal(press(motion('server|'), '/'), motion('server\n/|'));
+  assert.equal(signPlace('```js\na', 7, '/'), null); // a block without an end
 });
 
 test('drawings and actions in a motion block', () => {

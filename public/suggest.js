@@ -83,6 +83,13 @@ const SETTINGS = [
   ['group', 'Several blocks in one scene', '@group\n\n- |\n\n@end'], ['end', 'The end of a group', '@end'], ['view', 'The next block is shown, not read aloud', '@view\n|'],
 ];
 
+// Everything that / and @ list at the start of a line. The documentation has the same lists.
+const named = ([label, note, insert, more]) => ({ label, note, insert, more });
+export const SHORTCUTS = {
+  '/': [...LINES.slice(0, 1), ...BLOCKS, ...LINES.slice(1), ['code', 'Code with colors', '```js\n|\n```'], ['settings', 'Colors and look of this scene', '@|', true]].map(named),
+  '@': SETTINGS.map(named),
+};
+
 const WAITS = { 1: 'A short pause, in seconds', 2: 'Time to look', 3: 'Time to read', 5: 'Time to think or answer' };
 const TIMES = { 3: 'Very short', 5: 'Short', 8: 'Normal', 10: 'Normal', 15: 'Long', 20: 'Long', 30: 'Very long', 60: 'One minute' };
 
@@ -180,9 +187,9 @@ export function suggest(text, caret) {
   const above = text.slice(0, start).split('\n').slice(0, -1);
   const below = text.slice(end + 1).split('\n');
   const block = blockAt(above);
-  const result = (typed, items, { pick = 0, eat = 0 } = {}) => {
+  const result = (typed, items, { pick = 0, eat = 0, most = 40 } = {}) => {
     const q = typed.toLowerCase();
-    const list = items.slice(0, 40);
+    const list = items.slice(0, most);
     if (!list.length) return null;
     // A complete name is not replaced by Enter, only by Tab.
     return { from: caret - typed.length, to: caret + eat, items: list, pick: !q || list.some((i) => i.label === q) ? -1 : pick };
@@ -198,12 +205,11 @@ export function suggest(text, caret) {
       return result(m[2], rank([...blocks, ...code], q));
     }
     if ((m = /^(\/([a-z]*))$/i.exec(before)) && !after.trim()) {
-      const items = [...LINES.slice(0, 1), ...BLOCKS, ...LINES.slice(1), ['code', 'Code with colors', '```js\n|\n```'], ['settings', 'Colors and look of this scene', '@|', true]];
-      const r = result(m[1], rank(items.map(([label, note, insert, more]) => ({ label, note, insert, more })), m[2].toLowerCase()));
+      const r = result(m[1], rank(SHORTCUTS['/'], m[2].toLowerCase()), { most: Infinity });
       return r && { ...r, pick: 0 };
     }
     if ((m = /^\s*(@([a-z]*))$/i.exec(before)) && !after.trim()) {
-      const r = result(m[1], rank(SETTINGS.map(([label, note, insert, more]) => ({ label, note, insert, more })), m[2].toLowerCase()));
+      const r = result(m[1], rank(SHORTCUTS['@'], m[2].toLowerCase()));
       return r && { ...r, pick: 0 };
     }
     if ((m = /^\s*@(theme|pattern|style|transition|font|season)\s+([a-z0-9.-]*)$/i.exec(before)) && !after.trim()) {
@@ -222,7 +228,7 @@ export function suggest(text, caret) {
         const all = chosen ? [{ label: 'dark', note: 'White text on black, as at night', insert: 'dark' }] : Object.entries(CHAT_STYLES).map(([label, { use }]) => ({ label, note: use, insert: label }));
         return result(m[1], rank(all, m[1].toLowerCase()));
       }
-      if (lang?.toLowerCase() === 'picture' && (m = /^\s+([a-z]*)$/i.exec(rest)) && !after.trim()) return result(m[1], rank(Object.entries(PICTURE_MODES).map(([label, note]) => ({ label, note, insert: label })), m[1].toLowerCase()));
+      if (lang?.toLowerCase() === 'picture' && (m = /^\s+([a-z-]*)$/i.exec(rest)) && !after.trim()) return result(m[1], rank(Object.entries(PICTURE_MODES).map(([label, note]) => ({ label, note, insert: label })), m[1].toLowerCase()));
       if (!lang || PICTURES.test(lang.toLowerCase())) return null;
       if ((m = /(?:^|[\s}])size\s*\{(\d*)$/i.exec(rest))) {
         const q = m[1];
@@ -239,6 +245,12 @@ export function suggest(text, caret) {
       return null; // "good{" is not a color
     }
   } else if (!PICTURES.test(block)) return null; // code
+  else if (/^(motion|dialogue?|picture)$/.test(block) && (m = /^(\s*)\/([a-z][a-z0-9 -]*)?$/i.exec(before)) && !after.trim()) {
+    // Here / lists what this block can have: drawings, characters or your pictures.
+    const slash = start + m[1].length;
+    const r = suggest(text.slice(0, slash) + text.slice(slash + 1), caret - 1);
+    return r && { ...r, to: r.to + 1, pick: Math.max(0, r.pick) };
+  }
 
   // A pause works between blocks, and inside the ones that are drawn step by step.
   if ((m = /^\s*@wait\s+(\d*)$/i.exec(before)) && !after.trim()) {
@@ -344,6 +356,21 @@ export function suggest(text, caret) {
   return null;
 }
 
+// Where a button can write / or @ so that it lists something: here, on a new line below,
+// or after the block. Returns { at, lead }, where `lead` is written before the sign.
+export function signPlace(text, caret, sign) {
+  const lists = (at, lead) => suggest(`${text.slice(0, at)}${lead}${sign}${text.slice(at)}`, at + lead.length + 1);
+  const start = text.lastIndexOf('\n', caret - 1) + 1;
+  let end = (text.indexOf('\n', caret) + 1 || text.length + 1) - 1;
+  if (!text.slice(start, end).trim() && lists(end, '')) return { at: end, lead: '' };
+  for (;;) {
+    const lead = blockAt(text.slice(0, end).split('\n')) === null ? '\n\n' : '\n';
+    if (lists(end, lead)) return { at: end, lead };
+    if (end >= text.length) return null;
+    end = (text.indexOf('\n', end + 1) + 1 || text.length + 1) - 1;
+  }
+}
+
 // Shows the suggestions under the cursor of `area`. `insert(text)` types over its selection.
 export function createSuggester({ area, list, ruler, insert }) {
   let now = null; // what is shown
@@ -434,5 +461,15 @@ export function createSuggester({ area, list, ruler, insert }) {
 
   // Only typing opens suggestions, not pasting or undo.
   const typed = (e) => (/^(insertText|insertCompositionText|insertLineBreak|deleteContentBackward)$/.test(e?.inputType ?? '') ? update() : close());
-  return { typed, close };
+  // Writes / or @ at a place where it lists something, and shows the list.
+  function open(sign) {
+    if (area.disabled) return;
+    const place = signPlace(area.value, area.selectionEnd, sign);
+    area.focus();
+    if (!place) return;
+    area.setSelectionRange(place.at, place.at);
+    insert(place.lead + sign);
+    update();
+  }
+  return { typed, close, open };
 }

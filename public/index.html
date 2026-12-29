@@ -14,6 +14,7 @@
   <button id="new">New video</button>
   <button id="delete-open">Delete</button>
   <button id="watch-open">Watch me</button>
+  <a class="button" id="docs-open" href="/help/docs.html" target="_blank" rel="noopener" title="How to use everything, with examples. Opens in a new tab">Documentation</a>
   <span id="saved" role="status"></span>
   <button id="swipe-open" title="A picture of each scene, for a post that people swipe through">Swipe post</button>
   <button id="post-open" title="A text and hashtags to post with your video">Post text</button>
@@ -25,6 +26,8 @@
   <section id="script">
     <div class="bar" role="toolbar" aria-label="Insert a visual">
       <span>Insert</span>
+      <button data-sign="/" aria-label="/ All blocks" title="All blocks. You can also type / at the start of a line">/</button>
+      <button data-sign="@" aria-label="@ Settings of a scene" title="Settings of a scene, such as its colors and time. You can also type @ at the start of a line">@</button>
       <button data-snippet="list">List</button>
       <button data-snippet="code">Code</button>
       <button data-snippet="flow">Flow</button>
@@ -62,7 +65,7 @@
     <div id="splits" aria-hidden="true"><div></div></div>
     <div id="marks" aria-hidden="true"></div>
     <div id="ruler" aria-hidden="true"></div>
-    <textarea id="text" spellcheck="false" aria-label="Video script" aria-autocomplete="list" aria-controls="suggest" placeholder="Paste your content here, or type / for suggestions.
+    <textarea id="text" spellcheck="false" aria-label="Video script" aria-autocomplete="list" aria-controls="suggest" placeholder="Paste your content here, or type / for blocks and @ for settings.
 
 Paragraphs become your voice script and captions.
 Headings start a new scene.
@@ -276,7 +279,7 @@ Lists, code, diagrams and tables are drawn on screen."></textarea>
   <div class="row">
     <button id="pictures-close">Close</button>
     <button id="picture-recap" title="Each photo goes to the next month that has none" hidden>Put photos in the recap</button>
-    <button id="picture-carousel" hidden>Insert all as carousel</button>
+    <span id="picture-all" class="pick" hidden><select id="picture-style" aria-label="Style for all pictures"></select><button id="picture-insert">Insert all</button></span>
     <button id="picture-add" class="primary">Add pictures</button>
   </div>
   <input id="picture-file" type="file" accept="image/*" multiple hidden>

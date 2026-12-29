@@ -31,6 +31,7 @@ header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; back
 header:has(#missing:not([hidden])) { flex-wrap: wrap; }
 #missing { flex: 1 0 100%; padding: 8px 12px; border: 1px solid var(--red); border-radius: 8px; font-size: 13.5px; }
 #missing p { margin: 2px 0; overflow-wrap: anywhere; user-select: text; }
+@media (max-width: 1279px) { header { flex-wrap: wrap; } }
 header label { display: flex; align-items: center; gap: 8px; }
 #projects { width: 150px; }
 #name { flex: 0 1 300px; min-width: 100px; }
@@ -149,6 +150,8 @@ section { min-height: 0; min-width: 0; }
 #template-list span { font-size: 13px; color: var(--soft); }
 .grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin: 10px 0; }
 .pick { display: flex; gap: 6px; }
+.pick[hidden] { display: none; }
+#picture-style { min-width: 0; }
 .grid select { min-width: 0; width: 100%; }
 .grid input { min-height: 0; margin: 6px 0; padding: 0; accent-color: var(--blue); }
 #effects { width: 18px; height: 18px; }

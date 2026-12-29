@@ -1,0 +1,214 @@
+// Writes the documentation of everything a script can have: docs/USAGE.md, and the same
+// as a page in the app, public/help/docs.html. Run it with npm run docs. The examples, names and notes come from the app itself, so run it
+// again after changing them. test/docs.test.mjs tells you when it is needed.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { ANIMAL_SOUNDS } from '../public/animal-sounds.js';
+import { SPEAKERS, FEELINGS } from '../public/cast.js';
+import { DEVOPS_TOPICS } from '../public/devops.js';
+import { ENGLISH_TOPICS } from '../public/english.js';
+import { FONTS } from '../public/fonts.js';
+import { COLOR_MEANING, FONT_USE, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, SEASON_USE, SECTIONS, STYLE_USE, THEME_USE, TRANSITION_USE } from '../public/guide.js';
+import { DOCS, STEPS } from '../public/help.js';
+import { ICON_GROUPS } from '../public/icons.js';
+import { HAIR, HATS, MOODS } from '../public/lesson.js';
+import { PATTERNS, STYLES, THEMES } from '../public/look.js';
+import { DEEDS, DOERS, MOTION_GROUPS } from '../public/motion.js';
+import { VALUES } from '../public/motion-values.js';
+import { WORDS } from '../public/motion-words.js';
+import { markFor, isSign } from '../public/motion-signs.js';
+import { PICTURE_MODES } from '../public/pictures.js';
+import { SEASONS } from '../public/season.js';
+import { TOPICS } from '../public/software.js';
+import { SHORTCUTS } from '../public/suggest.js';
+import { TEMPLATES } from '../public/templates.js';
+import { TRANSITIONS } from '../public/transitions.js';
+
+const cell = (text) => String(text ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`)].join('\n');
+// A name in code, also one that has a backtick in it.
+const code = (text) => (/`/.test(text) ? `\`\` ${text} \`\`` : `\`${text}\``);
+// Signs such as * and < in a note are shown as they are.
+const note = (text) => text.replace(/[*_<>`]/g, (c) => `\\${c}`);
+const examples = (list) => list.map((x) => `**${note(x.title)}.** ${note(x.note ?? '')}\n\n\`\`\`\`text\n${x.text}\n\`\`\`\``).join('\n\n');
+const uses = (names, use) => table(['Name', 'Looks like', 'Good for'], Object.entries(names).map(([id, x]) => [code(id), x.name ?? x, use[id]]));
+const fold = (title, body) => `<details>\n<summary>${title}</summary>\n\n${body}\n\n</details>`;
+const say = (name) => SAY_ACTION[name] ?? name;
+
+const APP = [
+  ['Write', [
+    ['New video', 'Starts from Blank or from a template'], ['Insert', 'The buttons above the script add an example of each block. Business has a menu with more'],
+    ['Find', 'Finds and replaces in the script (Ctrl+F, Ctrl+H)'], ['Format guide', 'Every block with a preview and an Insert button. Copy for AI copies instructions, so that an AI chat can write a script for you'],
+    ['/ and @', 'List all blocks, and all settings of a scene. Typing them at the start of a line does the same, see Shortcuts'], ['Suggestions', 'While you type, : finds icons and drawings, and { finds colors'], ['Delete', 'Deletes videos with their recordings, for good'],
+  ]],
+  ['Above and below the preview', [
+    ['Portrait, Landscape, Square, Feed', 'The shape of the video: 9:16, 16:9, 1:1 or 4:5. It can be changed at any time'], ['Play', 'Plays from here (Space)'], ['Scenes', 'All scenes with their length. Click one to jump to it and to its text'],
+  ]],
+  ['Voice of a scene', [
+    ['Auto voice', 'Reads this scene. Auto voice for all scenes, in the Sound tab, reads the whole video'], ['Record', 'Records your own voice (R). Press Space each time the next item should appear'], ['Use audio file', 'Uses a recording that you already have'],
+    ['Voice color, Tone', 'Change how your recording sounds. Listen plays it, and Original voice brings it back'], ['Scene time', 'How many seconds the scene lasts. Automatic goes back to the usual length'],
+  ]],
+  ['Design', [
+    ['Colors, Background color, Pattern, Style, Font', 'The look of the whole video. The lists are below'], ['Scene transition', 'How scenes change'], ['Season effect', 'Small moving things behind the video. Use its colors changes to a theme that fits'],
+    ['Captions', 'Word by word lights up each word while it is read'], ['Loop ending', 'The end goes back to the first picture'], ['Series', 'A number such as Day 1/30. Make next part starts the next video with the same look'],
+    ['Preview guide', 'Shows where phone apps put their buttons. It is never in the exported video'], ['Brand name, Logo', 'On every scene, with a position, or as a watermark'], ['Code font size', 'For all code blocks'],
+  ]],
+  ['Sound', [
+    ['Auto voice, Speed, Pitch', 'The voice that reads your script'], ['Auto sync', 'Makes automatic voices again when their text changes'], ['Pronunciation', 'How to say words that the auto voice says wrong'],
+    ['Music, Music volume', 'Calm, Focus, Upbeat or your own file. It gets quieter while someone speaks'], ['Change on the beat', 'Scenes change with the music'], ['Sound effects', 'Soft sounds when scenes and items appear. Animal sounds do not depend on it'],
+  ]],
+  ['Finish', [
+    ['Export MP4', 'Makes the video and downloads it. Save keeps it in the app, and Thumbnail downloads its first picture'], ['Post text', 'Words and hashtags for TikTok, Instagram or Facebook'], ['Swipe post', 'A picture of each scene, for a post that people swipe through'],
+  ]],
+];
+
+const topics = (list) => table(['Topic', 'Theme', 'Moving drawings', 'Scripts in New video'], Object.values(list).map((t) => [t.name, code(t.theme), t.motions.map((m) => say(m)).join(', '), t.templates.join(', ')]));
+
+// Every section: [title, text].
+function sectionsOf() {
+  const parts = [];
+  const add = (title, ...body) => parts.push([title, body.filter(Boolean).join('\n\n')]);
+  const of = (name) => examples(SECTIONS[name]);
+
+  add('Make a video', STEPS.slice(1).map((s, i) => `${i + 1}. **${s.title}.** ${note(s.text)}`).join('\n'), 'Click **Watch me** in the app to see these steps in a short video.');
+  add('The app', ...APP.map(([title, rows]) => `### ${title}\n\n${table(['Where', 'What it does'], rows.map(([a, b]) => [`**${a}**`, note(b)]))}`));
+  // The first line that it writes, without the place of the cursor.
+  const first = (insert) => (insert.startsWith('| ') ? insert : insert.replace('|', '')).split('\n')[0].trim();
+  const shortcuts = (sign) => table(['Type', 'What it adds', 'Starts with'], SHORTCUTS[sign].map((x) => [code(sign + x.label), x.note, code(first(x.insert))]));
+  add('Shortcuts', 'Type `/` or `@` at the start of a line in the script, or click the **/** and **@** buttons above it. Keep typing to search, such as `/quiz`. Choose with **↑ ↓**, insert with **Enter** or **Tab**, and close with **Esc**.',
+    'On this page, type `/` or `@` in the search box, and choose one to go to its example.',
+    '### Blocks: `/`', 'In a `motion`, `dialogue` or `picture` block, `/` lists drawings, characters or your pictures instead.', shortcuts('/'),
+    '### Settings: `@`', 'In a `motion`, `flow` or `sequence` block, only `@wait` is possible.', shortcuts('@'));
+  add('Basics', 'Paragraphs are what you say. Everything else is what people see.', of('Basics'));
+  add('Settings in the text', 'Each one is on its own line. `@time`, `@theme` and the others of the look go under a heading, and change only that scene.',
+    table(['Setting', 'What it does'], [
+      ['`@time 8`', 'The scene lasts 8 seconds (2 to 300). A longer voice is never cut off'], ['`@wait 2`', 'A pause of 0.5 to 30 seconds, in a group or inside a motion, flow or sequence block'],
+      ['`@group` … `@end`', 'Several blocks in one scene. `@group view` shows them without reading them aloud'], ['`@view`', 'Shows the next block without reading it aloud'],
+      ['`@theme ocean`', 'Colors, see [Themes](#themes-patterns-styles-and-fonts)'], ['`@background #0E4430`', 'Any background color'], ['`@pattern`, `@style`, `@font`', 'The names are in the same lists'],
+      ['`@transition zoom`', 'How this scene begins, see [Transitions and seasons](#transitions-and-seasons)'], ['`@season thingyan`', 'A season effect. `@season none` leaves it out'],
+    ]));
+  add('Several blocks in one scene', of('Several blocks in one scene'));
+  add('Icons and drawings in text', 'Write `:name:` anywhere in your text.', of('Icons'), of('Drawings in any text'),
+    fold(`All ${Object.values(ICON_GROUPS).flat().length} icons`, Object.entries(ICON_GROUPS).map(([group, names]) => `**${group}:** ${names.map(code).join(', ')}`).join('\n\n')));
+  add('Animal sounds', 'Animals are silent until you write `(sound)` after one. The sound starts when the animal appears. Listen to all of them in **Format guide → Drawings**.',
+    table(['Where', 'Silent', 'With sound'], [['Any text', '`:snake:` or 🐍', '`:snake:(sound)` or `🐍(sound)`'], ['A `motion` block', '`snake: Cobra`', '`snake: Cobra (sound)` or `snake(sound): Cobra`'], ['With a color and a speed', '`snake: Cobra (green, slow)`', '`snake: Cobra (green, sound, slow)`']]),
+    fold(`All ${Object.keys(ANIMAL_SOUNDS).length} animals and their sounds`, table(['Animal', 'Sound'], Object.entries(ANIMAL_SOUNDS).map(([name, sound]) => [code(name), sound]))));
+  add('Colors', of('Colors'), table(['Color', 'Good for'], Object.entries(COLOR_MEANING).map(([name, use]) => [code(name), use])));
+  add('Code', `Write the language after the three backticks: ${LANGUAGES.split(/[ ,]+/).filter(Boolean).map(code).join(', ')}. Others work too.`, of('Code'));
+  add('Moving drawings', 'They go in a `motion` block, one on each line, as `name: label`.', of('Moving drawings'),
+    '### Settings in brackets', table(['Setting', 'Write'], [
+      ['Color', 'A color name, or your own such as `#2f7fd6`'], ['Speed', '`slow`, `fast`, or `0.3x` to `3x`'], ['Sound', '`sound`, for animals'], ['Face', Object.keys(MOODS).map(code).join(', ')],
+      ['Hair', HAIR.map((h) => code(['bob', 'bun', 'pigtails', 'bald'].includes(h) ? h : `${h} hair`)).join(', ')], ['On the head', ['glasses', ...HATS].map(code).join(', ')],
+    ]),
+    '### Drawings that take a value', table(['Drawing', 'Such as', 'What it takes'], Object.entries(VALUES).map(([name, v]) => [code(say(name)), code(`${say(name)}: ${v.examples[0]}`), v.note])),
+    fold('Words inside drawings, for you to replace', table(['Drawing', 'Its words'], Object.entries(WORDS).map(([name, words]) => [code(say(name)), words.join(', ')]))),
+    fold('All moving drawings', Object.entries(MOTION_GROUPS).map(([group, names]) => (names.some(isSign) ? `**${group}:** ${names.map((n) => code(`:${markFor(n)}:`)).join(', ')}` : `**${group}**\n\n${table(['Name', 'What you see'], names.map((n) => [code(say(n)), MOTION_USE[n]]))}`)).join('\n\n')));
+  add('Actions', `Someone does something. Put a person or an animal in front: \`girl typing: Su\`. Every one of these can do every action: ${DOERS.map(code).join(', ')}.`, of('Actions'),
+    fold(`All ${DEEDS.length} actions`, DEEDS.map((d) => code(say(d))).join(', ')));
+  add('Dialogue', 'Characters talk in a `dialogue` block, as `character Name (feeling, action): words`.', of('Dialogue'), `**Characters:** ${Object.keys(SPEAKERS).map(code).join(', ')}`, `**Feelings:** ${Object.keys(FEELINGS).map(code).join(', ')}`);
+  add('Diagrams', of('Diagrams'));
+  add('Pictures', 'Click **Picture** to add your photos. In a `picture` block, write one name on each line, and a caption after the colon if you like. The style follows the word `picture`: ` ```picture grid `. **Picture → Insert all** writes the block for you.',
+    table(['Style', 'What it does'], [['(none)', 'One after the other, with a slow zoom'], ...Object.entries(PICTURE_MODES).map(([mode, use]) => [code(mode), use])]),
+    'With more than 9 pictures in `grid` or `circle`, or more than 5 in `mosaic` or `list`, the video scrolls to the next ones by itself. In `gallery` the small pictures slide sideways when there are more than 7. For more time, write `@time 30` under the block.',
+    of('Your own pictures'), '### Several pictures together', of('Several pictures together'), '### Camera moves', of('Camera moves'), '### Screenshots', of('Screenshots'));
+  add('Business and trends', '### Business', of('Business'), '### Workflow', of('Workflow'), '### Marketing', of('Marketing'), '### TikTok and Facebook', of('TikTok and Facebook trends'), '### Instagram', of('Instagram trends'), '### Start your own trend', of('Start your own trend'));
+  add('Topics', '### Software', topics(TOPICS), '### DevOps, SRE and platform', topics(DEVOPS_TOPICS), of('DevOps flows'), '### Teaching English', topics(ENGLISH_TOPICS), of('English lessons'));
+  add('Themes, patterns, styles and fonts', 'Choose them in **Design** for the whole video, or write one under a heading for that scene.',
+    '### Themes: `@theme`', uses(THEMES, THEME_USE), '### Patterns: `@pattern`', uses(PATTERNS, PATTERN_USE), '### Styles: `@style`', uses(STYLES, STYLE_USE), '### Fonts: `@font`', uses(FONTS, FONT_USE));
+  add('Transitions and seasons', '### Transitions: `@transition`', uses(TRANSITIONS, TRANSITION_USE), '### Seasons: `@season`', uses(SEASONS, SEASON_USE));
+  const groups = [...new Set(TEMPLATES.map((t) => t.group))];
+  add('Templates', '**New video** has these scripts to start from.', table(['Group', 'Scripts'], groups.map((g) => [g, TEMPLATES.filter((t) => t.group === g).map((t) => t.name).join(', ')])));
+  const last = ['Keyboard', 'If something goes wrong'];
+  for (const [title, rows] of DOCS.filter(([title]) => last.includes(title))) add(title, table(title === 'Keyboard' ? ['Key', 'What it does'] : ['Problem', 'What to do'], rows.map(([a, b]) => [note(a), note(b)])));
+
+  return parts;
+}
+
+export function usage() {
+  const parts = sectionsOf();
+  return `<!-- Made by tools/docs.mjs from the app itself. Do not edit it here: run npm run docs. -->\n\n# How to use the app\n\nEverything that a script can have, with an example of each. In the app, **Format guide** shows the same examples moving, with a button to insert them. How to install the app is in the [README](../README.md).\n\n${
+    parts.map(([title]) => `- [${title}](#${slug(title)})`).join('\n')}\n\n${parts.map(([title, body]) => `## ${title}\n\n${body}`).join('\n\n')}\n`;
+}
+
+// ---- the page in the app ----
+
+const safe = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const slug = (title) => title.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-');
+// Code, bold, links and signs after a backslash.
+function inline(text) {
+  const kept = [];
+  const keep = (html) => `\0${kept.push(html) - 1}\0`;
+  const html = safe(text.replace(/\\([*_<>`|])/g, (_, c) => keep(safe(c))).replace(/`` (.+?) ``|`([^`]+)`/g, (_, a, b) => keep(`<code>${safe(a ?? b)}</code>`)))
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(#([^)]+)\)/g, '<a href="#doc-$2">$1</a>');
+  // Something kept can be inside something else that was kept.
+  let out = html;
+  while (/\0\d+\0/.test(out)) out = out.replace(/\0(\d+)\0/g, (_, i) => kept[i]);
+  return out;
+}
+// The ids start with doc-, because the app has its own #templates and others in style.css.
+// Only what usage() writes: headings, paragraphs, lists, tables, examples and <details>.
+function toHtml(markdown) {
+  const lines = markdown.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const block = (test) => { const from = i; while (i + 1 < lines.length && test(lines[i + 1])) i++; return lines.slice(from, i + 1); };
+    const heading = /^(#{1,3}) (.+)$/.exec(line);
+    if (!line.trim() || line.startsWith('<!--')) continue;
+    if (line.startsWith('````')) {
+      const end = lines.indexOf('````', i + 1);
+      if (end < 0) throw new Error(`An example has no end: ${lines[i + 1]}`);
+      out.push(`<div class="example"><button type="button">Copy</button><pre>${safe(lines.slice(i + 1, end).join('\n'))}</pre></div>`);
+      i = end;
+    } else if (heading) out.push(`<h${heading[1].length} id="doc-${slug(heading[2])}">${inline(heading[2])}</h${heading[1].length}>`);
+    else if (/^<\/?(details|summary)/.test(line)) out.push(line);
+    else if (line.startsWith('|')) {
+      const rows = block((l) => l.startsWith('|')).map((l) => l.slice(2, -2).split(/(?<!\\)\s\|\s/));
+      const tr = (cells, tag) => `<tr>${cells.map((c) => `<${tag}>${inline(c.trim())}</${tag}>`).join('')}</tr>`;
+      out.push(`<div class="table"><table><thead>${tr(rows[0], 'th')}</thead><tbody>${rows.slice(2).map((r) => tr(r, 'td')).join('')}</tbody></table></div>`);
+    } else if (/^\d+\. /.test(line)) out.push(`<ol>${block((l) => /^\d+\. /.test(l)).map((l) => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`);
+    else out.push(`<p>${inline(line)}</p>`);
+  }
+  return out.join('\n');
+}
+
+export function page() {
+  const sections = sectionsOf().map(([title, body]) => ({ title, html: toHtml(`## ${title}\n\n${body}`) }));
+  return `<!doctype html>
+<!-- Made by tools/docs.mjs from the app itself. Do not edit it here: run npm run docs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation - Content to animation</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<nav aria-label="Contents">
+<h1>Documentation</h1>
+<input id="find" type="search" placeholder="Search, or type / or @" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="signs" aria-autocomplete="list" aria-label="Search in the documentation">
+<div class="signs"><button type="button" data-sign="/">/ Blocks</button><button type="button" data-sign="@">@ Settings</button></div>
+<ul id="signs" role="listbox" aria-label="Shortcuts" hidden></ul>
+<p id="found" role="status"></p>
+<ul id="contents">
+${sections.map(({ title }) => `<li><a href="#doc-${slug(title)}">${safe(title)}</a></li>`).join('\n')}
+</ul>
+</nav>
+<main>
+<p>Everything that a script can have, with an example of each. In the app, <strong>Format guide</strong> shows the same examples moving, with a button to insert them.</p>
+${sections.map(({ html }) => `<section>\n${html}\n</section>`).join('\n')}
+</main>
+<script src="docs.js"></script>
+</body>
+</html>
+`;
+}
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+if (process.argv[1] === import.meta.filename) {
+  mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
+  writeFileSync(path.join(ROOT, 'docs', 'USAGE.md'), usage());
+  writeFileSync(path.join(ROOT, 'public', 'help', 'docs.html'), page());
+  console.log('docs/USAGE.md and public/help/docs.html are ready');
+}

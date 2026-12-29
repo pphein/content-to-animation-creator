@@ -113,6 +113,7 @@ export function human(ctx, t, c, options, who) {
   const { hair = options.hair, grey } = who ?? {};
   character(ctx, t, c, { skin: c.skin, hairColor: grey ? c.grey : c.hair, edge: c.sky, ...options, ...speaking(options, who), hair, shirt: who ? c.clothes[who.shirt] : options.shirt, head: (k) => {
     if (who?.glasses) spectacles(ctx);
+    WEAR[who?.wear]?.(ctx, c);
     options.head?.(k);
   } });
 }
@@ -121,11 +122,28 @@ export const spectacles = (ctx) => {
   line(ctx, [[-3, 2], [3, 2]], 3.2, INK);
 };
 
+// What someone always has on the head.
+export const WEAR = {
+  headset(ctx) {
+    curve(ctx, 0, -4, 40, Math.PI * 1.05, Math.PI * 1.95, 6, INK);
+    for (const s of [-1, 1]) box(ctx, s * 38 - 7, -10, 14, 24, 6, INK);
+    line(ctx, [[-38, 12], [-30, 24], [-14, 25]], 4, INK);
+  },
+  helmet(ctx, c) {
+    ctx.fillStyle = c.tones.yellow;
+    ctx.beginPath();
+    ctx.arc(0, -14, 39, Math.PI, 0);
+    ctx.fill();
+    box(ctx, -45, -19, 90, 9, 4, c.tones.orange);
+  },
+};
+
 // Who can do an action, as in "girl typing".
 export const WHO = {
   man: { hair: 'short', shirt: 'blue' }, woman: { hair: 'bob', shirt: 'purple' }, boy: { hair: 'spiky', shirt: 'green' }, girl: { hair: 'pigtails', shirt: 'pink' },
   mother: { hair: 'long', shirt: 'purple' }, father: { hair: 'parted', shirt: 'blue' }, grandma: { hair: 'bun', shirt: 'purple', grey: true, glasses: true }, grandpa: { hair: 'bald', shirt: 'green', grey: true, glasses: true },
   student: { hair: 'parted', shirt: 'green' }, teacher: { hair: 'bob', shirt: 'yellow', glasses: true }, developer: { hair: 'curly', shirt: 'purple', glasses: true }, boss: { hair: 'parted', shirt: 'gray' },
+  devopsengineer: { hair: 'spiky', shirt: 'purple' }, sreengineer: { hair: 'bob', shirt: 'green', wear: 'headset' }, platformengineer: { hair: 'short', shirt: 'blue', wear: 'helmet' }, sysadmin: { hair: 'parted', shirt: 'orange' },
 };
 
 export function wheel(ctx, x, y, r, turn, c) {

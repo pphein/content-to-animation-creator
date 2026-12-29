@@ -38,7 +38,7 @@ ON users (email);
 
 const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
 
-export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings }) {
+export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
   return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
@@ -104,6 +104,20 @@ For company pages, products, results, jobs and events:
 - For Instagram: \`recap\` (a title, then \`Month: a few words\` lines, at most 12, only from what I tell you), \`ask\` (\`title:\`, \`question:\` and \`answer:\`), \`slider\` (\`question:\`, \`icon:\` and \`value:\` from 0 to 100) and \`icons: like, comment, share, send, save\` in \`follow\`. For a swipe post, each scene is one picture and its script is not seen, so write everything important in the heading and the block.
 - Use only numbers, names, prices, dates and customer quotes that I give you. Never invent them. If one is missing, ask me, or write a clear placeholder such as [number].
 - Calm themes, one or two for the whole video, and friendly but professional words.
+
+# Videos about programming
+
+Use the theme and the drawings of the topic. Explain one idea in each video: a question, how it works (a motion drawing), short code with marked lines, then a \`compare\`, \`process\` or \`quiz\`, and end with a quote or a \`follow\` block. Code must be correct, use the current way of writing it, and stay under 34 characters a line.
+
+${Object.values(topics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings ${t.motions.join(', ')}`).join('\n')}
+
+# Videos about DevOps, SRE, platform and system engineering
+
+The same rules. Show people and systems together in a \`motion\` block with arrows, such as \`developer typing: Code -> pipeline: CI/CD\`. For stories of an incident, use a \`dialogue\` with \`devops engineer\`, \`sre\`, \`platform engineer\` or \`sysadmin\`. Commands must be safe to copy: say what one changes or deletes before it is shown.
+
+${Object.values(opsTopics).map((t) => `- ${t.name}: \`@theme ${t.theme}\`, drawings ${t.motions.join(', ')}`).join('\n')}
+
+For a blog about the day of an engineer, use only what I tell you about my work. Do not show passwords, keys, names of customers or code of a company.
 
 # Videos for toddlers
 

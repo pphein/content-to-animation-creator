@@ -12,6 +12,8 @@ import { COLORS } from './markup.js';
 import { DEEDS, DOERS, MOTION_GROUPS, motionFor } from './motion.js';
 import { FEELINGS, SPEAKERS } from './cast.js';
 import { aiInstructions } from './instructions.js';
+import { DEVOPS_FLOWS, DEVOPS_TOPICS } from './devops.js';
+import { TOPICS } from './software.js';
 
 const BASICS = [
   { title: 'Opening scene', note: 'One # makes a large title.', text: '# **Cache** ဆိုတာ ဘာလဲ?' },
@@ -150,6 +152,7 @@ export const SAY_ACTION = { texting: 'using phone', facebook: 'watching facebook
   flyingdrone: 'flying drone',
   signingcontract: 'signing contract', goinglive: 'going live', packing: 'packing order', supporting: 'helping customer',
   cuttingribbon: 'cutting ribbon', posting: 'posting online',
+  pager: 'answering pager', fixingserver: 'fixing server', watchingdashboard: 'watching dashboard', deploying: 'deploying app', pluggingcable: 'plugging cable', buildingplatform: 'building platform',
   football: 'playing football', guitar: 'playing guitar',
 };
 const ACTION_USES = [
@@ -170,6 +173,20 @@ const DIALOGUE_USES = [
 ];
 
 export const MOTION_USE = {
+  goroutines: 'main starts four jobs that run at the same time. Go, concurrency', channel: 'Values pass from one goroutine to the other. Go channels, pipes', eventloop: 'Jobs go from the queue to the stack, one by one. JavaScript, Node.js',
+  promise: 'Waits, then goes to then or catch. Async and await, API calls', components: 'A state changes and its part of the tree is drawn again. React, Vue, Angular', virtualdom: 'Two trees are compared and only the difference changes. React, Vue',
+  reactive: 'One value changes and all that use it follow. Vue, signals, state', binding: 'The input and the model change each other. Vue v-model, Angular forms', typecheck: 'A right value goes in, a wrong one is stopped. TypeScript, types',
+  mvc: 'Controller, model and view work on a request. Laravel, Goravel, MVC', middleware: 'A request passes checks, or is sent back. Laravel, Express, security', inject: 'A service is put into a component, and a fake one for a test. Angular, Laravel, dependency injection',
+  rendering: 'Code on the server makes a finished page. PHP, server rendering, templates', orm: 'A row of a table becomes an object. Eloquent, ORM, models', indent: 'Lines move in and belong together. Python, clean code',
+  responsive: 'One page on a computer, tablet and phone. CSS, web design', wireframe: 'A drawing of a screen becomes a design. UI, planning', lifecycle: 'Plan, design, code, test, ship, learn, and again. Software building, agile',
+  codereview: 'A comment, a fix and an approval. Pull requests, teamwork', workday: 'The sun, then the moon, over a desk while the code grows. Daily life, blog',
+  pager: 'A phone wakes someone at night. On call', fixingserver: 'A wrench turns until the red lights are green. Repairs, maintenance', watchingdashboard: 'A chart jumps up and is seen at once. Monitoring, SRE',
+  deploying: 'A red button is pressed and a rocket leaves. Releases', pluggingcable: 'A cable goes into a switch. Networks, data centers', buildingplatform: 'Block on block, with a flag at the end. Platform teams',
+  gitops: 'What is in Git becomes what runs. GitOps, Argo CD, Flux', iac: 'Lines of a file become a cloud, servers and a database. Terraform', canary: 'Few users get the new version, then all. Safe releases', bluegreen: 'A switch moves all users to the other copy. No downtime',
+  slo: 'A measured line falls under the goal and comes back. SLO, SLI', errorbudget: 'Errors empty a battery until releases stop. SRE', tracing: 'How long each service took, and which one is slow. Traces', failover: 'One server stops and the standby takes over. High availability',
+  selfservice: 'A click in a portal makes a repo, CI, an app and logs. Platforms, golden path', automation: 'A robot arm does the same work again and again. Automation, less toil', dns: 'A name goes in and an IP address comes out. DNS, domains', virtualmachines: 'One computer becomes several smaller ones. VMs, hypervisors',
+  backups: 'Three copies, one of them in the cloud. Backups, 3-2-1', vault: 'A key is locked behind a heavy door. Secrets', chaos: 'Lightning stops one server and the others go on. Chaos engineering', boot: 'Services start one by one until the login. Linux, systemd',
+  devopsengineer: 'The endless loop on a hoodie and a turning gear. DevOps, cloud engineers', sreengineer: 'A headset and the heartbeat of a service. SRE', platformengineer: 'A helmet and blocks to build with. Platform teams', sysadmin: 'A cable in the hand, next to a server. System and network engineers',
   person: 'Waves. A user, customer or developer', people: 'Talk to each other. Users, a team', computer: 'Types code. A client, browser or developer’s machine',
   system: 'A gear with parts that exchange data. Architecture, services', calculator: 'Works out 7 + 5. Computing, algorithms, cost',
   server: 'Lights, fans and load bars. An API, backend or host', database: 'Stores records. One database', databases: 'Copy data from one to the other. Replication, backup',
@@ -270,6 +287,9 @@ export const MOTION_USE = {
 };
 
 const TITLES = {
+  gitops: 'GitOps', iac: 'Infrastructure as code', bluegreen: 'Blue-green release', canary: 'Canary release', slo: 'SLO', errorbudget: 'Error budget', selfservice: 'Self-service portal', dns: 'DNS', virtualmachines: 'Virtual machines', chaos: 'Chaos engineering', vault: 'Vault for secrets',
+  devopsengineer: 'DevOps engineer', sreengineer: 'SRE engineer', platformengineer: 'Platform engineer', sysadmin: 'System engineer', pager: 'Answering a pager', fixingserver: 'Fixing a server', watchingdashboard: 'Watching a dashboard', deploying: 'Deploying an app', pluggingcable: 'Plugging in a cable', buildingplatform: 'Building a platform',
+  eventloop: 'Event loop', virtualdom: 'Virtual DOM', typecheck: 'Type check', mvc: 'MVC', inject: 'Dependency injection', orm: 'ORM', codereview: 'Code review', workday: 'A working day', indent: 'Indentation', binding: 'Two-way binding',
   kpi: 'KPI', abtest: 'A/B test', contentcalendar: 'Content calendar', signingcontract: 'Signing a contract',
   goinglive: 'Going live', packing: 'Packing an order', supporting: 'Helping a customer', cuttingribbon: 'Cutting a ribbon',
   posting: 'Posting online',
@@ -296,6 +316,10 @@ export const THEME_USE = {
   chalkboard: 'Algorithms, maths, lessons', forest: 'DevOps, success stories', ocean: 'APIs, networking, cloud', plum: 'Protocols, advanced topics',
   crimson: 'Mistakes, security warnings', coffee: 'Java, stories, history', tangerine: 'Announcements, tips', lemon: 'Interview questions, quizzes',
   mint: 'Checklists, good practice', sky: 'Comparisons, beginners', rose: 'Soft skills, career',
+  go: 'Go, Goravel, concurrency', php: 'PHP, back end', laravel: 'Laravel, light and warm', javascript: 'JavaScript, browsers', react: 'React, components', typescript: 'TypeScript, types',
+  vue: 'Vue, front end', angular: 'Angular, large apps', nodejs: 'Node.js, servers, npm', python: 'Python, data, AI',
+  devops: 'DevOps, CI/CD and releases', docker: 'Docker and containers', kubernetes: 'Kubernetes and clusters', terraform: 'Infrastructure as code, Terraform', cloud: 'Cloud services. Light and clear', linux: 'Linux, servers and the terminal',
+  observability: 'Monitoring, dashboards and SRE', incident: 'Incidents, on call and outages', platform: 'Platform engineering, tools for developers',
 };
 export const PATTERN_USE = {
   grid: 'Design and diagrams', dots: 'Neutral, fits anything', lines: 'Notes and lists', diagonal: 'Titles and questions',
@@ -320,11 +344,17 @@ export const SEASON_USE = {
   rainy: 'Rain and rings on the ground', snow: 'Only snow',
   ...Object.fromEntries(Object.entries(EVENTS).map(([name, e]) => [name, e.use])),
 };
-export const LANGUAGES = 'js ts python java go rust c cpp csharp php kotlin swift ruby sql sh yaml dockerfile diff';
+export const LANGUAGES = 'js jsx ts tsx vue html css python java go rust c cpp csharp php blade kotlin swift ruby sql sh yaml dockerfile hcl nginx ini diff';
 
 export const instructions = () => aiInstructions({
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, motions: MOTION_USE, doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
+
+const SOFTWARE_THEMES = ['go', 'php', 'laravel', 'javascript', 'typescript', 'react', 'vue', 'angular', 'nodejs', 'python'];
+const DEVOPS_THEMES = ['devops', 'docker', 'kubernetes', 'terraform', 'cloud', 'linux', 'observability', 'incident', 'platform'];
+const CREW = ['devopsengineer', 'sreengineer', 'platformengineer', 'sysadmin'];
+const CREW_DOES = ['devopsengineer deploying', 'sreengineer pager', 'sreengineer watchingdashboard', 'platformengineer buildingplatform', 'sysadmin fixingserver', 'sysadmin pluggingcable'];
+const opened = {}; // the topic that was opened last in each tab
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -419,9 +449,7 @@ export function buildGuide(actions) {
     const none = el('p', { textContent: 'No icon with that name.', hidden: true });
     const groups = Object.entries(ICON_GROUPS).map(([group, names]) => el('section', {}, el('h3', { textContent: group }),
       el('div', { className: 'icons' }, ...names.map((name) => {
-        const b = el('button', { title: `Insert :${name}:`, onclick: () => actions.insert(`:${name}: `, true) });
-        b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
-        b.append(name);
+        const b = iconButton(name);
         b.dataset.find = `${name} ${group}`.toLowerCase();
         return b;
       }))));
@@ -463,6 +491,67 @@ export function buildGuide(actions) {
       el('p', {}, 'Languages: ', el('code', { textContent: LANGUAGES }), '. Others work too, with // comments. Lines under 34 characters stay whole in portrait, longer ones wrap. Code that is too long for the screen scrolls up during the scene, or to each step if you mark lines with {1-3,8-12}.'),
       examples(CODE)];
   };
+
+  const iconButton = (name) => {
+    const b = el('button', { title: `Insert :${name}:`, onclick: () => actions.insert(`:${name}: `, true) });
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+    b.append(name);
+    return b;
+  };
+
+  // A tab with topics: everything for one of them, or an overview of all.
+  // `more` is shown in the overview after the themes.
+  const topicTab = ({ id: tab, topics, themes, group, intro, more = () => [] }) => () => {
+    const page = el('div');
+    const pick = el('select', { id: `${tab}-topic` }, el('option', { value: '', textContent: 'All topics' }), ...Object.entries(topics).map(([id, t]) => el('option', { value: id, textContent: t.name })));
+    const theme = (id) => uses('Theme', { [id]: THEMES[id] }, THEME_USE, 'theme');
+    const start = (names) => el('div', { className: 'row' }, ...names.map((name) => el('button', { textContent: `New video: ${name}`, onclick: () => actions.start(name) })));
+    const show = () => {
+      opened[tab] = pick.value;
+      const t = topics[pick.value];
+      page.replaceChildren(...(t ? [
+        el('h3', { textContent: 'Start with a full script' }), start(t.templates),
+        theme(t.theme),
+        el('h3', { textContent: 'Moving drawings' }), drawings(t.motions),
+        el('h3', { textContent: 'Code, quizzes and workflows' }), examples(t.examples),
+        el('h3', { textContent: 'Ideas for videos' }), el('p', { textContent: 'Click one to insert it as a title.' }),
+        el('div', { className: 'ideas' }, ...t.ideas.map((idea) => el('button', { textContent: idea, onclick: () => actions.insert(`# ${idea}`) }))),
+      ] : [
+        el('h3', { textContent: 'Topics' }),
+        el('div', { className: 'ideas' }, ...Object.entries(topics).map(([id, x]) => el('button', { textContent: x.name, onclick: () => { pick.value = id; show(); pick.focus(); } }))),
+        uses('Themes', Object.fromEntries(themes.map((id) => [id, THEMES[id]])), THEME_USE, 'theme'),
+        ...more(),
+        el('h3', { textContent: 'Moving drawings' }), drawings(MOTION_GROUPS[group]),
+        el('h3', { textContent: 'Workflows' }), examples(Object.values(topics).flatMap((x) => x.examples).filter((x) => /```(process|cycle|lanes|kanban|checklist|timeline)/.test(x.text))),
+      ]));
+    };
+    pick.onchange = show;
+    pick.value = opened[tab] ?? '';
+    show();
+    return [
+      el('p', { textContent: `${intro} Choose a topic to see its theme, drawings, code, workflow, templates and ideas.` }),
+      el('p', {}, el('label', { htmlFor: `${tab}-topic`, textContent: 'Topic: ' }), pick), page,
+    ];
+  };
+  // Drawings by name. "sysadmin fixingserver" is written "sysadmin fixing server".
+  const drawings = (names) => examples(names.map((name) => {
+    const said = motionFor(name).split(' ');
+    const [who, deed] = [said.length > 1 && said[0], said.at(-1)];
+    const title = TITLES[deed] ?? deed[0].toUpperCase() + deed.slice(1);
+    const own = MOTION_USE[deed];
+    return { title, note: own ? `${own}.` : 'Someone does something. More of these are in Actions.', text: `\`\`\`motion\n${who ? `${who} ${SAY_ACTION[deed] ?? deed}` : deed}\n\`\`\`` };
+  }));
+  const iconRow = (name) => el('section', {}, el('h3', { textContent: `Icons: ${name}` }), el('div', { className: 'icons' }, ...ICON_GROUPS[name].map(iconButton)));
+  const software = topicTab({ id: 'software', topics: TOPICS, themes: SOFTWARE_THEMES, group: 'Programming and frameworks', intro: 'For programming, frameworks, web applications and your blog as an engineer.' });
+  const devops = topicTab({
+    id: 'devops', topics: DEVOPS_TOPICS, themes: DEVOPS_THEMES, group: 'DevOps, SRE and systems', intro: 'For DevOps, SRE, platform and system engineering.',
+    more: () => [
+      el('h3', { textContent: 'Characters' }), el('p', { textContent: 'They also speak in a dialogue, and can do every action.' }), drawings(CREW),
+      el('h3', { textContent: 'Characters at work' }), drawings(CREW_DOES),
+      el('h3', { textContent: 'Characters in a flow' }), el('p', {}, 'Join a person and a system with ', el('code', { textContent: '->' }), '. The same name and label on the next line is the same drawing.'), examples(DEVOPS_FLOWS),
+      iconRow('DevOps and SRE'), iconRow('Platforms'), iconRow('Systems'),
+    ],
+  });
 
   return {
     Basics: () => [el('p', { textContent: 'Paragraphs are what you say. Everything else is what people see. Auto voice also reads list items and quotes.' }), examples(BASICS)],
@@ -539,5 +628,7 @@ export function buildGuide(actions) {
       el('h3', { textContent: 'Marketing' }), examples(MARKETING_USES),
       el('p', {}, 'To show your company or page name on every scene, write it in Design → Brand name. Moving drawings for business are in ', el('b', { textContent: 'Motion' }), ', and ready scripts are in New video.'),
     ],
+    Software: software,
+    DevOps: devops,
   };
 }

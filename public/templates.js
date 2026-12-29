@@ -8,11 +8,15 @@ import { INSTAGRAM_TEMPLATES } from './templates-instagram.js';
 import { START_TEMPLATES } from './templates-start.js';
 import { HAND_TEMPLATES } from './templates-hand.js';
 import { FIELD_TEMPLATES } from './templates-fields.js';
+import { SOFTWARE_TEMPLATES } from './templates-software.js';
+import { DEVOPS_TEMPLATES } from './templates-devops.js';
 import { TODDLER_TEMPLATES } from './templates-toddler.js';
 
 export const TEMPLATES = [
   { name: 'Blank', group: 'Start here', about: 'Start empty and paste your own content.', look: {}, text: '' },
   ...TODDLER_TEMPLATES,
+  ...SOFTWARE_TEMPLATES,
+  ...DEVOPS_TEMPLATES,
   ...TREND_TEMPLATES,
   ...CHAT_TEMPLATES,
   ...INSTAGRAM_TEMPLATES,

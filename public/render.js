@@ -1195,17 +1195,36 @@ const KEYWORDS = new Set(('abstract as async await break case catch class const 
   + 'SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE INDEX ON JOIN LEFT RIGHT INNER OUTER GROUP BY ORDER LIMIT PRIMARY KEY AND OR NOT NULL AS '
   + 'BEGIN COMMIT ROLLBACK').split(' '));
 
+// Words that are special only in some languages. Elsewhere they are often names.
+const MORE_KEYWORDS = Object.entries({
+  'go|golang': 'chan defer range select map make error byte', 'php|blade': 'namespace fn match readonly isset empty array foreach endif endforeach',
+  'dockerfile|docker': 'FROM RUN COPY ADD WORKDIR EXPOSE CMD ENTRYPOINT ENV ARG USER LABEL VOLUME HEALTHCHECK AS',
+  'hcl|tf|terraform': 'resource provider variable output module data locals terraform backend', 'nginx': 'http server location upstream listen server_name proxy_pass root events',
+  'sh|bash|shell|zsh': 'sudo set export cd exit docker kubectl helm git terraform systemctl journalctl ssh curl grep',
+  'js|jsx|javascript|vue|ts|tsx|typescript': 'of typeof instanceof delete', 'ts|tsx|typescript': 'number readonly keyof enum declare unknown any never satisfies',
+}).map(([names, list]) => [new RegExp(`^(${names})$`), new Set(list.split(' '))]);
+const MARKUP = /^(html|xml|svg|vue|blade|svelte|jsx|tsx)$/;
+
 export function highlight(line, lang) {
-  const hash = /^(py|python|sh|bash|shell|zsh|ya?ml|rb|ruby|toml|dockerfile|r|elixir|make|makefile)$/.test(lang);
+  // The key of a YAML line, as in "- runs-on: ubuntu", and an INI line such as "[Unit]".
+  const key = /^(ya?ml)$/.test(lang) ? line.match(/^(\s*(?:- )*)([\w./-]+)(?=:(\s|$))/) : /^(ini|conf|toml)$/.test(lang) ? line.match(/^(\s*)(\[[^\]]+\]|[\w.-]+(?=\s*=))/) : null;
+  if (key) return [...(key[1] ? [['', key[1]]] : []), ['kw', key[2]], ...(line.length > key[0].length ? tokens(line.slice(key[0].length), lang) : [])];
+  return tokens(line, lang);
+}
+function tokens(line, lang) {
+  const hash = /^(py|python|sh|bash|shell|zsh|ya?ml|rb|ruby|toml|dockerfile|docker|r|elixir|make|makefile|hcl|tf|terraform|nginx|ini|conf|promql)$/.test(lang);
   const comment = lang === 'sql' ? '--.*' : hash ? '#.*' : '\\/\\/.*|\\/\\*.*?(?:\\*\\/|$)';
-  const re = new RegExp(`(${comment})|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(\\b\\d[\\w.]*\\b)|([A-Za-z_$][\\w$]*)(?=(\\s*\\()?)`, 'g');
+  const own = MORE_KEYWORDS.filter(([names]) => names.test(lang)).map(([, set]) => set);
+  // "<button", "</button" and ">" of a tag, but not "a < b" or Array<string>.
+  const tags = MARKUP.test(lang);
+  const re = new RegExp(`(${tags ? `<!--.*?(?:-->|$)|\\{\\{--.*?(?:--\\}\\}|$)|${comment}` : comment})|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(\\b\\d[\\w.]*\\b)|([A-Za-z_$][\\w$]*)(?=(\\s*\\()?)${tags ? '|((?<![\\w)])<[A-Za-z][\\w.-]*|<\\/[A-Za-z][\\w.-]*|<\\/?>|\\/>)' : ''}`, 'g');
   const parts = [];
   let last = 0;
   for (const m of line.matchAll(re)) {
     if (m.index > last) parts.push(['', line.slice(last, m.index)]);
     const word = m[4];
-    const key = word && (KEYWORDS.has(word) || (lang === 'sql' && KEYWORDS.has(word.toUpperCase())));
-    parts.push([m[1] ? 'com' : m[2] ? 'str' : m[3] ? 'num' : key ? 'kw' : m[5] ? 'fn' : '', m[0]]);
+    const key = word && (KEYWORDS.has(word) || (lang === 'sql' && KEYWORDS.has(word.toUpperCase())) || own.some((set) => set.has(word)));
+    parts.push([m[1] ? 'com' : m[2] ? 'str' : m[3] ? 'num' : key || m[6] ? 'kw' : m[5] ? 'fn' : '', m[0]]);
     last = m.index + m[0].length;
   }
   if (last < line.length) parts.push(['', line.slice(last)]);

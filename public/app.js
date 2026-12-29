@@ -866,6 +866,7 @@ function openGuide(section = 'Basics') {
   guide = buildGuide({
     look: () => project.look,
     copy: copyText,
+    start: (name) => { $('guide').close(); return startWith(TEMPLATES.find((t) => t.name === name)); },
     use: (change) => { setLook(change); $('guide').close(); showTab('tab-design'); },
     insert: (text, inline) => { $('guide').close(); inline ? insertInline(text) : insertBlock(text); },
   });
@@ -1130,15 +1131,15 @@ function templateCard(template) {
   const name = Object.assign(document.createElement('strong'), { textContent: template.name });
   const about = Object.assign(document.createElement('span'), { textContent: template.about });
   b.append(canvas, name, about);
-  b.onclick = async () => {
-    $('templates').close();
-    if (saveTimer) await flush();
-    setProject(blank(template.text ? template.name : 'Untitled', template.text, { ...template.look, shape: shapeOf(project.look) }));
-    localStorage.last = project.id;
-    await flush();
-    $('text').focus();
-  };
+  b.onclick = () => { $('templates').close(); return startWith(template); };
   return b;
+}
+async function startWith(template) {
+  if (saveTimer) await flush();
+  setProject(blank(template.text ? template.name : 'Untitled', template.text, { ...template.look, shape: shapeOf(project.look) }));
+  localStorage.last = project.id;
+  await flush();
+  $('text').focus();
 }
 
 // ---- from a video link or raw content ----

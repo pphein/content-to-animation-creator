@@ -1,7 +1,7 @@
 // Who speaks in ```dialogue blocks: their drawing, name and voice. The same
 // character keeps the same look and voice in every scene of a script.
 import { plain } from './markup.js';
-import { DOERS, MOTION_GROUPS, motionFor } from './motion.js';
+import { DOERS, MOTION_GROUPS, doerAt, motionFor } from './motion.js';
 
 // Drawings that can speak: [woman's voice, pitch in Hz, speed in %].
 const F = true;
@@ -22,6 +22,7 @@ export const SPEAKERS = {
   courier: [M, 26, 8], athlete: [M, 18, 6], coach: [M, -22, 8], tailor: [F, -16, -6], barber: [M, 20, 2], photographer: [F, 24, 2], detective: [M, -30, -8], electrician: [M, 16, 0], plumber: [M, -26, 2],
   gardener: [F, 18, -6], fisherman: [M, -24, -10], accountant: [M, 14, -6], operator: [F, 28, 2], patient: [M, 14, -14], tourist: [F, 26, 6], sailor: [M, -18, 4], boxer: [M, -32, 2], miner: [M, -28, -2], dancer: [F, 34, -2],
   bride: [F, 30, -4], groom: [M, 18, -2],
+  devopsengineer: [M, 22, 4], sreengineer: [F, 16, 2], platformengineer: [M, -16, 0], sysadmin: [M, -28, -4],
 };
 
 // What a feeling does to the face.
@@ -77,9 +78,11 @@ function find(cast, head) {
   const same = (a, b) => a.toLowerCase() === b.toLowerCase();
   const known = cast.find((s) => same(s.name, head));
   if (known) return known;
-  const [first, ...rest] = head.split(/\s+/);
-  const kind = kindFor(first);
-  const name = rest.join(' ');
+  const said = head.split(/\s+/);
+  // A name of two or three words, as in "platform engineer Aung".
+  const long = doerAt(said);
+  const kind = long.length > 1 || said[0].toLowerCase() === 'sre' ? long.who : kindFor(said[0]);
+  const name = said.slice(long.length > 1 ? long.length : 1).join(' ');
   if (!kind) return add(cast, cast.filter((s) => s.kind === 'man' || s.kind === 'woman').length % 2 ? 'woman' : 'man', head);
   return cast.find((s) => s.kind === kind && (!name || same(s.name, name))) ?? add(cast, kind, name || head);
 }

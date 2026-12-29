@@ -58,6 +58,10 @@ To change a word everywhere, click **Find** or press **Ctrl+F** (**Ctrl+H** goes
 
 Editing the script keeps your recordings. A scene is marked when its script no longer matches its recording. With **Sound → Auto sync** on, scenes that already have an auto voice get a new one about two seconds after you change the script, the voice or the pronunciation. Your own recordings are never replaced.
 
+**Software content.** **Format guide → Software** has 14 topics: Go, PHP, Laravel, Goravel (a Go framework in the style of Laravel), JavaScript, TypeScript, React, Vue, Angular, Node.js, Python, web applications, building software and the daily life of an engineer. Each topic has a theme, moving drawings, code, a quiz or a workflow, ideas for videos, and a full script to start from. The 15 scripts are also in **New video → Software and programming**. The topics are in `public/software.js`, the scripts in `public/templates-software.js` and the drawings in `public/motion-dev.js`.
+
+**DevOps content.** **Format guide → DevOps** has 14 topics: DevOps basics, CI/CD, safe releases, Docker, Kubernetes, infrastructure as code, cloud, Linux and system engineering, networking, observability, SRE, incidents and on call, platform engineering, and DevSecOps with backups. It works like the Software tab and also shows characters, characters in a flow and icons. Four characters are for these videos: `devops engineer`, `sre engineer`, `platform engineer` and `sysadmin`. They speak in a `dialogue` and can do every action, such as `sre answering pager` or `sysadmin fixing server`. Join them to systems with arrows: `developer typing: Code -> pipeline: CI/CD`. The 15 scripts are also in **New video → DevOps, SRE and platform**. The topics are in `public/devops.js`, the scripts in `public/templates-devops.js` and the drawings in `public/motion-devops.js`.
+
 **Business content.** For company pages there are thirty-three more blocks. **Business** above the script shows an example of each one.
 
 | Block | Shows |

@@ -20,6 +20,26 @@ const THEME_SEEDS = {
   mint: ['Mint', '#CFF1DE', '#0B6B4B', '#B23A12'],
   sky: ['Sky', '#CFE4FF', '#1642C2', '#B8260F'],
   rose: ['Rose', '#FFDCE4', '#A80F45', '#1D55B5'],
+  // For software topics, in colors that people know from each language or framework.
+  go: ['Go', '#053B4C', '#5DDCF5', '#FDDD6B'],
+  php: ['PHP', '#2B2F55', '#B3B9F0', '#FFC46B'],
+  laravel: ['Laravel', '#FFF1EE', '#D2281A', '#1F4FB8'],
+  javascript: ['JavaScript', '#22211C', '#F7DF1E', '#7FD1FF'],
+  react: ['React', '#1B222C', '#61DAFB', '#FF9DB0'],
+  typescript: ['TypeScript', '#1C4C86', '#D5E9FF', '#FFD75E'],
+  vue: ['Vue', '#1F2D3A', '#4FD69C', '#FFC76B'],
+  angular: ['Angular', '#2A0B3F', '#FF6FA8', '#8FD8FF'],
+  nodejs: ['Node.js', '#1C2E1D', '#8FD460', '#FFC76B'],
+  python: ['Python', '#1F3F5C', '#FFD94A', '#8ED0FF'],
+  devops: ['DevOps', '#1A1F4B', '#8CF0B5', '#FFB26B'],
+  docker: ['Docker', '#0A3A66', '#7FD0FF', '#FFD166'],
+  kubernetes: ['Kubernetes', '#1E3F9E', '#FFFFFF', '#8FE3FF'],
+  terraform: ['Terraform', '#2E1F54', '#C3A6FF', '#7CF0D8'],
+  cloud: ['Cloud', '#E8F1FB', '#1D5FBF', '#B8480B'],
+  linux: ['Linux', '#121212', '#FFCB3D', '#8FD460'],
+  observability: ['Observability', '#0E1A24', '#FF9F5A', '#5FE3C0'],
+  incident: ['Incident', '#3A0D16', '#FF9B9B', '#FFD94A'],
+  platform: ['Platform', '#0F3B3E', '#7BE8D2', '#FFC46B'],
 };
 export const THEMES = Object.fromEntries(Object.entries(THEME_SEEDS).map(([id, [name, bg, accent, hot]]) => [id, { name, bg, accent, hot }]));
 

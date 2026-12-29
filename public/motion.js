@@ -3,6 +3,8 @@
 import { CHARACTERS, EMOTIONS, TOGETHER } from './motion-characters.js';
 import { CREATOR } from './motion-creator.js';
 import { CS } from './motion-cs.js';
+import { DEV } from './motion-dev.js';
+import { CREW, CREW_DEEDS, INFRA } from './motion-devops.js';
 import { bubble, character } from './motion-figure.js';
 import { OPS } from './motion-ops.js';
 import { SECURITY, SOFTWARE } from './motion-software.js';
@@ -348,9 +350,9 @@ export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) 
 }
 
 const GROUPS = {
-  'People and technology': TECH, 'Computer science': CS, 'Software engineering': SOFTWARE, 'Security': SECURITY,
-  'DevOps, SRE and systems': OPS, 'Content creation': CREATOR,
-  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': JOBS, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
+  'People and technology': TECH, 'Computer science': CS, 'Software engineering': SOFTWARE, 'Programming and frameworks': DEV, 'Security': SECURITY,
+  'DevOps, SRE and systems': { ...OPS, ...INFRA }, 'Content creation': CREATOR,
+  'Social media trends': SOCIAL, 'Storytelling': STORY, 'Characters': { ...CHARACTERS, ...PEOPLE }, 'People at work': { ...JOBS, ...CREW }, 'Actions': { ...ACTIONS, ...DEEDS_MORE, ...EQUIPMENT, ...WORK_DEEDS, ...CREW_DEEDS }, 'Business and marketing': ENTERPRISE, 'Actions with devices': USING, 'Feelings': EMOTIONS, 'Characters together': TOGETHER,
   'Animals for toddlers': { ...ANIMALS, ...MORE_ANIMALS }, 'Toddlers play and learn': PLAY,
   ...FIELDS,
 };
@@ -359,6 +361,12 @@ export const MOTIONS = Object.keys(DRAWINGS);
 export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
 
 const OTHER_NAMES = {
+  goroutine: 'goroutines', golang: 'goroutines', channels: 'channel', nodejs: 'eventloop', javascript: 'eventloop', callstack: 'eventloop', promises: 'promise', async: 'promise', asyncawait: 'promise',
+  component: 'components', componenttree: 'components', react: 'components', reactjs: 'components', vdom: 'virtualdom', dom: 'virtualdom', reactivity: 'reactive', signals: 'reactive', signal: 'reactive', vue: 'reactive', vuejs: 'reactive',
+  twowaybinding: 'binding', databinding: 'binding', types: 'typecheck', typescript: 'typecheck', typechecking: 'typecheck', controller: 'mvc', laravel: 'mvc', goravel: 'mvc', middlewares: 'middleware',
+  dependencyinjection: 'inject', di: 'inject', angular: 'inject', php: 'rendering', ssr: 'rendering', serverrendering: 'rendering', eloquent: 'orm', python: 'indent', indentation: 'indent',
+  responsivedesign: 'responsive', webapp: 'responsive', website: 'responsive', webpage: 'responsive', wireframes: 'wireframe', prototype: 'wireframe', uidesign: 'wireframe', sdlc: 'lifecycle', agile: 'lifecycle', softwarelifecycle: 'lifecycle',
+  reviewcode: 'codereview', codereviews: 'codereview', dailylife: 'workday', devlife: 'workday',
   mail: 'email', newsletter: 'email', emails: 'email', emailmarketing: 'email', inbox: 'email', onlineevent: 'webinar', workshop: 'webinar', seminar: 'webinar', campaigns: 'campaign', socialmediamarketing: 'campaign', digitalmarketing: 'campaign',
   dashboards: 'dashboard', statistics: 'dashboard', kpis: 'kpi', performance: 'kpi', okr: 'kpi', gauge: 'kpi', reports: 'report', annualreport: 'report', businessreport: 'report', milestone: 'roadmap', milestones: 'roadmap', reviews: 'review', rating: 'review', ratings: 'review', testimonial: 'review', customerreview: 'review',
   certificates: 'certificate', certification: 'certificate', iso: 'certificate', portfolio: 'briefcase', collaboration: 'teamwork', puzzle: 'teamwork', cooperation: 'teamwork', employee: 'badge', employees: 'badge', staff: 'badge', idcard: 'badge', onboarding: 'badge', comingsoon: 'countdown', voucher: 'coupon', coupons: 'coupon', flashsale: 'coupon',
@@ -390,6 +398,15 @@ const OTHER_NAMES = {
   alerts: 'alert', incident: 'alert', oncall: 'alert', outage: 'alert', loadbalancer: 'balancer', loadbalancing: 'balancer', scale: 'scaling', autoscaling: 'scaling', scalability: 'scaling',
   log: 'logs', logging: 'logs', caching: 'cache', redis: 'cache', storage: 'disk', harddisk: 'disk', ssd: 'disk', time: 'clock', timer: 'clock', timeout: 'clock', latency: 'clock', cron: 'clock',
   settings: 'config', configuration: 'config',
+  argocd: 'gitops', flux: 'gitops', infrastructureascode: 'iac', terraform: 'iac', opentofu: 'iac', ansible: 'automation', automate: 'automation', automated: 'automation', toil: 'automation',
+  canaryrelease: 'canary', canarydeployment: 'canary', canarydeploy: 'canary', bluegreendeployment: 'bluegreen', bluegreendeploy: 'bluegreen', zerodowntime: 'bluegreen',
+  sla: 'slo', sli: 'slo', slos: 'slo', servicelevelobjective: 'slo', errorbudgets: 'errorbudget', trace: 'tracing', traces: 'tracing', distributedtracing: 'tracing', opentelemetry: 'tracing',
+  highavailability: 'failover', replica: 'failover', replication: 'failover', disasterrecovery: 'failover', platform: 'selfservice', portal: 'selfservice', developerportal: 'selfservice', goldenpath: 'selfservice', platformengineering: 'selfservice',
+  domain: 'dns', domainname: 'dns', nameserver: 'dns', vm: 'virtualmachines', vms: 'virtualmachines', virtualmachine: 'virtualmachines', virtualization: 'virtualmachines', hypervisor: 'virtualmachines',
+  backup: 'backups', restore: 'backups', secrets: 'vault', secretsmanager: 'vault', secretmanager: 'vault', chaosengineering: 'chaos', booting: 'boot', systemd: 'boot',
+  sitereliabilityengineer: 'sreengineer', cloudengineer: 'devopsengineer', systemengineer: 'sysadmin', systemsengineer: 'sysadmin', systemadmin: 'sysadmin', systemadministrator: 'sysadmin', linuxadmin: 'sysadmin', networkengineer: 'sysadmin',
+  answeringpager: 'pager', answeringalert: 'pager', answeringalerts: 'pager', wakingup: 'pager', beingoncall: 'pager', repairingserver: 'fixingserver', fixingservers: 'fixingserver', watchingdashboards: 'watchingdashboard', watchingmetrics: 'watchingdashboard', watchingmonitoring: 'watchingdashboard',
+  deployingapp: 'deploying', deployingcode: 'deploying', releasing: 'deploying', releasingapp: 'deploying', pluggingcables: 'pluggingcable', connectingcable: 'pluggingcable', connectingserver: 'pluggingcable', buildingplatforms: 'buildingplatform',
   trend: 'trending', trends: 'trending', hashtags: 'hashtag', tag: 'hashtag', newsfeed: 'feed', socialmedia: 'feed', 
   reel: 'reels', shorts: 'reels', shortvideo: 'reels', tiktok: 'reels', story: 'stories', livestream: 'live', golive: 'live', streaming: 'live',
   creator: 'influencer', blogger: 'influencer', vlogger: 'influencer', selfie: 'influencer', dancing: 'dance', challenge: 'dance', memes: 'meme', vote: 'poll', voting: 'poll', survey: 'poll',
@@ -490,15 +507,27 @@ function deedFor(phrase) {
   return verb === 'playing' && rest.length === 1 && DEEDS.includes(rest[0]) ? rest[0] : undefined;
 }
 
+// Who is at the start of these words, and in how many of them: "platform
+// engineer Aung" is a platformengineer in 2 words.
+export function doerAt(said) {
+  for (let length = Math.min(3, said.length); length; length--) {
+    const name = said.slice(0, length).join('').toLowerCase();
+    // Alone, "sre" is the drawing of monitoring.
+    const who = Object.hasOwn(WHO, name) ? name : { person: 'man', people: undefined, monitoring: name === 'sre' ? 'sreengineer' : undefined }[known(name)] ?? known(name);
+    if (Object.hasOwn(WHO, who ?? '')) return { who, length };
+  }
+  return {};
+}
+
 // The drawing for a word such as "Users" or "Git branch", or undefined. For
 // "Mom using phone" it is "mother texting".
 export const motionFor = (word) => {
   const name = known(word);
   if (name) return name;
-  const [first, ...rest] = word.trim().toLowerCase().replace(/^(a|an|the|my) /, '').split(/\s+/);
-  const who = first && (Object.hasOwn(WHO, first) ? first : { person: 'man', people: undefined }[known(first)] ?? known(first));
-  if (!Object.hasOwn(WHO, who ?? '')) return deedFor(word);
-  const deed = deedFor(rest.join(' '));
+  const said = word.trim().toLowerCase().replace(/^(a|an|the|my) /, '').split(/\s+/);
+  const { who, length } = doerAt(said);
+  if (!who) return deedFor(word);
+  const deed = deedFor(said.slice(length).join(' '));
   return deed && `${who} ${deed}`;
 };
 

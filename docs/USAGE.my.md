@@ -1410,6 +1410,7 @@ happy: သိသွားပြီ
 | `typing` | Laptop မှာ စာရိုက်တယ်။ အလုပ်၊ chat၊ အိမ်စာ |
 | `using phone` | လက်မနှစ်ဖက်နဲ့ ဖုန်းသုံးပြီး message တွေ ပေါ်လာတယ်။ Chat၊ ဖုန်းသုံးတဲ့အကျင့် |
 | `calling` | ဖုန်းပြောပြီး နားထောင်တယ်။ ဖုန်းခေါ်ဆိုမှု၊ သတင်း |
+| `pointing` | လက်ညှိုးထောင်ပြီး ရှင်းပြတယ်။ အကြံပြုချက်၊ အဓိကအချက် |
 | `watching facebook` | Facebook feed ကို scroll လုပ်ပြီး like ပေးတယ်။ Social media အကျင့် |
 | `watching youtube` | Play နှိပ်ပြီး ပေါက်ပေါက်စားရင်း ကြည့်တယ်။ YouTube၊ video |
 | `watching tv` | TV ကြည့်ပြီး လိုင်းပြောင်းတယ်။ ညနေခင်း၊ သတင်း |
@@ -2180,9 +2181,9 @@ man reading: ည
 ````
 
 <details>
-<summary>လုပ်ဆောင်ချက် 139 ခုလုံး</summary>
+<summary>လုပ်ဆောင်ချက် 140 ခုလုံး</summary>
 
-`typing`, `using phone`, `calling`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `shooting ball`, `dribbling`, `passing ball`, `heading ball`, `overhead kick`, `saving goal`, `taking penalty`, `taking free kick`, `tackling`, `throwing in`, `juggling ball`, `celebrating goal`, `lifting trophy`, `showing yellow card`, `showing red card`, `blowing whistle`, `waving scarf`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
+`typing`, `using phone`, `calling`, `pointing`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `shooting ball`, `dribbling`, `passing ball`, `heading ball`, `overhead kick`, `saving goal`, `taking penalty`, `taking free kick`, `tackling`, `throwing in`, `juggling ball`, `celebrating goal`, `lifting trophy`, `showing yellow card`, `showing red card`, `blowing whistle`, `waving scarf`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
 
 </details>
 
@@ -2217,6 +2218,17 @@ Aung (laugh): ကောင်းတယ်!
 ```motion
 girl-v4 typing: စာရေး
 man playing guitar-v4: ဂစ်တာ
+```
+````
+
+**အလုပ်လုပ်နေတဲ့ အမျိုးသားနဲ့ အမျိုးသမီး (The man and the woman at work)။** ဒီလုပ်ဆောင်ချက် လေးခုကို လက်နဲ့ ဆွဲထားတယ်: typing၊ calling၊ pointing နဲ့ drinking။
+
+````text
+```motion
+man-v4 typing: Code ရေး
+woman-v4 calling: ဖုန်းပြော
+man-v4 pointing: ရှင်းပြ
+woman-v4 drinking: နားချိန်
 ```
 ````
 

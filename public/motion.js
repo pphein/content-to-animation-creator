@@ -382,6 +382,7 @@ const HAIR = { man: ['short', 'parted', 'curly', 'spiky'], woman: ['bob', 'long'
 export function drawSpeaker(ctx, { kind, twin, design }, x, y, size, t, c, family, act) {
   const paint = () => {
     const color = c.tones[SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length]];
+    if (act.deed && HAIR[kind] && comicPerson(ctx, Math.max(0, t), c, { ...act, shirt: color, soft: kind === 'woman', twin, family })) return;
     if (act.deed) {
       const person = HAIR[kind] ? { hair: HAIR[kind][twin % 4] } : personFor(kind, Math.max(0, t), c, family, act);
       const shirt = HAIR[kind] || twin ? SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length] : person.shirt;
@@ -522,7 +523,7 @@ const OTHER_NAMES = {
   brushteeth: 'brushing', brushingteeth: 'brushing', toothbrush: 'brushing', washhands: 'handwash', washinghands: 'handwash', handwashing: 'handwash', bathtime: 'bath',
   eat: 'eating', food: 'eating', dinner: 'eating', hideandseek: 'peekaboo', clap: 'clapping', claphands: 'clapping', hugs: 'hug', cuddle: 'hug', cake: 'birthday', party: 'birthday',
   type: 'typing', usingcomputer: 'typingcomputer', usingtablet: 'typingtablet', videocall: 'videocalllaptop', videocalling: 'videocalllaptop', zoom: 'videocalllaptop', onlinemeeting: 'videocalllaptop', onlineclass: 'studyinglaptop', onlinelearning: 'studyinglaptop', elearning: 'studyinglaptop', talkingphone: 'calling', takingselfie: 'photographing', takingphotocamera: 'usingcamera', takingphotoscamera: 'usingcamera', takingpicturecamera: 'usingcamera', recordingaudio: 'recordingpodcast', recordingvoice: 'recordingpodcast', podcasting: 'recordingpodcast', makingvideo: 'recordingvideo', shootingvideo: 'recordingvideo', vlogging: 'recordingvideo', radio: 'listeningradio', readingnewspaper: 'newspaper', readingnews: 'newspaper', writingwhiteboard: 'whiteboard', writingboard: 'whiteboard', drawingwhiteboard: 'whiteboard', playingpiano: 'piano', playingkeyboard: 'piano', typingkeyboard: 'typingcomputer', pianist: 'piano', playingdrums: 'drums', drumming: 'drums', playingviolin: 'violin', playingflute: 'flute', playingvolleyball: 'volleyball', horseriding: 'ridinghorse', ridingbicycle: 'cycling', drone: 'flyingdrone', writingnotebook: 'writing', writingbook: 'writing', watchingmatch: 'watchingfootball', usingphone: 'texting', usephone: 'texting', playingphone: 'texting', messaging: 'texting', scrolling: 'facebook',
-  call: 'calling', phonecall: 'calling', talkingonphone: 'calling', fb: 'facebook', watchingfacebook: 'facebook', usingfacebook: 'facebook', socialnetwork: 'facebook', yt: 'youtube', watchingyoutube: 'youtube', watchingvideo: 'youtube', watchingvideos: 'youtube',
+  point: 'pointing', pointingup: 'pointing', pointingfinger: 'pointing', call: 'calling', phonecall: 'calling', talkingonphone: 'calling', fb: 'facebook', watchingfacebook: 'facebook', usingfacebook: 'facebook', socialnetwork: 'facebook', yt: 'youtube', watchingyoutube: 'youtube', watchingvideo: 'youtube', watchingvideos: 'youtube',
   tv: 'television', watchingtv: 'television', watching: 'television', watchingtelevision: 'television', watchingmovie: 'television', game: 'gaming', games: 'gaming', playinggame: 'gaming', playinggames: 'gaming', videogame: 'gaming',
   read: 'reading', readingbook: 'reading', write: 'writing', studying: 'writing', study: 'writing', homework: 'writing', exam: 'writing', cook: 'cooking', kitchen: 'cooking', drink: 'drinking', tea: 'drinking', coffee: 'drinking', drinkingtea: 'drinking', drinkingcoffee: 'drinking',
   shop: 'shopping', market: 'shopping', buying: 'shopping', cleaning: 'sweeping', sweep: 'sweeping', walk: 'walking', run: 'running', jogging: 'running', ridingbike: 'cycling', drive: 'driving', drivingcar: 'driving',
@@ -693,7 +694,9 @@ function drawPlain(ctx, name, x, y, size, t, c, family, more) {
   const styled = person || style ? { ...person, ...style } : undefined;
   const act = more?.own ? { ...styled, own: more.own } : styled;
   const worn = dressed(look, person && who, person, SOLO.includes(drawing) || alone ? styled : null);
-  const draw = () => at(ctx, x, y, size / 200, () => DRAWINGS[drawing](ctx, Math.max(0, t) * rateOf(more), worn, family, act));
+  // The man and the woman of the comic design do some actions drawn by hand.
+  const byHand = () => !!deed && (who === 'man' || who === 'woman') && comicPerson(ctx, Math.max(0, t) * rateOf(more), look, { ...style, deed, family, soft: who === 'woman', shirt: who === 'woman' ? c.tones.purple : undefined });
+  const draw = () => at(ctx, x, y, size / 200, () => byHand() || DRAWINGS[drawing](ctx, Math.max(0, t) * rateOf(more), worn, family, act));
   const paint = tone && !Object.hasOwn(OWN, drawing) ? () => inColor(ctx, tone, new Set([c.bg, c.panel, c.text, c.line, c.dim, tone, INK, tints(worn).skin, tints(c).hair, tints(c).grey]), draw) : draw;
   const usual = more?.words && WORDS[drawing];
   const say = usual ? () => withWords(new Map(usual.map((word, i) => [word, more.words[i] || word])), paint) : paint;

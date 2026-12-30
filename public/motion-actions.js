@@ -74,6 +74,15 @@ export const ACTIONS = withBright({
     bubble(ctx, -68, -58, (t % 4) - 0.3, 1, { ...c, accent: c.tones.blue, onAccent: WHITE });
   },
 
+  pointing(ctx, t, c, family, who) {
+    // Points up at something, and explains it.
+    const jab = 4 * Math.max(0, wave(t, 1.3)) * smooth(t / 0.5);
+    const [x, y] = [66 + jab * 0.3, -26 - jab];
+    human(ctx, t, c, { shirt: c.tones.green, hair: 'short', mood: t % 5 < 3 ? 'talk' : 'smile', left: [-50, 62], right: [x, y] }, who);
+    line(ctx, [[x, y], [x + 6, y - 22]], 9, c.skin);
+    for (const [a, b] of [[-14, -40], [8, -46], [29, -38]]) faded(ctx, 0.35 + 0.65 * Math.max(0, wave(t, 1.3)), () => line(ctx, [[x + a * 0.8, y + b], [x + a * 1.2, y + b * 1.32]], 5, c.tones.yellow));
+  },
+
   facebook(ctx, t, c, family, who) {
     // Scrolls through a feed, and likes a post.
     const loop = t % 5;

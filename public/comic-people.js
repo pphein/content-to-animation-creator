@@ -4,7 +4,7 @@
 // Coordinates are four times as large as in the other drawings: from -400 to 400.
 import { contrast } from './look.js';
 import { mix } from './comic.js';
-import { TAU, faded, smooth, wave } from './motion-parts.js';
+import { TAU, during, faded, smooth, wave, words } from './motion-parts.js';
 import { tints } from './motion-figure.js';
 
 const DUSK = '#3A1426'; // shadows go toward this, and lights toward SUN
@@ -49,14 +49,14 @@ const MOODS = {
 MOODS.talk = MOODS.smile;
 
 // Eyes, brows, nose and mouth. `turn` is how far the head is turned, from -1 to 1.
-function features(ctx, t, { mood, talking, soft, skin, hair, turn, glasses }) {
+function features(ctx, t, { mood, talking, soft, skin, hair, turn, glasses, gaze }) {
   const m = MOODS[mood] ?? MOODS.smile;
   const blink = !m.shut && t % 4.3 > 4.14;
   const [R, H] = soft ? [25, 28] : [22, 23.5];
   const Y = soft ? -172 : -180;
   const X = [-38 + turn * 7, 39 + turn * 7];
   const wide = [1 - Math.max(0, -turn) * 0.16, 1 - Math.max(0, turn) * 0.16];
-  const look = m.look ?? [turn * 8, -4 + 2 * wave(t, 7)];
+  const look = m.look ?? gaze ?? [turn * 8, -4 + 2 * wave(t, 7)];
   for (const i of [0, 1]) {
     const s = i ? 1 : -1;
     const [x, w] = [X[i], R * wide[i]];
@@ -308,9 +308,167 @@ function womanHead(ctx, t, c, k, look) {
   ink(ctx, `M10,-386 Q60,-412 ${104 + w},-376 M-96,-352 Q-150,-330 -${152 - w},-262 M-112,-150 Q-130,-116 -${116 - w},-84 M-90,-232 Q-104,-190 -${92 - w},-152`, hair.base, 3.8);
 }
 
-// `who`: { soft, mood, talking, shirt, twin }. False when this is not the comic design.
-export function comicPerson(ctx, t, c, { soft = false, mood = 'smile', talking = false, shirt, glasses, twin = 0 }) {
-  if (!ctx.comic?.raw) return false;
+// ---- what they do ----
+
+// Someone who does one of these is drawn by hand too. The other actions have simpler people.
+export const COMIC_DEEDS = ['typing', 'calling', 'pointing', 'drinking'];
+
+// A round-ended piece of an arm, thicker or thinner toward `b`.
+function capsule(path, [ax, ay], [bx, by], ra, rb) {
+  const angle = Math.atan2(by - ay, bx - ax);
+  path.moveTo(ax + Math.cos(angle + Math.PI / 2) * ra, ay + Math.sin(angle + Math.PI / 2) * ra);
+  path.arc(ax, ay, ra, angle + Math.PI / 2, angle + Math.PI * 1.5);
+  path.arc(bx, by, rb, angle - Math.PI / 2, angle + Math.PI / 2);
+  path.closePath();
+}
+// A shape with its shadow on the right and below.
+function shaded(ctx, path, color, by) {
+  ctx.fillStyle = color.dark; ctx.fill(path);
+  ctx.save(); ctx.clip(path); ctx.translate(-by, -by * 0.8); ctx.fillStyle = color.base; ctx.fill(path); ctx.restore();
+}
+const between = (a, b, p) => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p];
+// An arm from the shoulder to the wrist. His sleeves are rolled up below the elbow, hers end above it.
+function limb(ctx, shoulder, elbow, wrist, soft, skin, cloth) {
+  const [R, E, F, W] = soft ? [37, 33, 27, 19] : [48, 43, 35, 24];
+  const arm = new Path2D();
+  capsule(arm, elbow, wrist, F, W);
+  if (soft) capsule(arm, between(shoulder, elbow, 0.6), elbow, F + 1, F);
+  shaded(ctx, arm, skin, 12);
+  const end = soft ? between(shoulder, elbow, 0.72) : between(elbow, wrist, 0.16);
+  const before = soft ? shoulder : elbow;
+  const sleeve = new Path2D();
+  if (soft) capsule(sleeve, shoulder, end, R, E + 2);
+  else { capsule(sleeve, shoulder, elbow, R, E); capsule(sleeve, elbow, end, E, E); }
+  // The cuff is cut straight.
+  const angle = Math.atan2(end[1] - before[1], end[0] - before[0]);
+  const wide = E + (soft ? 3 : 4);
+  const cut = new Path2D(); // everything up to the end of the sleeve
+  const at = (along, across) => [end[0] + Math.cos(angle) * along - Math.sin(angle) * across, end[1] + Math.sin(angle) * along + Math.cos(angle) * across];
+  const quad = (path, from, to, w) => { [[from, -w], [to, -w], [to, w], [from, w]].forEach(([a, b], i) => (i ? path.lineTo(...at(a, b)) : path.moveTo(...at(a, b)))); path.closePath(); };
+  const long = soft ? 14 : 20;
+  if (soft) { quad(cut, -400, long, 400); ctx.save(); ctx.clip(cut); shaded(ctx, sleeve, cloth, 14); ctx.restore(); } else shaded(ctx, sleeve, cloth, 16);
+  const cuff = new Path2D();
+  const [a, b] = [soft ? -4 : -8, soft ? 14 : 40];
+  cuff.moveTo(...at(a, -wide)); cuff.quadraticCurveTo(...at(a + 9, 0), ...at(a, wide)); cuff.lineTo(...at(b, wide - 3)); cuff.quadraticCurveTo(...at(b + 9, 0), ...at(b, 3 - wide)); cuff.closePath();
+  ctx.fillStyle = cloth.light; ctx.fill(cuff);
+  ctx.save(); ctx.clip(cuff); ctx.translate(wide * 0.95, wide * 0.55); ctx.fillStyle = cloth.base; ctx.fill(cuff); ctx.restore();
+}
+const placed = (ctx, [x, y], angle, side, draw) => { ctx.save(); ctx.translate(x, y); ctx.scale(side, 1); ctx.rotate(angle); draw(); ctx.restore(); };
+const fingers = (ctx, list, skin, width) => { for (const d of list) ink(ctx, d, skin.base, width); };
+
+// Hands start at the wrist and go up. `side` 1 is on the right of the picture.
+function phoneHand(ctx, wrist, angle, soft, skin) {
+  placed(ctx, wrist, angle, 1, () => {
+    const s = soft ? 0.86 : 1;
+    ctx.scale(s, s);
+    part(ctx, 'M-24,10 C-36,-18 -38,-52 -26,-76 L30,-72 C46,-46 38,-14 25,10 Z', skin.base, [['M8,14 C22,-20 22,-50 12,-80 L60,-80 L60,14 Z', skin.dark]]);
+    part(ctx, 'M-32,-172 Q-32,-182 -22,-182 L6,-182 Q16,-182 16,-172 L16,-34 Q16,-24 6,-24 L-22,-24 Q-32,-24 -32,-34 Z', '#27313F', [['M4,-190 L30,-190 L30,-20 L4,-20 Z', '#18202B']]);
+    ctx.fillStyle = '#8FA0B8'; ctx.beginPath(); ctx.arc(-18, -166, 6, 0, TAU); ctx.arc(-18, -148, 6, 0, TAU); ctx.fill();
+    fingers(ctx, ['M32,-34 Q12,-48 -16,-42', 'M36,-54 Q14,-68 -18,-62', 'M35,-74 Q14,-88 -16,-82', 'M30,-92 Q12,-106 -10,-101'], skin, 17);
+    ink(ctx, 'M28,-46 Q8,-58 -14,-52 M30,-66 Q8,-78 -14,-72 M28,-85 Q8,-97 -10,-92', skin.dark, 3);
+    ink(ctx, 'M-24,-14 Q-40,-36 -38,-62', skin.base, 16);
+  });
+}
+function pointingHand(ctx, wrist, angle, side, soft, skin) {
+  placed(ctx, wrist, angle, side, () => {
+    const s = soft ? 0.86 : 1;
+    ctx.scale(s, s);
+    ink(ctx, 'M-19,-70 Q-24,-112 -21,-152', skin.base, 19);
+    ink(ctx, 'M-14,-96 Q-15,-120 -13,-146', skin.dark, 3);
+    part(ctx, 'M-24,10 C-38,-18 -40,-52 -30,-82 C-10,-94 20,-92 36,-76 C44,-46 38,-14 25,10 Z', skin.base, [['M10,14 C24,-20 26,-50 18,-92 L60,-90 L60,14 Z', skin.dark]]);
+    fingers(ctx, ['M0,-80 Q4,-62 -2,-46', 'M17,-78 Q22,-62 15,-44', 'M32,-70 Q36,-56 29,-42'], skin, 17);
+    ink(ctx, 'M9,-82 Q13,-62 7,-44 M25,-76 Q30,-60 23,-42', skin.dark, 3);
+    ink(ctx, 'M-26,-18 Q-24,-44 6,-44', skin.base, 16); ink(ctx, 'M-14,-32 Q-6,-36 8,-35', skin.dark, 3);
+  });
+}
+// The fist on the hip, with the elbow out.
+function hip(ctx, soft, side, k, cloth) {
+  const [S, E, W] = soft ? [116, 206, 104] : [150, 254, 172];
+  const [shoulder, elbow, wrist] = [[side * S, 104], [side * E, 236], [side * W, soft ? 306 : 322]];
+  limb(ctx, shoulder, elbow, wrist, soft, k.skin, cloth);
+  placed(ctx, wrist, 0, side, () => { const s = soft ? 0.82 : 1; ctx.scale(s, s); fingers(ctx, ['M4,-14 Q-22,-8 -40,4', 'M4,0 Q-22,8 -42,20', 'M4,12 Q-18,22 -36,35'], k.skin, 17); ink(ctx, 'M0,-5 Q-20,1 -38,12 M0,9 Q-18,16 -36,28', k.skin.dark, 3); });
+}
+function laptop(ctx, t, c, soft) {
+  const w = soft ? 146 : 172;
+  const lid = shades(c.tones.gray ?? c.dim);
+  part(ctx, `M${-w},182 Q${-w},168 ${14 - w},168 L${w - 14},168 Q${w},168 ${w},182 L${w + 10},352 L${-w - 10},352 Z`, lid.base, [[`M${w * 0.35},160 L${w + 30},160 L${w + 30},360 L${-w * 0.2},360 Z`, lid.dark], [`M${-w + 16},186 L${-w * 0.3},186 L${-w * 0.62},300 L${-w + 8},300 Z`, lid.light]]);
+  ctx.fillStyle = EYE; ctx.beginPath(); ctx.arc(0, 262, 20, 0, TAU); ctx.fill();
+  part(ctx, `M${-w - 62},350 L${w + 62},350 Q${w + 66},384 ${w + 40},386 L${-w - 40},386 Q${-w - 66},384 ${-w - 62},350 Z`, lid.light, [[`M${-w - 80},370 L${w + 80},366 L${w + 80},400 L${-w - 80},400 Z`, lid.deep]]);
+}
+function cup(ctx, [x, y], angle, color, t, steam) {
+  placed(ctx, [x, y], angle, 1, () => {
+    if (steam > 0) faded(ctx, steam * 0.6, () => { for (const q of [-18, 16]) { const w = wave(t, 1.8, q * 0.02) * 8; ink2(ctx, [q, -56, q + 14 + w, -78, q - 14 + w, -98, q + w, -122], '#FFFFFF', 8); } });
+    ctx.strokeStyle = color.dark; ctx.lineWidth = 12; ctx.beginPath(); ctx.ellipse(50, -6, 22, 20, 0, 0, TAU); ctx.stroke();
+    part(ctx, 'M-52,-42 L52,-42 C52,10 36,40 20,44 L-20,44 C-36,40 -52,10 -52,-42 Z', color.base, [['M14,-50 L60,-50 L60,50 L-10,50 C16,26 20,-10 14,-50 Z', color.dark], ['M-42,-34 L-30,-34 C-30,-8 -26,10 -18,28 C-34,14 -42,-8 -42,-34 Z', color.light]]);
+    ctx.fillStyle = color.light; ctx.beginPath(); ctx.ellipse(0, -42, 52, 10, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#9A5B2E'; ctx.beginPath(); ctx.ellipse(0, -41, 43, 6.5, 0, 0, TAU); ctx.fill();
+  });
+}
+const ink2 = (ctx, [x, y, ...b], color, width) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(...b); ctx.stroke(); };
+
+// How far the cup is up, from 0 to 1.
+const sip = (t) => during(t % 5, 1.2, 3.6, 0.7);
+
+// The arms and things of an action: `back` is behind the head, `front` before it.
+const DOING = {
+  typing: {
+    back(ctx, t, c, k, cloth, second, soft) {
+      for (const s of [-1, 1]) limb(ctx, [s * (soft ? 116 : 150), 104], [s * (soft ? 172 : 216), 268], [s * (soft ? 104 : 126), 330 - 12 * Math.max(0, wave(t, 0.42, s * 0.25))], soft, k.skin, cloth);
+      laptop(ctx, t, c, soft);
+    },
+  },
+  calling: {
+    back(ctx, t, c, k, cloth, second, soft) { hip(ctx, soft, -1, k, cloth); },
+    front(ctx, t, c, k, cloth, second, soft, talking) {
+      const wrist = soft ? [132, -66] : [140, -62];
+      limb(ctx, [soft ? 116 : 150, 104], [soft ? 204 : 246, 196], wrist, soft, k.skin, cloth);
+      phoneHand(ctx, wrist, -0.16, soft, k.skin);
+      for (let i = 0; i < 3; i++) faded(ctx, talking ? 0.12 : 0.25 + 0.75 * Math.max(0, wave(t, 1.2, -i * 0.18)), () => { ctx.strokeStyle = c.tones.green; ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(150, -196, 46 + i * 36, -0.75, 0.35); ctx.stroke(); });
+    },
+  },
+  pointing: {
+    back(ctx, t, c, k, cloth, second, soft) { hip(ctx, soft, soft ? 1 : -1, k, cloth); },
+    front(ctx, t, c, k, cloth, second, soft) {
+      const side = soft ? -1 : 1;
+      const jab = 14 * Math.max(0, wave(t, 1.3)) * smooth(t / 0.5);
+      const wrist = [side * ((soft ? 262 : 304) + jab * 0.3), 6 - jab];
+      limb(ctx, [side * (soft ? 116 : 150), 104], [side * (soft ? 214 : 260), 200], wrist, soft, k.skin, cloth);
+      pointingHand(ctx, wrist, 0.2, side, soft, k.skin);
+    },
+  },
+  drinking: {
+    back(ctx, t, c, k, cloth, second, soft) {
+      // The other hand holds the saucer.
+      const wrist = [soft ? -84 : -100, 268];
+      limb(ctx, [soft ? -116 : -150, 104], [soft ? -176 : -220, 262], wrist, soft, k.skin, cloth);
+      paint(ctx, 'M-104,250 C-70,238 -30,234 6,240 L10,262 C-30,280 -70,288 -100,290 Z', k.skin.base);
+      ink(ctx, 'M-60,262 Q-10,262 34,248 M-56,276 Q-14,276 24,262', k.skin.base, 16);
+      const plate = shades(EYE);
+      ctx.fillStyle = plate.dark; ctx.beginPath(); ctx.ellipse(4, 236, 92, 17, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = plate.base; ctx.beginPath(); ctx.ellipse(4, 230, 92, 16, 0, 0, TAU); ctx.fill();
+      ink(ctx, 'M-96,256 Q-88,228 -58,226', k.skin.base, 16);
+    },
+    front(ctx, t, c, k, cloth, second, soft) {
+      const up = sip(t);
+      const at = [4 + 6 * up, 184 - (soft ? 262 : 258) * up];
+      const turn = -0.3 * up;
+      const wrist = [at[0] + 104 - 8 * up, at[1] + 22 + 14 * up];
+      limb(ctx, [soft ? 116 : 150, 104], [(soft ? 176 : 220) + 22 * up, 264 - 56 * up], wrist, soft, k.skin, cloth);
+      const s = soft ? 0.88 : 1;
+      placed(ctx, at, turn, 1, () => { part(ctx, 'M112,46 C90,48 70,34 68,12 C66,-10 78,-26 96,-26 C114,-22 124,2 122,28 Z', k.skin.base, [['M112,50 C104,30 104,4 108,-26 L140,-20 L140,50 Z', k.skin.dark]]); });
+      cup(ctx, at, turn, second, t, 1 - up);
+      placed(ctx, at, turn, 1, () => { fingers(ctx, ['M88,-16 Q70,-32 48,-30', 'M86,2 Q70,-8 56,-6', 'M86,17 Q72,10 58,12', 'M88,31 Q78,28 64,32'], k.skin, 15 * s + 1); ink(ctx, 'M80,-6 Q68,-16 54,-17 M80,10 Q70,3 58,4 M82,25 Q74,20 62,23', k.skin.dark, 2.8); });
+    },
+  },
+};
+
+// `who`: { soft, mood, talking, shirt, twin, deed }. False when this is not the comic design.
+export function comicPerson(ctx, t, c, { soft = false, mood, talking, shirt, glasses, twin = 0, deed, family }) {
+  if (!ctx.comic?.raw || (deed && !COMIC_DEEDS.includes(deed))) return false;
+  const doing = DOING[deed];
+  // On the phone and while pointing they talk by themselves, except in a dialogue.
+  talking ??= (deed === 'calling' && t % 4 < 2.2) || (deed === 'pointing' && t % 5 < 3);
+  mood ??= deed === 'drinking' && sip(t) > 0.6 ? 'laugh' : 'smile';
   const k = tints(c);
   const hairs = [mix(k.hair, '#1E1210', 0.5), mix(k.hair, '#0E0C12', 0.75), mix(k.hair, '#A8491E', 0.35), k.hair];
   const both = { skin: shades(k.skin), hair: shades(hairs[twin % 4]) };
@@ -321,24 +479,35 @@ export function comicPerson(ctx, t, c, { soft = false, mood = 'smile', talking =
   const second = shades([c.hot, c.accent, c.tones.yellow, c.tones.blue].find((v) => contrast(v, cloth.base) > 1.25) ?? c.dim);
   // The head turns to one side, waits, and turns to the other.
   const q = (t % 9) / 9;
-  const turn = (soft ? -1 : 1) * (0.75 - 1.5 * smooth((q - 0.45) / 0.06) + 1.5 * smooth((q - 0.93) / 0.06));
-  const look = { mood, talking, soft, skin: both.skin, hair: both.hair, turn, glasses: glasses ?? twin % 2 === 1 };
+  let turn = (soft ? -1 : 1) * (0.75 - 1.5 * smooth((q - 0.45) / 0.06) + 1.5 * smooth((q - 0.93) / 0.06));
+  // They look at the laptop, or toward the hand that points.
+  if (deed === 'typing') turn *= 0.25;
+  if (deed === 'calling') turn = -0.5;
+  if (deed === 'pointing') turn = soft ? -0.8 : 0.8;
+  if (deed === 'drinking') turn *= 0.3;
+  const gaze = deed === 'typing' ? [turn * 5, t % 6 > 4.8 ? -2 : 8] : undefined;
+  const look = { gaze, mood, talking, soft, skin: both.skin, hair: both.hair, turn, glasses: glasses ?? twin % 2 === 1 };
   const breath = wave(t, 3.4) * 3;
   const nod = talking ? wave(t, 0.9) * 0.018 : 0;
   const tilt = (soft ? 0.05 : -0.03) + turn * 0.025 + wave(t, 5.2) * 0.012 + nod;
   const head = (draw) => turned(ctx, 0, -70, tilt, () => { ctx.translate(0, breath * 0.8 + 4); draw(); });
+  const arms = (when) => { if (!doing[when]) return; ctx.save(); ctx.translate(0, breath); doing[when](ctx, t, c, both, cloth, second, soft, talking); ctx.restore(); };
   ctx.comic.raw(() => {
+    if (deed === 'typing') 'ABCDE'.split('').forEach((letter, i) => { const p = (t / 3 + i / 5) % 1; faded(ctx, Math.sin(p * Math.PI), () => words(ctx, letter, [-76, 74, -62, 84, 66][i] + wave(p, 1, i * 0.2) * 5, 30 - p * 108, 23, c.tones[['blue', 'pink', 'green', 'yellow', 'orange'][i]], family)); });
     ctx.save();
     ctx.scale(0.25, 0.25);
     ctx.beginPath(); ctx.rect(-420, -430, 840, 818); ctx.clip();
     if (soft) {
       head(() => womanBack(ctx, t, both));
-      ctx.save(); ctx.translate(0, breath); womanBody(ctx, t, c, both, cloth, second); womanArms(ctx, t, both, cloth, second); ctx.restore();
+      ctx.save(); ctx.translate(0, breath); womanBody(ctx, t, c, both, cloth, second); if (!doing) womanArms(ctx, t, both, cloth, second); ctx.restore();
+      if (doing) arms('back');
       head(() => womanHead(ctx, t, c, both, look));
     } else {
-      ctx.save(); ctx.translate(0, breath); manBody(ctx, t, c, both, cloth, breath); manArms(ctx, t, both, cloth); ctx.restore();
+      ctx.save(); ctx.translate(0, breath); manBody(ctx, t, c, both, cloth, breath); if (!doing) manArms(ctx, t, both, cloth); ctx.restore();
+      if (doing) arms('back');
       head(() => manHead(ctx, t, both, look));
     }
+    if (doing) arms('front');
     ctx.restore();
   });
   return true;

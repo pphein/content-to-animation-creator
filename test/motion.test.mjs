@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { COMIC_DEEDS } from '../public/comic-people.js';
 import { isPicture } from '../public/markup.js';
 import { MOTION_USE, SAY_ACTION } from '../public/guide.js';
 import { instructions } from '../public/guide.js';
@@ -145,6 +146,17 @@ for (const v of ['v2', 'v3', 'v4']) test(`every drawing and action has a design 
   assert.equal(parse(`\`\`\`motion\ndog-${v}: A -> cat: B\ndog-${v}: A -> bird: C\ndog: A\n\`\`\``)[0].visual.items.length, 4);
   const [{ visual }] = parse(`\`\`\`dialogue\ngirl-${v} Su (typing): Hi\nboy Aung: Hello\nSu: Bye\n\`\`\``);
   assert.deepEqual(visual.cast.map((s) => [s.kind, s.name, s.design]), [['girl', 'Su', v], ['boy', 'Aung', undefined]]);
+});
+
+test('the actions that the comic people do by hand are actions of everyone', () => {
+  for (const deed of COMIC_DEEDS) {
+    assert.ok(DEEDS.includes(deed), deed);
+    for (const who of ['man', 'woman']) {
+      const [scene] = parse('```motion\n' + `${who}-v4 ${deed}: A` + '\n```');
+      assert.deepEqual(scene.warnings, []);
+      assert.deepEqual(scene.visual.items, [{ name: `${who} ${deed}`, label: 'A', design: 'v4' }]);
+    }
+  }
 });
 
 test('the man and the woman can have a feeling, in every design', () => {

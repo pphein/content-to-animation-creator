@@ -310,7 +310,7 @@ function womanHead(ctx, t, c, k, look) {
 
 // ---- what they do ----
 
-// Someone who does one of these is drawn by hand too. The other actions have simpler people.
+// These have arms and things of their own. The other actions tell where the hands are: see `holding`.
 export const COMIC_DEEDS = ['typing', 'calling', 'pointing', 'drinking'];
 
 // A round-ended piece of an arm, thicker or thinner toward `b`.
@@ -462,10 +462,81 @@ const DOING = {
   },
 };
 
+// ---- arms for every other action ----
+
+// The elbow of an arm to `wrist`. It goes out and down, and slowly from one side of the arm
+// to the other. An arm that is too short or too long for its two parts is seen at an angle.
+function elbowOf([sx, sy], [wx, wy], side, soft) {
+  const [dx, dy] = [wx - sx, wy - sy];
+  const d = Math.max(1, Math.hypot(dx, dy));
+  const [upper, lower] = soft ? [128, 150] : [142, 168];
+  const s = Math.max(1, d / (upper + lower - 4));
+  const [a, b] = [upper * s, Math.min(lower * s, upper * s + d - 2)];
+  const along = Math.max(-a, Math.min(a, (a * a - b * b + d * d) / (2 * d)));
+  const [nx, ny] = [-dy / d, dx / d];
+  const out = Math.max(-1, Math.min(1, (nx * side + ny * 0.6) / 0.3));
+  const off = Math.sqrt(Math.max(0, a * a - along * along)) * out;
+  // With the hand near the shoulder, the elbow hangs down.
+  return between([sx + (dx / d) * along + nx * off, sy + (dy / d) * along + ny * off], [sx + side * 56, sy + upper * 0.9], smooth((190 - d) / 110));
+}
+// A closed hand that holds something. It is drawn around its middle, with the arm below it.
+function fist(ctx, [x, y], angle, side, soft, skin) {
+  placed(ctx, [x, y], 0, 1, () => {
+    const s = soft ? 0.76 : 0.9;
+    ctx.rotate(angle); ctx.scale(s * side, s);
+    part(ctx, 'M-22,40 C-38,16 -40,-14 -28,-34 C-10,-44 16,-44 32,-32 C40,-10 36,18 22,40 Z', skin.base, [['M8,44 C22,14 24,-14 14,-46 L60,-46 L60,44 Z', skin.dark]]);
+    fingers(ctx, ['M30,-26 Q12,-36 -14,-30', 'M33,-9 Q14,-19 -16,-13', 'M32,8 Q14,-2 -14,4', 'M27,23 Q12,15 -8,20'], skin, 16);
+    ink(ctx, 'M28,-18 Q10,-27 -12,-22 M29,-1 Q12,-10 -13,-5 M26,15 Q10,7 -10,12', skin.dark, 3);
+    ink(ctx, 'M-24,22 Q-36,2 -26,-18', skin.base, 16);
+  });
+}
+// Where the hands are on the canvas. A dot in the color of the skin that is drawn there later,
+// over the thing they hold, becomes a hand too: see `dot` in motion-parts.js.
+function holds(ctx, hands, skin, soft) {
+  const m = ctx.getTransform();
+  const size = Math.hypot(m.a, m.b);
+  const list = hands.map((h) => ({ ...h, x: m.a * h.at[0] + m.c * h.at[1] + m.e, y: m.b * h.at[0] + m.d * h.at[1] + m.f }));
+  (ctx.comic.hands ??= []).push(...list.map((h) => ({ ...h, size, color: skin.base, draw: (dx, dy) => ctx.comic.raw(() => { ctx.save(); ctx.setTransform(m); fist(ctx, [h.at[0] + dx, h.at[1] + dy], h.angle, h.side, soft, skin); ctx.restore(); }) })));
+  ctx.comic.hand ??= (x, y, r, fill) => {
+    const n = ctx.getTransform();
+    const [X, Y] = [n.a * x + n.c * y + n.e, n.b * x + n.d * y + n.f];
+    const real = r * Math.hypot(n.a, n.b);
+    // The last one first: it is on top.
+    const found = ctx.comic.hands.findLast((h) => h.color.toLowerCase() === String(fill).toLowerCase() && Math.hypot(X - h.x, Y - h.y) < 76 * h.size && real > 22 * h.size && real < 60 * h.size);
+    if (!found) return false;
+    const [dx, dy] = [X - found.x, Y - found.y];
+    const det = m.a * m.d - m.b * m.c;
+    found.draw((dx * m.d - dy * m.c) / det, (dy * m.a - dx * m.b) / det);
+    return true;
+  };
+}
+// `hands`: { left, right } in the coordinates of the other drawings. One that is not there is on the hip.
+const holding = (hands, breath) => ({
+  back(ctx, t, c, k, cloth, second, soft) { for (const [name, side] of [['left', -1], ['right', 1]]) if (!hands[name]) hip(ctx, soft, side, k, cloth); },
+  front(ctx, t, c, k, cloth, second, soft) {
+    const all = [];
+    for (const [name, side] of [['left', -1], ['right', 1]]) {
+      if (!hands[name]) continue;
+      const at = [hands[name][0] * 4, hands[name][1] * 4 - breath];
+      const shoulder = [side * (soft ? 116 : 150), 104];
+      const elbow = elbowOf(shoulder, at, side, soft);
+      const angle = Math.atan2(at[0] - elbow[0], elbow[1] - at[1]);
+      const wrist = [at[0] - Math.sin(angle) * 26, at[1] + Math.cos(angle) * 26];
+      limb(ctx, shoulder, elbow, wrist, soft, k.skin, cloth);
+      fist(ctx, at, angle, side, soft, k.skin);
+      all.push({ at, angle, side });
+    }
+    holds(ctx, all, k.skin, soft);
+  },
+});
+
 // `who`: { soft, mood, talking, shirt, twin, deed }. False when this is not the comic design.
-export function comicPerson(ctx, t, c, { soft = false, mood, talking, shirt, glasses, twin = 0, deed, family }) {
-  if (!ctx.comic?.raw || (deed && !COMIC_DEEDS.includes(deed))) return false;
-  const doing = DOING[deed];
+// For an action without arms of its own, `hands` says where they are, and `behind`, `chest`
+// and `over` (around the middle of the head) draw what they wear.
+export function comicPerson(ctx, t, c, { soft = false, mood, talking, shirt, glasses, twin = 0, deed, family, hands, behind, chest, over, hair: chosen, wear }) {
+  // Hair and hats that someone chose are only on the simpler people.
+  if (!ctx.comic?.raw || chosen || wear || (deed && !COMIC_DEEDS.includes(deed))) return false;
+  const doing = hands ? holding(hands, wave(t, 3.4) * 3) : DOING[deed];
   // On the phone and while pointing they talk by themselves, except in a dialogue.
   talking ??= (deed === 'calling' && t % 4 < 2.2) || (deed === 'pointing' && t % 5 < 3);
   mood ??= deed === 'drinking' && sip(t) > 0.6 ? 'laugh' : 'smile';
@@ -485,28 +556,34 @@ export function comicPerson(ctx, t, c, { soft = false, mood, talking, shirt, gla
   if (deed === 'calling') turn = -0.5;
   if (deed === 'pointing') turn = soft ? -0.8 : 0.8;
   if (deed === 'drinking') turn *= 0.3;
+  if (hands) turn *= 0.6;
   const gaze = deed === 'typing' ? [turn * 5, t % 6 > 4.8 ? -2 : 8] : undefined;
   const look = { gaze, mood, talking, soft, skin: both.skin, hair: both.hair, turn, glasses: glasses ?? twin % 2 === 1 };
   const breath = wave(t, 3.4) * 3;
   const nod = talking ? wave(t, 0.9) * 0.018 : 0;
   const tilt = (soft ? 0.05 : -0.03) + turn * 0.025 + wave(t, 5.2) * 0.012 + nod;
   const head = (draw) => turned(ctx, 0, -70, tilt, () => { ctx.translate(0, breath * 0.8 + 4); draw(); });
+  const worn = () => { if (!chest) return; ctx.save(); ctx.scale(4, 4); ctx.translate(0, breath / 4); chest(k); ctx.restore(); };
   const arms = (when) => { if (!doing[when]) return; ctx.save(); ctx.translate(0, breath); doing[when](ctx, t, c, both, cloth, second, soft, talking); ctx.restore(); };
+  behind?.(-46);
   ctx.comic.raw(() => {
     if (deed === 'typing') 'ABCDE'.split('').forEach((letter, i) => { const p = (t / 3 + i / 5) % 1; faded(ctx, Math.sin(p * Math.PI), () => words(ctx, letter, [-76, 74, -62, 84, 66][i] + wave(p, 1, i * 0.2) * 5, 30 - p * 108, 23, c.tones[['blue', 'pink', 'green', 'yellow', 'orange'][i]], family)); });
     ctx.save();
     ctx.scale(0.25, 0.25);
-    ctx.beginPath(); ctx.rect(-420, -430, 840, 818); ctx.clip();
+    ctx.beginPath(); ctx.rect(-1600, -1600, 3200, 1988); ctx.clip();
     if (soft) {
       head(() => womanBack(ctx, t, both));
       ctx.save(); ctx.translate(0, breath); womanBody(ctx, t, c, both, cloth, second); if (!doing) womanArms(ctx, t, both, cloth, second); ctx.restore();
       if (doing) arms('back');
+      worn();
       head(() => womanHead(ctx, t, c, both, look));
     } else {
       ctx.save(); ctx.translate(0, breath); manBody(ctx, t, c, both, cloth, breath); if (!doing) manArms(ctx, t, both, cloth); ctx.restore();
       if (doing) arms('back');
+      worn();
       head(() => manHead(ctx, t, both, look));
     }
+    if (over) head(() => { ctx.translate(0, -172); ctx.scale(3.5, 3.5); ctx.comic.blush = true; try { over(k); } finally { ctx.comic.blush = false; } });
     if (doing) arms('front');
     ctx.restore();
   });

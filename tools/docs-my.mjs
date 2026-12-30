@@ -1693,7 +1693,7 @@ export const MY = {
   'Cartoons talk': 'ကာတွန်းတွေ စကားပြောတယ်',
   'Cartoon actions': 'ကာတွန်း လုပ်ဆောင်ချက်များ',
   'The man and the woman at work': 'အလုပ်လုပ်နေတဲ့ အမျိုးသားနဲ့ အမျိုးသမီး',
-  'These four actions are drawn by hand: typing, calling, pointing and drinking.': 'ဒီလုပ်ဆောင်ချက် လေးခုကို လက်နဲ့ ဆွဲထားတယ်: typing၊ calling၊ pointing နဲ့ drinking။',
+  'man-v4 and woman-v4 do most actions in the same hand-drawn look. Whole-body ones, such as running, have simpler people, and so do a chosen hairstyle or hat.': 'man-v4 နဲ့ woman-v4 က လုပ်ဆောင်ချက် အများစုကို လက်နဲ့ဆွဲထားတဲ့ ပုံစံအတိုင်း လုပ်တယ်။ ပြေးတာလို တစ်ကိုယ်လုံးပါတဲ့ ပုံတွေ၊ ဆံပင်ပုံစံ ဒါမှမဟုတ် ဦးထုပ် ရွေးထားတဲ့ ပုံတွေမှာတော့ ပိုရိုးရှင်းတဲ့ လူပုံ သုံးတယ်။',
   'Cartoon feelings': 'ကာတွန်း ခံစားချက်များ',
   'Write -v4 after the character. Feelings and actions work as usual.': 'ဇာတ်ကောင်နောက်မှာ -v4 ရေးပါ။ ခံစားချက်နဲ့ လုပ်ဆောင်ချက်တွေ ပုံမှန်အတိုင်း သုံးလို့ရတယ်။',
   'After the character or after the action.': 'ဇာတ်ကောင်နောက်မှာ ဒါမှမဟုတ် လုပ်ဆောင်ချက်နောက်မှာ။',

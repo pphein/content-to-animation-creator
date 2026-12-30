@@ -386,7 +386,7 @@ export function drawSpeaker(ctx, { kind, twin, design }, x, y, size, t, c, famil
     if (act.deed) {
       const person = HAIR[kind] ? { hair: HAIR[kind][twin % 4] } : personFor(kind, Math.max(0, t), c, family, act);
       const shirt = HAIR[kind] || twin ? SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length] : person.shirt;
-      const who = { ...person, shirt, mood: act.mood, talking: act.talking };
+      const who = { ...person, shirt, mood: act.mood, talking: act.talking, ...(HAIR[kind] && { byHand: { soft: kind === 'woman', shirt: color, twin } }) };
       DRAWINGS[act.deed](ctx, Math.max(0, t), dressed(c, kind, person, SOLO.includes(act.deed) ? who : null), family, who);
     } else if (HAIR[kind] && comicPerson(ctx, t, c, { ...act, shirt: color, soft: kind === 'woman', twin })) return;
     else if (HAIR[kind]) character(ctx, t, c, { act, shirt: color, hair: HAIR[kind][twin % 4] });
@@ -691,12 +691,12 @@ function drawPlain(ctx, name, x, y, size, t, c, family, more) {
   const style = mood || hair || glasses || wear ? { ...(mood && { mood, talking: mood === 'talk' }), ...(hair && { hair }), ...(glasses && { glasses }), ...(wear && { wear }) } : null;
   const alone = !deed && SOLO.includes(who);
   const person = deed ? personFor(who, Math.max(0, t) * rateOf(more), look, family) : null;
-  const styled = person || style ? { ...person, ...style } : undefined;
+  // The man and the woman of the comic design do every action drawn by hand.
+  const byHand = who === 'man' || who === 'woman' ? { soft: who === 'woman', shirt: who === 'woman' ? c.tones.purple : undefined, hair, wear } : undefined;
+  const styled = person || style ? { ...person, ...style, ...(byHand && { byHand }) } : undefined;
   const act = more?.own ? { ...styled, own: more.own } : styled;
   const worn = dressed(look, person && who, person, SOLO.includes(drawing) || alone ? styled : null);
-  // The man and the woman of the comic design do some actions drawn by hand.
-  const byHand = () => !!deed && (who === 'man' || who === 'woman') && comicPerson(ctx, Math.max(0, t) * rateOf(more), look, { ...style, deed, family, soft: who === 'woman', shirt: who === 'woman' ? c.tones.purple : undefined });
-  const draw = () => at(ctx, x, y, size / 200, () => byHand() || DRAWINGS[drawing](ctx, Math.max(0, t) * rateOf(more), worn, family, act));
+  const draw = () => at(ctx, x, y, size / 200, () => (deed && byHand && comicPerson(ctx, Math.max(0, t) * rateOf(more), look, { ...style, ...byHand, deed, family })) || DRAWINGS[drawing](ctx, Math.max(0, t) * rateOf(more), worn, family, act));
   const paint = tone && !Object.hasOwn(OWN, drawing) ? () => inColor(ctx, tone, new Set([c.bg, c.panel, c.text, c.line, c.dim, tone, INK, tints(worn).skin, tints(c).hair, tints(c).grey]), draw) : draw;
   const usual = more?.words && WORDS[drawing];
   const say = usual ? () => withWords(new Map(usual.map((word, i) => [word, more.words[i] || word])), paint) : paint;

@@ -387,7 +387,7 @@ const CARTOON_USES = [
   { title: 'Two characters', note: 'Write -v4 after the name of any drawing or character.', text: '```motion\nboss-v4: ကိုအောင်\nwoman-v4: စုစု\n```' },
   { title: 'Cartoons talk', note: 'Write -v4 after the character. Feelings and actions work as usual.', text: '```dialogue\ndeveloper-v4 Aung (think): Deploy လုပ်ပြီးပြီလား?\nwoman-v4 Su (happy): ပြီးပြီ!\nAung (laugh): ကောင်းတယ်!\n```' },
   { title: 'Cartoon actions', note: 'After the character or after the action.', text: '```motion\ngirl-v4 typing: စာရေး\nman playing guitar-v4: ဂစ်တာ\n```' },
-  { title: 'The man and the woman at work', note: 'These four actions are drawn by hand: typing, calling, pointing and drinking.', text: '```motion\nman-v4 typing: Code ရေး\nwoman-v4 calling: ဖုန်းပြော\nman-v4 pointing: ရှင်းပြ\nwoman-v4 drinking: နားချိန်\n```' },
+  { title: 'The man and the woman at work', note: 'man-v4 and woman-v4 do most actions in the same hand-drawn look. Whole-body ones, such as running, have simpler people, and so do a chosen hairstyle or hat.', text: '```motion\nman-v4 typing: Code ရေး\nwoman-v4 calling: ဖုန်းပြော\nman-v4 pointing: ရှင်းပြ\nwoman-v4 drinking: နားချိန်\n```' },
   { title: 'Cartoon feelings', note: 'A small story with one person.', text: '```motion\nsurprised-v4: အလို!\nangry-v4: စိတ်ဆိုး\nhappy-v4: ပျော်ပြီ\n```' },
   { title: 'Steps with arrows', note: 'People and things together.', text: '```motion\nman-v4 typing: User -> server-v4: API\nserver-v4: API -> database-v4: Data\n```' },
   { title: 'Cartoon animals', note: 'All animals have this design too.', text: '```motion\ndog-v4: ခွေးလေး\ncat-v4: ကြောင်လေး\nlion-v4: ခြင်္သေ့\n```' },

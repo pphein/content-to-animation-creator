@@ -55,7 +55,8 @@ export function oval(ctx, x, y, rx, ry, fill, turn = 0) {
   ctx.fill();
 }
 
-export const cheeks = (ctx, x, y, r) => natural(() => { for (const s of [-1, 1]) faded(ctx, 0.75, () => dot(ctx, s * x, y, r, CHEEK)); });
+// The people drawn by hand in comic-people.js have cheeks already.
+export const cheeks = (ctx, x, y, r) => !ctx.comic?.blush && natural(() => { for (const s of [-1, 1]) faded(ctx, 0.75, () => dot(ctx, s * x, y, r, CHEEK)); });
 // A face for things that are not people, such as the sun.
 export const smiley = (ctx, x, y, scale, t, c, mood) => at(ctx, x, y, scale, () => { cheeks(ctx, 24, 13, 6); face(ctx, t, c, mood); });
 

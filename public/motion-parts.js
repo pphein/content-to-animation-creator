@@ -13,6 +13,7 @@ export function box(ctx, x, y, w, h, r, fill) {
 }
 
 export function dot(ctx, x, y, r, fill) {
+  if (ctx.comic?.hand?.(x, y, r, fill)) return; // a hand of the comic people
   ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);

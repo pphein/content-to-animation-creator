@@ -2,6 +2,7 @@
 // a mood as options, so that many characters can share it.
 import { contrast } from './look.js';
 import { animeBack, animeFace, animeFront, headShape, irisFor } from './anime.js';
+import { comicPerson } from './comic-people.js';
 import { comicArm, comicBack, comicBody, comicFace, comicFront, comicGlasses, comicHead, comicNeck, lookFor } from './comic.js';
 import { TAU, at, box, dot, faded, line, natural, shape, smooth, wave, words } from './motion-parts.js';
 
@@ -234,6 +235,14 @@ export function character(ctx, t, c, options = {}) {
   if (catches({ o: options, c })) return;
   const o = solo(c, { ...options, ...options.act });
   const { dress } = o;
+  // The man and the woman of the comic design are drawn by hand in every action.
+  const own = o.byHand ?? o.who?.byHand;
+  if (own && ctx.comic?.raw && options.hair !== 'none') {
+    const turn = 0.35 + (o.raise ?? 0) * (2.25 + wave(t, 0.7) * 0.32);
+    const right = o.right ?? (o.raise === undefined ? undefined : [44 + Math.sin(turn) * 46, 12 + Math.cos(turn) * 46]);
+    const hands = o.left || right ? { left: o.left, right } : undefined;
+    if (comicPerson(ctx, t, c, { ...own, mood: o.mood, talking: o.talking ?? false, glasses: o.who?.glasses ?? own.glasses, hands, behind: o.behind, chest: o.chest, over: o.head })) return;
+  }
   const k = tints(c);
   const shirt = c.tone ?? o.shirt ?? c.accent; // `tone` is a color that someone chose
   const { hair = 'short', hairColor = k.hair, skin = k.skin, mood = 'smile', raise = 0, talking, edge = c.bg } = o;

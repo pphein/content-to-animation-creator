@@ -2195,7 +2195,7 @@ man playing guitar-v4: ဂစ်တာ
 ```
 ````
 
-**The man and the woman at work.** These four actions are drawn by hand: typing, calling, pointing and drinking.
+**The man and the woman at work.** man-v4 and woman-v4 do most actions in the same hand-drawn look. Whole-body ones, such as running, have simpler people, and so do a chosen hairstyle or hat.
 
 ````text
 ```motion

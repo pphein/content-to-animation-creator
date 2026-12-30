@@ -8,7 +8,7 @@ import { POST_APPS, postText } from './post.js';
 import { SEASONS } from './season.js';
 import { TRANSITIONS } from './transitions.js';
 import { codeTime, drawFrame, partStarts } from './render.js';
-import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, CAPTIONS, brandOf, CODE_SIZE, DEFAULT_LOOK, seriesText, PATTERNS, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
+import { BRAND_ALPHA, BRAND_PLACES, BRAND_STYLES, CAPTIONS, brandOf, CODE_SIZE, DEFAULT_LOOK, seriesText, PATTERNS, PLACES, SHAPES, STYLES, THEMES, resolveLook, shapeOf } from './look.js';
 import { buildGuide, instructions } from './guide.js';
 import { TEMPLATES } from './templates.js';
 // NOT IN V1: video link and raw content. Uncomment every part marked like this to bring them back.
@@ -785,6 +785,8 @@ function showLook() {
   for (const b of $('shapes').children) b.setAttribute('aria-pressed', b.value === shape);
   for (const b of $('themes').children) b.setAttribute('aria-pressed', !look.background && b.value === look.theme);
   $('pattern').value = look.pattern;
+  $('place').value = look.place;
+  $('pattern').disabled = look.place !== 'none'; // a place is used instead of it
   $('style').value = look.style;
   $('transition').value = look.transition;
   $('font').value = look.font;
@@ -1818,6 +1820,7 @@ $('season').onchange = (e) => setLook({ season: e.target.value });
 $('season-colors').onclick = () => setLook({ theme: SEASONS[project.look.season].theme, background: null });
 $('transition-play').onclick = () => showTransition();
 $('pattern').onchange = (e) => setLook({ pattern: e.target.value });
+$('place').onchange = (e) => setLook({ place: e.target.value });
 $('style').onchange = (e) => setLook({ style: e.target.value });
 $('background').oninput = (e) => setLook({ background: e.target.value });
 Object.assign($('code-size'), CODE_SIZE);
@@ -1974,7 +1977,7 @@ $('season').append(new Option(SEASONS.none.name, 'none'), ...Object.entries(SEAS
   part.append(...Object.entries(SEASONS).filter(([, s]) => s.group === group).map(([id, s]) => new Option(s.name, id)));
   return part;
 }));
-for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC], ['captions', CAPTIONS], ['transition', names(TRANSITIONS)], ['font', { auto: 'Automatic (from the style)', ...names(FONTS) }]]) {
+for (const [id, options] of [['rate', RATES], ['pitch', PITCHES], ['pattern', PATTERNS], ['place', PLACES], ['style', Object.fromEntries(Object.entries(STYLES).map(([k, s]) => [k, s.name]))], ['music', MUSIC], ['captions', CAPTIONS], ['transition', names(TRANSITIONS)], ['font', { auto: 'Automatic (from the style)', ...names(FONTS) }]]) {
   for (const [value, label] of Object.entries(options)) $(id).append(new Option(label, value));
 }
 const samples = ['400 20px "Plex Sans"', '600 20px "Plex Sans"', '700 20px "Plex Sans"', '400 20px "Plex Mono"', '600 20px "Plex Mono"'];

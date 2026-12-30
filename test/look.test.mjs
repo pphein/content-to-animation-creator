@@ -1,7 +1,7 @@
 import { SEASONS } from '../public/season.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PATTERNS, STYLES, THEMES, contrast, resolveLook } from '../public/look.js';
+import { PATTERNS, PLACES, STYLES, THEMES, contrast, resolveLook } from '../public/look.js';
 import { tints } from '../public/motion-figure.js';
 import { TEMPLATES } from '../public/templates.js';
 import { parse } from '../public/parser.js';
@@ -72,4 +72,31 @@ test('the background fits every video shape', async () => {
       assert.deepEqual(drawn, [w, h]);
     }
   } finally { globalThis.OffscreenCanvas = before; }
+});
+
+test('every place fits every shape, and its colors keep all texts readable', async () => {
+  const { drawBackground } = await import('../public/look.js');
+  const { placeColors } = await import('../public/places.js');
+  const before = globalThis.OffscreenCanvas;
+  const pen = new Proxy({}, { get: () => () => pen, set: (_, k, v) => { assert.notEqual(v, undefined, String(k)); return true; } });
+  globalThis.OffscreenCanvas = class { getContext() { return pen; } };
+  try {
+    for (const place of Object.keys(PLACES)) for (const [w, h] of [[1080, 1080], [1080, 1920], [1080, 1350], [1920, 1080]]) drawBackground({ drawImage() {} }, resolveLook({ theme: 'plum', place }), w, h);
+  } finally { globalThis.OffscreenCanvas = before; }
+  for (const theme of Object.keys(THEMES)) {
+    const c = resolveLook({ theme, place: 'office' });
+    const { light, ...colors } = placeColors(c);
+    for (const [name, color] of Object.entries(colors)) for (const ink of [c.text, c.accent, ...Object.values(c.tones)]) assert.ok(contrast(ink, color) >= 3.4, `${theme} ${name} ${ink}`);
+  }
+  assert.equal(resolveLook({ place: 'moon' }).place, 'none');
+});
+
+test('other names of a place work too', async () => {
+  const { PLACE_ALSO } = await import('../public/places.js');
+  const { parse } = await import('../public/parser.js');
+  for (const [said, place] of Object.entries(PLACE_ALSO)) {
+    assert.ok(PLACES[place], said);
+    const [scene] = parse(`# Hi\n@place ${said}`);
+    assert.deepEqual([scene.warnings, scene.look?.place], [[], place], said);
+  }
 });

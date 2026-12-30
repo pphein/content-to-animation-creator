@@ -11,11 +11,11 @@ import { DEVOPS_TOPICS } from '../public/devops.js';
 import { FOOTBALL_TOPICS } from '../public/football-guide.js';
 import { ENGLISH_TOPICS } from '../public/english.js';
 import { FONTS } from '../public/fonts.js';
-import { COLOR_MEANING, FONT_USE, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, SEASON_USE, SECTIONS, STYLE_USE, THEME_USE, TRANSITION_USE } from '../public/guide.js';
+import { COLOR_MEANING, FONT_USE, LANGUAGES, MOTION_USE, PATTERN_USE, PLACE_USE, SAY_ACTION, SEASON_USE, SECTIONS, STYLE_USE, THEME_USE, TRANSITION_USE } from '../public/guide.js';
 import { DOCS, STEPS } from '../public/help.js';
 import { ICON_GROUPS } from '../public/icons.js';
 import { HAIR, HATS, MOODS } from '../public/lesson.js';
-import { PATTERNS, STYLES, THEMES } from '../public/look.js';
+import { PATTERNS, PLACES, STYLES, THEMES } from '../public/look.js';
 import { DEEDS, DOERS, MOTION_GROUPS } from '../public/motion.js';
 import { VALUES } from '../public/motion-values.js';
 import { WORDS } from '../public/motion-words.js';
@@ -123,6 +123,7 @@ function sectionsOf(language) {
     fold(T('All moving drawings'), Object.entries(MOTION_GROUPS).map(([group, names]) => (names.some(isSign) ? `**${T(group)}:** ${names.map((n) => code(`:${markFor(n)}:`)).join(', ')}` : `**${T(group)}**\n\n${table(['Name', 'What you see'], names.map((n) => [code(say(n)), T(MOTION_USE[n])]))}`)).join('\n\n')));
   add('Actions', `${T('Someone does something. Put a person or an animal in front: `girl typing: Su`. Every one of these can do every action:')} ${DOERS.map(code).join(', ')}${lang === 'en' ? '.' : '။'}`, of('Actions'),
     fold(T('All {n} actions').replace('{n}', DEEDS.length), DEEDS.map((d) => code(say(d))).join(', ')));
+  add('Cartoons', T('People, animals and things like in a comic: flat colors of your theme, hard shadows and loose hair. Write -v4 after any name, in motion blocks, actions, dialogues and text.'), of('Cartoons'));
   add('Dialogue', T('Characters talk in a `dialogue` block, as `character Name (feeling, action): words`.'), of('Dialogue'), `**${T('Characters')}:** ${Object.keys(SPEAKERS).map(code).join(', ')}`, `**${T('Feelings')}:** ${Object.keys(FEELINGS).map(code).join(', ')}`);
   add('Diagrams', of('Diagrams'));
   add('Pictures', T('Click **Picture** to add your photos. In a `picture` block, write one name on each line, and a caption after the colon if you like. The style follows the word `picture`: ` ```picture grid `. **Picture → Insert all** writes the block for you.'),
@@ -132,6 +133,7 @@ function sectionsOf(language) {
   add('Business and trends', heading('Business'), of('Business'), heading('Workflow'), of('Workflow'), heading('Marketing'), of('Marketing'), heading('TikTok and Facebook'), of('TikTok and Facebook trends'), heading('Instagram'), of('Instagram trends'), heading('Start your own trend'), of('Start your own trend'));
   add('Topics', heading('Software'), topics(TOPICS), heading('DevOps, SRE and platform'), topics(DEVOPS_TOPICS), of('DevOps flows'), heading('Teaching English'), topics(ENGLISH_TOPICS), of('English lessons'));
   add('Football', T('For the Premier League and the cups of Europe: results, tables, line-ups, players and rules.'), T('Badges and trophies are our own drawings in the colors of the clubs, because the real ones are trademarks. To show a badge that you may use, name the file like the club, such as `arsenal-badge.png`, and add it with Picture. It replaces our badge everywhere in that video.'), of('Football'), topics(FOOTBALL_TOPICS));
+  add('Backgrounds', T('Painted places behind your scenes, in the colors of your theme. Choose Place in Design for the whole video, or write @place under a heading for one scene. A place is used instead of the pattern.'), uses(PLACES, PLACE_USE), of('Backgrounds'));
   add('Themes, patterns, styles and fonts', T('Choose them in **Design** for the whole video, or write one under a heading for that scene.'),
     `${heading('Themes')}: \`@theme\``, uses(THEMES, THEME_USE), `${heading('Patterns')}: \`@pattern\``, uses(PATTERNS, PATTERN_USE), `${heading('Styles')}: \`@style\``, uses(STYLES, STYLE_USE), `${heading('Fonts')}: \`@font\``, uses(FONTS, FONT_USE));
   add('Transitions and seasons', `${heading('Transitions')}: \`@transition\``, uses(TRANSITIONS, TRANSITION_USE), `${heading('Seasons')}: \`@season\``, uses(SEASONS, SEASON_USE));

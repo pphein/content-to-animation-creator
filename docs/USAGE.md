@@ -18,12 +18,14 @@ Everything that a script can have, with an example of each. In the app, **Format
 - [Code](#code)
 - [Moving drawings](#moving-drawings)
 - [Actions](#actions)
+- [Cartoons](#cartoons)
 - [Dialogue](#dialogue)
 - [Diagrams](#diagrams)
 - [Pictures](#pictures)
 - [Business and trends](#business-and-trends)
 - [Topics](#topics)
 - [Football](#football)
+- [Backgrounds](#backgrounds)
 - [Themes, patterns, styles and fonts](#themes-patterns-styles-and-fonts)
 - [Transitions and seasons](#transitions-and-seasons)
 - [Templates](#templates)
@@ -198,6 +200,7 @@ In a `motion`, `flow` or `sequence` block, only `@wait` is possible.
 | `@theme` | Colors of this scene | `@theme` |
 | `@background` | Any color for this scene | `@background #0E4430` |
 | `@pattern` | Background pattern of this scene | `@pattern` |
+| `@place` | A painted place behind this scene, such as a classroom | `@place` |
 | `@style` | Look of this scene | `@style` |
 | `@transition` | How this scene comes in | `@transition` |
 | `@season` | Snow, lanterns, hearts or confetti behind this scene | `@season` |
@@ -480,6 +483,42 @@ cow: နွား (sound)
 - :duck:(sound) ဘဲ
 - 🐸(sound) ဖား
 - :snake: မြွေ
+````
+
+**The 2D design.** Write -v2 after the name of any drawing: outlines, shading and a white edge, like a sticker. It works in text and boxes too, as :rocket-v2:.
+
+````text
+```motion
+dog-v2: ခွေးလေး
+rocket-v2: Launch
+```
+````
+
+**Actions in the 2D design.** Write -v2 after the character or after the action. In a dialogue it goes after the character, as girl-v2 Su.
+
+````text
+```motion
+girl-v2 typing: Su
+bear playing guitar-v2: Toddy
+```
+````
+
+**The anime design.** Write -v3 instead: large bright eyes, hair in strands, thin lines and hard shadows. It works everywhere -v2 works.
+
+````text
+```motion
+girl-v3 typing: Su
+lion-v3: ခြင်္သေ့
+```
+````
+
+**The comic design.** Write -v4 for the people and colors of a comic. See the Cartoons tab.
+
+````text
+```motion
+man-v4: ကိုကို
+woman-v4 reading: စုစု
+```
 ````
 
 **In a flashcard.** Any of these names shows its picture.
@@ -1056,6 +1095,7 @@ happy: သိသွားပြီ
 | Name | What you see |
 |---|---|
 | `person` | Waves. A user, customer or developer |
+| `woman` | Waves. A user, a customer, a greeting |
 | `people` | Talk to each other. Users, a team |
 | `computer` | Types code. A client, browser or developer’s machine |
 | `system` | A gear with parts that exchange data. Architecture, services |
@@ -2019,6 +2059,20 @@ happy: သိသွားပြီ
 | `galatasaray` | Our own badge in the colors of the club. European football |
 | `fenerbahce` | Our own badge in the colors of the club. European football |
 
+**2D pictures (v2)**
+
+| Name | What you see |
+|---|---|
+| `bunny-v2` | A 2D cartoon bunny with a scarf hops and holds a carrot. Stories, children |
+| `person-v2` | A 2D cartoon person in a hoodie waves, from head to feet. A user, a greeting |
+
+**Anime pictures (v3)**
+
+| Name | What you see |
+|---|---|
+| `bunny-v3` | An anime bunny with large bright eyes and a ribbon jumps with joy. Stories, children |
+| `person-v3` | An anime person waves, with hair and a scarf in the wind. Stories, a greeting |
+
 </details>
 
 ## Actions
@@ -2107,6 +2161,77 @@ man reading: ည
 `typing`, `using phone`, `calling`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `shooting ball`, `dribbling`, `passing ball`, `heading ball`, `overhead kick`, `saving goal`, `taking penalty`, `taking free kick`, `tackling`, `throwing in`, `juggling ball`, `celebrating goal`, `lifting trophy`, `showing yellow card`, `showing red card`, `blowing whistle`, `waving scarf`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
 
 </details>
+
+## Cartoons
+
+People, animals and things like in a comic: flat colors of your theme, hard shadows and loose hair. Write -v4 after any name, in motion blocks, actions, dialogues and text.
+
+**Two characters.** Write -v4 after the name of any drawing or character.
+
+````text
+```motion
+boss-v4: ကိုအောင်
+woman-v4: စုစု
+```
+````
+
+**Cartoons talk.** Write -v4 after the character. Feelings and actions work as usual.
+
+````text
+```dialogue
+developer-v4 Aung (think): Deploy လုပ်ပြီးပြီလား?
+woman-v4 Su (happy): ပြီးပြီ!
+Aung (laugh): ကောင်းတယ်!
+```
+````
+
+**Cartoon actions.** After the character or after the action.
+
+````text
+```motion
+girl-v4 typing: စာရေး
+man playing guitar-v4: ဂစ်တာ
+```
+````
+
+**Cartoon feelings.** A small story with one person.
+
+````text
+```motion
+surprised-v4: အလို!
+angry-v4: စိတ်ဆိုး
+happy-v4: ပျော်ပြီ
+```
+````
+
+**Steps with arrows.** People and things together.
+
+````text
+```motion
+man-v4 typing: User -> server-v4: API
+server-v4: API -> database-v4: Data
+```
+````
+
+**Cartoon animals.** All animals have this design too.
+
+````text
+```motion
+dog-v4: ခွေးလေး
+cat-v4: ကြောင်လေး
+lion-v4: ခြင်္သေ့
+```
+````
+
+**Cartoons in a list.** In any text, write it between two colons.
+
+````text
+## မနက်ခင်း
+
+- :mug-v4: ကော်ဖီ
+- :bus-v4: ဘတ်စ်ကား
+- :laptop-v4: အလုပ်
+````
 
 ## Dialogue
 
@@ -3444,6 +3569,83 @@ possession: 58% = ဘောလုံးပိုင်ဆိုင်မှု
 | Trophies and awards | `champions` | leaguetrophy, domesticcup, goldenboot, footballer liftingtrophy | The champions |
 | Transfers and news | `europa` | footballshirt, commentator, footballmanager signingcontract, substitution | Transfer news |
 | Quiz for fans | `derby` | footballfan, footballfan wavingscarf, penaltyshootout, goalkeeper savinggoal | Football quiz |
+
+## Backgrounds
+
+Painted places behind your scenes, in the colors of your theme. Choose Place in Design for the whole video, or write @place under a heading for one scene. A place is used instead of the pattern.
+
+| Name | Looks like | Good for |
+|---|---|---|
+| `none` | None | Only the pattern |
+| `classroom` | Classroom | Lessons, school, teaching English |
+| `office` | Office | Work, meetings, business |
+| `home` | Living room | Daily life, family, rest |
+| `bedroom` | Bedroom | Sleep, morning and night routines |
+| `kitchen` | Kitchen | Cooking, food, family |
+| `cafe` | Café | Talks between friends, a break |
+| `coffee-shop` | Coffee shop | A coffee shop seen from the street |
+| `tea-shop` | Tea shop | Tea and talk at the side of the road |
+| `restaurant` | Restaurant | Dinner, menus, a date |
+| `bar` | Bar | Evenings, music, meeting friends |
+| `shopping-center` | Shopping center | Shops, sales, new products |
+| `supermarket` | Supermarket | Prices, shopping lists, products |
+| `market` | Market | Fruit, vegetables, small business |
+| `library` | Library | Books, study, definitions |
+| `hospital` | Hospital | Health, doctors, care |
+| `gym` | Gym | Sport, training, habits |
+| `airport` | Airport | Travel, flights, goodbyes |
+| `street` | Street | The way to work, the city, news |
+| `park` | Park | Health, weekends, children |
+| `beach` | Beach | Holidays, travel, summer |
+| `server-room` | Server room | Servers, DevOps, on-call |
+| `stadium` | Stadium | Match days and results |
+
+**A lesson in a classroom.** Write @place under the heading. The colors are the ones of your theme.
+
+````text
+## စာသင်ချိန်
+@place classroom
+
+```motion
+man-v4: ဆရာ
+woman-v4: ဆရာမ
+```
+````
+
+**A talk in a café.** Cartoons and a place together tell a story.
+
+````text
+## နားချိန်
+@place cafe
+
+```dialogue
+man-v4 Aung (think): ကော်ဖီ သောက်မလား?
+woman-v4 Su (happy): သောက်မယ်!
+```
+````
+
+**A sale in the shopping center.** For shops and offers. You can also write @place mall.
+
+````text
+## ၅၀% လျှော့စျေး
+@place shopping-center
+
+```motion
+woman-v4: ဈေးဝယ်မယ်! (happy)
+```
+````
+
+**On-call in the server room.** Other themes make another mood.
+
+````text
+## ည ၂ နာရီ
+@place server-room
+@theme night
+
+```motion
+man-v4: Server ကျပြီ! (scared)
+```
+````
 
 ## Themes, patterns, styles and fonts
 

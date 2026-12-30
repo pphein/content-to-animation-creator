@@ -1,6 +1,7 @@
 // Pictures of animals, food and things around us, such as a dinosaur or an orange.
 // They keep their own colors on every theme. Each fits a box from -100 to 100.
 // This file does not import the other drawings, so it can be loaded first.
+import { styledDot } from './comic.js';
 import { INK } from './motion-bright.js';
 import { curve } from './motion-figure.js';
 import { TAU, at, box, dot, line, shape, wave } from './motion-parts.js';
@@ -49,7 +50,7 @@ export const THINGS = {
     for (const n of [-1, 1]) { curve(ctx, n * 34, -52, 26, n > 0 ? Math.PI * 1.05 : Math.PI * 1.35, n > 0 ? Math.PI * 1.65 : Math.PI * 1.95, 12, '#A08060'); oval(ctx, n * 56, -14, 24, 10, '#E3D5C0', n * 0.35); }
     oval(ctx, 0, 0, 42, 52, '#F6EEDF'); oval(ctx, 0, 30 + chew, 26, 22, '#E9C9B4');
     shape(ctx, [[-10, 48 + chew], [10, 48 + chew], [0, 84 + chew]], '#CDBDA4');
-    for (const n of [-1, 1]) { dot(ctx, n * 18, -8, 6, INK); oval(ctx, n * 8, 24 + chew, 2.6, 3.6, INK); }
+    for (const n of [-1, 1]) { if (!styledDot(ctx, n * 18, -8, 6)) dot(ctx, n * 18, -8, 6, INK); oval(ctx, n * 8, 24 + chew, 2.6, 3.6, INK); }
     curve(ctx, 0, 30 + chew, 9, 0.4, Math.PI - 0.4, 3.4, INK);
   },
   zebra(ctx, t) {
@@ -59,7 +60,7 @@ export const THINGS = {
     for (const y of [-34, -12, 10]) for (const n of [-1, 1]) shape(ctx, [[n * 41, y - 7], [n * 41, y + 7], [n * 16, y + 2]], INK);
     shape(ctx, [[-10, -60], [10, -60], [0, -26]], INK); for (const x of [-10, 0, 10]) line(ctx, [[x, -58], [x * 1.4, -80]], 9, INK);
     oval(ctx, 0, 54, 38, 27, '#6B6474');
-    for (const n of [-1, 1]) { dot(ctx, n * 20, -2, 6.5, INK); dot(ctx, n * 20 + 2, -4, 2, '#FFFFFF'); oval(ctx, n * 13, 48, 3.6, 5, INK); }
+    for (const n of [-1, 1]) { if (!styledDot(ctx, n * 20, -2, 6.5)) { dot(ctx, n * 20, -2, 6.5, INK); dot(ctx, n * 20 + 2, -4, 2, '#FFFFFF'); } oval(ctx, n * 13, 48, 3.6, 5, INK); }
     curve(ctx, 0, 56, 13, 0.4, Math.PI - 0.4, 3.6, INK);
   },
   snake(ctx, t) {

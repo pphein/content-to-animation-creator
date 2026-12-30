@@ -18,12 +18,14 @@ Script ထဲမှာ ထည့်လို့ရသမျှ အားလု�
 - [Code](#code)
 - [လှုပ်ရှားတဲ့ပုံများ](#moving-drawings)
 - [လုပ်ဆောင်ချက်များ](#actions)
+- [ကာတွန်းများ](#cartoons)
 - [စကားပြောခန်း](#dialogue)
 - [ပုံကြမ်းများ (diagram)](#diagrams)
 - [ဓာတ်ပုံများ](#pictures)
 - [စီးပွားရေးနဲ့ trend များ](#business-and-trends)
 - [ခေါင်းစဉ်များ](#topics)
 - [ဘောလုံး](#football)
+- [နောက်ခံများ](#backgrounds)
 - [Theme, pattern, style နဲ့ font များ](#themes-patterns-styles-and-fonts)
 - [Transition နဲ့ season များ](#transitions-and-seasons)
 - [Template များ](#templates)
@@ -204,6 +206,7 @@ Script ထဲမှာ စာကြောင်းအစတွင် `/` ဒါ�
 | `@theme` | ဒီ scene ရဲ့ အရောင်များ | `@theme` |
 | `@background` | ဒီ scene အတွက် ကြိုက်တဲ့အရောင် | `@background #0E4430` |
 | `@pattern` | ဒီ scene ရဲ့ နောက်ခံ pattern | `@pattern` |
+| `@place` | ဒီ scene နောက်က ပန်းချီနေရာ၊ ဥပမာ စာသင်ခန်း | `@place` |
 | `@style` | ဒီ scene ရဲ့ style | `@style` |
 | `@transition` | ဒီ scene ဘယ်လို ဝင်လာမလဲ | `@transition` |
 | `@season` | ဒီ scene နောက်မှာ နှင်း၊ မီးပုံး၊ အသည်း ဒါမှမဟုတ် confetti | `@season` |
@@ -494,6 +497,42 @@ cow: နွား (sound)
 - :duck:(sound) ဘဲ
 - 🐸(sound) ဖား
 - :snake: မြွေ
+````
+
+**2D ဒီဇိုင်း (The 2D design)။** ဘယ်ပုံနာမည်နောက်မှာမဆို -v2 ရေးပါ။ Sticker လို အနားသတ်မျဉ်း၊ အရိပ်နဲ့ အဖြူရောင်အနား ပါလာမယ်။ စာနဲ့ အကွက်ထဲမှာလည်း :rocket-v2: လို ရေးလို့ရတယ်။
+
+````text
+```motion
+dog-v2: ခွေးလေး
+rocket-v2: Launch
+```
+````
+
+**2D ဒီဇိုင်းနဲ့ လုပ်ဆောင်ချက်များ (Actions in the 2D design)။** ဇာတ်ကောင်နောက်မှာ ဒါမှမဟုတ် လုပ်ဆောင်ချက်နောက်မှာ -v2 ရေးပါ။ Dialogue မှာတော့ girl-v2 Su လို ဇာတ်ကောင်နောက်မှာ ရေးပါ။
+
+````text
+```motion
+girl-v2 typing: Su
+bear playing guitar-v2: Toddy
+```
+````
+
+**Anime ဒီဇိုင်း (The anime design)။** -v3 ရေးပါ။ မျက်လုံးကြီးကြီး တောက်တောက်၊ ဆံပင်အမျှင်လေးတွေ၊ မျဉ်းပါးပါးနဲ့ အရိပ်ပြတ်ပြတ် ပါလာမယ်။ -v2 ရေးလို့ရတဲ့ နေရာတိုင်းမှာ ရေးလို့ရတယ်။
+
+````text
+```motion
+girl-v3 typing: Su
+lion-v3: ခြင်္သေ့
+```
+````
+
+**Comic ဒီဇိုင်း (The comic design)။** Comic စာအုပ်ထဲကလို လူနဲ့ အရောင်များအတွက် -v4 ရေးပါ။ Cartoons tab မှာ ကြည့်ပါ။
+
+````text
+```motion
+man-v4: ကိုကို
+woman-v4 reading: စုစု
+```
 ````
 
 **Flashcard ထဲမှာ (In a flashcard)။** ဒီနာမည်တွေထဲက ဘယ်ဟာမဆို သူ့ပုံကို ပြပါတယ်။
@@ -1078,6 +1117,7 @@ happy: သိသွားပြီ
 | နာမည် | ဘာမြင်ရလဲ |
 |---|---|
 | `person` | လက်ပြတယ်။ User၊ customer ဒါမှမဟုတ် developer |
+| `woman` | လက်ပြတယ်။ အသုံးပြုသူ၊ ဖောက်သည်၊ နှုတ်ဆက်ခြင်း |
 | `people` | အချင်းချင်း စကားပြောတယ်။ User များ၊ အဖွဲ့ |
 | `computer` | Code ရိုက်တယ်။ Client၊ browser ဒါမှမဟုတ် developer ရဲ့ စက် |
 | `system` | Data ဖလှယ်တဲ့ အစိတ်အပိုင်းတွေနဲ့ ဂီယာ။ Architecture၊ service |
@@ -2041,6 +2081,20 @@ happy: သိသွားပြီ
 | `galatasaray` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
 | `fenerbahce` | အသင်းအရောင်နဲ့ ကိုယ်တိုင်ဆွဲထားတဲ့ badge။ ဥရောပဘောလုံး |
 
+**2D ပုံများ (v2)**
+
+| နာမည် | ဘာမြင်ရလဲ |
+|---|---|
+| `bunny-v2` | လည်စည်းပတ်ထားတဲ့ 2D ကာတွန်း ယုန်လေးက ခုန်ပြီး မုန်လာဥနီ ကိုင်ထားတယ်။ ပုံပြင်၊ ကလေး |
+| `person-v2` | Hoodie ဝတ်ထားတဲ့ 2D ကာတွန်း လူတစ်ယောက်က လက်ပြတယ်၊ ခေါင်းကနေ ခြေထောက်အထိ။ အသုံးပြုသူ၊ နှုတ်ဆက်ခြင်း |
+
+**Anime ပုံများ (v3)**
+
+| နာမည် | ဘာမြင်ရလဲ |
+|---|---|
+| `bunny-v3` | မျက်လုံးကြီးကြီး တောက်တောက်နဲ့ ဖဲကြိုးဝတ် anime ယုန်လေးက ပျော်ပြီး ခုန်တယ်။ ပုံပြင်၊ ကလေး |
+| `person-v3` | Anime လူတစ်ယောက်က လက်ပြတယ်၊ ဆံပင်နဲ့ လည်စည်း လေထဲ လွင့်နေတယ်။ ပုံပြင်၊ နှုတ်ဆက်ခြင်း |
+
 </details>
 
 <a id="actions"></a>
@@ -2131,6 +2185,79 @@ man reading: ည
 `typing`, `using phone`, `calling`, `watching facebook`, `watching youtube`, `watching tv`, `gaming`, `reading`, `writing`, `cooking`, `drinking`, `shopping`, `sweeping`, `walking`, `running`, `cycling`, `driving`, `swimming`, `jumping`, `exercise`, `playing football`, `playing`, `playing guitar`, `singing`, `presenting`, `painting`, `planting tree`, `digging`, `fishing`, `meditating`, `praying`, `taking photo`, `paying`, `traveling`, `climbing`, `playing basketball`, `playing tennis`, `yoga`, `skating`, `sewing`, `ironing`, `carrying`, `waiting`, `celebrating`, `listening to music`, `donating`, `weighing`, `hammering`, `riding motorbike`, `watching football`, `playing piano`, `playing drums`, `playing violin`, `playing flute`, `playing volleyball`, `playing chess`, `reading newspaper`, `writing on whiteboard`, `recording video`, `taking photo with camera`, `recording podcast`, `listening to radio`, `riding horse`, `flying drone`, `brainstorming`, `signing contract`, `unboxing`, `going live`, `welcoming`, `packing order`, `helping customer`, `cutting ribbon`, `planning`, `posting online`, `hiring`, `answering pager`, `fixing server`, `watching dashboard`, `deploying app`, `plugging cable`, `building platform`, `raising hand`, `showing card`, `repeating words`, `shooting ball`, `dribbling`, `passing ball`, `heading ball`, `overhead kick`, `saving goal`, `taking penalty`, `taking free kick`, `tackling`, `throwing in`, `juggling ball`, `celebrating goal`, `lifting trophy`, `showing yellow card`, `showing red card`, `blowing whistle`, `waving scarf`, `watching laptop`, `watching computer`, `watching tablet`, `watching phone`, `typing computer`, `typing tablet`, `playing game on laptop`, `playing game on computer`, `playing game on tablet`, `playing game on phone`, `reading on laptop`, `reading on computer`, `reading on tablet`, `reading on phone`, `video call on laptop`, `video call on computer`, `video call on tablet`, `video call on phone`, `studying on laptop`, `studying on computer`, `studying on tablet`, `studying on phone`, `brushing teeth`, `washing hands`, `eating`, `peekaboo`, `clapping`, `dance`, `sleeping`, `happy`, `sad`, `angry`, `surprised`, `laughing`, `crying`, `thinking`, `confused`, `scared`
 
 </details>
+
+<a id="cartoons"></a>
+
+## ကာတွန်းများ
+
+Comic စာအုပ်ထဲကလို လူ၊ တိရစ္ဆာန်နဲ့ ပစ္စည်းများ: ကိုယ့် theme ရဲ့ အရောင်ပြား၊ အရိပ်ပြတ်ပြတ်နဲ့ လွတ်လပ်တဲ့ ဆံပင်။ Motion block၊ လုပ်ဆောင်ချက်၊ dialogue နဲ့ စာထဲမှာ ဘယ်နာမည်နောက်မှာမဆို -v4 ရေးပါ။
+
+**ဇာတ်ကောင် နှစ်ယောက် (Two characters)။** ဘယ်ပုံ၊ ဘယ်ဇာတ်ကောင် နာမည်နောက်မှာမဆို -v4 ရေးပါ။
+
+````text
+```motion
+boss-v4: ကိုအောင်
+woman-v4: စုစု
+```
+````
+
+**ကာတွန်းတွေ စကားပြောတယ် (Cartoons talk)။** ဇာတ်ကောင်နောက်မှာ -v4 ရေးပါ။ ခံစားချက်နဲ့ လုပ်ဆောင်ချက်တွေ ပုံမှန်အတိုင်း သုံးလို့ရတယ်။
+
+````text
+```dialogue
+developer-v4 Aung (think): Deploy လုပ်ပြီးပြီလား?
+woman-v4 Su (happy): ပြီးပြီ!
+Aung (laugh): ကောင်းတယ်!
+```
+````
+
+**ကာတွန်း လုပ်ဆောင်ချက်များ (Cartoon actions)။** ဇာတ်ကောင်နောက်မှာ ဒါမှမဟုတ် လုပ်ဆောင်ချက်နောက်မှာ။
+
+````text
+```motion
+girl-v4 typing: စာရေး
+man playing guitar-v4: ဂစ်တာ
+```
+````
+
+**ကာတွန်း ခံစားချက်များ (Cartoon feelings)။** လူတစ်ယောက်နဲ့ ဇာတ်လမ်းတိုလေး။
+
+````text
+```motion
+surprised-v4: အလို!
+angry-v4: စိတ်ဆိုး
+happy-v4: ပျော်ပြီ
+```
+````
+
+**မြှားပါတဲ့ အဆင့်များ (Steps with arrows)။** လူနဲ့ ပစ္စည်းတွေ အတူတူ။
+
+````text
+```motion
+man-v4 typing: User -> server-v4: API
+server-v4: API -> database-v4: Data
+```
+````
+
+**ကာတွန်း တိရစ္ဆာန်များ (Cartoon animals)။** တိရစ္ဆာန်အားလုံးမှာလည်း ဒီဒီဇိုင်း ရှိတယ်။
+
+````text
+```motion
+dog-v4: ခွေးလေး
+cat-v4: ကြောင်လေး
+lion-v4: ခြင်္သေ့
+```
+````
+
+**စာရင်းထဲက ကာတွန်းများ (Cartoons in a list)။** ဘယ်စာထဲမှာမဆို colon နှစ်ခုကြားမှာ ရေးပါ။
+
+````text
+## မနက်ခင်း
+
+- :mug-v4: ကော်ဖီ
+- :bus-v4: ဘတ်စ်ကား
+- :laptop-v4: အလုပ်
+````
 
 <a id="dialogue"></a>
 
@@ -3480,6 +3607,85 @@ possession: 58% = ဘောလုံးပိုင်ဆိုင်မှု
 | Trophies and awards | `champions` | leaguetrophy, domesticcup, goldenboot, footballer liftingtrophy | The champions |
 | Transfers and news | `europa` | footballshirt, commentator, footballmanager signingcontract, substitution | Transfer news |
 | Quiz for fans | `derby` | footballfan, footballfan wavingscarf, penaltyshootout, goalkeeper savinggoal | Football quiz |
+
+<a id="backgrounds"></a>
+
+## နောက်ခံများ
+
+Scene တွေရဲ့ နောက်က ပန်းချီနေရာများ၊ ကိုယ့် theme အရောင်တွေနဲ့။ ဗီဒီယိုတစ်ခုလုံးအတွက် Design ထဲက Place ကို ရွေးပါ။ Scene တစ်ခုတည်းအတွက် ခေါင်းစဉ်အောက်မှာ @place ရေးပါ။ Pattern အစား နေရာကို သုံးတယ်။
+
+| နာမည် | ပုံပန်း | ဘယ်အတွက် ကောင်းလဲ |
+|---|---|---|
+| `none` | None | Pattern ပဲ |
+| `classroom` | Classroom | သင်ခန်းစာ၊ ကျောင်း၊ အင်္ဂလိပ်စာသင်ခြင်း |
+| `office` | Office | အလုပ်၊ အစည်းအဝေး၊ စီးပွားရေး |
+| `home` | Living room | နေ့စဉ်ဘဝ၊ မိသားစု၊ အနားယူခြင်း |
+| `bedroom` | Bedroom | အိပ်စက်ခြင်း၊ မနက်နဲ့ ည အလေ့အကျင့် |
+| `kitchen` | Kitchen | ချက်ပြုတ်ခြင်း၊ အစားအသောက်၊ မိသားစု |
+| `cafe` | Café | သူငယ်ချင်းစကားဝိုင်း၊ နားချိန် |
+| `coffee-shop` | Coffee shop | လမ်းဘက်က မြင်ရတဲ့ ကော်ဖီဆိုင် |
+| `tea-shop` | Tea shop | လမ်းဘေး လက်ဖက်ရည်ဝိုင်း |
+| `restaurant` | Restaurant | ညစာ၊ မီနူး၊ ချိန်းတွေ့ခြင်း |
+| `bar` | Bar | ညနေခင်း၊ ဂီတ၊ သူငယ်ချင်းတွေ့ဆုံခြင်း |
+| `shopping-center` | Shopping center | ဆိုင်များ၊ လျှော့စျေး၊ ပစ္စည်းအသစ် |
+| `supermarket` | Supermarket | ဈေးနှုန်း၊ ဝယ်စရာစာရင်း၊ ကုန်ပစ္စည်း |
+| `market` | Market | အသီးအရွက်၊ လုပ်ငန်းငယ် |
+| `library` | Library | စာအုပ်၊ လေ့လာခြင်း၊ အဓိပ္ပာယ်ရှင်းချက် |
+| `hospital` | Hospital | ကျန်းမာရေး၊ ဆရာဝန်၊ စောင့်ရှောက်မှု |
+| `gym` | Gym | အားကစား၊ လေ့ကျင့်ခန်း၊ အလေ့အကျင့် |
+| `airport` | Airport | ခရီးသွား၊ လေယာဉ်၊ နှုတ်ဆက်ခြင်း |
+| `street` | Street | အလုပ်သွားလမ်း၊ မြို့၊ သတင်း |
+| `park` | Park | ကျန်းမာရေး၊ ပိတ်ရက်၊ ကလေး |
+| `beach` | Beach | အားလပ်ရက်၊ ခရီးသွား၊ နွေရာသီ |
+| `server-room` | Server room | Server၊ DevOps၊ on-call |
+| `stadium` | Stadium | ပွဲနေ့နဲ့ ရလဒ်များ |
+
+**စာသင်ခန်းထဲက သင်ခန်းစာ (A lesson in a classroom)။** ခေါင်းစဉ်အောက်မှာ @place ရေးပါ။ အရောင်တွေက ကိုယ့် theme အရောင်တွေပါ။
+
+````text
+## စာသင်ချိန်
+@place classroom
+
+```motion
+man-v4: ဆရာ
+woman-v4: ဆရာမ
+```
+````
+
+**ကော်ဖီဆိုင်က စကားဝိုင်း (A talk in a café)။** ကာတွန်းနဲ့ နေရာ တွဲသုံးရင် ဇာတ်လမ်းဖြစ်တယ်။
+
+````text
+## နားချိန်
+@place cafe
+
+```dialogue
+man-v4 Aung (think): ကော်ဖီ သောက်မလား?
+woman-v4 Su (happy): သောက်မယ်!
+```
+````
+
+**ရှော့ပင်းစင်တာက လျှော့စျေး (A sale in the shopping center)။** ဆိုင်နဲ့ ပရိုမိုးရှင်းအတွက်။ @place mall လို့လည်း ရေးလို့ရတယ်။
+
+````text
+## ၅၀% လျှော့စျေး
+@place shopping-center
+
+```motion
+woman-v4: ဈေးဝယ်မယ်! (happy)
+```
+````
+
+**Server ခန်းထဲက on-call (On-call in the server room)။** တခြား theme နဲ့ဆို ခံစားချက် ပြောင်းသွားတယ်။
+
+````text
+## ည ၂ နာရီ
+@place server-room
+@theme night
+
+```motion
+man-v4: Server ကျပြီ! (scared)
+```
+````
 
 <a id="themes-patterns-styles-and-fonts"></a>
 

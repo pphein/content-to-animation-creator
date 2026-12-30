@@ -5,7 +5,7 @@ import { BUSINESS, CHART_KINDS } from './business.js';
 import { CHAT_STYLES } from './chat-styles.js';
 import { PICTURE_MODES, pictureNames } from './pictures.js';
 import { FEELINGS, SPEAKERS, dialogueVisual } from './cast.js';
-import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, SAY_ACTION, STYLE_USE, FONT_USE, SEASON_USE, TRANSITION_USE, THEME_USE } from './guide.js';
+import { COLOR_MEANING, LANGUAGES, MOTION_USE, PATTERN_USE, PLACE_USE, SAY_ACTION, STYLE_USE, FONT_USE, SEASON_USE, TRANSITION_USE, THEME_USE } from './guide.js';
 import { ICONS } from './icons.js';
 import { CODE_SIZE } from './look.js';
 import { COLORS } from './markup.js';
@@ -13,7 +13,7 @@ import { HAIR, HATS, MOODS, OWN, SPEEDS, TENSES } from './lesson.js';
 import { ANIMAL_SOUNDS, soundOf } from './animal-sounds.js';
 import { METHODS, STATUS, VALUES } from './motion-values.js';
 import { WORDS } from './motion-words.js';
-import { DEEDS, DOERS, MOTIONS, isPerson, motionFor } from './motion.js';
+import { DEEDS, DOERS, MOTIONS, isPerson, motionFor as find, designOf } from './motion.js';
 
 const PICTURES = new RegExp(`^(motion|dialogue?|flow|sequence|array|mermaid|picture|${BUSINESS.join('|')})$`);
 const FENCE = /^\s*(`{3,}|~{3,})\s*([^\s{]*)/;
@@ -82,7 +82,7 @@ const LINES = [
 ];
 const SETTINGS = [
   ['theme', 'Colors of this scene', '@theme |', true], ['background', 'Any color for this scene', '@background #0E4430'],
-  ['pattern', 'Background pattern of this scene', '@pattern |', true], ['style', 'Look of this scene', '@style |', true], ['transition', 'How this scene comes in', '@transition |', true], ['season', 'Snow, lanterns, hearts or confetti behind this scene', '@season |', true], ['font', 'Font of this scene, or of the next block in a group', '@font |', true],
+  ['pattern', 'Background pattern of this scene', '@pattern |', true], ['place', 'A painted place behind this scene, such as a classroom', '@place |', true], ['style', 'Look of this scene', '@style |', true], ['transition', 'How this scene comes in', '@transition |', true], ['season', 'Snow, lanterns, hearts or confetti behind this scene', '@season |', true], ['font', 'Font of this scene, or of the next block in a group', '@font |', true],
   ['time', 'How long this scene lasts, in seconds', '@time |', true], ['wait', 'A pause before the next block in a group, in seconds', '@wait |', true],
   ['group', 'Several blocks in one scene', '@group\n\n- |\n\n@end'], ['end', 'The end of a group', '@end'], ['view', 'The next block is shown, not read aloud', '@view\n|'],
 ];
@@ -151,7 +151,12 @@ const WRITTEN = [...DEEDS.map((d) => [say(d), d]), ['typing laptop', 'typing'], 
 // "typing on computer" and "typing computer" are the same.
 const short = (s) => s.replace(/\b(on|with|the|a|to) /g, '');
 
+const designs = (n) => [['v2', '2D design'], ['v3', 'Anime design'], ['v4', 'Comic design']].filter(([v]) => v.endsWith(n));
+const motionFor = (text) => find(designOf(text)[0]);
 function drawings(q) {
+  // "dog-v2" or "girl typing-v": the same ones in the other designs.
+  const second = /^(.*[^\s-])\s*-v([234]?)$/.exec(q);
+  if (second) return drawings(second[1]).filter((i) => !i.more && !/v[23]$/.test(i.label)).flatMap((i) => designs(second[2]).map(([v, note]) => ({ ...i, label: `${i.label}-${v}`, note: `${note}. ${i.note}`, insert: `${i.label}-${v}: ` })));
   const [first, ...rest] = q.split(' ');
   if (DOERS.includes(first) && rest.length) {
     const typed = rest.join(' ');
@@ -216,8 +221,8 @@ export function suggest(text, caret) {
       const r = result(m[1], rank(SHORTCUTS['@'], m[2].toLowerCase()));
       return r && { ...r, pick: 0 };
     }
-    if ((m = /^\s*@(theme|pattern|style|transition|font|season)\s+([a-z0-9.-]*)$/i.exec(before)) && !after.trim()) {
-      const uses = { theme: THEME_USE, pattern: PATTERN_USE, style: STYLE_USE, transition: TRANSITION_USE, font: FONT_USE, season: SEASON_USE }[m[1].toLowerCase()];
+    if ((m = /^\s*@(theme|pattern|place|style|transition|font|season)\s+([a-z0-9.-]*)$/i.exec(before)) && !after.trim()) {
+      const uses = { theme: THEME_USE, pattern: PATTERN_USE, place: PLACE_USE, style: STYLE_USE, transition: TRANSITION_USE, font: FONT_USE, season: SEASON_USE }[m[1].toLowerCase()];
       return result(m[2], rank(Object.entries(uses).map(([label, note]) => ({ label, note, insert: label })), m[2].toLowerCase()));
     }
     if ((m = /^\s*@time\s+(\d*)$/i.exec(before)) && !after.trim()) {
@@ -348,7 +353,8 @@ export function suggest(text, caret) {
   if ((m = /:([a-z0-9-]+):\s*\((s?o?u?n?d?)$/i.exec(before)) && 'sound'.startsWith(m[2].toLowerCase()) && soundOf(m[1].toLowerCase())) return result(m[2], [{ label: 'sound', note: `Sound: ${ANIMAL_SOUNDS[soundOf(m[1].toLowerCase())]}`, insert: 'sound)' }]);
   // Icons and colors work in any text.
   if ((m = /(?:^|[^\w:]):([a-z][a-z0-9-]*)$/.exec(before))) {
-    const items = rank([...Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: `:${label}:` })), ...MOTIONS.map((name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : markFor(name))).map((label) => ({ label, note: 'Drawing', insert: `:${label}:` }))], m[1]);
+    const second = /^(.+)-v([234]?)$/.exec(m[1]); // ":dog-v"
+    const items = second ? rank(MOTIONS.filter((name) => !/v[23]$/.test(name)).flatMap((name) => designs(second[2]).map(([v, note]) => ({ label: `${markFor(name)}-${v}`, note, insert: `:${markFor(name)}-${v}:` }))), second[1]) : rank([...Object.keys(ICONS).map((label) => ({ label, note: '', icon: ICONS[label], insert: `:${label}:` })), ...MOTIONS.map((name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : markFor(name))).map((label) => ({ label, note: 'Drawing', insert: `:${label}:` }))], m[1]);
     const r = result(`:${m[1]}`, items, { eat: after.startsWith(':') ? 1 : 0 });
     return r && { ...r, pick: 0 };
   }

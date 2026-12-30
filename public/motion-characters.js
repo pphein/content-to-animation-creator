@@ -1,11 +1,14 @@
 // Characters for stories and short videos: one at a time, showing a feeling,
 // and several in one drawing. Same rules as motion.js.
+import { IRIS, eye } from './anime.js';
+import { comicGlasses, styledDot } from './comic.js';
 import { TAU, at, box, dot, during, faded, line, ring, shape, smooth, wave, words } from './motion-parts.js';
 import { body, bubble, character, curve, drop, face, heart, say, stride, tints, drawHead, solo, extras, hairBack } from './motion-figure.js';
 
 // ---- things to wear, drawn around the middle of the head ----
 
 const glasses = (ctx, color) => {
+  if (ctx.comic?.raw) { comicGlasses(ctx); return; }
   for (const s of [-1, 1]) ring(ctx, s * 13, 3, 10.5, 3.4, color);
   line(ctx, [[-3, 2], [3, 2]], 3.4, color);
 };
@@ -181,11 +184,13 @@ export const CHARACTERS = {
     // Looks at the watch and taps a finger.
     const look = every(t, 4.4, 1, 3.4);
     character(ctx, t, c, { act, shirt: tints(c).dark, hair: 'parted', mood: look > 0.5 ? 'flat' : 'smile', left: [-58 + 40 * look, 62 - 18 * look], chest: ({ white }) => {
-      ctx.strokeStyle = c.line;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-46, 0, 92, 93, [34, 34, 12, 12]);
-      ctx.stroke();
+      if (!ctx.comic?.raw) {
+        ctx.strokeStyle = c.line;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-46, 0, 92, 93, [34, 34, 12, 12]);
+        ctx.stroke();
+      }
       shape(ctx, [[-19, 1], [19, 1], [0, 66]], white);
       tie(ctx, c.tones.red);
     } });
@@ -474,11 +479,14 @@ export const CHARACTERS = {
     ctx.fill();
     const lid = t % 3.4 > 3.15 ? 0.12 : 1;
     for (const s of [-1, 1]) {
-      ctx.fillStyle = c.bg;
-      ctx.beginPath();
-      ctx.ellipse(s * 21, -26, 9, 11 * lid, 0, 0, TAU);
-      ctx.fill();
-      if (lid === 1) dot(ctx, s * 21 + 3, -30, 3.4, c.text);
+      if (ctx.anime?.raw) ctx.anime.raw(() => eye(ctx, s * 21, -25, 11.5, 14, s, lid, IRIS.green, wave(t, 5)));
+      else if (lid !== 1 || !styledDot(ctx, s * 21, -25, 7.6)) {
+        ctx.fillStyle = c.bg;
+        ctx.beginPath();
+        ctx.ellipse(s * 21, -26, 9, 11 * lid, 0, 0, TAU);
+        ctx.fill();
+      }
+      if (lid === 1 && !ctx.anime?.raw && !ctx.comic?.raw) dot(ctx, s * 21 + 3, -30, 3.4, c.text);
       curve(ctx, s * 7, -4, 7, 0.2, Math.PI - 0.2, 3.4, c.bg);
       for (const y of [-10, -1]) line(ctx, [[s * 34, y], [s * 66, y + (y + 5) * 0.8]], 2.6, c.text);
     }
@@ -512,7 +520,8 @@ export const CHARACTERS = {
       ctx.rotate(-s * (0.16 + 0.05 * wave(t, 0.5)));
       box(ctx, -13, -4, 26, 58, 13, hair);
       ctx.restore();
-      dot(ctx, s * 18, -34 + y, 6.5, c.bg);
+      if (ctx.anime?.raw) ctx.anime.raw(() => eye(ctx, s * 18, -36 + y, 10, 12.5, s, t % 3.4 > 3.2 ? 0 : 1, IRIS.amber, wave(t, 5)));
+      else if (!styledDot(ctx, s * 18, -35 + y, 6.6)) dot(ctx, s * 18, -34 + y, 6.5, c.bg);
     }
     ctx.fillStyle = white;
     ctx.beginPath();

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isPicture } from '../public/markup.js';
 import { MOTION_USE, SAY_ACTION } from '../public/guide.js';
 import { instructions } from '../public/guide.js';
 import { isSign } from '../public/motion-signs.js';
@@ -121,4 +122,36 @@ test('arrows connect moving drawings', () => {
   assert.match(block('server -> unicorn').warnings[0], /"unicorn"/);
   assert.deepEqual(block('script: a -> b').visual.items, [{ name: 'script', label: 'a -> b' }]); // only a label
   assert.equal(block('server\ndatabase').visual.links, undefined);
+});
+
+test('other versions are written with -v2 and -v3, also in text', () => {
+  for (const [said, name] of [['bunny-v2', 'bunnyv2'], ['Person v2', 'personv2'], ['rabbit-v2', 'bunnyv2'], ['bunny-v3', 'bunnyv3'], ['Person v3', 'personv3'], ['bunny', 'bunny'], ['person', 'person']]) assert.equal(motionFor(said), name, said);
+  for (const name of ['bunny-v2', 'person-v2', 'bunny-v3', 'person-v3']) assert.ok(isPicture(name), name);
+});
+
+for (const v of ['v2', 'v3', 'v4']) test(`every drawing and action has a design with -${v}`, () => {
+  const one = (text) => { const [s] = parse(`\`\`\`motion\n${text}\n\`\`\``); assert.deepEqual(s.warnings, [], text); return s.visual.items[0]; };
+  for (const name of MOTIONS.filter((n) => !/v[23]$/.test(n))) {
+    assert.ok(isPicture(`${name}-${v}`), name);
+    const said = SAY_ACTION[name] ?? name;
+    if (v !== 'v4' && ['bunny', 'person'].includes(name)) assert.equal(one(`${said}-${v}: A`).name, `${name}${v}`);
+    else { const { design, ...rest } = one(`${said}-${v}: A`); assert.equal(design, v, name); assert.deepEqual(rest, one(`${said}: A`), name); }
+  }
+  for (const text of [`girl-${v} typing: Su`, `girl typing-${v}: Su`, `girl typing ${v}: Su`]) assert.deepEqual(one(text), { name: 'girl typing', label: 'Su', design: v }, text);
+  assert.deepEqual(one(`scoreboard-${v}: Arsenal 2 - 1 Chelsea (red)`).values.score, [2, 1]);
+  assert.equal(one(`🐍-${v}: Cobra (sound)`).sound, true);
+  assert.ok(isPicture(`rocket-${v}`) && !isPicture(`nothing-${v}`) && !isPicture(v));
+  assert.equal(one(`server: ${v}`).design, undefined, 'a label stays a label');
+  assert.equal(parse(`\`\`\`motion\ndog-${v}: A -> cat: B\ndog-${v}: A -> bird: C\ndog: A\n\`\`\``)[0].visual.items.length, 4);
+  const [{ visual }] = parse(`\`\`\`dialogue\ngirl-${v} Su (typing): Hi\nboy Aung: Hello\nSu: Bye\n\`\`\``);
+  assert.deepEqual(visual.cast.map((s) => [s.kind, s.name, s.design]), [['girl', 'Su', v], ['boy', 'Aung', undefined]]);
+});
+
+test('the man and the woman can have a feeling, in every design', () => {
+  for (const [line, name] of [['man', 'person'], ['man-v4', 'person'], ['woman-v4', 'woman'], ['woman', 'woman']]) {
+    const [scene] = parse('```motion\n' + line + ': Hello (scared)\n```');
+    assert.deepEqual(scene.warnings, []);
+    const [item] = scene.visual.items;
+    assert.deepEqual([item.name, item.label, item.mood], [name, 'Hello', 'scared']);
+  }
 });

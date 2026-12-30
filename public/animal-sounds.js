@@ -189,7 +189,7 @@ export const ANIMAL_SOUNDS = Object.fromEntries(Object.entries(ANIMALS).map(([na
 const MARK = '--sound';
 export const silent = (icon) => (icon.endsWith(MARK) ? icon.slice(0, -MARK.length) : icon);
 // "cat", "cat-pic" → the animal, or undefined.
-const animal = (icon) => [icon.replace(/-pic$/, '').replace(/-/g, '')].find((name) => Object.hasOwn(ANIMALS, name));
+const animal = (icon) => [icon.replace(/-(pic|v[234])$/, '').replace(/-/g, '')].find((name) => Object.hasOwn(ANIMALS, name));
 
 const BY_EMOJI = new Map(Object.entries(ANIMALS).flatMap(([name, [emoji]]) => [...emoji].map((e) => [e, name])));
 const EMOJI = `(?:${[...BY_EMOJI.keys()].join('|')})`;

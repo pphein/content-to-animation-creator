@@ -6,7 +6,7 @@ import { FONTS, loadFonts } from './fonts.js';
 import { EVENTS, SEASON_GROUPS } from './season-events.js';
 import { SEASONS } from './season.js';
 import { TRANSITIONS } from './transitions.js';
-import { DEFAULT_LOOK, PATTERNS, SHAPES, STYLES, THEMES, resolveLook } from './look.js';
+import { DEFAULT_LOOK, PATTERNS, PLACES, SHAPES, STYLES, THEMES, resolveLook } from './look.js';
 import { ICONS, ICON_GROUPS } from './icons.js';
 import { COLORS, plain } from './markup.js';
 import { FORMS, LIMITS, OWN, SPEEDS, TENSES, readOwn, rowsIn, sample, sentenceFor, textOf, HAIR, HATS, MOODS } from './lesson.js';
@@ -168,6 +168,10 @@ const DRAWING_USES = [
   { title: 'In a motion block', note: 'One drawing on each line, without colons around the name.', text: '```motion\ndinosaur: ဒိုင်နိုဆော\nwhale: ဝေလငါး\nbee: ပျား\n```' },
   { title: 'An animal with its sound', note: 'Animals are silent. Write (sound) after one, and it is heard when it appears.', text: '```motion\nsnake: မြွေ\ncow: နွား (sound)\n```' },
   { title: 'Sounds in a list or text', note: 'Write (sound) right after the icon, or after an emoji such as 🐍.', text: '## ဘယ်သူ့ အသံလဲ\n\n- :duck:(sound) ဘဲ\n- 🐸(sound) ဖား\n- :snake: မြွေ' },
+  { title: 'The 2D design', note: 'Write -v2 after the name of any drawing: outlines, shading and a white edge, like a sticker. It works in text and boxes too, as :rocket-v2:.', text: '```motion\ndog-v2: ခွေးလေး\nrocket-v2: Launch\n```' },
+  { title: 'Actions in the 2D design', note: 'Write -v2 after the character or after the action. In a dialogue it goes after the character, as girl-v2 Su.', text: '```motion\ngirl-v2 typing: Su\nbear playing guitar-v2: Toddy\n```' },
+  { title: 'The anime design', note: 'Write -v3 instead: large bright eyes, hair in strands, thin lines and hard shadows. It works everywhere -v2 works.', text: '```motion\ngirl-v3 typing: Su\nlion-v3: ခြင်္သေ့\n```' },
+  { title: 'The comic design', note: 'Write -v4 for the people and colors of a comic. See the Cartoons tab.', text: '```motion\nman-v4: ကိုကို\nwoman-v4 reading: စုစု\n```' },
   { title: 'In a flashcard', note: 'Any of these names shows its picture.', text: '```motion\nflashcard: dinosaur = ဒိုင်နိုဆော, zebra = မြင်းကျား, bee = ပျား\n```' },
 ];
 
@@ -187,6 +191,7 @@ const MOTION_USES = [
 // How an action is written in a script, where that is not its short name.
 export const SAY_ACTION = {
   ...FOOTBALL_SAY,
+  bunnyv2: 'bunny-v2', personv2: 'person-v2', bunnyv3: 'bunny-v3', personv3: 'person-v3',
   ...SIGN_SAY,
   texting: 'using phone', facebook: 'watching facebook', youtube: 'watching youtube', television: 'watching tv', handwash: 'washing hands', brushing: 'brushing teeth', photographing: 'taking photo', motorbike: 'riding motorbike', basketball: 'playing basketball', tennis: 'playing tennis', planting: 'planting tree', listening: 'listening to music',
   typingcomputer: 'typing computer', typingtablet: 'typing tablet', watchinglaptop: 'watching laptop', watchingcomputer: 'watching computer',
@@ -225,6 +230,8 @@ const DIALOGUE_USES = [
 ];
 
 export const MOTION_USE = {
+  bunnyv2: 'A 2D cartoon bunny with a scarf hops and holds a carrot. Stories, children', personv2: 'A 2D cartoon person in a hoodie waves, from head to feet. A user, a greeting',
+  bunnyv3: 'An anime bunny with large bright eyes and a ribbon jumps with joy. Stories, children', personv3: 'An anime person waves, with hair and a scarf in the wind. Stories, a greeting',
   ...FOOTBALL_USE,
   ...PICTURE_USE, ...SIGN_USE,
   orange: 'An orange with a leaf. Fruit, juice', apple: 'A red apple. Fruit, health', banana: 'A yellow banana. Fruit', lemon: 'A lemon. Fruit, sour', grapes: 'A bunch of grapes. Fruit', mango: 'A ripe mango. Fruit, summer', watermelon: 'A slice of watermelon. Fruit, summer', strawberry: 'A strawberry. Fruit, sweet', pineapple: 'A pineapple. Fruit', tomato: 'A tomato. Vegetables, cooking', carrot: 'A carrot. Vegetables', egg: 'An egg. Breakfast, cooking', cup: 'A cup of coffee or tea. Break, morning', umbrella: 'An umbrella. Rain, weather', pencil: 'A pencil. School, writing', hat: 'A straw hat. Clothes, sun', bird: 'A bird flaps its wing. Animals', dinosaur: 'A dinosaur nods and swings its tail. Animals, long ago', chair: 'A chair. Furniture, room', goat: 'A goat chews. Animals, farm', zebra: 'A zebra moves its ears. Animals', snake: 'A snake shows its tongue. Animals', bee: 'A bee flaps its wings. Animals, honey', ant: 'An ant walks. Animals, hard work', ladybug: 'A ladybug opens its wings. Animals, garden', whale: 'A whale blows water. Animals, sea', shark: 'A shark swims. Animals, danger', octopus: 'An octopus waves its arms. Animals, sea, many tasks', crab: 'A crab moves its claws. Animals, beach', snail: 'A snail goes slowly. Animals, slow', dragon: 'A dragon flaps its wings. Stories, New Year', water: 'A glass of water with bubbles. Drinks, health', milk: 'A box of milk. Drinks, breakfast', bread: 'A loaf of bread. Food, breakfast', burger: 'A burger. Food, lunch', mushroom: 'A mushroom with a smile. Food, forest', cactus: 'A cactus in a pot. Plants, desert', sofa: 'A sofa. Furniture, home', lamp: 'A lamp gives light. Furniture, evening',
@@ -280,7 +287,7 @@ export const MOTION_USE = {
   storyarc: 'A face follows the story up to its peak. Plot, climax', clapper: 'A clapperboard closes and the take goes up. Scenes, filming', stage: 'A curtain opens and someone bows. Shows, introductions', campfire: 'A story is told by the fire. Folk tales, memories',
   journey: 'A hero climbs to a flag. Goals, progress, adventure', twist: 'A kind mask hides another face. Plot twists, scams', mystery: 'A door opens and eyes look out. Secrets, horror', treasure: 'A chest opens and gold shines. Rewards, discoveries',
   castle: 'Flags wave and windows light up. Fairy tales, history', night: 'The moon sleeps and a star falls. Bedtime stories, dreams', ending: '“The End” is written. The last scene',
-  boy: 'Throws and catches a ball. A child, a son', girl: 'Holds a balloon. A child, a daughter', mother: 'Rocks a baby. Mothers, care', father: 'Waves. Fathers, uncles, neighbors', grandma: 'Knits. Grandmothers, wisdom', grandpa: 'Leans on a stick. Grandfathers, old teachers',
+  boy: 'Throws and catches a ball. A child, a son', girl: 'Holds a balloon. A child, a daughter', woman: 'Waves. A user, a customer, a greeting', mother: 'Rocks a baby. Mothers, care', father: 'Waves. Fathers, uncles, neighbors', grandma: 'Knits. Grandmothers, wisdom', grandpa: 'Leans on a stick. Grandfathers, old teachers',
   baby: 'Shakes a rattle. Babies, beginnings', student: 'Reads, then raises a hand. Students, graduates', teacher: 'Finishes a sum on the board. Teachers, explanations', boss: 'Looks at the watch. Managers, deadlines', developer: 'Types with headphones on. Programmers',
   doctor: 'Holds a heartbeat chart. Doctors, health', chef: 'Tosses food in a pan. Cooking, recipes', farmer: 'A plant grows. Farming, patience', police: 'Raises a hand to stop. Police, rules', hacker: 'A hooded figure in green code. Attackers, scams',
   hero: 'Flies with a cape. Heroes, solutions', villain: 'Rubs hands under lightning. The bad side, threats', king: 'Lifts a scepter. Kings, history, leaders', queen: 'Waves with a fan. Queens, princesses', robot: 'Looks around and waves. AI, bots, automation',
@@ -348,6 +355,7 @@ export const MOTION_USE = {
 
 const TITLES = {
   ...PICTURE_TITLES, ...SIGN_TITLES, ...FOOTBALL_TITLES,
+  bunnyv2: 'Bunny (v2)', personv2: 'Person (v2)', bunnyv3: 'Bunny (anime)', personv3: 'Person (anime)',
   sentence: 'Sentence: subject, verb, object', stress: 'Word stress', levels: 'Levels A1 to C2', streak: 'Daily streak', plural: 'One and many', correction: 'Correcting a mistake', raisinghand: 'Raising a hand', showingcard: 'Showing cards', repeating: 'Repeating words',
   gitops: 'GitOps', iac: 'Infrastructure as code', bluegreen: 'Blue-green release', canary: 'Canary release', slo: 'SLO', errorbudget: 'Error budget', selfservice: 'Self-service portal', dns: 'DNS', virtualmachines: 'Virtual machines', chaos: 'Chaos engineering', vault: 'Vault for secrets',
   devopsengineer: 'DevOps engineer', sreengineer: 'SRE engineer', platformengineer: 'Platform engineer', sysadmin: 'System engineer', pager: 'Answering a pager', fixingserver: 'Fixing a server', watchingdashboard: 'Watching a dashboard', deploying: 'Deploying an app', pluggingcable: 'Plugging in a cable', buildingplatform: 'Building a platform',
@@ -367,14 +375,34 @@ const TITLES = {
   flyingdrone: 'Flying a drone',
   football: 'Playing football', guitar: 'Playing the guitar', texting: 'Using a phone', facebook: 'Watching Facebook', youtube: 'Watching YouTube', television: 'Watching TV', api: 'API', cpu: 'CPU', devops: 'DevOps', storyarc: 'Story arc', dna: 'DNA', robotarm: 'Robot arm', icecream: 'Ice cream', waterfestival: 'Water festival (Thingyan)' };
 
+const PLACE_USES = [
+  { title: 'A lesson in a classroom', note: 'Write @place under the heading. The colors are the ones of your theme.', text: '## စာသင်ချိန်\n@place classroom\n\n```motion\nman-v4: ဆရာ\nwoman-v4: ဆရာမ\n```' },
+  { title: 'A talk in a café', note: 'Cartoons and a place together tell a story.', text: '## နားချိန်\n@place cafe\n\n```dialogue\nman-v4 Aung (think): ကော်ဖီ သောက်မလား?\nwoman-v4 Su (happy): သောက်မယ်!\n```' },
+  { title: 'A sale in the shopping center', note: 'For shops and offers. You can also write @place mall.', text: '## ၅၀% လျှော့စျေး\n@place shopping-center\n\n```motion\nwoman-v4: ဈေးဝယ်မယ်! (happy)\n```' },
+  { title: 'On-call in the server room', note: 'Other themes make another mood.', text: '## ည ၂ နာရီ\n@place server-room\n@theme night\n\n```motion\nman-v4: Server ကျပြီ! (scared)\n```' },
+];
+
+// The comic design, for the Cartoons tab and the documentation.
+const CARTOON_USES = [
+  { title: 'Two characters', note: 'Write -v4 after the name of any drawing or character.', text: '```motion\nboss-v4: ကိုအောင်\nwoman-v4: စုစု\n```' },
+  { title: 'Cartoons talk', note: 'Write -v4 after the character. Feelings and actions work as usual.', text: '```dialogue\ndeveloper-v4 Aung (think): Deploy လုပ်ပြီးပြီလား?\nwoman-v4 Su (happy): ပြီးပြီ!\nAung (laugh): ကောင်းတယ်!\n```' },
+  { title: 'Cartoon actions', note: 'After the character or after the action.', text: '```motion\ngirl-v4 typing: စာရေး\nman playing guitar-v4: ဂစ်တာ\n```' },
+  { title: 'Cartoon feelings', note: 'A small story with one person.', text: '```motion\nsurprised-v4: အလို!\nangry-v4: စိတ်ဆိုး\nhappy-v4: ပျော်ပြီ\n```' },
+  { title: 'Steps with arrows', note: 'People and things together.', text: '```motion\nman-v4 typing: User -> server-v4: API\nserver-v4: API -> database-v4: Data\n```' },
+  { title: 'Cartoon animals', note: 'All animals have this design too.', text: '```motion\ndog-v4: ခွေးလေး\ncat-v4: ကြောင်လေး\nlion-v4: ခြင်္သေ့\n```' },
+  { title: 'Cartoons in a list', note: 'In any text, write it between two colons.', text: '## မနက်ခင်း\n\n- :mug-v4: ကော်ဖီ\n- :bus-v4: ဘတ်စ်ကား\n- :laptop-v4: အလုပ်' },
+];
+
+// People come first in the Cartoons tab.
+const CARTOON_FIRST = ['Characters', 'People at work', 'Characters together', 'Feelings', 'Actions', 'Actions with devices', 'Animals for toddlers'];
 // The examples by topic, for docs/USAGE.md (see tools/docs.mjs).
 export const SECTIONS = {
-  Basics: BASICS, 'Several blocks in one scene': GROUPS, Icons: ICON_USES, 'Drawings in any text': DRAWING_USES, Colors: COLOR_USES, Code: CODE, 'Moving drawings': MOTION_USES, Actions: ACTION_USES,
+  Basics: BASICS, 'Several blocks in one scene': GROUPS, Icons: ICON_USES, 'Drawings in any text': DRAWING_USES, Colors: COLOR_USES, Code: CODE, 'Moving drawings': MOTION_USES, Actions: ACTION_USES, Cartoons: CARTOON_USES, Backgrounds: PLACE_USES,
   Dialogue: DIALOGUE_USES, Diagrams: DIAGRAMS, 'Your own pictures': PICTURE_USES, 'Several pictures together': PICTURE_MANY, 'Camera moves': PICTURE_MOVES, Screenshots: PICTURE_SCREENS,
   Business: BUSINESS_USES, Workflow: WORKFLOW_USES, Marketing: MARKETING_USES, 'TikTok and Facebook trends': TREND_USES, 'Instagram trends': INSTAGRAM_USES, 'Start your own trend': START_USES,
   'English lessons': [...LESSON_BLOCKS, ...OWN_DRAWINGS, ...LESSON_FLOWS], 'DevOps flows': DEVOPS_FLOWS, Football: FOOTBALL_USES,
 };
-export const EXAMPLES = [...BASICS, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...PICTURE_MANY, ...PICTURE_MOVES, ...PICTURE_SCREENS, ...LESSON_BLOCKS, ...FOOTBALL_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
+export const EXAMPLES = [...BASICS, ...CARTOON_USES, ...PLACE_USES, ...ICON_USES, ...COLOR_USES, ...GROUPS, ...CODE, ...DIAGRAMS, ...PICTURE_USES, ...PICTURE_MANY, ...PICTURE_MOVES, ...PICTURE_SCREENS, ...LESSON_BLOCKS, ...FOOTBALL_USES, ...BUSINESS_USES, ...WORKFLOW_USES, ...MARKETING_USES, ...TREND_USES, ...INSTAGRAM_USES, ...START_USES, ...MOTION_USES, ...ACTION_USES, ...DIALOGUE_USES];
 
 export const COLOR_MEANING = {
   red: 'Errors, danger, slow', orange: 'Warnings, limits', yellow: 'Key words, attention', green: 'Correct, fast, safe',
@@ -396,6 +424,12 @@ export const PATTERN_USE = {
   grid: 'Design and diagrams', dots: 'Neutral, fits anything', lines: 'Notes and lists', diagonal: 'Titles and questions',
   circuit: 'Hardware and systems', binary: 'Security and data', gradient: 'Simple and modern', plain: 'Code, most readable',
   notebook: 'Paper with lines. With the handwritten style', pitch: 'A football pitch from above. Tactics and matches', stars: 'Stars of all sizes. Champions, finals and awards',
+};
+export const PLACE_USE = {
+  none: 'Only the pattern', classroom: 'Lessons, school, teaching English', office: 'Work, meetings, business', home: 'Daily life, family, rest', bedroom: 'Sleep, morning and night routines', kitchen: 'Cooking, food, family',
+  cafe: 'Talks between friends, a break', 'coffee-shop': 'A coffee shop seen from the street', 'tea-shop': 'Tea and talk at the side of the road', restaurant: 'Dinner, menus, a date', bar: 'Evenings, music, meeting friends',
+  'shopping-center': 'Shops, sales, new products', supermarket: 'Prices, shopping lists, products', market: 'Fruit, vegetables, small business', hospital: 'Health, doctors, care', gym: 'Sport, training, habits', airport: 'Travel, flights, goodbyes', library: 'Books, study, definitions',
+  street: 'The way to work, the city, news', park: 'Health, weekends, children', beach: 'Holidays, travel, summer', 'server-room': 'Servers, DevOps, on-call', stadium: 'Match days and results',
 };
 export const STYLE_USE = {
   clean: 'Everyday default', bold: 'Titles that must stand out', soft: 'Friendly, for beginners', terminal: 'Code and command line',
@@ -419,7 +453,7 @@ export const LANGUAGES = 'js jsx ts tsx vue html css python java go rust c cpp c
 
 export const instructions = () => aiInstructions({
   words: WORDS, values: VALUES, moods: Object.keys(MOODS), hair: HAIR, hats: HATS,
-  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, footballTopics: FOOTBALL_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: Object.fromEntries(Object.entries(MOTION_USE).filter(([name]) => !isSign(name))), doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
+  examples: EXAMPLES, colors: COLOR_MEANING, themes: THEME_USE, patterns: PATTERN_USE, places: PLACE_USE, styles: STYLE_USE, transitions: TRANSITION_USE, seasons: SEASON_USE, fonts: FONT_USE, languages: LANGUAGES, topics: TOPICS, opsTopics: DEVOPS_TOPICS, footballTopics: FOOTBALL_TOPICS, lessonTopics: ENGLISH_TOPICS, own: OWN, motions: Object.fromEntries(Object.entries(MOTION_USE).filter(([name]) => !isSign(name))), doers: DOERS, deeds: DEEDS.map((name) => SAY_ACTION[name] ?? name), speakers: Object.keys(SPEAKERS), feelings: Object.keys(FEELINGS),
 });
 
 const SOFTWARE_THEMES = ['go', 'php', 'laravel', 'javascript', 'typescript', 'react', 'vue', 'angular', 'nodejs', 'python'];
@@ -833,28 +867,36 @@ export function buildGuide(actions) {
   };
 
   // Every drawing as a small picture, to choose one for any block.
-  const PLACES = {
+  const SPOTS = {
     text: ['Flow, sequence, workflow or any text', (name) => `:${markOf(name)}:`],
-    motion: ['A motion block', (name) => `\`\`\`motion\n${SAY_ACTION[name] ?? name}: ${titled(name)}\n\`\`\``],
+    motion: ['A motion block', (name) => `\`\`\`motion\n${sayOf(name)}: ${titled(name)}\n\`\`\``],
   };
-  const markOf = (name) => (Object.hasOwn(ICONS, name) ? `${name}-pic` : markFor(name));
-  const drawingList = () => {
+  // With another design chosen, every name gets -v2, -v3 or -v4. A few have it already.
+  let design = '';
+  const styled = (name) => design && !/v[23]$/.test(name);
+  const sayOf = (name) => `${SAY_ACTION[name] ?? name}${styled(name) ? `-${design}` : ''}`;
+  const markOf = (name) => (styled(name) ? `${markFor(name)}-${design}` : Object.hasOwn(ICONS, name) ? `${name}-pic` : markFor(name));
+  // `only` is the design of the Cartoons tab.
+  const drawingList = (only = '') => {
     const c = resolveLook(actions.look());
-    const place = el('select', {}, ...Object.entries(PLACES).map(([value, [textContent]]) => el('option', { value, textContent })));
+    design = only;
+    const designs = el('select', { id: 'drawing-design' }, el('option', { value: '', textContent: 'Usual' }), el('option', { value: 'v2', textContent: '2D design (-v2)' }), el('option', { value: 'v3', textContent: 'Anime design (-v3)' }), el('option', { value: 'v4', textContent: 'Comic design (-v4)' }));
+    designs.value = only;
+    const place = el('select', {}, ...Object.entries(SPOTS).map(([value, [textContent]]) => el('option', { value, textContent })));
     place.id = 'drawing-place';
     const tiles = [];
-    const groups = Object.entries(MOTION_GROUPS).sort(([a], [b]) => PICTURE_GROUPS.includes(b) - PICTURE_GROUPS.includes(a)).map(([group, names]) => el('section', {}, el('h3', { textContent: group }),
+    const groups = Object.entries(MOTION_GROUPS).filter(([, names]) => !only || !names.every((name) => /v[23]$/.test(name))).sort(([a], [b]) => only ? CARTOON_FIRST.includes(b) - CARTOON_FIRST.includes(a) : PICTURE_GROUPS.includes(b) - PICTURE_GROUPS.includes(a)).map(([group, names]) => el('section', {}, el('h3', { textContent: group }),
       el('div', { className: 'icons drawings' }, ...names.map((name) => {
         const canvas = el('canvas', { width: 112, height: 112 });
         canvas.style.background = c.bg;
         const mark = el('span', { textContent: `:${markOf(name)}:` });
-        const b = el('button', { title: MOTION_USE[name], onclick: () => actions.insert(PLACES[place.value][1](name), place.value === 'text') }, canvas, mark);
+        const b = el('button', { title: MOTION_USE[name], onclick: () => actions.insert(SPOTS[place.value][1](name), place.value === 'text') }, canvas, mark);
         b.dataset.find = `${name} ${SAY_ACTION[name] ?? ''} ${titled(name)} ${MOTION_USE[name]} ${group}`.toLowerCase();
         tiles.push({ name, canvas, mark });
         return b;
       }))));
     // Drawn when it comes into view, and moving while the mouse is on it.
-    const paint = ({ name, canvas }, t) => { const g = canvas.getContext('2d'); g.clearRect(0, 0, 112, 112); drawMotion(g, name, 56, 56, 100, t, c, c.family); };
+    const paint = ({ name, canvas }, t) => { const g = canvas.getContext('2d'); g.clearRect(0, 0, 112, 112); const own = styled(name) && motionFor(`${name}-${design}`); drawMotion(g, own || name, 56, 56, 100, t, c, c.family, styled(name) && !own ? { design } : undefined); };
     const seen = new IntersectionObserver((list) => { for (const { target, isIntersecting } of list) if (isIntersecting) { seen.unobserve(target); paint(tiles.find((x) => x.canvas === target), 2.4); } }, { rootMargin: '200px' });
     for (const tile of tiles) {
       seen.observe(tile.canvas);
@@ -864,7 +906,13 @@ export function buildGuide(actions) {
       button.onpointerenter = () => { on = true; move(performance.now()); };
       button.onpointerleave = () => { on = false; };
     }
-    place.onchange = () => { for (const { name, mark } of tiles) mark.textContent = place.value === 'text' ? `:${markOf(name)}:` : SAY_ACTION[name] ?? name; };
+    const nameTiles = () => { for (const { name, mark } of tiles) mark.textContent = place.value === 'text' ? `:${markOf(name)}:` : sayOf(name); };
+    place.onchange = nameTiles;
+    designs.onchange = () => {
+      design = designs.value;
+      nameTiles();
+      for (const tile of tiles) { seen.unobserve(tile.canvas); seen.observe(tile.canvas); } // draws the ones in view again
+    };
     const none = el('p', { textContent: 'No drawing with that name.', hidden: true });
     const search = el('input', { type: 'search', placeholder: 'Find a picture, such as dinosaur', oninput: () => {
       const q = search.value.trim().toLowerCase();
@@ -878,7 +926,7 @@ export function buildGuide(actions) {
     } });
     search.setAttribute('aria-label', 'Find a picture');
     return [el('p', { textContent: `All ${tiles.length} drawings. Choose where you want to use one, then click it to insert it where your cursor was.` }),
-      el('p', {}, el('label', { htmlFor: place.id, textContent: 'Use it in: ' }), place),
+      el('p', {}, el('label', { htmlFor: place.id, textContent: 'Use it in: ' }), place, ' ', el('label', { htmlFor: designs.id, textContent: 'Design: ' }), designs),
       el('details', { className: 'sounds' }, el('summary', { textContent: `Listen to the sounds of ${Object.keys(ANIMAL_SOUNDS).length} animals` }),
         el('p', {}, 'Animals are silent in a video until you write (sound): ', el('code', { textContent: ':snake:(sound)' }), ' or ', el('code', { textContent: '🐍(sound)' }), ' in any text, and ', el('code', { textContent: 'snake: Cobra (sound)' }), ' in a motion block.'),
         el('div', { className: 'ideas' }, ...Object.entries(ANIMAL_SOUNDS).map(([name, says]) => el('button', { textContent: `▶ ${titled(name)}`, title: capital(says), onclick: () => actions.hear(name) })))),
@@ -1021,7 +1069,11 @@ export function buildGuide(actions) {
     Basics: () => [el('p', { textContent: 'Paragraphs are what you say. Everything else is what people see. Auto voice also reads list items and quotes.' }), examples(BASICS)],
     Groups: () => [el('p', { textContent: 'A group shows several blocks in one scene, for long content that belongs together. In portrait they are below each other, in landscape side by side. When there is no more room, the first ones move out of the way.' }), examples(GROUPS)],
     Icons: icons,
-    Drawings: drawingList,
+    Drawings: () => drawingList(),
+    Cartoons: () => [el('p', { textContent: 'People, animals and things like in a comic: flat colors of your theme, hard shadows and loose hair. Write -v4 after any name, in motion blocks, actions, dialogues and text.' }),
+      el('h3', { textContent: 'Ways to use cartoons' }), examples(CARTOON_USES), ...drawingList('v4').slice(0, -2)],
+    Backgrounds: () => [el('p', { textContent: 'Painted places behind your scenes, in the colors of your theme. Choose Place in Design for the whole video, or write @place under a heading for one scene. A place is used instead of the pattern.' }),
+      uses('Places', PLACES, PLACE_USE, 'place'), el('h3', { textContent: 'Ways to use places' }), examples(PLACE_USES)],
     Colors: colors,
     Themes: () => [
       el('p', { textContent: '“Whole video” changes the design now. “One scene” inserts a line such as @theme ocean. Put that line under a scene’s heading.' }),

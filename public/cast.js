@@ -1,7 +1,7 @@
 // Who speaks in ```dialogue blocks: their drawing, name and voice. The same
 // character keeps the same look and voice in every scene of a script.
 import { plain } from './markup.js';
-import { MOTION_GROUPS, doerAt, motionFor } from './motion.js';
+import { MOTION_GROUPS, doerAt, motionFor, designOf } from './motion.js';
 
 // Drawings that can speak: [woman's voice, pitch in Hz, speed in %].
 const F = true;
@@ -40,7 +40,7 @@ const feelingFor = (word) => {
 
 // What someone does while they talk, as in "using phone". Null ends it.
 const STOP = /^(stop|stops|stopped|standing|stand|nothing|none)$/i;
-const deedFor = (words) => (STOP.test(words) ? null : motionFor(`man ${words}`)?.split(' ')[1]);
+const deedFor = (words) => (STOP.test(words) ? null : motionFor(`man ${designOf(words)[0]}`)?.split(' ')[1]);
 // Reads "(happy, using phone)": a feeling, an action, or both.
 function manner(text = '') {
   const out = { wrong: [] };
@@ -103,7 +103,10 @@ export function dialogueVisual(lines, cast, clean) {
     const m = line.match(LINE);
     const head = m && plain(m[1]).trim();
     if (!head) { warnings.push(`Write each line as "boy Aung: words". This one has no speaker: "${line.slice(0, 40)}"`); continue; }
-    const speaker = find(cast, head);
+    // "girl-v2 Su" is in the 2D design, and "girl-v3 Su" in the anime one, and -v4 in the comic one. They stay in it.
+    const m2 = /^(.*?[^\s-])[\s-]+(v[234])(?=\s|$)(.*)$/i.exec(head);
+    const speaker = find(cast, m2 ? (m2[1] + m2[3]).trim() : head);
+    if (m2) speaker.design = m2[2].toLowerCase();
     const who = here.includes(speaker) ? here.indexOf(speaker) : here.push(speaker) - 1;
     const { feeling = 'calm', deed, wrong } = manner(m[2]);
     for (const word of wrong) warnings.push(`No feeling or action is called "${word}". Feelings: ${Object.keys(FEELINGS).join(', ')}. For actions, see Actions in the format guide.`);

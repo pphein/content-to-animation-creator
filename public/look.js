@@ -1,6 +1,7 @@
 // Colors, background patterns and visual styles. A look is
-// { theme, background, pattern, style }; resolveLook turns it into a palette.
+// { theme, background, pattern, place, style }; resolveLook turns it into a palette.
 // `codeSize` is the font size of code in pixels, or null to choose it by the code.
+import { PLACES, paintPlace } from './places.js';
 import { MONO, SANS } from './text.js';
 import { familyOf, styleFont } from './fonts.js';
 
@@ -60,6 +61,8 @@ export const PATTERNS = {
   grid: 'Grid', dots: 'Dots', lines: 'Lines', diagonal: 'Diagonal', circuit: 'Circuit', binary: 'Binary', gradient: 'Gradient', plain: 'Plain', notebook: 'Notebook', pitch: 'Pitch', stars: 'Stars',
 };
 
+export { PLACES };
+
 export const STYLES = {
   clean: { name: 'Clean', radius: 1, stroke: 1, heading: 'plain', family: SANS },
   bold: { name: 'Bold', radius: 0, stroke: 2.2, heading: 'block', family: SANS },
@@ -78,7 +81,7 @@ export const SHAPES = {
 };
 export const shapeOf = (look) => (Object.hasOwn(SHAPES, look?.shape ?? '') ? look.shape : 'portrait');
 
-export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto', season: 'none', captions: 'normal', loop: false, series: null };
+export const DEFAULT_LOOK = { theme: 'blueprint', background: null, pattern: 'grid', place: 'none', style: 'clean', shape: 'portrait', codeSize: null, brand: '', brandPlace: 'top-left', brandStyle: 'solid', brandAlpha: null, transition: 'rise', font: 'auto', season: 'none', captions: 'normal', loop: false, series: null };
 // "Day 3/30" for a series: { label, n, of }. `of` can be left out.
 export const seriesText = (series) => (series?.n >= 1 ? `${series.label || 'Part'} ${series.n}${series.of ? `/${series.of}` : ''}` : '');
 export const CAPTIONS = { normal: 'Normal', words: 'Word by word' };
@@ -170,8 +173,8 @@ const TONES = {
 
 const cache = new Map();
 export function resolveLook(look) {
-  const { theme, background, pattern, style, font } = { ...DEFAULT_LOOK, ...look };
-  const key = [theme, background, pattern, style, font].join('|');
+  const { theme, background, pattern, place, style, font } = { ...DEFAULT_LOOK, ...look };
+  const key = [theme, background, pattern, place, style, font].join('|');
   if (cache.has(key)) return cache.get(key);
   const seed = THEMES[theme] ?? THEMES.blueprint;
   const bg = /^#[0-9a-f]{6}$/i.test(background ?? '') ? background : seed.bg;
@@ -183,7 +186,7 @@ export function resolveLook(look) {
   const accent = readable(seed.accent, on, 4.5);
   const tone = (d, l) => readable(dark ? d : l, on, 4.5);
   const result = {
-    key, bg, panel, text, accent, pattern: PATTERNS[pattern] ? pattern : 'grid',
+    key, bg, panel, text, accent, pattern: PATTERNS[pattern] ? pattern : 'grid', place: Object.hasOwn(PLACES, place) ? place : 'none',
     line: readable(mix(bg, text, 0.45), on, 2),
     dim: readable(mix(bg, text, 0.72), on, 4.5),
     hot: readable(seed.hot, on, 3),
@@ -219,6 +222,7 @@ export function drawBackground(ctx, c, W, H) {
 }
 
 function paint(ctx, c, W, H) {
+  if (c.place !== 'none') { paintPlace(ctx, c, W, H); return; }
   ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = ctx.fillStyle = c.faint(0.06);

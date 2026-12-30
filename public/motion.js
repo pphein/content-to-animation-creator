@@ -10,6 +10,15 @@ import { BADGES, FOOTBALL, FOOTBALL_DEEDS, PLAYERS, TROPHIES } from './motion-fo
 import { LESSON, LESSON_DEEDS } from './motion-english.js';
 import { bubble, character, tints } from './motion-figure.js';
 import { OWN, rateOf } from './lesson.js';
+import { SECOND } from './motion-v2.js';
+import { THIRD } from './motion-v3.js';
+import { cartoon } from './cartoon.js';
+import { anime } from './anime.js';
+import { comic } from './comic.js';
+import { comicPerson } from './comic-people.js';
+
+// The designs of every drawing: "-v2", "-v3" and "-v4" after its name.
+const DESIGNS = { v2: (ctx, t, draw) => cartoon(ctx, draw), v3: anime, v4: comic };
 import { repaint, toneIn } from './look.js';
 import { STATUS } from './motion-values.js';
 import { WORDS } from './motion-words.js';
@@ -84,10 +93,16 @@ const SUM = [['7', '7'], ['+', '7 +'], ['5', '7 + 5'], ['=', '12']];
 const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
 
 const TECH = {
-  person(ctx, t, c) {
+  person(ctx, t, c, family, act) {
+    if (comicPerson(ctx, t, c, { ...act })) return;
     // Waves on arrival, then again every five seconds.
     const k = (t % 5) - 0.4;
-    character(ctx, t, c, { raise: smooth(k / 0.4) * smooth((2.6 - k) / 0.4) });
+    character(ctx, t, c, { ...act, raise: smooth(k / 0.4) * smooth((2.6 - k) / 0.4) });
+  },
+  woman(ctx, t, c, family, act) {
+    if (comicPerson(ctx, t, c, { shirt: c.tones.purple, ...act, soft: true })) return;
+    const k = (t % 5) - 0.4;
+    character(ctx, t, c, { shirt: c.tones.purple, hair: 'bob', ...act, raise: smooth(k / 0.4) * smooth((2.6 - k) / 0.4) });
   },
 
   people(ctx, t, c) {
@@ -364,18 +379,20 @@ const TECH = {
 // a feeling that was written.
 const SHIRTS = ['blue', 'purple', 'green', 'red', 'pink', 'gray'];
 const HAIR = { man: ['short', 'parted', 'curly', 'spiky'], woman: ['bob', 'long', 'bun', 'pigtails'] };
-export function drawSpeaker(ctx, { kind, twin }, x, y, size, t, c, family, act) {
-  at(ctx, x, y, size / 200, () => {
+export function drawSpeaker(ctx, { kind, twin, design }, x, y, size, t, c, family, act) {
+  const paint = () => {
     const color = c.tones[SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length]];
     if (act.deed) {
       const person = HAIR[kind] ? { hair: HAIR[kind][twin % 4] } : personFor(kind, Math.max(0, t), c, family, act);
       const shirt = HAIR[kind] || twin ? SHIRTS[(twin + (kind === 'woman' ? 1 : 0)) % SHIRTS.length] : person.shirt;
       const who = { ...person, shirt, mood: act.mood, talking: act.talking };
       DRAWINGS[act.deed](ctx, Math.max(0, t), dressed(c, kind, person, SOLO.includes(act.deed) ? who : null), family, who);
-    } else if (HAIR[kind]) character(ctx, t, c, { act, shirt: color, hair: HAIR[kind][twin % 4] });
+    } else if (HAIR[kind] && comicPerson(ctx, t, c, { ...act, shirt: color, soft: kind === 'woman', twin })) return;
+    else if (HAIR[kind]) character(ctx, t, c, { act, shirt: color, hair: HAIR[kind][twin % 4] });
     // A second boy or cat gets another color.
     else DRAWINGS[kind](ctx, t, c, family, twin ? { ...act, shirt: color } : act);
-  });
+  };
+  at(ctx, x, y, size / 200, () => (design ? DESIGNS[design](ctx, t, paint) : paint()));
 }
 
 const some = (names) => Object.fromEntries(names.split(' ').map((name) => [name, OBJECTS[name]]));
@@ -398,17 +415,31 @@ const GROUPS = {
   ...PICTURES,
   ...FIELDS,
   'Football matches': FOOTBALL, 'Football trophies': TROPHIES, 'Football clubs': BADGES,
+  '2D pictures (v2)': SECOND, 'Anime pictures (v3)': THIRD,
 };
 const DRAWINGS = Object.assign({}, ...Object.values(GROUPS));
 export const MOTIONS = Object.keys(DRAWINGS);
 useDrawings(Object.fromEntries(Object.entries(DRAWINGS).filter(([name]) => !Object.hasOwn(LESSON, name) && !Object.hasOwn(LESSON_DEEDS, name))));
-pictures.has = (name) => MOTIONS.includes(name.replace(/-/g, ''));
-pictures.draw = (ctx, name, x, y, size) => { if (pictures.c) drawMotion(ctx, name.replace(/-/g, ''), x, y, size, pictures.t, pictures.c, pictures.c.family); };
+// ":dog-v2:" is the dog in the 2D design, and ":dog-v3:" in the anime one. A few have a picture of their own for it.
+const pictureFor = (icon) => {
+  const name = icon.replace(/-/g, '');
+  if (MOTIONS.includes(name)) return [name];
+  const design = /.-(v[234])$/.exec(icon)?.[1];
+  if (!design) return null;
+  const usual = motionFor(icon.slice(0, -3)); // also ":rocket-v2:", another word for one
+  return usual ? [usual, { design }] : null;
+};
+pictures.has = (name) => !!pictureFor(name);
+pictures.draw = (ctx, icon, x, y, size) => {
+  const [name, more] = pictureFor(icon) ?? [];
+  if (name && pictures.c) drawMotion(ctx, name, x, y, size, pictures.t, pictures.c, pictures.c.family, more);
+};
 // The groups that are pictures of things, for the list in the format guide.
 export const PICTURE_GROUPS = ['Animals for toddlers', ...Object.keys(PICTURES)];
 export const MOTION_GROUPS = Object.fromEntries(Object.entries(GROUPS).map(([group, drawings]) => [group, Object.keys(drawings)]));
 
 const OTHER_NAMES = {
+  rabbitv2: 'bunnyv2', manv2: 'personv2', userv2: 'personv2', rabbitv3: 'bunnyv3', manv3: 'personv3', userv3: 'personv3',
   ...CLUB_NAMES,
   footballplayer: 'footballer', soccerplayer: 'footballer', players: 'footballer', striker: 'footballer', midfielder: 'footballer', defender: 'footballer', winger: 'footballer', keeper: 'goalkeeper', goalie: 'goalkeeper', linesman: 'referee',
   footballcoach: 'footballmanager', soccercoach: 'footballmanager', supporter: 'footballfan', footballfans: 'footballfan', soccerfan: 'footballfan', pundit: 'commentator',
@@ -430,7 +461,7 @@ const OTHER_NAMES = {
   certificates: 'certificate', certification: 'certificate', iso: 'certificate', portfolio: 'briefcase', collaboration: 'teamwork', puzzle: 'teamwork', cooperation: 'teamwork', employee: 'badge', employees: 'badge', staff: 'badge', idcard: 'badge', onboarding: 'badge', comingsoon: 'countdown', voucher: 'coupon', coupons: 'coupon', flashsale: 'coupon',
   tasks: 'checklist', todo: 'checklist', todolist: 'checklist', requirements: 'checklist', splittest: 'abtest', abtesting: 'abtest', experiment: 'abtest', customer: 'customers', clients: 'customers', client: 'customers', crm: 'customers', community: 'customers', branding: 'brand', logo: 'brand', brandkit: 'brand', policy: 'compliance', regulation: 'compliance', audit: 'compliance', gdpr: 'compliance', contentplan: 'contentcalendar', postschedule: 'contentcalendar',
   brainstorm: 'brainstorming', signcontract: 'signingcontract', signingdocument: 'signingcontract', signingpapers: 'signingcontract', unbox: 'unboxing', openingbox: 'unboxing', golivenow: 'goinglive', livestreaming: 'goinglive', welcome: 'welcoming', packingorder: 'packing', packingorders: 'packing', helpingcustomer: 'supporting', helpingcustomers: 'supporting', answeringcustomer: 'supporting', support: 'supporting', customersupport: 'supporting', grandopening: 'cuttingribbon', opening: 'cuttingribbon', planningwork: 'planning', kanban: 'planning', posts: 'posting', sharingpost: 'posting', postingonline: 'posting', recruitment: 'hiring', recruiting: 'hiring', recruit: 'hiring', jobs: 'hiring', vacancy: 'hiring', wearehiring: 'hiring',
-  user: 'person', man: 'person', woman: 'person', persons: 'people', users: 'people', team: 'people', group: 'people',
+  user: 'person', man: 'person', persons: 'people', users: 'people', team: 'people', group: 'people',
   computers: 'computer', computor: 'computer', pc: 'computer', laptop: 'computer', desktop: 'computer',
   systems: 'system', calculators: 'calculator', servers: 'server', db: 'database', dbs: 'databases',
   networks: 'network', internet: 'network', lan: 'network', clouds: 'cloud', phones: 'phone', mobile: 'phone', smartphone: 'phone',
@@ -532,6 +563,14 @@ const known = (word) => {
   return [name.replace(/ies$/, 'y'), name.replace(/es$/, ''), name.replace(/s$/, '')].find((n) => n !== name && PICTURED.has(n));
 };
 
+// "dog-v2: Rex", "girl-v2 typing: Su" and "girl typing-v2: Su" ask for the 2D design,
+// -v3 for the anime one and -v4 for the comic one. Gives [the text without it, 'v2' to 'v4' or nothing]. "bunny-v2" is a drawing by itself.
+export function designOf(text) {
+  const m = /^(:?[^:(（"“]*?[^\s:(（"“-])[\s-]+(v[234])(?![a-z0-9])/i.exec(text);
+  if (!m || known(/^:?([^:(（"“]*)/.exec(text)[1])) return [text];
+  return [m[1] + text.slice(m[0].length), m[2].toLowerCase()];
+}
+
 // Who can do what, as in "girl typing" or "grandpa watching youtube".
 export { DOERS };
 // Feelings and a dance are done alone, by the one in c.solo.
@@ -618,7 +657,7 @@ export function anyoneFor(word) {
   }
   return null;
 }
-export const isPerson = (name) => { const [a, b] = name.split(' '); return !!b || DOERS.includes(a) || DEEDS.includes(a); };
+export const isPerson = (name) => { const [a, b] = name.split(' '); return !!b || a === 'person' || a === 'woman' || DOERS.includes(a) || DEEDS.includes(a); };
 
 // Everything that `draw` paints takes the color `tone`, but not the colors in `keep`.
 function inColor(ctx, tone, keep, draw) {
@@ -638,6 +677,10 @@ const dressed = (c, kind, person, solo) => (person?.dress?.skin || solo ? { ...c
 // Draws `name` in a square of `size` around (x, y), `t` seconds after it appeared.
 // `more` is what someone wrote for it, from lesson.js: { own, words, values, tone, speed, seconds }.
 export function drawMotion(ctx, name, x, y, size, t, c, family, more) {
+  if (more?.design) at(ctx, x, y, size / 200, () => DESIGNS[more.design](ctx, t, () => drawPlain(ctx, name, 0, 0, 200, t, c, family, more)));
+  else drawPlain(ctx, name, x, y, size, t, c, family, more);
+}
+function drawPlain(ctx, name, x, y, size, t, c, family, more) {
   const [who, deed] = name.split(' ');
   const tone = more?.tone && toneIn(c, more.tone);
   const look = tone ? { ...c, accent: tone, hot: tone, onAccent: c.bg, tone, key: `${c.key} ${more.tone}` } : c;

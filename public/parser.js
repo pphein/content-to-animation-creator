@@ -5,7 +5,8 @@ import { withSign } from './motion-signs.js';
 import { emojiName, markSounds, silent, soundOf } from './animal-sounds.js';
 import { ICONS } from './icons.js';
 import { COLORS, masked, plain, unknownIcons } from './markup.js';
-import { CODE_SIZE, PATTERNS, STYLES, THEMES } from './look.js';
+import { PLACE_ALSO } from './places.js';
+import { CODE_SIZE, PATTERNS, PLACES, STYLES, THEMES } from './look.js';
 import { FONTS } from './fonts.js';
 import { SEASONS, seasonNamed } from './season.js';
 import { TRANSITIONS } from './transitions.js';
@@ -14,7 +15,7 @@ import { pictureVisual } from './pictures.js';
 import { colorOf, lessonLine, settings } from './lesson.js';
 import { VALUES, readValue } from './motion-values.js';
 import { WORDS } from './motion-words.js';
-import { anyoneFor, isPerson, motionFor } from './motion.js';
+import { anyoneFor, isPerson, motionFor, designOf } from './motion.js';
 import { dialogueVisual } from './cast.js';
 
 export { plain };
@@ -24,7 +25,7 @@ const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const LIST = /^\s*(?:[-*+•]|\d+[.)])\s+(.*)$/;
 const ORDERED = /^\s*\d+[.)]\s+/;
 const FENCE = /^\s*(```+|~~~+)\s*([^\s{]*)(.*)$/;
-const DIRECTIVE = /^\s*@(theme|background|pattern|style|transition|font|season)\s+(\S+)\s*$/i;
+const DIRECTIVE = /^\s*@(theme|background|pattern|place|style|transition|font|season)\s+(\S+)\s*$/i;
 // "@time 8" sets how long one scene lasts, in seconds.
 const TIME = /^\s*@time\s+(\d\S*(?:\s+s(?:ec(?:ond)?s?)?)?|\S+)\s*$/i;
 export const SCENE_TIME = { min: 2, max: 300 };
@@ -398,6 +399,7 @@ function aheadOf(lines, i) {
 
 // "@theme ocean" and friends change the look of one scene.
 function directive(name, value) {
+  if (name === 'place' && Object.hasOwn(PLACE_ALSO, value)) value = PLACE_ALSO[value];
   const own = { transition: TRANSITIONS, font: FONTS, season: SEASONS }[name]; // like @time, these are for one scene
   if (name === 'season') value = seasonNamed(value) ?? value;
   if (own) {
@@ -408,7 +410,7 @@ function directive(name, value) {
     if (/^#[0-9a-f]{6}$/.test(value)) return { type: 'look', look: { background: value } };
     return { type: 'look', text: `"${value}" is not a color. Use six digits, such as #0E4430.` };
   }
-  const known = { theme: THEMES, pattern: PATTERNS, style: STYLES }[name];
+  const known = { theme: THEMES, pattern: PATTERNS, place: PLACES, style: STYLES }[name];
   if (Object.hasOwn(known, value)) return { type: 'look', look: name === 'theme' ? { theme: value, background: null } : { [name]: value } };
   return { type: 'look', text: `Unknown ${name} "${value}". Choose from: ${Object.keys(known).join(', ')}.` };
 }
@@ -622,8 +624,14 @@ function motionVisual(lines) {
   const items = [];
   const links = [];
   const warnings = [];
+  // "dog-v2: Rex" is the dog in the 2D design, "dog-v3" in the anime one.
   const read = (said) => {
-    let text = withSign(emojiName(said)); // "letter က: ...", "7: ..." and "🐍: ..."
+    const [usual, design] = designOf(emojiName(said));
+    const item = readUsual(usual);
+    return item && design ? { ...item, design } : item;
+  };
+  const readUsual = (said) => {
+    let text = withSign(said); // "letter က: ...", "7: ..." and "🐍: ..."
     // "snake(sound): Cobra" is the same as "snake: Cobra (sound)".
     const [asked, before] = /^(:?[a-z][a-z0-9 /-]*:?)\s*\(sound\)\s*/i.exec(text) ?? [];
     const loud = !!asked && !!soundOf(motionFor(before.replace(/^:|:$/g, '').replace(/-pic$/i, '')) ?? '');
@@ -684,7 +692,7 @@ function motionVisual(lines) {
         return;
       }
       // The same drawing on another line is the same one, so arrows can branch and return.
-      let at = items.findIndex((x, k) => k !== last && x.name === item.name && (!item.label || x.label === item.label) && (!item.own || JSON.stringify(x.own) === JSON.stringify(item.own)) && (!item.words || String(x.words) === String(item.words)) && (!item.values || JSON.stringify(x.values) === JSON.stringify(item.values)));
+      let at = items.findIndex((x, k) => k !== last && x.name === item.name && x.design === item.design && (!item.label || x.label === item.label) && (!item.own || JSON.stringify(x.own) === JSON.stringify(item.own)) && (!item.words || String(x.words) === String(item.words)) && (!item.values || JSON.stringify(x.values) === JSON.stringify(item.values)));
       if (at < 0) at = items.push(item) - 1;
       else if (item.sound) items[at].sound = true;
       const { plain: arrow = '', color, said } = arrowOf(parts[i * 2 - 1] ?? '');

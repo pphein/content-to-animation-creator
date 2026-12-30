@@ -136,3 +136,13 @@ test('feelings and actions are suggested in a dialogue', () => {
   const r = suggest(text, text.length);
   assert.equal(text.slice(0, r.from) + r.items[0].insert, `${D}Ko Ko (happy, drinking): `);
 });
+
+test('the 2D design is suggested after -v', () => {
+  const first = (text) => { const r = suggest(text, text.length); return r.items[0].insert; };
+  assert.equal(first('```motion\ndog-v'), 'dog-v2: ');
+  assert.equal(first('```motion\ngirl typing-v2'), 'girl typing-v2: ');
+  assert.equal(first('## :whale-v'), ':whale-v2:');
+  assert.equal(first('```motion\ngirl typing-v3'), 'girl typing-v3: ');
+  assert.equal(first('## :whale-v3'), ':whale-v3:');
+  assert.equal(first('```motion\ngirl typing-v4'), 'girl typing-v4: ');
+});

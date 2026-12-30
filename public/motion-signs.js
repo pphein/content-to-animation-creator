@@ -46,7 +46,7 @@ export const SIGN_SAY = Object.fromEntries(Object.entries(ALL).map(([name, [, sa
 export const SIGN_TITLES = Object.fromEntries(Object.entries(ALL).map(([name, [, , said]]) => [name, said]));
 export const SIGN_USE = Object.fromEntries(Object.entries(ALL).map(([name, [sign, , said]]) => [name, `${/^myanmar\d/.test(name) ? 'Myanmar number' : /^myanmar/.test(name) ? 'Myanmar letter' : /^number/.test(name) ? 'The number' : 'The letter'} ${sign}${said === sign || /^letter/.test(name) ? '' : `, ${said}`}. ${/\d$/.test(name) ? 'Counting, math' : 'Alphabet, spelling'}`]));
 // How a drawing is written between colons: "lettera" is ":letter-a:".
-export const markFor = (name) => (isSign(name) ? name.replace(/^(letter|number|myanmar)/, '$1-') : name);
+export const markFor = (name) => (isSign(name) ? name.replace(/^(letter|number|myanmar)/, '$1-') : name.replace(/(v[23])$/, '-$1'));
 
 const BY_SIGN = new Map(Object.entries(ALL).flatMap(([name, [sign]]) => [[/^letter/.test(name) ? sign[1] : sign, name]]));
 // The drawing for "A", "7", "က", "၇", "letter က" or "number ၇", or undefined.

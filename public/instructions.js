@@ -38,7 +38,7 @@ ON users (email);
 
 const list = (uses) => Object.entries(uses).map(([name, use]) => `- \`${name}\`: ${use}`).join('\n');
 
-export function aiInstructions({ examples, colors, themes, patterns, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics, footballTopics, lessonTopics, own, words, values, moods, hair, hats }) {
+export function aiInstructions({ examples, colors, themes, patterns, places, styles, transitions, seasons, fonts, languages, motions, doers, deeds, speakers, feelings, topics, opsTopics, footballTopics, lessonTopics, own, words, values, moods, hair, hats }) {
   const blocks = examples.map(({ title, note, text }) => `### ${title}\n${note}\n\n~~~~\n${text}\n~~~~`).join('\n\n');
   const icons = Object.entries(ICON_GROUPS).map(([group, names]) => `- ${group}: ${names.join(', ')}`).join('\n');
   return `You write scripts for short animation videos (YouTube, Shorts, Reels, TikTok) about software engineering, business and other topics. My app turns your script into the video, so follow this format exactly. It looks like Markdown, but it has its own rules.
@@ -74,6 +74,7 @@ ${blocks}
 
 Names for \`motion\` blocks and what each drawing does. Write one per line as \`name: label\`. To show direction, connect them with arrows on one line: \`server: API -> database: Data\`. \`-->\` is dashed, \`<->\` goes both ways.
 ${list(motions)}
+- Every drawing, character and action also has a 2D cartoon design with outlines and shading: write \`-v2\` after its name, as in \`dog-v2: Rex\`, \`girl-v2 typing: Su\`, \`:rocket-v2:\` in text, or \`girl-v2 Su: Hello\` in a dialogue. \`-v3\` in the same places is an anime design with large eyes and hard shadows, and \`-v4\` is a comic design with flat colors of the theme, for stories and dialogues. Use one design in the whole video, and these only when I ask for them or for children.
 - Letters and numbers are pictures too: \`letter A\` to \`letter Z\`, \`number 0\` to \`number 20\`, then 30, 40 to 100, \`letter က\` to \`letter အ\`, and \`number ၀\` to \`number ၁၀\`. In a box or in text write \`:letter-a:\`, \`:number-7:\`, \`:myanmar-ka:\` or \`:myanmar-3:\`.
 
 A color (a name or #2f7fd6) and a speed (slow, fast or 1.5x) can follow in brackets: \`server: API (green, slow)\`. Some drawings have words inside. Replace them in the same order in quotation marks before the label, with words of about the same length, when they do not fit what the scene is about: \`pipeline "Lint, Test, Release": CI/CD\`. These have words:
@@ -183,6 +184,9 @@ ${list(themes)}
 
 \`@pattern name\`
 ${list(patterns)}
+
+\`@place name\` is a painted place behind this scene, in the colors of the theme. It is used instead of the pattern. For stories, dialogues and daily life
+${list(places)}
 
 \`@style name\`
 ${list(styles)}

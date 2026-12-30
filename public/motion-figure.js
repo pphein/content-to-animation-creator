@@ -1,6 +1,8 @@
 // The people in the moving drawings: one body and face, with hair, clothes and
 // a mood as options, so that many characters can share it.
 import { contrast } from './look.js';
+import { animeBack, animeFace, animeFront, headShape, irisFor } from './anime.js';
+import { comicArm, comicBack, comicBody, comicFace, comicFront, comicGlasses, comicHead, comicNeck, lookFor } from './comic.js';
 import { TAU, at, box, dot, faded, line, natural, shape, smooth, wave, words } from './motion-parts.js';
 
 const INK = '#2B2233';
@@ -39,6 +41,8 @@ function oval(ctx, x, y, rx, ry, fill) {
 export const face = (ctx, ...rest) => natural(() => drawFace(ctx, ...rest));
 function drawFace(ctx, t, c, mood = 'smile', talking = mood === 'talk') {
   const ink = c.ink ?? c.bg;
+  if (ctx.anime?.raw) { ctx.anime.raw(() => animeFace(ctx, t, { ink, iris: c.iris }, mood, talking)); return; }
+  if (ctx.comic?.raw) { ctx.comic.raw(() => comicFace(ctx, t, { ink, look: c.look }, mood, talking)); return; }
   const lid = t % 3.1 > 2.95 ? 0.15 : 1;
   const eyes = (rx = 4.2, ry = 5.2, dx = 0, dy = 3) => { for (const x of [-12, 12]) oval(ctx, x + dx, dy, rx, ry * lid, ink); };
   const brows = (inner, outer, y = -9) => { for (const s of [-1, 1]) line(ctx, [[s * 6, y + inner], [s * 19, y + outer]], 3.6, ink); };
@@ -118,6 +122,8 @@ function drawFace(ctx, t, c, mood = 'smile', talking = mood === 'talk') {
 }
 
 export function hairBack(ctx, style, color) {
+  if (ctx.anime?.raw && animeBack(ctx, style, color)) return;
+  if (ctx.comic?.raw && comicBack(ctx, style, color)) return;
   if (style === 'long') box(ctx, -42, -40, 84, 92, [40, 40, 18, 18], color);
   if (style === 'bob') box(ctx, -42, -40, 84, 70, [40, 40, 20, 20], color);
   if (style === 'bun') dot(ctx, 0, -46, 15, color);
@@ -125,6 +131,8 @@ export function hairBack(ctx, style, color) {
 }
 
 function hairFront(ctx, style, color) {
+  if (ctx.anime?.raw && animeFront(ctx, style, color)) return;
+  if (ctx.comic?.raw && comicFront(ctx, style, color)) return;
   ctx.fillStyle = color;
   ctx.beginPath();
   if (style === 'bald') {
@@ -156,6 +164,8 @@ export function caught(draw) {
 export const catches = (what) => { catching?.push(what); return !!catching; };
 
 export const spectacles = (ctx) => {
+  if (ctx.comic?.raw) { comicGlasses(ctx); return; }
+  if (ctx.anime?.raw) { ctx.anime.raw(() => { for (const s of [-1, 1]) curve(ctx, s * 14.5, 4, 13, 0, TAU, 2.4, INK); line(ctx, [[-2, 2], [2, 2]], 2.4, INK); }); return; }
   for (const s of [-1, 1]) curve(ctx, s * 13, 3, 10.5, 0, TAU, 3.2, INK);
   line(ctx, [[-3, 2], [3, 2]], 3.2, INK);
 };
@@ -198,10 +208,13 @@ export const extras = (ctx, c, who) => { if (who?.glasses) spectacles(ctx); WEAR
 // The head of radius 35 around 0, 0.
 export function drawHead(ctx, t, c, { hair, hairColor, skin, mood, talking, dress, ink }) {
   if (dress?.paint) { dress.paint(ctx, mood ?? 'smile', talking); return; }
-  dot(ctx, 0, 0, 35, skin);
+  const iris = ctx.anime?.raw ? irisFor(hair) : undefined;
+  const look = ctx.comic?.raw ? lookFor(hair, skin) : undefined;
+  if (look) comicHead(ctx, look);
+  else if (iris) { ctx.fillStyle = skin; ctx.beginPath(); headShape(ctx); ctx.fill(); } else dot(ctx, 0, 0, 35, skin);
   hairFront(ctx, hair, hairColor);
   // A villain's skin can be too dark for dark eyes.
-  face(ctx, t, contrast(ink, skin) >= 3 ? { ...c, ink } : c, mood, talking);
+  face(ctx, t, contrast(ink, skin) >= 3 ? { ...c, ink, iris, look } : { ...c, iris, look }, mood, talking);
 }
 // Feelings and the dance have no `who`: c.solo is the one who does them.
 export function solo(c, options) {
@@ -226,7 +239,10 @@ export function character(ctx, t, c, options = {}) {
   const { hair = 'short', hairColor = k.hair, skin = k.skin, mood = 'smile', raise = 0, talking, edge = c.bg } = o;
   const breath = wave(t, 2.6) * 1.5;
   const y = -42 + breath * 1.6;
+  const look = ctx.comic?.raw ? lookFor(hair, skin) : undefined;
+  const shoulder = look?.soft ? 34 : 41;
   const arm = (side, hand) => {
+    if (look) { comicArm(ctx, [shoulder * side, 15 + breath], hand, shirt, skin, true); return; }
     // A soft edge, so that an arm in front of the body can be seen.
     faded(ctx, 0.35, () => line(ctx, [[42 * side, 14 + breath], hand], 25, edge));
     line(ctx, [[42 * side, 14 + breath], hand], 19, shirt);
@@ -235,20 +251,24 @@ export function character(ctx, t, c, options = {}) {
   dress?.behind?.(ctx, y);
   o.behind?.(y);
   at(ctx, 0, y, 1, () => hairBack(ctx, hair, hairColor));
-  if (!o.left) {
+  if (!o.left && look) comicArm(ctx, [-shoulder, 15 + breath], [look.soft ? -47 : -55, 64], shirt, skin);
+  else if (!o.left) {
     line(ctx, [[-42, 14 + breath], [-56, 60]], 19, shirt);
     dot(ctx, -57, 66, 10, skin);
   }
   if (!o.right) {
     const turn = 0.35 + raise * 2.25 + raise * wave(t, 0.7) * 0.32;
     const hand = [44 + Math.sin(turn) * 46, 12 + breath + Math.cos(turn) * 46];
-    line(ctx, [[42, 14 + breath], hand], 19, shirt);
-    dot(ctx, hand[0] + Math.sin(turn) * 7, hand[1] + Math.cos(turn) * 7, 11, skin);
+    if (look) comicArm(ctx, [shoulder, 15 + breath], hand, shirt, skin);
+    else line(ctx, [[42, 14 + breath], hand], 19, shirt);
+    if (!look) dot(ctx, hand[0] + Math.sin(turn) * 7, hand[1] + Math.cos(turn) * 7, 11, skin);
   }
-  box(ctx, -46, 0 + breath, 92, 94 - breath, [34, 34, 12, 12], shirt);
+  if (look) comicBody(ctx, shirt, skin, breath, look.soft, !dress && !o.chest);
+  else box(ctx, -46, 0 + breath, 92, 94 - breath, [34, 34, 12, 12], shirt);
   if (dress?.chest) { ctx.save(); ctx.beginPath(); ctx.roundRect(-46, breath, 92, 94 - breath, [34, 34, 12, 12]); ctx.clip(); at(ctx, 0, breath, 1, () => dress.chest(ctx, k)); ctx.restore(); }
   if (o.chest) at(ctx, 0, breath, 1, () => o.chest(k));
-  box(ctx, -11, y + 24, 22, 26, 8, skin);
+  if (look) comicNeck(ctx, y, skin, look.soft);
+  else box(ctx, -11, y + 24, 22, 26, 8, skin);
   at(ctx, 0, y, 1, () => {
     drawHead(ctx, t, c, { hair, hairColor, skin, mood, talking, dress, ink: k.ink });
     dress?.head?.(ctx, k);

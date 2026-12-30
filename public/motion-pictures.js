@@ -4,9 +4,10 @@ import { INK } from './motion-bright.js';
 import { curve } from './motion-figure.js';
 import { LEAF, RED, SHINE, STEM, leaf, oval, path } from './motion-objects.js';
 import { TAU, at, box, dot, line, ring, shape, wave } from './motion-parts.js';
+import { styledDot } from './comic.js';
 
 const WHITE = '#FFFFFF';
-const eye = (ctx, x, y, r = 6.5) => { dot(ctx, x, y, r, INK); dot(ctx, x + r * 0.3, y - r * 0.35, r * 0.32, WHITE); };
+const eye = (ctx, x, y, r = 6.5) => { if (styledDot(ctx, x, y, r)) return; dot(ctx, x, y, r, INK); dot(ctx, x + r * 0.3, y - r * 0.35, r * 0.32, WHITE); };
 const eyes = (ctx, x, y, r) => { for (const n of [-1, 1]) eye(ctx, n * x, y, r); };
 const smile = (ctx, x, y, r = 10, width = 3.8) => curve(ctx, x, y, r, 0.4, Math.PI - 0.4, width, INK);
 const both = (draw) => { for (const n of [-1, 1]) draw(n); };
